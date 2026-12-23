@@ -47,8 +47,8 @@ describe('the view', () => {
   });
 
   it('says why progress is not saved', () => {
-    const { progress } = setup(emptyDuckFile(), 'duck.json was written by a newer Ducky Games');
-    expect(progress.view().notice).toBe('duck.json was written by a newer Ducky Games');
+    const { progress } = setup(emptyDuckFile(), 'duck.json was written by a newer Shellduck');
+    expect(progress.view().notice).toBe('duck.json was written by a newer Shellduck');
   });
 
   it('localDay follows the machine time zone', () => {
@@ -229,8 +229,8 @@ describe('the level-up banner', () => {
     // The same file in a store that saves: the banner is owed, as it should be.
     expect(setup(file).progress.view().levelUp).toMatchObject({ from: 1, level: 5 });
     for (let start = 1; start <= 3; start++) {
-      const { progress, events } = setup(file, 'duck.json was written by a newer Ducky Games (v9): changes made here are not saved to it');
-      expect(progress.view(), `start ${start}`).toMatchObject({ level: 5, notice: 'duck.json was written by a newer Ducky Games (v9): changes made here are not saved to it' });
+      const { progress, events } = setup(file, 'duck.json was written by a newer Shellduck (v9): changes made here are not saved to it');
+      expect(progress.view(), `start ${start}`).toMatchObject({ level: 5, notice: 'duck.json was written by a newer Shellduck (v9): changes made here are not saved to it' });
       expect(progress.view().levelUp, `start ${start}`).toBeUndefined();
       progress.levelUpShown();
       expect(events, `start ${start}`).toEqual([]);

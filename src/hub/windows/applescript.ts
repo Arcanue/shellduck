@@ -124,7 +124,7 @@ export function automationHint(ctx: Pick<AdapterContext, 'env'>, target: string,
   if (outcome.kind === 'denied') {
     return {
       app: `${sender} → ${target}`,
-      message: `macOS does not let ${sender} switch ${target} windows for Ducky.`,
+      message: `macOS does not let ${sender} switch ${target} windows for Shellduck.`,
       fix: `Open System Settings › Privacy & Security › Automation › ${sender} and turn on ${target}, then jump again.`,
     };
   }
@@ -132,7 +132,7 @@ export function automationHint(ctx: Pick<AdapterContext, 'env'>, target: string,
     return {
       app: `${sender} → ${target}`,
       message: `macOS may be asking whether ${sender} may control ${target}.`,
-      fix: `Answer the macOS prompt (Ducky only uses it to switch windows), then jump again.`,
+      fix: `Answer the macOS prompt (Shellduck only uses it to switch windows), then jump again.`,
     };
   }
   return undefined;

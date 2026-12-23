@@ -35,9 +35,9 @@
  *         non-zero opcode or rcode are ignored.
  * - §12 of RFC 6763: a PTR answer carries SRV, TXT and address records in the additional section.
  * - §9 of RFC 6763: we answer the service type enumeration with `_ducky._udp.local`.
- * Not implemented (not needed by two Ducky machines, harmless to others): duplicate question and
+ * Not implemented (not needed by two Shellduck machines, harmless to others): duplicate question and
  * duplicate answer suppression (§7.3, §7.4), the "goodbye" for the shared service-enumeration PTR
- * (other Ducky machines still own it), and the interface-specific conflict rules of §14.
+ * (other Shellduck machines still own it), and the interface-specific conflict rules of §14.
  *
  * Bounds against a noisy or hostile LAN: at most `MAX_CACHE` cached records (the soonest-expiring go
  * first), decoding never throws (dns.ts), and nothing from the network is ever executed or printed
@@ -305,7 +305,7 @@ export class MdnsNode {
     if (!wasAnnounced) return;
     const bye = [
       ...pub.records.unique.filter((r) => r.type !== TYPE.NSEC),
-      // The service enumeration PTR is shared by every Ducky machine: leave it to expire.
+      // The service enumeration PTR is shared by every Shellduck machine: leave it to expire.
       ...pub.records.shared.filter((r) => !(r.type === TYPE.PTR && r.name[0] === '_services')),
     ].map((r) => ({ ...r, ttl: 0 }));
     this.sendResponse(bye, [], undefined, true);

@@ -82,7 +82,7 @@ export const HYPR_CLIENTS = JSON.stringify([
   hyprClient('0x55d0c5d8a0b0', 4242, 'com.mitchellh.ghostty', '✳ api-server', 1),
   hyprClient('0x55d0c5e00010', 5000, 'Alacritty', 'tmux', 2),
   hyprClient('0x55d0c5e00020', 5000, 'Alacritty', '~/notes', 3),
-  hyprClient('0x55d0c5f00030', 8800, 'dev.ducky.hub', 'Ducky Games', 4),
+  hyprClient('0x55d0c5f00030', 8800, 'dev.ducky.hub', 'Shellduck', 4),
   hyprClient('0x55d0c6000040', 9900, 'firefox', 'Docs', 0),
 ]);
 
@@ -106,7 +106,7 @@ export const SWAY_TREE = JSON.stringify({
           name: '1',
           nodes: [
             { id: 10, type: 'con', name: 'api-server', app_id: 'foot', pid: 3100, focused: false, urgent: false, nodes: [], floating_nodes: [] },
-            { id: 11, type: 'con', name: 'Ducky Games', app_id: 'dev.ducky.hub', pid: 3200, focused: true, urgent: false, nodes: [], floating_nodes: [] },
+            { id: 11, type: 'con', name: 'Shellduck', app_id: 'dev.ducky.hub', pid: 3200, focused: true, urgent: false, nodes: [], floating_nodes: [] },
           ],
           floating_nodes: [
             { id: 12, type: 'floating_con', name: 'xterm', app_id: null, window_properties: { class: 'XTerm', instance: 'xterm' }, pid: 3300, focused: false, urgent: true, nodes: [], floating_nodes: [] },
@@ -122,7 +122,7 @@ export const SWAY_TREE = JSON.stringify({
 /** `niri msg --json windows`. */
 export const NIRI_WINDOWS = JSON.stringify([
   { id: 21, title: 'api-server', app_id: 'com.mitchellh.ghostty', pid: 4242, workspace_id: 1, is_focused: false, is_floating: false, is_urgent: false },
-  { id: 22, title: 'Ducky Games', app_id: 'dev.ducky.hub', pid: 4400, workspace_id: 1, is_focused: true, is_floating: false, is_urgent: false },
+  { id: 22, title: 'Shellduck', app_id: 'dev.ducky.hub', pid: 4400, workspace_id: 1, is_focused: true, is_floating: false, is_urgent: false },
 ]);
 
 /** `wezterm cli list --format json`: two windows, the session in pane 7. */
@@ -139,7 +139,7 @@ export function tmuxClients(rows: readonly (readonly [string, number, string, nu
 /** GNOME "Window Calls" `List` reply through gdbus (a GVariant tuple holding JSON). */
 export const WINDOW_CALLS_LIST =
   `('[{"in_current_workspace":true,"wm_class":"org.gnome.Terminal","wm_class_instance":"gnome-terminal-server","pid":7000,"id":3141592653,"frame_type":0,"window_type":0,"focus":false,"title":"api-server \\u2014 claude"},` +
-  `{"in_current_workspace":true,"wm_class":"dev.ducky.hub","wm_class_instance":"ducky","pid":7100,"id":2718281828,"frame_type":0,"window_type":0,"focus":true,"title":"Ducky Games"}]',)\n`;
+  `{"in_current_workspace":true,"wm_class":"dev.ducky.hub","wm_class_instance":"ducky","pid":7100,"id":2718281828,"frame_type":0,"window_type":0,"focus":true,"title":"Shellduck"}]',)\n`;
 
 /** `kitten @` with remote control off (stderr, exit 1). */
 export const KITTEN_RC_OFF = 'Error: Remote control is disabled. Add allow_remote_control to your kitty.conf\n';

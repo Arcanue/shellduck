@@ -65,7 +65,7 @@ export function createLazyLanService(options: LanFacadeOptions, load: LanService
       (error: unknown) => {
         const why = error instanceof Error ? error.message : String(error);
         log(`lan: could not load LAN play: ${why}`);
-        loadProblem = `Friends could not be loaded (${why}). Try again, or reinstall Ducky Games.`;
+        loadProblem = `Friends could not be loaded (${why}). Try again, or reinstall Shellduck.`;
         loading = undefined;
         emit();
         return undefined;

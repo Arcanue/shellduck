@@ -50,11 +50,11 @@ describe('the play screen (O4)', () => {
   // press of the double click jumped to whichever session slid under the pointer.
   it('a double click on a sidebar session jumps once, and the rows stay put under the pointer for a moment', () => {
     const projects = (lines: readonly string[]): string[] =>
-      lines.flatMap((l) => ['web-app', 'api-server', 'infra', 'ducky-games', 'notes'].filter((p) => new RegExp(`[▲●◆○✕] ${p}`).test(l)));
+      lines.flatMap((l) => ['web-app', 'api-server', 'infra', 'duck-camera', 'notes'].filter((p) => new RegExp(`[▲●◆○✕] ${p}`).test(l)));
     for (const story of ['play-panel', 'play'] as const) {
       const s = shell(story, { width: 120, height: 36 });
       const before = s.lines();
-      const at = story === 'play-panel' ? s.find('ducky-games')! : (() => {
+      const at = story === 'play-panel' ? s.find('duck-camera')! : (() => {
         // The strip: the done session's icon row (◆).
         const y = before.findIndex((l, i) => i > 0 && l.trimEnd().endsWith('◆'));
         return { x: before[y]!.trimEnd().length - 1, y };
@@ -69,11 +69,11 @@ describe('the play screen (O4)', () => {
       if (story === 'play-panel') {
         // The list keeps the order that was clicked on for a moment...
         expect(projects(s.lines())).toEqual(projects(before));
-        expect(s.text()).toContain('○ ducky-games');
+        expect(s.text()).toContain('○ duck-camera');
         // ...then sorts as usual again.
         s.services.clock.advance(SIDEBAR_HOLD_MS);
         s.services.registry.setState('claude-s-infra', 'working');
-        expect(projects(s.lines()).indexOf('ducky-games')).toBeGreaterThan(projects(before).indexOf('ducky-games'));
+        expect(projects(s.lines()).indexOf('duck-camera')).toBeGreaterThan(projects(before).indexOf('duck-camera'));
       }
       // A deliberate click later jumps again.
       s.services.clock.advance(MULTI_CLICK_MS);
@@ -171,7 +171,7 @@ describe('the play screen (O4)', () => {
     expect(strip.join('')).toContain('▲');
     expect(strip.join('')).toContain('◆');
     // No name but the one in the key row.
-    for (const project of ['ducky-games', 'infra', 'api-server', 'notes']) expect(s.text()).not.toContain(project);
+    for (const project of ['duck-camera', 'infra', 'api-server', 'notes']) expect(s.text()).not.toContain(project);
   });
 
   it('F2 (a hub-global action the host fires) cycles strip → panel → hidden → strip', () => {
@@ -213,11 +213,11 @@ describe('the play screen (O4)', () => {
     expect(hintRow()).toMatch(/Cloud Hopper$/);
     const row = s.lines().findIndex((l) => [...l].slice(117).join('').includes('◆'));
     s.ui.move(118, row);
-    expect(hintRow()).toMatch(/◆ ducky-games done$/);
+    expect(hintRow()).toMatch(/◆ duck-camera done$/);
     // The keys stay where they are.
     expect(hintRow()).toMatch(/^ Esc Pause {3}F2 Sessions/);
     s.ui.move(40, 10);
-    expect(hintRow()).not.toContain('ducky-games');
+    expect(hintRow()).not.toContain('duck-camera');
     expect(hintRow()).toMatch(/Cloud Hopper$/);
   });
 

@@ -56,7 +56,7 @@ describe('parseOpenOutput', () => {
     expect(parseOpenOutput('{"outcome":"opened","mess')).toBeUndefined();
     expect(parseOpenOutput('not json')).toBeUndefined();
     expect(parseOpenOutput('{"outcome":1,"message":"x"}')).toBeUndefined();
-    expect(parseOpenOutput('warning\n{"outcome":"opened","exitCode":0,"message":"Ducky Games: hub opened.","steps":[]}\n')).toEqual({ outcome: 'opened', exitCode: 0, message: 'Ducky Games: hub opened.' });
+    expect(parseOpenOutput('warning\n{"outcome":"opened","exitCode":0,"message":"Shellduck: hub opened.","steps":[]}\n')).toEqual({ outcome: 'opened', exitCode: 0, message: 'Shellduck: hub opened.' });
   });
 });
 
@@ -88,9 +88,9 @@ describe('runPlay', () => {
     await writeFile(join(data, 'open-n1.json'), '{"outcome":"opened","exitCode":0,"mes');
     await io.advance(RESULT_POLL_MS);
     expect(io.toasts).toHaveLength(1);
-    await writeFile(join(data, 'open-n1.json'), '{"outcome":"opened","exitCode":0,"message":"Ducky Games: hub opened.\\u001b[31m","steps":[]}\n');
+    await writeFile(join(data, 'open-n1.json'), '{"outcome":"opened","exitCode":0,"message":"Shellduck: hub opened.\\u001b[31m","steps":[]}\n');
     await io.advance(RESULT_POLL_MS);
-    expect(io.toasts.map((t) => t.text)).toEqual([PLAY_TEXT.opening, 'Ducky Games: hub opened. [31m']);
+    expect(io.toasts.map((t) => t.text)).toEqual([PLAY_TEXT.opening, 'Shellduck: hub opened. [31m']);
     expect(await readdir(data)).toEqual([]);
     expect(io.timerCount()).toBe(0);
   });
@@ -171,7 +171,7 @@ describe('runPlay through the real detach launcher', () => {
     const fake = join(dir, 'fake-ducky.mjs');
     await writeFile(
       fake,
-      `const args = process.argv.slice(2);\nsetTimeout(() => process.stdout.write(JSON.stringify({ outcome: 'opened', exitCode: 0, message: 'Ducky Games: opened for ' + args[args.indexOf('--session') + 1], steps: [] }) + '\\n'), 300);\n`,
+      `const args = process.argv.slice(2);\nsetTimeout(() => process.stdout.write(JSON.stringify({ outcome: 'opened', exitCode: 0, message: 'Shellduck: opened for ' + args[args.indexOf('--session') + 1], steps: [] }) + '\\n'), 300);\n`,
     );
     await chmod(fake, 0o700);
     const io = createFakeIo({ pluginRoot: PLUGIN, hookEnv: { CLAUDE_PLUGIN_DATA: data }, run: realRun });
@@ -184,7 +184,7 @@ describe('runPlay through the real detach launcher', () => {
       await io.advance(RESULT_POLL_MS);
     }
     await flushAsync();
-    expect(io.toasts.at(-1)?.text).toBe('Ducky Games: opened for sess-1');
+    expect(io.toasts.at(-1)?.text).toBe('Shellduck: opened for sess-1');
   });
 
   it('reports a missing ducky as not found', async () => {

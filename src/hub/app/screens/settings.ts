@@ -287,7 +287,7 @@ function useRows(props: TopicProps): readonly SettingRow[] {
           // The first time, the page that says what others see and what the system may ask comes first.
           if (on && lan !== undefined && !lan.explained) ui.go({ section: 'multiplayer', path: ['hello'] });
           else update({ lan: { enabled: on } });
-        }, help: lan?.problem ?? (s.lan.enabled ? 'On: friends on this Wi-Fi can find you by your name.' : 'Off: Ducky Games opens no connection at all.') },
+        }, help: lan?.problem ?? (s.lan.enabled ? 'On: friends on this Wi-Fi can find you by your name.' : 'Off: Shellduck opens no connection at all.') },
         { kind: 'page', id: 'name', label: 'Your name', note: s.lan.name === '' ? (lan?.name ?? 'Duck') : s.lan.name, open: open('name') },
         { kind: 'page', id: 'port', label: 'Port', note: s.lan.port === 0 ? 'Automatic' : String(s.lan.port), open: open('port'), help: 'Change it only when your firewall needs a fixed one.' },
       ];
@@ -296,7 +296,7 @@ function useRows(props: TopicProps): readonly SettingRow[] {
       const t = s.hub.terminal;
       const name = t.kind === 'auto' ? 'Automatic' : t.kind === 'argv' ? 'Custom command' : plain(services.windows.adapters.list().find((a) => a.id === t.id)?.label ?? t.id);
       return [
-        { kind: 'page', id: 'terminal', label: 'Open Ducky in', note: name, open: open('terminal') },
+        { kind: 'page', id: 'terminal', label: 'Open Shellduck in', note: name, open: open('terminal') },
         { kind: 'choice', id: 'start', label: 'Start on', value: s.hub.startSection, options: START_OPTIONS, set: (v) => update({ hub: { startSection: v as StartSection } }) },
       ];
     }

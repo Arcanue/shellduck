@@ -67,7 +67,7 @@ export function encodeNotification(protocol: NotificationProtocol, title: string
       return `\x1b]777;notify;${t};${b}${ST}`;
     case 'osc9': {
       const text = `${t}: ${b}`;
-      return `\x1b]9;${/^\d/.test(text) ? `Ducky ${text}` : text}${ST}`;
+      return `\x1b]9;${/^\d/.test(text) ? `Shellduck ${text}` : text}${ST}`;
     }
     case 'bel':
       return BEL;
@@ -77,12 +77,12 @@ export function encodeNotification(protocol: NotificationProtocol, title: string
 /** Title and body for sessions that need the player. */
 export function needsYouText(views: readonly SessionView[]): { readonly title: string; readonly body: string } {
   const first = views[0];
-  if (first === undefined) return { title: 'Ducky Games', body: 'A session needs you.' };
-  if (views.length > 1) return { title: 'Ducky Games', body: `${views.length} sessions need you.` };
+  if (first === undefined) return { title: 'Shellduck', body: 'A session needs you.' };
+  if (views.length > 1) return { title: 'Shellduck', body: `${views.length} sessions need you.` };
   const agent = first.record.agent === 'claude' ? 'Claude' : first.record.agent === 'codex' ? 'Codex' : first.record.agent;
   const where = first.record.cwd !== '' ? ` in ${projectName(first.record.cwd)}` : '';
   const what = first.record.state === 'needs-permission' ? 'needs permission' : 'needs input';
-  return { title: 'Ducky Games', body: `${agent}${where} ${what}.` };
+  return { title: 'Shellduck', body: `${agent}${where} ${what}.` };
 }
 
 /** What runs in the game slot (not paused): an engine game in the hub, or a classic child. */

@@ -157,7 +157,7 @@ const SPECS: readonly ProfileSpec[] = [
       underline: UNDERLINE_FULL,
       kittyPlaceholders: true,
       expect: { kittyKeyboard: true, sync: true },
-      tips: ['On macOS, Option types characters unless `macos-option-as-alt` is set; Ducky never binds Alt.'],
+      tips: ['On macOS, Option types characters unless `macos-option-as-alt` is set; Shellduck never binds Alt.'],
     },
   },
   {
@@ -223,7 +223,7 @@ const SPECS: readonly ProfileSpec[] = [
       notifications: ['bel'],
       hyperlinks: true,
       expect: { kittyKeyboard: false, sync: false },
-      tips: ['JetBrains terminals have no key releases (Tier B controls). `/play` opens Ducky in a window of its own instead.'],
+      tips: ['JetBrains terminals have no key releases (Tier B controls). `/play` opens Shellduck in a window of its own instead.'],
     },
   },
   // ── Terminals named by TERM_PROGRAM.
@@ -259,7 +259,7 @@ const SPECS: readonly ProfileSpec[] = [
       hyperlinks: true,
       underline: { styles: true, colors: false },
       expect: { kittyKeyboard: false, sync: true },
-      tips: ['The terminal in Zed has no key releases (Tier B controls). `/play` opens Ducky in a window of its own instead.'],
+      tips: ['The terminal in Zed has no key releases (Tier B controls). `/play` opens Shellduck in a window of its own instead.'],
     },
   },
   {
@@ -274,7 +274,7 @@ const SPECS: readonly ProfileSpec[] = [
       hyperlinks: true,
       underline: UNDERLINE_FULL,
       expect: { kittyKeyboard: false, sync: true },
-      tips: ['Tabby has no key releases (Tier B controls). `/play` opens Ducky in a terminal that has them when one is running.'],
+      tips: ['Tabby has no key releases (Tier B controls). `/play` opens Shellduck in a terminal that has them when one is running.'],
     },
   },
   {

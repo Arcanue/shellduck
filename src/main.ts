@@ -1,5 +1,5 @@
 /**
- * Entry point of the `ducky` (and `ducky-games`) binary.
+ * Entry point of the `ducky` (and `shellduck`) binary.
  *
  * Hub and engine commands are routed in src/commands (a bare `ducky` opens or focuses the hub);
  * everything else (the classic games, their menu and settings) is handed to the legacy Ink CLI

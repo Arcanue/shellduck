@@ -35,7 +35,7 @@ describe('a peer session', () => {
     expect(hostSession.state).toBe('closed');
     expect(session.closed?.reason).toBe('version');
     expect(hostSession.closed?.reason).toBe('version');
-    for (const closed of [session.closed, hostSession.closed]) expect(closed?.text).toMatch(/different version of Ducky Games\. Update both computers/);
+    for (const closed of [session.closed, hostSession.closed]) expect(closed?.text).toMatch(/different version of Shellduck\. Update both computers/);
     expect(guestConnection.state).toBe('closed');
     expect(hostConnection.state).toBe('closed');
     // Nothing of a table works on a closed session.

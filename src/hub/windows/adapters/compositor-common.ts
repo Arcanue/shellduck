@@ -3,7 +3,7 @@
  * to a compositor window"): by the emulator's pid; when the terminal owns several windows, by the
  * urgent flag a terminal just set, the window title the terminal reported, or the session title; a
  * title is matched literally, never as a pattern. The hub's own window is found by app id or its
- * forced title "Ducky Games".
+ * forced title "Shellduck".
  */
 
 import { cleanUntrustedText, type FocusTarget, type SelfTarget } from '../../contracts/index.js';

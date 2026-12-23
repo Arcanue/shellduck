@@ -1,9 +1,9 @@
-# Ducky Games
+# Shellduck
 
 **Terminal games for the minutes your coding agent is busy, and a hub that tells you the moment
 a Claude Code or Codex session is done or needs you.**
 
-Ducky Games opens in its own terminal window. Pick a game, play it beside a small list of your
+Shellduck opens in its own terminal window. Pick a game, play it beside a small list of your
 sessions, and when an agent finishes or asks for permission the list lights up and says which one.
 One key (or a click) takes you to that agent's window. The game pauses while you are away and is right
 where you left it when you come back.
@@ -20,7 +20,7 @@ You need Node.js 22.12 or later.
 
 ```sh
 claude plugin marketplace add CyVenus/ducky-games
-claude plugin install ducky@ducky-games
+claude plugin install ducky@shellduck
 ```
 
 **The `ducky` command as well**, from a clone of this repo (it is its own plugin marketplace):
@@ -28,8 +28,8 @@ claude plugin install ducky@ducky-games
 ```sh
 npm ci --ignore-scripts && npm run build
 npm link                      # puts `ducky` on your PATH
-ducky setup claude            # Claude Code: adds the ducky-games marketplace, installs ducky@ducky-games
-ducky setup codex             # Codex: installs ducky-codex@ducky-games (then trust its hooks in /hooks)
+ducky setup claude            # Claude Code: adds the shellduck marketplace, installs ducky@shellduck
+ducky setup codex             # Codex: installs ducky-codex@shellduck (then trust its hooks in /hooks)
 ```
 
 [docs/install.md](docs/install.md) has the same steps by hand (`claude plugin …`, `codex plugin …`),
@@ -57,7 +57,7 @@ is waiting. Hatch it, name your duck, pick a look, and you are home.
 - **Every game** has its own page, with trophies to unlock, how to play it, and your best score.
   Games for two also let you choose the opponent, who sits across the table from your duck. `/` opens a
   quick chat: emotes and a few phrases, for a bot or a friend.
-- **Sessions**: every Claude Code and Codex session Ducky knows about, the one that needs you first.
+- **Sessions**: every Claude Code and Codex session Shellduck knows about, the one that needs you first.
   `Enter` jumps to its terminal window.
 - **Friends**: play someone on the same Wi-Fi, each on your own screen: Chess, Tic-Tac-Toe, Four in a
   Row, Rock Paper Scissors, Hangman, Bread Lobbers, Splat Standoff, Quack Bluff and Pond Push. One of
@@ -87,7 +87,7 @@ While you play, the sessions sit in a column beside the game, or in a narrow str
 `F2` changes it: strip, column, hidden. When a session needs you the hub shows a toast (Settings › Alerts sets how loud:
 off, a badge, a toast, or *loud*, a toast that stays plus the bell). With *loud* and "Desktop
 notification when the hub is in the background" on, an unfocused hub asks its terminal for a
-desktop notice (OSC 99, 777 or 9, in terminals that show them; a bell in the rest). Ducky sends no
+desktop notice (OSC 99, 777 or 9, in terminals that show them; a bell in the rest). Shellduck sends no
 OS notification of its own. `F3`, or `Esc` then `J`, jumps to the session that needs you most;
 clicking a session in the sidebar jumps at once. Jumping pauses the game first.
 
@@ -100,10 +100,10 @@ focuses the exact window or tab; otherwise it raises the app and tells you which
 
 ## Platforms
 
-Ducky Games is built and tested on macOS. The code for Linux and Windows is there, with
+Shellduck is built and tested on macOS. The code for Linux and Windows is there, with
 tests that imitate both, but this version is not checked on either for now. It runs in any terminal with colour and a full screen
 (`TERM=dumb` consoles, such as an editor's shell buffer, get one line saying so and nothing else).
-Everything Ducky writes lives in one private folder, its *home* (`DUCKY_HOME`, an absolute path,
+Everything Shellduck writes lives in one private folder, its *home* (`DUCKY_HOME`, an absolute path,
 overrides it):
 
 | | Home | Codex hook writer | Jump to the exact window or tab |
@@ -113,7 +113,7 @@ overrides it):
 | Windows | `%LOCALAPPDATA%\ducky` | `<plugin>\bin\ducky-report.cmd` (runs `ducky-report.mjs` with Node) | by window title; the hub's own Windows Terminal window exactly |
 
 The Claude Code plugin needs nothing per platform. On Windows the hub talks over a named pipe instead
-of a socket. Keyboard input: in Windows Terminal (`WT_SESSION` is set) Ducky reads keys as VT
+of a socket. Keyboard input: in Windows Terminal (`WT_SESSION` is set) Shellduck reads keys as VT
 sequences, which gives it the full key set and the mouse; in the old console host (conhost) it uses
 the classic console input unless you set `DUCKY_VT_INPUT=1`. `DUCKY_VT_INPUT=0` turns VT input off
 anywhere. `ducky doctor` shows which one is in use.
@@ -135,7 +135,7 @@ anywhere. `ducky doctor` shows which one is in use.
 | Zed, JetBrains IDEs, Tabby, Hyper | another terminal | the app | no | yes | yes | no |
 
 "No" means the row comes from that terminal's documentation or source code and from tests that imitate
-it, not from running it. *The hub and games* were run there; a jump to a session was not. *The app* means Ducky brings the app forward and tells you what to look for.
+it, not from running it. *The hub and games* were run there; a jump to a session was not. *The app* means Shellduck brings the app forward and tells you what to look for.
 Without key releases, games guess how long a key is held from its repeats; every game still plays.
 *Another terminal* is the first of Ghostty, iTerm2, kitty, Alacritty, WezTerm and Rio that is running,
 then one that is installed, then Terminal.app. Settings › Window picks one yourself.
@@ -173,9 +173,9 @@ A game played this way has no sessions view: its `F2` panel says *Sessions show 
 `ducky`*.
 
 From the 0.2 install, `ducky settings` and `ducky config [key] [value]` still work. `ducky desktop` and
-`ducky launcher` are retired: `ducky` (or `ducky open`) opens Ducky Games in its own window, and
+`ducky launcher` are retired: `ducky` (or `ducky open`) opens Shellduck in its own window, and
 `ducky desktop remove` removes an entry an old install made. `ducky uninstall` removes the old 0.2
-hooks, `/play` plugin and launcher entry; the Ducky Games plugins stay.
+hooks, `/play` plugin and launcher entry; the Shellduck plugins stay.
 
 ## Development
 

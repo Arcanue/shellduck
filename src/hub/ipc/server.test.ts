@@ -1,6 +1,6 @@
 // The hub server over its real endpoint in temporary homes: the lock, the protocol and its limits.
 // The endpoint is the one `duckyPaths` derives for this platform from the temp DUCKY_HOME: a Unix
-// socket in the home's run/ on macOS and Linux, the named pipe `\\.\pipe\ducky-games-<hash>` on
+// socket in the home's run/ on macOS and Linux, the named pipe `\\.\pipe\shellduck-<hash>` on
 // Windows (the hash covers the user and the home, so every test home has its own pipe).
 //
 // Skipped on Windows (`it.skipIf(!posix)`), because the thing under test does not exist there:
@@ -106,7 +106,7 @@ describe('startHubServer', () => {
     const { server } = await start({}, h);
     expect(await connectCode(h.paths.endpoint.path)).toBe('connected');
     const info = JSON.parse(await readFile(h.paths.hubInfo, 'utf8')) as Record<string, unknown>;
-    expect(info).toMatchObject({ v: 1, pid: process.pid, version: '0.3.0', protocol: HUB_PROTOCOL_VERSION, endpoint: h.paths.endpoint.path, title: 'Ducky Games', appId: 'dev.ducky.hub' });
+    expect(info).toMatchObject({ v: 1, pid: process.pid, version: '0.3.0', protocol: HUB_PROTOCOL_VERSION, endpoint: h.paths.endpoint.path, title: 'Shellduck', appId: 'dev.ducky.hub' });
     expect(info.token).toMatch(/^[0-9a-f]{64}$/);
     expect(server.info).not.toHaveProperty('token');
     expect(await readLaunchClaim(h.paths.launchLock)).toBeUndefined();
@@ -198,7 +198,7 @@ describe('an endpoint another program holds (a squatted pipe name)', () => {
     const other = await squat(h.paths.endpoint.path, (socket) => socket.on('data', () => socket.write('HTTP/1.1 400 Bad Request\r\n\r\n')));
     const r = await tryStart(h);
     expect(r.kind).toBe('failed');
-    expect(r).toMatchObject({ message: expect.stringMatching(/is held by another program that is not a Ducky hub \(it does not speak the hub protocol\); close that program and start the hub again$/) });
+    expect(r).toMatchObject({ message: expect.stringMatching(/is held by another program that is not a Shellduck hub \(it does not speak the hub protocol\); close that program and start the hub again$/) });
     expect((r as { message: string }).message).toContain(h.paths.endpoint.path);
     // Asked once, with nothing secret: no hub.json exists, and the probe's token is the fixed one.
     expect(other.connections()).toBe(1);
@@ -213,7 +213,7 @@ describe('an endpoint another program holds (a squatted pipe name)', () => {
     const h = await begin();
     const other = await squat(h.paths.endpoint.path, () => undefined);
     const r = await tryStart(h);
-    expect(r).toMatchObject({ kind: 'failed', message: expect.stringMatching(/is held by another program that is not a Ducky hub \(it accepts connections and answers nothing, and no running hub is on record\)/) });
+    expect(r).toMatchObject({ kind: 'failed', message: expect.stringMatching(/is held by another program that is not a Shellduck hub \(it accepts connections and answers nothing, and no running hub is on record\)/) });
     // Asked more than once: a hub between its bind and its first tick would have answered by then.
     expect(other.connections()).toBe(3);
     await expect(stat(h.paths.hubInfo)).rejects.toThrow();
@@ -222,13 +222,13 @@ describe('an endpoint another program holds (a squatted pipe name)', () => {
   it('fails the same way when the listener hangs up on every connection', async () => {
     const h = await begin();
     await squat(h.paths.endpoint.path, (socket) => socket.destroy());
-    expect(await tryStart(h)).toMatchObject({ kind: 'failed', message: expect.stringMatching(/not a Ducky hub/) });
+    expect(await tryStart(h)).toMatchObject({ kind: 'failed', message: expect.stringMatching(/not a Shellduck hub/) });
   });
 
   it('never gives a squatter the token of a hub.json left behind', async () => {
     const h = await begin();
     const stale = 'ab'.repeat(32);
-    await writeFile(h.paths.hubInfo, JSON.stringify({ v: 1, pid: 2 ** 22 + 1, startedAt: 1, version: '0.3.0', protocol: 1, endpoint: h.paths.endpoint.path, platform: process.platform, title: 'Ducky Games', appId: 'dev.ducky.hub', terminal: {}, token: stale }));
+    await writeFile(h.paths.hubInfo, JSON.stringify({ v: 1, pid: 2 ** 22 + 1, startedAt: 1, version: '0.3.0', protocol: 1, endpoint: h.paths.endpoint.path, platform: process.platform, title: 'Shellduck', appId: 'dev.ducky.hub', terminal: {}, token: stale }));
     const other = await squat(h.paths.endpoint.path, (socket) => socket.on('data', () => socket.write('nope\n')));
     expect((await tryStart(h)).kind).toBe('failed');
     expect(other.received()).not.toContain(stale);
@@ -237,7 +237,7 @@ describe('an endpoint another program holds (a squatted pipe name)', () => {
   it('still takes a silent listener for a hub when hub.json names a live process for this endpoint (a hub that is busy)', async () => {
     const h = await begin();
     // This test process stands in for the busy hub: alive, and not the pid that tries to start.
-    await writeFile(h.paths.hubInfo, JSON.stringify({ v: 1, pid: process.pid, startedAt: 1, version: '0.3.0', protocol: 1, endpoint: h.paths.endpoint.path, platform: process.platform, title: 'Ducky Games', appId: 'dev.ducky.hub', terminal: {}, token: 'cd'.repeat(32) }));
+    await writeFile(h.paths.hubInfo, JSON.stringify({ v: 1, pid: process.pid, startedAt: 1, version: '0.3.0', protocol: 1, endpoint: h.paths.endpoint.path, platform: process.platform, title: 'Shellduck', appId: 'dev.ducky.hub', terminal: {}, token: 'cd'.repeat(32) }));
     await squat(h.paths.endpoint.path, () => undefined);
     const r = await startHubServer({ paths: h.paths, platform: process.platform, version: '0.3.0', handler: fakeHandler(), limits: { probeMs: 120 }, pid: process.pid + 1, ...(h.owner.uid !== undefined ? { uid: h.owner.uid } : {}) });
     expect(r).toEqual({ kind: 'duplicate' });

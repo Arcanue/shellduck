@@ -33,7 +33,7 @@ describe('judgeInboxFile', () => {
     expect(judgeInboxFile({ name, mtimeMs: NOW - INBOX_LIMITS.maxAgeMs - 1 }, good, NOW)).toMatchObject({ kind: 'drop' });
   });
 
-  it("drops events of Ducky's own agents, mismatched headers and events without a session", () => {
+  it("drops events of Shellduck's own agents, mismatched headers and events without a session", () => {
     const internal = good.replace('event=stop\n', 'event=stop\nDUCKY_INTERNAL=1\n');
     expect(isInternalEventText(internal)).toBe(true);
     expect(isInternalEventText(good.replace('event=stop\n', 'event=stop\nDUCKY_INTERNAL=0\n'))).toBe(false);

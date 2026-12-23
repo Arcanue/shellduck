@@ -6,6 +6,6 @@ export function desktopNotify(title: string, body: string): void {
     const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     spawnDetached('osascript', ['-e', `display notification "${esc(body)}" with title "${esc(title)}"`]);
   } else if (hasCommand('notify-send')) {
-    spawnDetached('notify-send', ['-a', 'Ducky Games', '-u', 'normal', title, body]);
+    spawnDetached('notify-send', ['-a', 'Shellduck', '-u', 'normal', title, body]);
   }
 }

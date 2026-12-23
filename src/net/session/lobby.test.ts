@@ -277,7 +277,7 @@ describe('a match on a table', () => {
     const go: Record<string, (l: ReturnType<typeof playing>) => void> = {
       'the guest gives up': (l) => l.guests[0]!.forfeit(),
       'the guest leaves': (l) => l.guests[0]!.leave(),
-      'the guest closes Ducky': (l) => l.t.guests[0]!.session.close('quit'),
+      'the guest closes Shellduck': (l) => l.t.guests[0]!.session.close('quit'),
       'the host gives up': (l) => l.host.forfeit(),
       'the host closes the table': (l) => l.host.close(),
     };
@@ -479,7 +479,7 @@ describe('a table when a computer goes quiet, comes back, or leaves', () => {
     t.guests[0]!.hostSession.close('quit');
     t.run(200);
     expect(guestMatch.ended).toEqual({ matchId: guestMatch.matchId, reason: 'peer-left', winner: 1, seat: 0 });
-    expect(guests[0]!.closed).toEqual({ reason: 'host-quit', text: 'Host Duck closed Ducky Games or turned Friends off, so the table is gone.' });
+    expect(guests[0]!.closed).toEqual({ reason: 'host-quit', text: 'Host Duck closed Shellduck or turned Friends off, so the table is gone.' });
   });
 
   it('ends the match when a guest leaves the table in the middle', () => {
@@ -500,7 +500,7 @@ describe('a table when a computer goes quiet, comes back, or leaves', () => {
     expect(guests[0]!.closed?.reason).toBe('table-closed');
   });
 
-  it('a player who closes the session itself loses, whichever end it is: closing Ducky, removing the friend', () => {
+  it('a player who closes the session itself loses, whichever end it is: closing Shellduck, removing the friend', () => {
     for (const reason of ['quit', 'unfriended'] as const)
       for (const who of [0, 1]) {
         const { t, hostMatch, guestMatch } = playing();

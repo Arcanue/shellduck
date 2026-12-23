@@ -108,7 +108,7 @@ function rowsOf(s: Pick<ScreenSnapshot, 'lines'>, names: string[], x0 = 0, x1 = 
     await app.key('escape');
     await app.waitForText('PAUSED', { timeoutMs: 3000 });
     await app.key('ctrl+c');
-    await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 }).catch(() => undefined);
+    await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 }).catch(() => undefined);
     await app.key('ctrl+c');
     const exit = await app.waitForExit({ timeoutMs: 10_000 });
     result.a = { exit: exit.code, restore: restoreCheck(app).ok, echo: echoCheck(app) ?? null };
@@ -196,7 +196,7 @@ function rowsOf(s: Pick<ScreenSnapshot, 'lines'>, names: string[], x0 = 0, x1 = 
     await dump(app, `c4-${profile}-reopen-paused`, true);
     result.focusSelfRuns = fakeRuns(h).slice(before + runs.length).filter((r) => r.argv[0] !== 'ps').map((r) => r.argv.slice(0, 3));
     await app.key('ctrl+c');
-    await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 }).catch(() => undefined);
+    await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 }).catch(() => undefined);
     await app.key('ctrl+c');
     const exit = await app.waitForExit({ timeoutMs: 10_000 });
     result.c = { exit: exit.code, restore: restoreCheck(app).ok, echo: echoCheck(app) ?? null, viol: violations(app).length };

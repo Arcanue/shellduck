@@ -60,7 +60,7 @@ export const HUB_RESTART_EXIT_CODE = 75;
 
 /**
  * Exit code of a `ducky hub` that found another hub answering and handed it the request (`focus`)
- * instead of starting. `ducky open` running the hub inline maps it to "Ducky Games is open in
+ * instead of starting. `ducky open` running the hub inline maps it to "Shellduck is open in
  * another window" (not "closed"). A hub started in its own window (`--window`) exits 0 instead, so
  * the window just closes. Not a failure: the launcher never waits for a key after it.
  */
@@ -376,7 +376,7 @@ export function parseHubInfo(input: unknown): HubInfo | undefined {
     token: o.token,
     endpoint: o.endpoint,
     platform: o.platform,
-    title: str(o.title) ?? 'Ducky Games',
+    title: str(o.title) ?? 'Shellduck',
     appId: str(o.appId) ?? 'dev.ducky.hub',
     terminal: { ...(program !== undefined ? { program } : {}), ...(version !== undefined ? { version } : {}), ...(bundleId !== undefined ? { bundleId } : {}), ...(tty !== undefined ? { tty } : {}) },
   };

@@ -57,7 +57,7 @@ describe('terminal sequences', () => {
 
   it('strips controls and bidi overrides from untrusted titles', () => {
     expect(stripControls('a\x1b]0;evil\x07b\u202ec\u009bd')).toBe('a]0;evilbcd');
-    expect(oscTitle('Ducky\x07 Games')).toBe('\x1b]2;Ducky Games\x1b\\');
+    expect(oscTitle('Shell\x07duck')).toBe('\x1b]2;Shellduck\x1b\\');
   });
 });
 

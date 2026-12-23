@@ -1,5 +1,5 @@
 /**
- * LAN discovery for Ducky Games (synthesis §3.10, research 05 §4.2-4.3, DECISIONS O5/O6).
+ * LAN discovery for Shellduck (synthesis §3.10, research 05 §4.2-4.3, DECISIONS O5/O6).
  *
  * - `DuckyDiscovery` (discovery.ts): announce, browse, update, goodbye, join intents.
  * - `openMdnsSocket` / `openUdpPort` (node-socket.ts): the real sockets; tests use `MemoryNetwork`.

@@ -260,12 +260,12 @@ export function describeRefusal(code: RefusalCode, mine: ResolvedBuild, theirs?:
   switch (code) {
     case 'protocol':
       return theirs === undefined
-        ? 'That computer runs a Ducky Games that cannot talk to this one. Update the older one to play together.'
-        : `That computer runs Ducky Games ${theirs.app} (network version ${versionRange(theirs)}); this one runs ${mine.app} (network version ${versionRange(mine)}). They cannot talk to each other: update the older one to play together.`;
+        ? 'That computer runs a Shellduck that cannot talk to this one. Update the older one to play together.'
+        : `That computer runs Shellduck ${theirs.app} (network version ${versionRange(theirs)}); this one runs ${mine.app} (network version ${versionRange(mine)}). They cannot talk to each other: update the older one to play together.`;
     case 'sim-abi':
       return theirs === undefined
-        ? 'The games on that computer are a different version, so a match would go out of step. Update both computers to the same Ducky Games.'
-        : `The games on that computer are a different version (theirs: ${theirs.app}, ${theirs.simAbi}; yours: ${mine.app}, ${mine.simAbi}), so a match would go out of step. Update both computers to the same Ducky Games.`;
+        ? 'The games on that computer are a different version, so a match would go out of step. Update both computers to the same Shellduck.'
+        : `The games on that computer are a different version (theirs: ${theirs.app}, ${theirs.simAbi}; yours: ${mine.app}, ${mine.simAbi}), so a match would go out of step. Update both computers to the same Shellduck.`;
     case 'not-friends':
       return 'That computer does not have you in its friends list. Pair with a code again.';
     case 'busy':

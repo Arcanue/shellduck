@@ -32,7 +32,7 @@ const arg = (name: string): string | undefined => {
 };
 
 const io = createNodeTermIO();
-const term = await openTerminal(io, { title: 'Ducky UI demo' });
+const term = await openTerminal(io, { title: 'Shellduck UI demo' });
 term.enter();
 let caps = term.caps;
 let size = term.size;

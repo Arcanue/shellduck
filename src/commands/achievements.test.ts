@@ -62,6 +62,6 @@ describe('ducky achievements', () => {
     const r = await run({ game: 'snake' });
     expect(r.code).toBe(0);
     expect(r.out[0]).toContain('1 of 8');
-    expect(r.err.join()).toContain('newer Ducky Games');
+    expect(r.err.join()).toContain('newer Shellduck');
   });
 });

@@ -117,7 +117,7 @@ describe('window chain: focus', () => {
   // SE-14 / IF-9: the usual macOS case: AppleScript is denied (no Automation permission), then the
   // app layer activates the terminal. The jump worked, and the hint must still reach the user.
   it('keeps the first permission hint when a later layer succeeds', async () => {
-    const hint = { app: 'Ghostty → Ghostty', message: 'macOS does not let Ghostty switch Ghostty windows for Ducky.', fix: 'Open System Settings › Privacy & Security › Automation.' };
+    const hint = { app: 'Ghostty → Ghostty', message: 'macOS does not let Ghostty switch Ghostty windows for Shellduck.', fix: 'Open System Settings › Privacy & Security › Automation.' };
     const { c } = chain([fake('ghostty-mac', 'terminal', NO('denied', { permission: hint })), fake('mac-activate', 'app', OK('app'))]);
     const r = await c.focus(target({}));
     expect(r).toMatchObject({ ok: true, precision: 'app', permission: hint });

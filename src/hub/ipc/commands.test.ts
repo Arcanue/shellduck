@@ -77,7 +77,7 @@ describe('runOpen', () => {
     await hub(h);
     const c = context(h);
     expect(await runOpen(args(), c.ctx, base(h))).toBe(0);
-    expect(c.out).toEqual(['Ducky Games is open in another window.']);
+    expect(c.out).toEqual(['Shellduck is open in another window.']);
     expect(c.err).toEqual([]);
   });
 
@@ -115,7 +115,7 @@ describe('runOpen', () => {
       }),
     });
     expect(code).toBe(0);
-    expect(JSON.parse(c.out[0]!)).toMatchObject({ outcome: 'launched', message: 'Ducky Games: snake is starting in the hub window.' });
+    expect(JSON.parse(c.out[0]!)).toMatchObject({ outcome: 'launched', message: 'Shellduck: snake is starting in the hub window.' });
     expect(seen).toHaveLength(1);
     expect(seen[0]!.setting).toEqual({ kind: 'adapter', id: 'kitty' });
     expect(seen[0]!.spec.argv).toEqual(hubArgv(h, c, ['hub', '--window', '--from', 'claude', '--session', 'sess-1'], false));
@@ -137,13 +137,13 @@ describe('runOpen', () => {
       },
     });
     expect(code).toBe(0);
-    expect(c.out).toEqual(['Ducky Games closed.']);
+    expect(c.out).toEqual(['Shellduck closed.']);
     expect(ran?.argv).toEqual(hubArgv(h, c, ['hub', '--from', 'shell', '--game', 'snake'], true));
     expect(ran?.env).toMatchObject({ DUCKY_HOME: h.dir });
   });
 
   it('never gives agent callers the hub’s directions in JSON', () => {
-    const r: OpenResult = { outcome: 'focused', exitCode: 0, message: 'Ducky Games is open in another window.', directions: 'It is in window "x"', steps: [] };
+    const r: OpenResult = { outcome: 'focused', exitCode: 0, message: 'Shellduck is open in another window.', directions: 'It is in window "x"', steps: [] };
     expect(printableOpenResult(r, args({ from: 'claude', json: true }))).not.toHaveProperty('directions');
     expect(printableOpenResult(r, args({ from: 'codex', json: true }))).not.toHaveProperty('directions');
     expect(printableOpenResult(r, args({ json: true }))).toHaveProperty('directions');
@@ -184,7 +184,7 @@ describe('runStatus', () => {
 // default home these tests fall back to is inside the temp directory: `homedir` is injected.)
 describe('a DUCKY_HOME that is ignored', () => {
   const RELATIVE = 'ducky-rt16-relative/home';
-  const WARNING = `Ducky Games: DUCKY_HOME must be an absolute path; ignoring "${RELATIVE}"`;
+  const WARNING = `Shellduck: DUCKY_HOME must be an absolute path; ignoring "${RELATIVE}"`;
 
   it('ducky status says so once on stderr and reads the default home', async () => {
     const h = (home = await makeTempHome());
@@ -198,7 +198,7 @@ describe('a DUCKY_HOME that is ignored', () => {
     expect(text.err).toEqual([WARNING]);
     const empty = context(h, { DUCKY_HOME: '' });
     expect(await runStatus({ json: true }, empty.ctx, { homedir: h.dir, loadSnapshot: async () => async () => [] })).toBe(0);
-    expect(empty.err).toEqual(['Ducky Games: DUCKY_HOME is set but empty; using the default home']);
+    expect(empty.err).toEqual(['Shellduck: DUCKY_HOME is set but empty; using the default home']);
     // An absolute one is used as given: nothing to say.
     const fine = context(h);
     expect(await runStatus({ json: true }, fine.ctx, { homedir: h.dir, loadSnapshot: async () => async () => [] })).toBe(0);

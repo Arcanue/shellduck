@@ -11,7 +11,7 @@ import { parseRaiseRequest, RAISE_POLL_MS, raiseRequestFileName } from './contra
 import { inDir, type ModHome } from './home.js';
 
 /** The notification title. */
-export const RAISE_TITLE = 'Ducky Games';
+export const RAISE_TITLE = 'Shellduck';
 
 /** Checks once for this session's raise request; true when a notification was sent. */
 export async function checkRaise(io: ModIo, home: ModHome, id: string | undefined): Promise<boolean> {

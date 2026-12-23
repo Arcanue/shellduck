@@ -14,12 +14,12 @@ const winSpec = (more = {}) =>
 describe('windows terminal adapter', () => {
   it('opens the hub tab in the named window with every ; escaped', async () => {
     const { ctx, runner } = fakeContext([{ match: [WT, '…'] }], { platform: 'win32', programs: { wt: WT } });
-    expect((await createWindowsTerminalAdapter().openWindow!(winSpec({ title: 'Ducky; Games' }), ctx)).ok).toBe(true);
+    expect((await createWindowsTerminalAdapter().openWindow!(winSpec({ title: 'Shell; duck' }), ctx)).ok).toBe(true);
     const call = runner.calls.find((c) => c.kind === 'detached')!;
     // No cmd.exe found: the tab runs the launcher directly.
-    expect(call.argv).toEqual([WT, '-w', 'ducky-games', 'new-tab', '--title', 'Ducky\\; Games', '--suppressApplicationTitle', '-d', 'C:\\Users\\u', 'C:\\Program Files\\nodejs\\node.exe', 'C:\\ducky\\dist\\main.js', 'hub']);
+    expect(call.argv).toEqual([WT, '-w', 'shellduck', 'new-tab', '--title', 'Shell\\; duck', '--suppressApplicationTitle', '-d', 'C:\\Users\\u', 'C:\\Program Files\\nodejs\\node.exe', 'C:\\ducky\\dist\\main.js', 'hub']);
     // The hub learns it lives in the named window through its environment.
-    expect(call.options).toMatchObject({ cleanEnv: true, env: { [WT_WINDOW_ENV]: 'ducky-games', DUCKY_HUB: '1' } });
+    expect(call.options).toMatchObject({ cleanEnv: true, env: { [WT_WINDOW_ENV]: 'shellduck', DUCKY_HUB: '1' } });
     expect(wtOpenArgs(winSpec({ argv: ['a;b'] })).at(-1)).toBe('a\\;b');
   });
 
@@ -27,15 +27,15 @@ describe('windows terminal adapter', () => {
   // the tab's own command line sets what self-registration reads.
   it('sets DUCKY_HUB and DUCKY_WT_WINDOW inside the tab command line', async () => {
     const { ctx, runner } = fakeContext([{ match: [WT, '…'] }], { platform: 'win32', programs: { wt: WT, cmd: CMD } });
-    expect((await createWindowsTerminalAdapter().openWindow!(winSpec({ title: 'Ducky; Games' }), ctx)).ok).toBe(true);
+    expect((await createWindowsTerminalAdapter().openWindow!(winSpec({ title: 'Shell; duck' }), ctx)).ok).toBe(true);
     const call = runner.calls.find((c) => c.kind === 'detached')!;
     expect(call.argv).toEqual([
       WT,
       '-w',
-      'ducky-games',
+      'shellduck',
       'new-tab',
       '--title',
-      'Ducky\\; Games',
+      'Shell\\; duck',
       '--suppressApplicationTitle',
       '-d',
       'C:\\Users\\u',
@@ -46,7 +46,7 @@ describe('windows terminal adapter', () => {
       '"DUCKY_HUB=1"',
       '&&',
       'set',
-      '"DUCKY_WT_WINDOW=ducky-games"',
+      '"DUCKY_WT_WINDOW=shellduck"',
       '&&',
       'C:\\Program Files\\nodejs\\node.exe',
       'C:\\ducky\\dist\\main.js',
@@ -54,7 +54,7 @@ describe('windows terminal adapter', () => {
     ]);
     // Every launcher argument is one cmd.exe leaves alone; every ; is escaped for wt.
     for (const a of winSpec().argv) expect(cmdArgProblems(a)).toBeUndefined();
-    expect(call.options).toMatchObject({ env: { [WT_WINDOW_ENV]: 'ducky-games', DUCKY_HUB: '1' } });
+    expect(call.options).toMatchObject({ env: { [WT_WINDOW_ENV]: 'shellduck', DUCKY_HUB: '1' } });
     expect((wtTabArgs(winSpec({ argv: ['C:\\a;b\\node.exe', 'hub'] }), CMD) as string[]).slice(-2)).toEqual(['C:\\a\\;b\\node.exe', 'hub']);
   });
 
@@ -67,19 +67,19 @@ describe('windows terminal adapter', () => {
     expect(runner.calls.find((c) => c.kind === 'detached')!.argv.slice(-2)).toEqual(['C:\\A&B\\node.exe', 'hub']);
   });
 
-  // SE-02: with wt.exe found (the app execution alias), opening goes through `wt -w ducky-games`.
+  // SE-02: with wt.exe found (the app execution alias), opening goes through `wt -w shellduck`.
   it('opens through wt when which finds it', async () => {
     const { ctx, runner } = fakeContext([{ match: [WT, '…'] }], { platform: 'win32', programs: { wt: WT, cmd: CMD } });
     const adapter = createWindowsTerminalAdapter();
     expect(await adapter.detect(ctx)).toEqual({ available: true });
     expect(await adapter.defaultOpen!.usable(ctx)).toBe(true);
     await adapter.openWindow!(winSpec(), ctx);
-    expect(runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 4)).toEqual([WT, '-w', 'ducky-games', 'new-tab']);
+    expect(runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 4)).toEqual([WT, '-w', 'shellduck', 'new-tab']);
   });
 
   it('summons the named window to raise the hub, only when the hub lives there', async () => {
-    const { ctx, runner } = fakeContext([{ match: [WT, '-w', 'ducky-games', 'focus-tab', '-t', '0'] }], { platform: 'win32', programs: { wt: WT } });
-    const self = selfTarget({ WT_SESSION: 'x' }, { target: { kind: 'wt', id: 'ducky-games', precision: 'window' } });
+    const { ctx, runner } = fakeContext([{ match: [WT, '-w', 'shellduck', 'focus-tab', '-t', '0'] }], { platform: 'win32', programs: { wt: WT } });
+    const self = selfTarget({ WT_SESSION: 'x' }, { target: { kind: 'wt', id: 'shellduck', precision: 'window' } });
     expect(await createWindowsTerminalAdapter().focusSelf!(self, ctx)).toMatchObject({ ok: true, precision: 'window' });
     expect((await createWindowsTerminalAdapter().focusSelf!(selfTarget({ WT_SESSION: 'x' }), ctx)).ok).toBe(false);
     expect(runner.commands()).toHaveLength(1);
@@ -93,7 +93,7 @@ describe('windows terminal adapter', () => {
 });
 
 describe('conhost adapter', () => {
-  it('starts a console window titled Ducky Games through cmd start', async () => {
+  it('starts a console window through cmd start; the hub names it (a one-word title would be read as the program)', async () => {
     const { ctx, runner } = fakeContext([{ match: ['C:\\Windows\\System32\\cmd.exe', '…'] }], { platform: 'win32', programs: { cmd: 'C:\\Windows\\System32\\cmd.exe' } });
     expect((await createConhostAdapter().openWindow!(winSpec(), ctx)).ok).toBe(true);
     expect(runner.calls.find((c) => c.kind === 'detached')!.argv).toEqual([
@@ -102,7 +102,7 @@ describe('conhost adapter', () => {
       '/s',
       '/c',
       'start',
-      'Ducky Games',
+      '',
       'C:\\Program Files\\nodejs\\node.exe',
       'C:\\ducky\\dist\\main.js',
       'hub',
@@ -113,7 +113,8 @@ describe('conhost adapter', () => {
     expect(conhostArgv('cmd.exe', winSpec({ argv: ['C:\\100%\\node.exe'] }))).toContain('% or !');
     expect(conhostArgv('cmd.exe', winSpec({ argv: ['a&b'] }))).toContain('operator');
     // A title without spaces would be read as the program: it is left empty instead.
-    expect((conhostArgv('cmd.exe', winSpec({ title: 'Ducky' })) as string[])[5]).toBe('');
+    expect((conhostArgv('cmd.exe', winSpec({ title: 'Shellduck' })) as string[])[5]).toBe('');
+    expect((conhostArgv('cmd.exe', winSpec({ title: 'Two words' })) as string[])[5]).toBe('Two words');
   });
 });
 

@@ -93,7 +93,7 @@ describe('reading the garden off a screen without colour', () => {
   });
 
   it('finds nothing on a screen without Snake, and a card on the ready screen', () => {
-    expect(readGarden(['', ' DUCKY GAMES', ''])).toBeUndefined();
+    expect(readGarden(['', ' SHELLDUCK', ''])).toBeUndefined();
     const ready = readGarden(screenOf(initSnake(7, {})));
     expect(ready).toEqual({ score: 0, card: true, head: undefined, dir: undefined, apple: undefined });
   });

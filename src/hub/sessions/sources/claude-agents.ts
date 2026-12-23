@@ -2,7 +2,7 @@
  * The 'claude-agents' source: `claude agents --json` (documented as the supported way to read
  * session state from outside Claude Code; read-only, no model request) every 3 s while the hub window
  * is focused and the Sessions screen or the play sidebar is on screen (DEC-11; one run at once when
- * the focus comes back with either shown). It adds sessions the mod never reported (started before Ducky was installed, mods
+ * the focus comes back with either shown). It adds sessions the mod never reported (started before Shellduck was installed, mods
  * disabled), corrects stale states, backfills pids and titles, and marks sessions it stopped
  * listing as gone. Records it emits have source 'reconcile', the lowest rank, so they never
  * overrule a fresh mod or hook report (sessions.ts `shouldReplace`).
@@ -192,7 +192,7 @@ async function startClaudeAgents(ctx: SessionSourceContext, options: ClaudeAgent
     const r = await ctx.runner.run([bin, 'agents', '--json'], {
       timeoutMs: CLAUDE_AGENTS_TIMEOUT_MS,
       cleanEnv: true,
-      // DUCKY_INTERNAL keeps any Ducky integration inside that process silent.
+      // DUCKY_INTERNAL keeps any Shellduck integration inside that process silent.
       env: { DUCKY_INTERNAL: '1', ...(configDir !== undefined && configDir !== '' ? { CLAUDE_CONFIG_DIR: configDir } : {}) },
     });
     if (r.error === 'not-found') {
@@ -219,7 +219,7 @@ async function startClaudeAgents(ctx: SessionSourceContext, options: ClaudeAgent
     const listed = new Set<string>();
     for (const row of rows) {
       if (row.sessionId === undefined) continue;
-      // Ducky's own opponents run in <home>/ai (the legacy classic games in ~/.claude-game/ai); they
+      // Shellduck's own opponents run in <home>/ai (the legacy classic games in ~/.claude-game/ai); they
       // are never sessions.
       if (isInternalCwd(row.cwd, internalDirs, ctx.platform)) continue;
       const key = sessionKey('claude', row.sessionId);

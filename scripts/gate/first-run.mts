@@ -21,7 +21,7 @@ const results: Record<string, unknown>[] = [];
 const failures: string[] = [];
 
 /** The splash: a drawn screen (the name of the game is a picture) without a word on it. */
-const isSplash = (s: ScreenSnapshot): boolean => /[▀▄█]/u.test(s.text()) && !/\p{L}/u.test(lineWords(s).replace(/ducky games/i, ''));
+const isSplash = (s: ScreenSnapshot): boolean => /[▀▄█]/u.test(s.text()) && !/\p{L}/u.test(lineWords(s).replace(/shellduck/i, ''));
 /** Frames written since `from`. */
 const framesSince = (app: PtySession, from: number): number => app.events.slice(from).filter((e) => e.type === 'out' && Buffer.from(e.bytes).includes('\x1b[?2026l')).length;
 const duckOf = (h: Home): { duck?: { name?: string; breed?: string } } => {

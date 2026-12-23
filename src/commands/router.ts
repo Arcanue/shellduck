@@ -91,7 +91,7 @@ export type Route =
   | { readonly kind: 'term-reset'; readonly mode: 'reset' | 'print' | 'powershell' | 'launcher' }
   | { readonly kind: 'version' }
   /**
-   * Print the Ducky Games help, one command's usage (`ducky <command> --help`, `ducky help <command>`)
+   * Print the Shellduck help, one command's usage (`ducky <command> --help`, `ducky help <command>`)
    * or, with `game`, how to play that game from the command line (`ducky chess --help`).
    */
   | { readonly kind: 'help'; readonly topic?: HelpTopic; readonly game?: RoutableGame }
@@ -247,7 +247,7 @@ function gameOf(id: string, ctx: RouterContext): RoutableGame | undefined {
  *   `hook` (the old 0.2 hooks) is never touched.
  * - `setup claude|codex --help` stays with the setup command, which lists its options itself.
  * - A game id (`ducky snake --help`, `ducky play chess --help`) gets that game's own usage.
- * - Anything else that asks for help gets the Ducky Games help: never an "Unknown option --help".
+ * - Anything else that asks for help gets the Shellduck help: never an "Unknown option --help".
  */
 function commandHelpRoute(cmd: string, rest: readonly string[], ctx: RouterContext): Route | undefined {
   const asked = rest.some(isHelpFlag);

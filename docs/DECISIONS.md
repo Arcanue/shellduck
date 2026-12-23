@@ -1,4 +1,4 @@
-# Ducky Games: decisions of record
+# Shellduck: decisions of record
 
 Settled from 2026-12-18 on. The research reports and phase notes that comments in the code quote ("research 04 §5.3", "synthesis §4.4") were working papers and are not part of this repository.
 
@@ -28,12 +28,12 @@ Settled from 2026-12-18 on. The research reports and phase notes that comments i
 | # | Topic | Decision |
 |---|---|---|
 | D1 | Codex entry | `!ducky` is the zero-model-token entry, because Codex plugins cannot add slash commands (verified in the 0.175 source). Status comes from plugin hooks once the user trusts them. The Codex hooks live in **their own tiny plugin directory**, so changes to the Claude side never trigger Codex re-trust. |
-| D2 | Stack | TypeScript (strict) on **Node ≥22.12** (CI: 22.12.0, 24, 26 + a Bun smoke test). **Our own engine** in `src/engine`. React 19 is used only for hub chrome, through our own reconciler host. No Ink and no OpenTUI. Build with tsdown. npm package **`ducky-games`**, binary **`ducky`**. Homebrew and compiled binaries come later. |
+| D2 | Stack | TypeScript (strict) on **Node ≥22.12** (CI: 22.12.0, 24, 26 + a Bun smoke test). **Our own engine** in `src/engine`. React 19 is used only for hub chrome, through our own reconciler host. No Ink and no OpenTUI. Build with tsdown. npm package **`shellduck`**, binary **`ducky`**. Homebrew and compiled binaries come later. |
 | D3 | Hub terminal | Default: the terminal that ran `/play`. Override with the `hub.terminal` setting. |
 | D4 | Tier B terminals | Tap/latch/impulse control schemes for real-time games. Because LAN means one player per computer, Tier B players can still play real-time LAN games with degraded controls. |
 | D5 | Flagship order | 1.0 includes Splat Standoff (paintball-genre duel). After that: Wake Riders (proves the deterministic core), then Beak Brawl (fighter) and Featherstorm (raycaster FPS). Puddleton Caper follows (O13). The Featherstorm vertical slice lands early, in Phase 4. |
 | D6 | Originality fixes | Every classic gets a look, a name and tuning of its own (O12). |
-| D7 | Names | Product "Ducky Games". The duck is named by the player at hatch (default suggestion "Pip"); the Beak Brawl fighter gets a different name. Game titles are working titles. |
+| D7 | Names | Product "Shellduck" (since 2026-12-23; "Ducky Games" before: a French studio had that name, and DIGITAL DUCKY and PLAYDUCKY are game trademarks). The command stays `ducky`; `shellduck` starts it too. The duck is named by the player at hatch (default suggestion "Pip"); the Beak Brawl fighter gets a different name. Game titles are working titles. |
 | D9 | AI spend | The Local bot is the default opponent. Default models are the smallest fast ones (Claude Haiku, the smallest Codex model). Token use is shown per match in Providers. Never spend model tokens in tests or CI. |
 | D10 | Migration and scope | Import `~/.claude-game` progress, rebasing XP to the new curve and keeping the level. LAN only. |
 
@@ -48,7 +48,7 @@ recorded here, the others in `docs/architecture/hub.md`.
 | DEC-3 | Sound | No sound chip, no `m`/mute binding, help row or palette command in Phase 1; they return with the Phase 2 audio engine. |
 | DEC-4 | Header duck | The header shows the duck sprite and its name only: no level, XP bar or XP numbers until Phase 2. The Profile skeleton keeps its labelled "Phase 2" level preview. |
 | DEC-5 | Real Claude in classic games | Hidden in classic games launched from the hub; real-model opponents come back with the Phase 2 provider layer. The direct legacy CLI (`ducky chess` …) may keep it as an explicit, labelled opt-in. The hub never calls the local engine "Claude". |
-| DEC-7 | Hub restart on upgrade | No automatic deferred restart. The message says the hub updates the next time Ducky Games opens with no game running; a game with nothing to save (ready or game-over screen) does not block a restart. |
+| DEC-7 | Hub restart on upgrade | No automatic deferred restart. The message says the hub updates the next time Shellduck opens with no game running; a game with nothing to save (ready or game-over screen) does not block a restart. |
 | DEC-19 | Attract reel | Built in Phase 1 (synthesis §4.4); Settings offers "Attract mode after" Never / 30 s / 90 s / 5 min. |
 | DEC-22 | Passive terminals | `ducky hub` and `ducky open --here` refuse to start on `TERM=dumb` and other Tier D terminals with one plain line and exit 1, writing no escape sequences. |
 
@@ -70,7 +70,7 @@ Made by the lead under O15. `docs/architecture/ui.md` has the rules that follow 
 | UI-10 | The duck shop | Cosmetics for the duck, bought with coins that every game pays beside its XP (2026-12-23). A page inside My Duck, not a tab. Coins come only from playing, by the rules of the XP and about a third of it: never for money, no chance, no timers. The first thing costs 15 (two or three games), the crown 600. Buying puts it on at once and nothing asks twice, because nothing is lost: what is bought stays. A duck from before gets 10 coins for each level it has, once. |
 | UI-11 | The pause menu | The old menu held too much (2026-12-23). Five rows, and what there is more of is one step in, on a page of the same card (Sessions, Options). One way out, Exit game, and it always keeps the run; a run is only thrown away by the palette's "Exit … without saving" or by New game. Giving up a match asks once. |
 | UI-12 | Talking to a friend | In a match over the Wi-Fi both computers show both ducks, and both players talk with the quick chat, also in a pause and under the end card. What travels is a number from a fixed list, never text, so nobody can write anything on another person's screen. A duck is its stage, its breed and the ids of what it wears. |
-| UI-13 | Old and new Ducky | The two messages for that made the lobby version 2. Version 1 stays allowed: the two builds agree on the lower one, and an older Ducky is not sent what it would hang up on. That match has no ducks and no chat, and is otherwise the same. The friend handshake compares its token for equality, so it names the oldest version a build speaks (`lobby-1`), not the newest. |
+| UI-13 | Old and new Shellduck | The two messages for that made the lobby version 2. Version 1 stays allowed: the two builds agree on the lower one, and an older Shellduck is not sent what it would hang up on. That match has no ducks and no chat, and is otherwise the same. The friend handshake compares its token for equality, so it names the oldest version a build speaks (`lobby-1`), not the newest. |
 | UI-14 | Chess and Merge Up in their first colours | Old and new were compared side by side and the old colours won for these two (2026-12-23): the wooden board, the ember tiles. Colours only, on the new layouts, held to the same contrast tests; below truecolor the nearest colours of the terminal's own palette. Four in a Row keeps its green board. |
 | UI-15 | What a match pays | XP and coins follow who won. A tally of rounds (`scores` beside a `winner`, or a draw) is never a personal score: it neither cancels the pay of a loss nor makes a "best" (`soloScore` in `src/hub/duck/rules.ts`). A run that pays nothing says why, except in Zen mode and when it was given up. |
 | UI-16 | Tokens need a yes | Every way into a match that spends tokens (Play, Space, Continue, `/play`, a restart of the hub) stops at the Opponent page unless the launch carries the rival whose cost was just on screen (`agreed`). The game host checks it at the launch and once more where the rival sits down (`begin`), against the save it really loaded, so neither a screen nor a provider that became ready in between can skip it. |

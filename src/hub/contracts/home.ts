@@ -1,12 +1,12 @@
 /**
- * DUCKY_HOME: where every Ducky file lives, and the rules for writing there (synthesis §3.2,
+ * DUCKY_HOME: where every Shellduck file lives, and the rules for writing there (synthesis §3.2,
  * research 07 §7.1, DECISIONS.md O6 and the engineering rules).
  *
  * | Platform | Default home                                   | Hub endpoint                                   |
  * |----------|------------------------------------------------|------------------------------------------------|
  * | macOS    | `~/.ducky`                                     | `<home>/run/hub.sock` (≤ 103 bytes)            |
  * | Linux    | `${XDG_STATE_HOME:-~/.local/state}/ducky`      | `$XDG_RUNTIME_DIR/ducky/hub.sock` (≤ 107 bytes)|
- * | Windows  | `%LOCALAPPDATA%\ducky`                         | `\\.\pipe\ducky-games-<hash>`                  |
+ * | Windows  | `%LOCALAPPDATA%\ducky`                         | `\\.\pipe\shellduck-<hash>`                  |
  *
  * `DUCKY_HOME` (absolute) overrides the home everywhere, and then the endpoint always lives under
  * `<home>/run`, so a test with a temporary home can never reach the owner's real hub. Every
@@ -23,9 +23,9 @@ import { cleanUntrustedText } from './text.js';
 /** Environment variable that moves the whole tree (tests, portable installs). Must be absolute. */
 export const DUCKY_HOME_ENV = 'DUCKY_HOME';
 
-/** Directory mode for every Ducky directory. */
+/** Directory mode for every Shellduck directory. */
 export const DIR_MODE = 0o700;
-/** File mode for every Ducky file (state, tokens, logs). */
+/** File mode for every Shellduck file (state, tokens, logs). */
 export const FILE_MODE = 0o600;
 /** Mode of the launcher script in `bin/`. */
 export const EXEC_MODE = 0o700;
@@ -238,7 +238,7 @@ export function hubEndpoint(h: HomeEnv, home: ResolvedHome): HubEndpoint {
   const p = h.platform;
   if (p === 'win32') {
     const who = (h.username ?? h.env.USERNAME ?? 'user').toLowerCase();
-    return { kind: 'pipe', path: `\\\\.\\pipe\\ducky-games-${hex8(`${who}|${home.path.toLowerCase()}`)}` };
+    return { kind: 'pipe', path: `\\\\.\\pipe\\shellduck-${hex8(`${who}|${home.path.toLowerCase()}`)}` };
   }
   const runtime = h.env.XDG_RUNTIME_DIR;
   const dir =
@@ -249,7 +249,7 @@ export function hubEndpoint(h: HomeEnv, home: ResolvedHome): HubEndpoint {
   return { kind: 'unix', path: `${shortDir}/${hex8(home.path)}.sock`, dir: shortDir, fallback: true };
 }
 
-/** Every Ducky path for this process. */
+/** Every Shellduck path for this process. */
 export function duckyPaths(h: HomeEnv): DuckyPaths {
   const resolved = resolveDuckyHome(h);
   const p = h.platform;
@@ -347,7 +347,7 @@ export interface AtomicWriteOptions {
 }
 
 /**
- * The atomic writer (implemented in `src/hub/home`). The contract every writer of Ducky state keeps,
+ * The atomic writer (implemented in `src/hub/home`). The contract every writer of Shellduck state keeps,
  * the sh hook included:
  * 1. Write the whole content to `atomicTempPath(target, pid, nonce)`, a dot file **in the same
  *    directory** (rename is atomic only within one filesystem), created with O_EXCL and `mode`.

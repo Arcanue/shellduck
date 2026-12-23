@@ -183,7 +183,7 @@ export function legacyClassicAiDir(env: Readonly<Record<string, string | undefin
 }
 
 /**
- * Directories where Ducky's own agent processes work (`<ducky home>/ai`, and the legacy classic
+ * Directories where Shellduck's own agent processes work (`<ducky home>/ai`, and the legacy classic
  * games' `~/.claude-game/ai`): a session whose cwd is inside one is an opponent, never a session.
  */
 export function internalAgentDirs(ai: string, env: Readonly<Record<string, string | undefined>>, platform: string, homedir?: string): string[] {

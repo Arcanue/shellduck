@@ -5,7 +5,7 @@
  *
  * - **Versioned.** Every file carries a numeric `v`. An older file is taken through the step
  *   migrations (n → n+1) once; the file it came from is kept beside it as `<name>.v<n>.bak` before
- *   the migrated one is written. A file from a newer Ducky Games is used read-only: what this build
+ *   the migrated one is written. A file from a newer Shellduck is used read-only: what this build
  *   understands of it is shown, changes stay in memory and the file is never rewritten, so a
  *   downgrade cannot destroy it.
  * - **Atomic.** Writes go through the AtomicWriter (temp file, fsync, rename), debounced and one at
@@ -114,7 +114,7 @@ export interface StoreDeps {
   readonly now: () => number;
   readonly log?: (message: string) => void;
   readonly debounceMs?: number;
-  /** The directory every write must stay inside (the Ducky home). */
+  /** The directory every write must stay inside (the Shellduck home). */
   readonly root?: string;
 }
 
@@ -205,7 +205,7 @@ const FAILURE_TEXT: Readonly<Record<NonNullable<StoreRead<unknown>['failure']>, 
   'too-large': 'is too large',
   unreadable: 'cannot be read',
   'bad-json': 'is not valid JSON (it may have been cut short)',
-  'bad-shape': 'does not look like a Ducky Games file',
+  'bad-shape': 'does not look like a Shellduck file',
   migration: 'could not be upgraded to this version',
 };
 
@@ -231,7 +231,7 @@ export async function openStoreFile<T>(path: string, spec: StoreSpec<T>, deps: S
   if (deps.root !== undefined && !isInside(deps.root, path)) {
     origin = 'outside';
     value = spec.empty();
-    readOnly = `${name} is outside the Ducky home: nothing is read from it or saved to it`;
+    readOnly = `${name} is outside the Shellduck home: nothing is read from it or saved to it`;
     found.push(readOnly);
     log(`${path} is outside ${deps.root}; refusing to use it`);
   } else if (OPEN_WRITERS.has(key)) {
@@ -248,7 +248,7 @@ export async function openStoreFile<T>(path: string, spec: StoreSpec<T>, deps: S
     origin = read.origin;
     value = read.value;
     if (read.origin === 'newer') {
-      readOnly = `${name} was written by a newer Ducky Games (v${read.fileVersion}): changes made here are not saved to it`;
+      readOnly = `${name} was written by a newer Shellduck (v${read.fileVersion}): changes made here are not saved to it`;
       found.push(readOnly);
       log(`${name} is v${read.fileVersion}, this build writes v${spec.version}; using it read-only`);
     } else if (read.origin === 'unusable') {

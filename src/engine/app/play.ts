@@ -234,7 +234,7 @@ export async function playGame(options: PlayGameOptions): Promise<PlayOutcome> {
 
   const term = await openTerminal(io, {
     clock,
-    title: `${meta.title} · Ducky Games`,
+    title: `${meta.title} · Shellduck`,
     ...(options.mouse === false ? { mouse: 'off' as const } : look ? { mouse: 'motion' as const, pixelMouse: true } : {}),
     ...(options.cache !== undefined ? { cache: options.cache } : {}),
     ...(options.process !== undefined ? { process: options.process } : {}),

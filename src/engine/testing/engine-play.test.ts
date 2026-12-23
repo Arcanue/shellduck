@@ -36,17 +36,15 @@ describe.skipIf(!ptySupported())('ducky play cloud-hopper under the harness', ()
   it('shows the title, flies, toggles the sidebar and quits on Ctrl+C with the terminal restored', async () => {
     const app = await play('ghostty');
     try {
-      const ready = await app.waitForText('GET READY', { timeoutMs: 10_000 });
+      // The hint bar under the game names the keys (and the sidebar strip shows its F2 chip). All of it in
+      // one wait: a snapshot can fall into the middle of the first frame.
+      const ready = await app.waitFor((s) => ['GET READY', 'Flap', 'Restart'].every((t) => s.contains(t)), { timeoutMs: 10_000, what: 'the title and its hint bar' });
       expect(ready.buffer).toBe('alternate');
-      // The hint bar under the game names the keys (and the sidebar strip shows its F2 chip).
-      expect(ready.contains('Flap')).toBe(true);
-      expect(ready.contains('Restart')).toBe(true);
       await app.key('space');
       await app.waitForIdle(100, { timeoutMs: 1000 }).catch(() => undefined);
       await app.key('f2');
-      const open = await app.waitForText('Sessions', { timeoutMs: 3000 });
       // The standalone panel points at the hub (DEC-17); the text itself is app copy, so match its stem.
-      expect(open.contains('show in the hub')).toBe(true);
+      await app.waitFor((s) => s.contains('Sessions') && s.contains('show in the hub'), { timeoutMs: 3000, what: 'the sessions panel' });
       await app.key('f2');
       // Back to the strip: the panel's text goes (the hint bar's "F2 Sessions" chip stays).
       await app.waitFor((s) => !s.contains('show in the hub'), { timeoutMs: 3000 });

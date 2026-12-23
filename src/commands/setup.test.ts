@@ -11,11 +11,11 @@ import { agentArgv, CODEX_PLUGIN_FILES, codexCopyState, codexPluginEnabled, isLe
 
 /**
  * The platform the real-file tests run as: this machine's kind of paths. (macOS and Linux both run
- * as darwin, as they always have: the Ducky home is then `~/.ducky` on either.)
+ * as darwin, as they always have: the Shellduck home is then `~/.ducky` on either.)
  */
 const PLATFORM = process.platform === 'win32' ? 'win32' : 'darwin';
 const WIN = PLATFORM === 'win32';
-/** The Ducky home under HOME, `/`-separated as `tree` lists it. */
+/** The Shellduck home under HOME, `/`-separated as `tree` lists it. */
 const DUCKY_REL = WIN ? 'AppData/Local/ducky' : '.ducky';
 /** The variable the agent CLIs get HOME through. */
 const HOME_VAR = WIN ? 'USERPROFILE' : 'HOME';
@@ -32,7 +32,7 @@ beforeEach(async () => {
   await mkdir(home);
   await mkdir(join(pkg, '.claude-plugin'), { recursive: true });
   await mkdir(join(pkg, 'dist'));
-  await writeFile(join(pkg, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: 'ducky-games', plugins: [] }));
+  await writeFile(join(pkg, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: 'shellduck', plugins: [] }));
 });
 
 afterEach(async () => {
@@ -100,7 +100,7 @@ describe('parseSetupOptions', () => {
 });
 
 describe('ducky setup claude', () => {
-  it('prepares the Ducky home, retires nothing that is not there, and installs the plugin from this package', async () => {
+  it('prepares the Shellduck home, retires nothing that is not there, and installs the plugin from this package', async () => {
     const r = runner();
     const ctx = context();
     expect(await setupWith({ agent: 'claude', args: [] }, ctx, deps(r))).toBe(0);
@@ -115,7 +115,7 @@ describe('ducky setup claude', () => {
     for (const call of r.calls.filter((c) => c.kind === 'run')) expect(call.options).toMatchObject({ env: { [HOME_VAR]: home } });
     expect(ctx.lines.join('\n')).toContain('/play');
     expect(ctx.errors).toEqual([]);
-    // Only the Ducky home was written, all of it under HOME, privately.
+    // Only the Shellduck home was written, all of it under HOME, privately.
     const files = await tree(home);
     expect(files.length).toBeGreaterThan(0);
     expect(files.every((f) => f.startsWith(`${DUCKY_REL}/`))).toBe(true);
@@ -221,10 +221,10 @@ describe('ducky setup claude', () => {
 
   it('uses --marketplace, and refuses npx caches and unknown folders without it', async () => {
     const r = runner();
-    await setupWith({ agent: 'claude', args: ['--marketplace', 'someone/ducky-games'] }, context(), deps(r));
-    expect(r.commands()).toContain('/opt/bin/claude plugin marketplace add someone/ducky-games --scope user --json');
+    await setupWith({ agent: 'claude', args: ['--marketplace', 'someone/shellduck'] }, context(), deps(r));
+    expect(r.commands()).toContain('/opt/bin/claude plugin marketplace add someone/shellduck --scope user --json');
 
-    const npx = context({}, PLATFORM, ['/usr/bin/node', '/Users/me/.npm/_npx/abc/node_modules/ducky-games/dist/main.js']);
+    const npx = context({}, PLATFORM, ['/usr/bin/node', '/Users/me/.npm/_npx/abc/node_modules/shellduck/dist/main.js']);
     expect(await setupWith({ agent: 'claude', args: [] }, npx, deps(runner()))).toBe(1);
     expect(npx.errors.join('\n')).toContain('npx');
     expect(npx.errors.join('\n')).toContain('npm link');
@@ -258,7 +258,7 @@ describe('ducky setup codex', () => {
         { match: ['/opt/bin/codex', '--version'], result: ok('codex-cli 0.175.0') },
         {
           match: (argv) => argv[2] === 'marketplace' && argv[3] === 'add' && added++ === 0,
-          result: { code: 1, stderr: "Error: marketplace 'ducky-games' is already added from a different source; remove it before adding this source\n" },
+          result: { code: 1, stderr: "Error: marketplace 'shellduck' is already added from a different source; remove it before adding this source\n" },
         },
         { match: ['/opt/bin/codex', '…'], result: ok('ok') },
       ],
@@ -269,7 +269,7 @@ describe('ducky setup codex', () => {
     expect(r.commands()).toEqual([
       '/opt/bin/codex --version',
       `/opt/bin/codex plugin marketplace add ${pkg}`,
-      '/opt/bin/codex plugin marketplace remove ducky-games',
+      '/opt/bin/codex plugin marketplace remove shellduck',
       `/opt/bin/codex plugin marketplace add ${pkg}`,
       `/opt/bin/codex plugin add ${PLUGIN_IDS.codex}`,
     ]);
@@ -284,7 +284,7 @@ describe('ducky setup codex', () => {
     expect(text).toContain('npm link');
   });
 
-  it('never tells anyone to `npm i -g ducky-games`', async () => {
+  it('never tells anyone to `npm i -g shellduck`', async () => {
     const outputs: string[] = [];
     for (const [agent, args, programs] of [
       ['codex', [], { codex: '/opt/bin/codex' }],
@@ -295,7 +295,7 @@ describe('ducky setup codex', () => {
       await setupWith({ agent, args: [...args] }, ctx, deps(runner([], programs)));
       outputs.push(...ctx.lines, ...ctx.errors);
     }
-    const npx = context({}, PLATFORM, ['/usr/bin/node', '/Users/me/.npm/_npx/abc/node_modules/ducky-games/dist/main.js']);
+    const npx = context({}, PLATFORM, ['/usr/bin/node', '/Users/me/.npm/_npx/abc/node_modules/shellduck/dist/main.js']);
     await setupWith({ agent: 'codex', args: [] }, npx, deps(runner()));
     const win = context({ USERPROFILE: 'C:\\Users\\me' }, 'win32', ['C:\\node\\node.exe', 'C:\\pkg\\dist\\main.js']);
     await setupWith({ agent: 'codex', args: ['--dry-run', '--add-to-path', '--marketplace', 'C:\\pkg'] }, win, deps(createFakeRunner([], { programs: { codex: 'C:\\bin\\codex.exe' }, platform: 'win32', strict: true })));
@@ -306,8 +306,8 @@ describe('ducky setup codex', () => {
 
 describe('ducky setup codex: the copy Codex installed', () => {
   let codexHome: string;
-  const cache = (version: string) => join(codexHome, 'plugins', 'cache', 'ducky-games', 'ducky-codex', version);
-  const enabled = `[marketplaces.ducky-games]\nsource_type = "local"\n\n[plugins."ducky-codex@ducky-games"]\nenabled = true\n`;
+  const cache = (version: string) => join(codexHome, 'plugins', 'cache', 'shellduck', 'ducky-codex', version);
+  const enabled = `[marketplaces.shellduck]\nsource_type = "local"\n\n[plugins."ducky-codex@shellduck"]\nenabled = true\n`;
   let version: string;
 
   beforeEach(async () => {
@@ -382,7 +382,7 @@ describe('ducky setup codex: the copy Codex installed', () => {
 
   it('adds a copy that is cached but not enabled', async () => {
     await install();
-    await writeFile(join(codexHome, 'config.toml'), '[plugins."ducky-codex@ducky-games"]\nenabled = false\n');
+    await writeFile(join(codexHome, 'config.toml'), '[plugins."ducky-codex@shellduck"]\nenabled = false\n');
     expect((await codexCopyState(pkg, codexHome, PLATFORM)).state).toBe('missing');
     const r = codex();
     await setup(r);
@@ -398,18 +398,18 @@ describe('ducky setup codex: the copy Codex installed', () => {
   });
 
   it('cannot compare a remote marketplace, so leaves it to `codex plugin add`', async () => {
-    expect(await codexCopyState('someone/ducky-games', codexHome, PLATFORM)).toEqual({ state: 'unknown' });
+    expect(await codexCopyState('someone/shellduck', codexHome, PLATFORM)).toEqual({ state: 'unknown' });
     const r = codex();
     const ctx = context({ CODEX_HOME: codexHome });
-    expect(await setupWith({ agent: 'codex', args: ['--marketplace', 'someone/ducky-games'] }, ctx, deps(r))).toBe(0);
+    expect(await setupWith({ agent: 'codex', args: ['--marketplace', 'someone/shellduck'] }, ctx, deps(r))).toBe(0);
     expect(r.commands()).toContain(`/opt/bin/codex plugin add ${PLUGIN_IDS.codex}`);
   });
 
   it('reads the enabled flag from config.toml', () => {
     expect(codexPluginEnabled(enabled, PLUGIN_IDS.codex)).toBe(true);
-    expect(codexPluginEnabled('[plugins."ducky-codex@ducky-games"]\nenabled = false\n', PLUGIN_IDS.codex)).toBe(false);
-    expect(codexPluginEnabled('[plugins."other@x"]\nenabled = true\n[plugins."ducky-codex@ducky-games"]\n', PLUGIN_IDS.codex)).toBe(false);
-    expect(codexPluginEnabled("[plugins.'ducky-codex@ducky-games']\r\nenabled=true # on\r\n", PLUGIN_IDS.codex)).toBe(true);
+    expect(codexPluginEnabled('[plugins."ducky-codex@shellduck"]\nenabled = false\n', PLUGIN_IDS.codex)).toBe(false);
+    expect(codexPluginEnabled('[plugins."other@x"]\nenabled = true\n[plugins."ducky-codex@shellduck"]\n', PLUGIN_IDS.codex)).toBe(false);
+    expect(codexPluginEnabled("[plugins.'ducky-codex@shellduck']\r\nenabled=true # on\r\n", PLUGIN_IDS.codex)).toBe(true);
     expect(CODEX_PLUGIN_FILES).toContain('hooks/codex-hooks.json');
   });
 });

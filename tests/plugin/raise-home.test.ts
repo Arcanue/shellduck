@@ -96,7 +96,7 @@ describe('home', () => {
     expect(nodePlatform(undefined)).toBeUndefined();
   });
 
-  it('resolves the same home and folders as every other Ducky writer', () => {
+  it('resolves the same home and folders as every other Shellduck writer', () => {
     const cases: [string, Record<string, string>, string][] = [
       ['darwin', { HOME: '/Users/me' }, '/Users/me'],
       ['linux', { HOME: '/home/me', XDG_STATE_HOME: '/home/me/.state' }, '/home/me'],

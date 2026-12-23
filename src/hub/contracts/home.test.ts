@@ -114,7 +114,7 @@ describe('hubEndpoint', () => {
     const a = duckyPaths(win());
     const b = duckyPaths({ ...win(), username: 'Other' });
     expect(a.endpoint.kind).toBe('pipe');
-    expect(a.endpoint.path).toMatch(/^\\\\\.\\pipe\\ducky-games-[0-9a-f]{8}$/);
+    expect(a.endpoint.path).toMatch(/^\\\\\.\\pipe\\shellduck-[0-9a-f]{8}$/);
     expect(a.endpoint.path).not.toBe(b.endpoint.path);
     expect(a.launcher.endsWith('ducky-hub.cmd')).toBe(true);
   });

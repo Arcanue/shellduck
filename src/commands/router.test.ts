@@ -181,7 +181,7 @@ describe('<command> --help (CL-05)', () => {
       expect(routeCommand([cmd, 'remove', '-h'], full), cmd).toEqual({ kind: 'help', topic: 'desktop' });
     }
     expect(routeCommand(['help', 'uninstall'], full)).toEqual({ kind: 'help', topic: 'uninstall' });
-    // A command nobody knows that asks for help gets the Ducky Games help.
+    // A command nobody knows that asks for help gets the Shellduck help.
     expect(routeCommand(['nonsense', '--help'], full)).toEqual({ kind: 'help' });
     expect(routeCommand(['version', '-h'], full)).toEqual({ kind: 'help' });
   });

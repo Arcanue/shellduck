@@ -1,7 +1,7 @@
 /**
  * The environment of a CLI the provider layer starts (a probe, or an opponent's warm process).
  *
- * - `DUCKY_INTERNAL=1` (and the legacy `CLAUDE_GAME_INTERNAL=1`): Ducky's status writers, hooks and
+ * - `DUCKY_INTERNAL=1` (and the legacy `CLAUDE_GAME_INTERNAL=1`): Shellduck's status writers, hooks and
  *   mod stay silent in that process and in everything it starts, so an opponent never shows up as an
  *   agent session in the hub (`src/hub/contracts/sessions.ts` `isInternalAgentEnv`).
  * - The variables that **identify the agent session** the hub may have been started from are
@@ -43,7 +43,7 @@ export const AGENT_SESSION_VARS: readonly string[] = Object.freeze([
   'CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS',
   'CLAUDE_CODE_REMOTE',
   'CLAUDE_CODE_CONTAINER_ID',
-  // Ducky's own mod inside a Claude Code session.
+  // Shellduck's own mod inside a Claude Code session.
   'DUCKY_CLAUDE_MOD',
   // Codex: the thread, and how the outer CLI was launched.
   'CODEX_THREAD_ID',

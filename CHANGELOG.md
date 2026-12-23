@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.3.0-alpha.0 (unreleased): Ducky Games
+## 0.3.0-alpha.0 (unreleased): Shellduck
+
+### A new name (2026-12-23)
+- **Ducky Games is now Shellduck.** A shell is what a terminal runs, the shelduck is a real duck, and yours
+  hatches from an egg. Your duck, saves, coins, friends and the `ducky` command stay as they are; `shellduck`
+  starts it too. The plugins are now `ducky@shellduck` and `ducky-codex@shellduck`: remove the
+  `ducky-games` marketplace once and run `ducky setup` again.
 
 ### After two reviews (2026-12-23)
 - **Every saved game is kept.** A run you leave is there again under Continue, one for each game; a new
@@ -98,7 +104,7 @@
 - **The first run counts your sessions** on the page about them, instead of saying that none are open.
 
 ### The hub (Phase 1)
-- `ducky` opens the Ducky Games hub in its own terminal window, or focuses the one already open.
+- `ducky` opens the hub in its own terminal window, or focuses the one already open.
   Six sections (Games, Sessions, Multiplayer, Profile, Providers, Settings) by key or click.
 - The picker shows a live attract demo of the selected game, favorites, recent games and a
   Continue shelf (Esc in a game, then Exit game).
@@ -110,7 +116,7 @@
 - `/play` and `/ducky` in Claude Code and `!ducky` in Codex open the hub without spending tokens.
 - `ducky setup claude|codex`, `ducky status`, `ducky open [--game <id>] [--here]`.
 - The plugin moved from `claude-plugin/` to `plugin/` (bundles in `plugin/game/`), plus
-  `plugin-codex/`; this repo is the `ducky-games` marketplace (docs/install.md).
+  `plugin-codex/`; this repo is the `shellduck` marketplace (docs/install.md).
 
 ### Phase 1 audit fixes (2026-12-20)
 Decisions behind these are in docs/DECISIONS.md ("Phase 1 audit decisions").

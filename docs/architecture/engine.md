@@ -1,4 +1,4 @@
-# The Ducky engine
+# The Shellduck engine
 
 How `src/engine` is put together: layers, the path a key press takes to become pixels, which thread
 does what, terminal tiers, budgets, and who builds which part in the Phase 0 parallel build.
@@ -281,7 +281,7 @@ never part of it, and no move waits for it. A match is the same byte for byte wi
   In a pause and under the match's own cards both can talk; who has the pause menu open sees the last
   thing said when it closes. To a computer that does not answer nothing is sent, so nothing arrives in
   one burst later. Words about a match count until the next one starts, so "Good game!" gets through
-  after the end; whoever has closed the end card reads it at the table. With an older Ducky there are no
+  after the end; whoever has closed the end card reads it at the table. With an older Shellduck there are no
   ducks and no chat (DECISIONS UI-13).
 - **A game with bubbles of its own** says so with `GameModule.quip`: the provider's words become an input
   of its seat right after the move, and are drawn (and saved) as that game draws its own. Quack Bluff.

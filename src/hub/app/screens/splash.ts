@@ -54,6 +54,6 @@ export function SplashScreen(props: { readonly onDone: () => void }): ReactEleme
       onClick: () => props.onDone(),
     },
     h(PondBackdrop, { horizon: 0.52, over, rev: t }),
-    h(Box, { position: 'absolute', left: 0, right: 0, top: Math.max(1, Math.round(size.height * 0.2)), justifyContent: 'center' }, h(BigText, { text: 'Ducky Games', width: size.width - 4, rows, color: 'accent.primary', enter: Math.min(1, t / 900), maxScale: size.width >= 150 && size.height >= 36 ? 2 : 1 })),
+    h(Box, { position: 'absolute', left: 0, right: 0, top: Math.max(1, Math.round(size.height * 0.2)), justifyContent: 'center' }, h(BigText, { text: 'Shellduck', width: size.width - 4, rows, color: 'accent.primary', enter: Math.min(1, t / 900), maxScale: size.width >= 150 && size.height >= 36 ? 2 : 1 })),
   );
 }

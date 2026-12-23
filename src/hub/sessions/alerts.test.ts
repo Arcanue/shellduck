@@ -36,14 +36,14 @@ describe('notification sequences', () => {
   });
 
   it('sends kitty OSC 99 as base64 chunks shown only when unfocused', () => {
-    const seq = encodeNotification('osc99', 'Ducky Games', 'Claude in api needs input.');
+    const seq = encodeNotification('osc99', 'Shellduck', 'Claude in api needs input.');
     expect(seq).toContain('o=unfocused');
     const b64 = /p=body:e=1;([^\x1b]+)/.exec(seq)![1]!;
     expect(Buffer.from(b64, 'base64').toString('utf8')).toBe('Claude in api needs input.');
   });
 
   it('never starts OSC 9 with digits (that is a progress report)', () => {
-    expect(encodeNotification('osc9', '4', '50')).toMatch(/^\x1b\]9;Ducky 4: 50/);
+    expect(encodeNotification('osc9', '4', '50')).toMatch(/^\x1b\]9;Shellduck 4: 50/);
     expect(encodeNotification('osc777', 'a;b', 'c;d')).toBe('\x1b]777;notify;a,b;c,d\x1b\\');
   });
 });

@@ -1,4 +1,4 @@
-# Ducky Games music pack: license
+# Shellduck music pack: license
 
 The audio files in this folder (`raw/`, and the processed loops built from them) are **not** covered by the
 repository's MIT license. They were generated with ElevenLabs Eleven Music and are

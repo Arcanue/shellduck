@@ -52,6 +52,6 @@ describe.each(BUILTIN_THEMES.map((t) => [t.id, t] as const))('%s', (_, theme) =>
       // The key hints may say the same word, quietly.
       return Math.max(...all.map((w) => w.ratio));
     };
-    for (const [at, needle] of [['games/shelf/arcade', 'Cloud'], ['games/game/chess/help', 'Play'], ['settings', 'Look'], ['profile/trophies', 'Ducky']] as const) expect(lit(at, needle), `${at}: ${needle}`).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+    for (const [at, needle] of [['games/shelf/arcade', 'Cloud'], ['games/game/chess/help', 'Play'], ['settings', 'Look'], ['profile/trophies', 'Shellduck']] as const) expect(lit(at, needle), `${at}: ${needle}`).toBeGreaterThanOrEqual(TEXT_CONTRAST);
   });
 });

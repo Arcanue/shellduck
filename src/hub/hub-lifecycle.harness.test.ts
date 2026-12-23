@@ -202,7 +202,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
         expect(exit.code).toBe(1);
         const text = Buffer.from(app.output()).toString('latin1');
         expect(text).not.toContain('\x1b');
-        expect(text.trim()).toBe('Ducky Games needs a full terminal (TERM=dumb). Try `ducky list` or `ducky status`.');
+        expect(text.trim()).toBe('Shellduck needs a full terminal (TERM=dumb). Try `ducky list` or `ducky status`.');
         expect(app.restore().ok).toBe(true);
         // From source (tsx compiles on start) this takes longer than the built CLI's < 1 s.
         expect(Date.now() - started).toBeLessThan(8000);
@@ -286,7 +286,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
       await openGamePage(app, 'Tic-Tac-Toe');
       // This demo is a slow one: a mark every second or two.
       await moves(await demo(), 'the demo to run', 8000);
-      await under('quit', () => app.key('ctrl+c'), 'Quit Ducky Games?', 6000);
+      await under('quit', () => app.key('ctrl+c'), 'Quit Shellduck?', 6000);
       await quitHub(app, 'q');
       expectCleanExit(app);
     } finally {
@@ -359,7 +359,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
     const app = await startDucky(h, ['hub', '--game', 'snake']);
     const quit = async (): Promise<void> => {
       await app.key('ctrl+c');
-      await app.waitForText('Quit Ducky Games?', { timeoutMs: 5000 });
+      await app.waitForText('Quit Shellduck?', { timeoutMs: 5000 });
       await app.key('ctrl+c');
     };
     try {
@@ -380,7 +380,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
       expect(app.exit).toBeUndefined();
       chmodSync(saves, 0o755);
       await app.key('ctrl+c');
-      await app.waitForText('Quit Ducky Games?', { timeoutMs: 5000 });
+      await app.waitForText('Quit Shellduck?', { timeoutMs: 5000 });
       await app.key('ctrl+c');
       await app.waitForExit({ timeoutMs: 10_000 });
       expectCleanExit(app);
@@ -445,7 +445,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
       await waitForHome(app);
       await quitHub(app, 'q');
       expectCleanExit(app);
-      const warning = `Ducky Games: DUCKY_HOME must be an absolute path; ignoring "${relative}"`;
+      const warning = `Shellduck: DUCKY_HOME must be an absolute path; ignoring "${relative}"`;
       const out = Buffer.from(app.output()).toString('latin1');
       expect(out.split(warning).length - 1, 'printed once').toBe(1);
       expect(out.indexOf(warning), 'before the alternate screen').toBeLessThan(out.indexOf('\x1b[?1049h'));

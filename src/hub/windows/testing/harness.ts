@@ -34,14 +34,14 @@ export function target(env: TerminalEnv, more: Partial<ChainTarget> = {}): Chain
 
 /** The hub's self target. */
 export function selfTarget(env: TerminalEnv, more: Partial<SelfTarget> = {}): SelfTarget {
-  return { agent: 'ducky', id: 'hub', pid: 4100, windowTitle: 'Ducky Games', appId: 'dev.ducky.hub', env, ...more };
+  return { agent: 'ducky', id: 'hub', pid: 4100, windowTitle: 'Shellduck', appId: 'dev.ducky.hub', env, ...more };
 }
 
 /** An OpenWindowSpec for the hub window. */
 export function openSpec(invoking: TerminalEnv = {}, more: Partial<OpenWindowSpec> = {}): OpenWindowSpec {
   return {
     argv: ['/usr/local/bin/node', '/opt/ducky/dist/main.js', 'hub'],
-    title: 'Ducky Games',
+    title: 'Shellduck',
     appId: 'dev.ducky.hub',
     cwd: '/home/u',
     env: { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: '/home/u', DUCKY_HOME: '/home/u/.ducky', ANTHROPIC_API_KEY: 'sk-secret', DUCKY_HUB: '1' },

@@ -1,5 +1,5 @@
 /**
- * `/play [game]` (alias `/ducky`): opens the Ducky hub without spending a model token.
+ * `/play [game]` (alias `/ducky`): opens the Shellduck hub without spending a model token.
  *
  * The command answers `{}` (no transcript row, nothing for the model) after starting
  * `ducky open --from claude --session <id> [--game <g>] --json` through libexec/detach.mjs, so the hub
@@ -27,13 +27,13 @@ export const DETACH_TIMEOUT_MS = 10_000;
 
 /** The fixed toasts. */
 export const PLAY_TEXT = Object.freeze({
-  opening: 'Ducky Games: opening the hub…',
-  noNode: 'Ducky Games needs Node.js 22.12 or newer on PATH to open the hub.',
-  notFound: 'Ducky Games: `ducky` was not found. Run `npm link` in a clone of ducky-games, or set DUCKY_COMMAND to a command that runs it.',
-  failed: 'Ducky Games: could not start `ducky open`. Run `ducky doctor` in a terminal.',
-  noAnswer: 'Ducky Games: the hub did not answer. Run `ducky doctor` in a terminal.',
-  hosted: 'Ducky Games runs on your own computer, so it cannot open from a hosted session.',
-  badGame: (arg: string) => `Ducky Games: "${cleanUntrustedText(arg, 32)}" is not a game id. Try /play with no argument.`,
+  opening: 'Shellduck: opening the hub…',
+  noNode: 'Shellduck needs Node.js 22.12 or newer on PATH to open the hub.',
+  notFound: 'Shellduck: `ducky` was not found. Run `npm link` in a clone of shellduck, or set DUCKY_COMMAND to a command that runs it.',
+  failed: 'Shellduck: could not start `ducky open`. Run `ducky doctor` in a terminal.',
+  noAnswer: 'Shellduck: the hub did not answer. Run `ducky doctor` in a terminal.',
+  hosted: 'Shellduck runs on your own computer, so it cannot open from a hosted session.',
+  badGame: (arg: string) => `Shellduck: "${cleanUntrustedText(arg, 32)}" is not a game id. Try /play with no argument.`,
 });
 
 /**
@@ -121,7 +121,7 @@ export async function duckyCommand(io: ModIo, command: string): Promise<string[]
 
 /**
  * Runs `/play`. Resolves once `ducky open` has started (well under a second); its result is toasted
- * later, from a timer. Resolves true when `ducky open` was started (it may be creating the Ducky
+ * later, from a timer. Resolves true when `ducky open` was started (it may be creating the Shellduck
  * home: register.ts then has the status reporter look for it), false otherwise. Never throws.
  */
 export async function runPlay(io: ModIo, args: string, options: PlayOptions): Promise<boolean> {

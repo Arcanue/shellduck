@@ -140,7 +140,7 @@ function DuckPage(props: { readonly duck: DuckView }): ReactElement {
 /** Why the duck is not saved, in the one line there is: the reason in full where it fits. */
 function noticeLine(notice: string, width: number): string {
   if (notice.length <= width - 4) return notice;
-  return /newer Ducky Games/.test(notice) ? 'From a newer Ducky Games: changes are not saved.' : 'Changes to your duck are not saved.';
+  return /newer Shellduck/.test(notice) ? 'From a newer Shellduck: changes are not saved.' : 'Changes to your duck are not saved.';
 }
 
 /** `Level 7 ▆▆▆▆▁▁▁ 220 XP to go  ● 45 coins`. */

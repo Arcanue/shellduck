@@ -148,7 +148,7 @@ export interface GameHostDeps {
   readonly talk?: () => boolean;
   /** The player's duck, which sits across from the opponent. */
   readonly duck?: () => DuckFace;
-  /** Whether Ducky listens to the mouse (Settings), asked when a game starts. Left out: it does. */
+  /** Whether Shellduck listens to the mouse (Settings), asked when a game starts. Left out: it does. */
   readonly mouse?: () => boolean;
   /**
    * A run finished (the duck's progression books it). `note`, when returned, is added to the result
@@ -431,7 +431,7 @@ export function createGameHost(deps: GameHostDeps): GameHost {
       } catch (error) {
         deps.log(`continue: could not save ${live.gameId}: ${error instanceof Error ? error.message : String(error)}`);
         // The library keeps the run in memory and tries once more when the hub closes.
-        if (!settling) toast('error', `${live.module.meta.title} could not be saved. Is the disk full? You can still continue it until you quit Ducky Games.`, `unsaved:${live.gameId}`);
+        if (!settling) toast('error', `${live.module.meta.title} could not be saved. Is the disk full? You can still continue it until you quit Shellduck.`, `unsaved:${live.gameId}`);
       }
     }
     return false;

@@ -16,7 +16,7 @@ export interface FakeLan extends LanService {
 
 export const FAKE_EXPLAINER = Object.freeze({
   title: 'Finding players on your network',
-  lines: Object.freeze(['Ducky Games finds other players on the same Wi-Fi with multicast DNS (the way printers are found).', 'It shares only a random id, a port, its version and the name you pick. Never your user name, computer name or sessions.']),
+  lines: Object.freeze(['Shellduck finds other players on the same Wi-Fi with multicast DNS (the way printers are found).', 'It shares only a random id, a port, its version and the name you pick. Never your user name, computer name or sessions.']),
 });
 
 /** LAN play on, nobody around. */

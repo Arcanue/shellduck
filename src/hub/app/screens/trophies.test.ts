@@ -11,7 +11,7 @@ describe('Trophies', () => {
     const s = openPage('profile/trophies', { tier: 0 });
     const { unlocked, total } = s.services.achievements!.totals();
     expect(s.text()).toContain(`${unlocked} of ${total}`);
-    expect(s.text()).toContain('Ducky');
+    expect(s.text()).toContain('Shellduck');
     let seen = s.text();
     for (let i = 0; i < HUB_GAMES.length; i++) {
       s.keys('down');
@@ -30,7 +30,7 @@ describe('Trophies', () => {
     s.keys('down');
     expect(s.text()).toContain('Do the thing number 6');
     s.keys('escape');
-    expect(s.text()).toContain('Ducky');
+    expect(s.text()).toContain('Shellduck');
   });
 
   it('keeps a secret one secret until it is won', () => {

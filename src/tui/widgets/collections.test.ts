@@ -103,7 +103,7 @@ describe('List', () => {
 
   // Regression (SH-22): the empty Sessions explanation was cut at the end of its first row.
   it('wraps a long empty text over the rows it has', () => {
-    const text = 'No sessions yet. Start Claude Code or Codex with the Ducky plugin and they show up here.';
+    const text = 'No sessions yet. Start Claude Code or Codex with the Shellduck plugin and they show up here.';
     const ui = renderUi(h(List<string>, { items: [], selected: 0, onSelect: () => undefined, renderItem: (s: string) => s, emptyText: text, height: 5 }), { width: 30, height: 5 });
     expect(ui.lines().join(' ').replace(/\s+/g, ' ').trim()).toBe(text);
   });

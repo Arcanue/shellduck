@@ -1,7 +1,7 @@
-# Contributing to Ducky Games
+# Contributing to Shellduck
 
 Thanks for helping! The most fun way to contribute is to **add a game**. New games are written for
-the Ducky Games engine (`src/engine`) and run inside the hub; the older Ink games ("classic games")
+the Shellduck engine (`src/engine`) and run inside the hub; the older Ink games ("classic games")
 still work and are described at the end.
 
 ```bash
@@ -45,7 +45,7 @@ scripts/gate/        whole-app checks and measurements (scripts/gate/README.md)
 tests/plugin/        vitest tests for the plugins
 ```
 
-Sessions reach the hub as small JSON files under the Ducky home (the Claude Code mod writes them;
+Sessions reach the hub as small JSON files under the Shellduck home (the Claude Code mod writes them;
 Codex hooks run `ducky-report`). **A game does not need to do anything for this:** the hub pauses
 it when the player jumps to a session, and resumes it when they come back.
 

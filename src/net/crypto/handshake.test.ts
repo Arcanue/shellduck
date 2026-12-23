@@ -275,7 +275,7 @@ describe('polite refusals', () => {
     if (step.kind !== 'refuse') return;
     const got = initiator.receive(step.send);
     expect(got.kind === 'refused' && got.refusal.text).toBe(
-      'That computer runs Ducky Games 0.9.0 (network version 3 to 4); this one runs 0.3.0-alpha.0 (network version 1 to 2). They cannot talk to each other: update the older one to play together.',
+      'That computer runs Shellduck 0.9.0 (network version 3 to 4); this one runs 0.3.0-alpha.0 (network version 1 to 2). They cannot talk to each other: update the older one to play together.',
     );
     expect(got.kind === 'refused' && got.refusal.theirs).toMatchObject({ protocol: 4, minProtocol: 3, app: '0.9.0' });
   });
@@ -289,7 +289,7 @@ describe('polite refusals', () => {
     expect(step.refusal.text).toContain('theirs: 0.3.0-alpha.0');
     const got = initiator.receive(step.send);
     expect(got.kind === 'refused' && got.refusal.text).toBe(
-      `The games on that computer are a different version (theirs: 0.4.0, abi-0000000000000000; yours: 0.3.0-alpha.0, ${BUILD.simAbi}), so a match would go out of step. Update both computers to the same Ducky Games.`,
+      `The games on that computer are a different version (theirs: 0.4.0, abi-0000000000000000; yours: 0.3.0-alpha.0, ${BUILD.simAbi}), so a match would go out of step. Update both computers to the same Shellduck.`,
     );
     expect(responder.stats.refused).toBe(1);
     expect(initiator.stats.refused).toBe(1);
@@ -317,7 +317,7 @@ describe('polite refusals', () => {
     const step = responder.receive(newer, 0);
     expect(step.kind === 'refuse' && step.refusal.code).toBe('protocol');
     if (step.kind !== 'refuse') return;
-    expect(step.refusal.text).toBe('That computer runs a Ducky Games that cannot talk to this one. Update the older one to play together.');
+    expect(step.refusal.text).toBe('That computer runs a Shellduck that cannot talk to this one. Update the older one to play together.');
     // The refusal names the attempt by its nonce, so the caller can match it.
     expect(initiator.receive(step.send)).toMatchObject({ kind: 'refused', refusal: { code: 'protocol' } });
   });

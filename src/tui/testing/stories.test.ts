@@ -19,7 +19,7 @@ describe('chrome story layout', () => {
       const lines = ui.lines();
       expect(lines).toHaveLength(height);
       // Header on the first row, hint bar on the last, nothing wraps past the width.
-      expect(lines[0]).toMatch(/^ Ducky Games/);
+      expect(lines[0]).toMatch(/^ Shellduck/);
       expect(lines[0]).toContain('needs you');
       expect(lines[height - 1]).toMatch(/Help$/);
       for (const l of lines) expect([...l].length).toBeLessThanOrEqual(width);
@@ -73,7 +73,7 @@ describe('chrome story flows', () => {
     const commands: string[] = [];
     const ui = renderUi(h(ChromeStory, { onCommand: (id) => commands.push(id) }), { width: 120, height: 36 });
     ui.key('q');
-    expect(ui.text()).toContain('Quit Ducky Games?');
+    expect(ui.text()).toContain('Quit Shellduck?');
     expect(ui.text()).toContain('[Cancel]');
     ui.key('enter');
     expect(commands).toEqual([]);

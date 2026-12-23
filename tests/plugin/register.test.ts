@@ -84,7 +84,7 @@ describe('register', () => {
     expect(b.io.runs).toHaveLength(1);
   });
 
-  it('does nothing at all in a Ducky-internal session', async () => {
+  it('does nothing at all in a Shellduck-internal session', async () => {
     const api = start({ env: { DUCKY_INTERNAL: '1' } });
     await makeHomeDirs(duckyHome);
     expect(await api.fire('session.start', START)).toEqual({ next: true });
@@ -153,7 +153,7 @@ describe('register', () => {
     expect(api.io.runs[0]!.argv).toEqual(['node', '/p/libexec/detach.mjs', join(dir, 'data', 'open-') + api.io.runs[0]!.argv[2]!.split('open-')[1], 'node', '/opt/ducky.mjs', 'open', '--from', 'claude', '--session', 'sess-1', '--game', 'snake', '--json']);
   });
 
-  it('shows the session within a second once the /play that creates the Ducky home has run', async () => {
+  it('shows the session within a second once the /play that creates the Shellduck home has run', async () => {
     // No home yet: the first /play's `ducky open` creates it.
     const api = start();
     await api.fire('session.start', START);

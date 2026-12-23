@@ -383,7 +383,7 @@ export function normalizeTty(raw: string): string | undefined {
 }
 
 /**
- * Set to '1' in the environment of every agent process Ducky starts itself (AI opponents, synthesis
+ * Set to '1' in the environment of every agent process Shellduck starts itself (AI opponents, synthesis
  * §3.6). Every status writer (the sh shim, `ducky report`, the mod) exits at once without writing when
  * it is set, so the hub never lists its own opponents as sessions.
  */

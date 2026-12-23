@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Ducky Games hook writer for Windows, and for any machine without /bin/sh:
+// Shellduck hook writer for Windows, and for any machine without /bin/sh:
 // `node ducky-report.mjs <agent> <event>`, with the hook's JSON on stdin.
 //
-// It does what ducky-report (POSIX sh) does: it writes one event file to the Ducky inbox
+// It does what ducky-report (POSIX sh) does: it writes one event file to the Shellduck inbox
 // (<home>/inbox/<epoch-s>-<pid>-<agent>-<event>.evt, format in src/hub/contracts/inbox.ts) and
 // prints {} (nothing for `permission`). It never fails the agent: nothing on stderr, and every error
 // ends in exit 0. It imports only Node built-ins, so a plugin installed from the marketplace needs no
@@ -89,7 +89,7 @@ function join(first, ...rest) {
   return out;
 }
 
-/** The Ducky home (home.ts resolveDuckyHome). */
+/** The Shellduck home (home.ts resolveDuckyHome). */
 function duckyHome() {
   const override = env.DUCKY_HOME;
   if (override !== undefined && override !== '' && isAbsolute(override)) return join(override);

@@ -72,7 +72,7 @@ describe('runDoctor', () => {
     expect(h.log).toEqual(['probe', 'settle', 'restore']);
     expect(h.restored()).toBe(1);
     const text = h.out.join('\n');
-    expect(text).toContain('Ducky Games 9.9.9 doctor');
+    expect(text).toContain('Shellduck 9.9.9 doctor');
     expect(text).toContain('12.5 ms');
     expect(text).toContain('120x40 cells');
   });
@@ -249,7 +249,7 @@ describe('runDoctor with the Hub section and the VT-input line', () => {
     const summary = await import('../hub/windows/doctor.js');
     const h = harness({ tty: true });
     expect(await runDoctor({ json: false, bench: false, topic: 'terminal' }, h.io, '9.9.9', { ...h.deps, summary, platform: 'darwin', env: { TERM_PROGRAM: 'ghostty' } })).toBe(0);
-    expect(h.out.slice(0, 3)).toEqual(['Ducky Games 9.9.9 doctor', '', 'This terminal: Ghostty']);
+    expect(h.out.slice(0, 3)).toEqual(['Shellduck 9.9.9 doctor', '', 'This terminal: Ghostty']);
     expect(h.out).toContain('Details');
     const j = harness({ tty: true });
     await runDoctor({ json: true, bench: false }, j.io, '9.9.9', { ...j.deps, summary, platform: 'darwin', env: { TERM_PROGRAM: 'Hyper' } });
@@ -260,7 +260,7 @@ describe('runDoctor with the Hub section and the VT-input line', () => {
     const h = harness({ tty: true });
     expect(await runDoctor({ json: false, bench: false, topic: 'hub' }, h.io, '9.9.9', { ...h.deps, hub: async () => HUB })).toBe(0);
     expect(h.log).toEqual([]);
-    expect(h.out[0]).toBe('Ducky Games 9.9.9 doctor');
+    expect(h.out[0]).toBe('Shellduck 9.9.9 doctor');
     expect(h.out).toContain('Hub');
     const j = harness({ tty: true });
     await runDoctor({ json: true, bench: false, topic: 'hub' }, j.io, '9.9.9', { ...j.deps, hub: async () => HUB });

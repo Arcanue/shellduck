@@ -1,6 +1,6 @@
 /**
  * The network lines of `ducky doctor`: what LAN play would do on this computer, read from the
- * settings and the files in the Ducky home, without opening a socket or sending anything.
+ * settings and the files in the Shellduck home, without opening a socket or sending anything.
  */
 
 export interface LanDoctorInput {
@@ -52,7 +52,7 @@ export function lanDoctorLines(input: LanDoctorInput): LanDoctorLine[] {
   }
   lines.push({ label: 'Name', value: lan.name.trim() === '' ? 'not set: friends see "Duck" and four symbols of your fingerprint' : lan.name, level: 'info' });
   lines.push({ label: 'Port', value: lan.port === 0 ? 'chosen by the system each time (friends who connect by address need the number from the Friends screen)' : `UDP ${lan.port}`, level: 'info' });
-  lines.push({ label: 'Identity', value: input.identity ? 'present (identity/ in the Ducky home; the key never leaves this computer)' : 'not made yet: it is created the first time LAN play is turned on', level: 'info' });
+  lines.push({ label: 'Identity', value: input.identity ? 'present (identity/ in the Shellduck home; the key never leaves this computer)' : 'not made yet: it is created the first time LAN play is turned on', level: 'info' });
   lines.push({ label: 'Friends', value: input.friends === undefined ? 'none yet' : `${input.friends}`, level: 'info' });
   lines.push({ label: 'Games', value: `${input.games} playable over LAN`, level: input.games > 0 ? 'ok' : 'warn' });
   if (input.bindHost !== undefined) lines.push({ label: 'Bound to', value: `${input.bindHost} (DUCKY_LAN_BIND)`, level: 'info' });

@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe('the AI opponent’s environment', () => {
-  it('is marked internal for the legacy hooks and for Ducky’s status writers and mod', () => {
+  it('is marked internal for the legacy hooks and for Shellduck’s status writers and mod', () => {
     const env = internalAgentEnv({ PATH: '/bin', CLAUDECODE: '1', CLAUDE_CODE_ENTRYPOINT: 'cli', HOME: '/h' });
     expect(env).toMatchObject({ PATH: '/bin', HOME: '/h', CLAUDE_GAME_INTERNAL: '1', DUCKY_INTERNAL: '1' });
     expect(env.CLAUDECODE).toBeUndefined();

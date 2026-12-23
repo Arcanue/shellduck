@@ -112,7 +112,7 @@ export function Header() {
   );
 }
 
-const LOGO = ' ◆ ducky games ';
+const LOGO = ' ◆ shellduck ';
 
 /** The wordmark: one solid badge with a soft sheen across it, so "ducky" and "games" read as one name. */
 function Logo() {

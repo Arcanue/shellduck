@@ -104,7 +104,7 @@ describe('CommandPalette', () => {
     { id: 'play:snake', label: 'Play Snake', group: 'Games' },
     { id: 'play:hopper', label: 'Play Cloud Hopper', group: 'Games' },
     { id: 'go:settings', label: 'Open Settings', group: 'Go to', keys: '6' },
-    { id: 'quit', label: 'Quit Ducky Games', group: 'App', keys: 'q', keywords: 'exit leave' },
+    { id: 'quit', label: 'Quit Shellduck', group: 'App', keys: 'q', keywords: 'exit leave' },
   ];
 
   function App(): ReactElement {
@@ -117,7 +117,7 @@ describe('CommandPalette', () => {
     const ui = renderUi(h(App, null), { width: 50, height: 14 });
     expect(ui.text()).toContain('Play Cloud Hopper');
     ui.type('ext');
-    expect(ui.text()).toContain('Quit Ducky Games');
+    expect(ui.text()).toContain('Quit Shellduck');
     expect(ui.text()).not.toContain('Play Snake');
     ui.key('enter');
     expect(ui.lines()[0]).toBe('ran quit');

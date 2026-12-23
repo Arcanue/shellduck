@@ -75,7 +75,7 @@ export function paletteCommands(input: PaletteInput): PaletteEntry[] {
   if (input.sound !== undefined) hub('shell:mute', input.sound === 'muted' ? 'Unmute sound' : 'Mute sound', 'audio music');
   hub('shell:sidebar', 'Sessions beside a game: strip, panel, hidden', 'sidebar F2');
   hub('shell:help', 'Keys of this screen', 'help');
-  hub('shell:quit', 'Quit Ducky Games', 'exit close');
+  hub('shell:quit', 'Quit Shellduck', 'exit close');
   return out;
 }
 

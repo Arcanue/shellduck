@@ -89,7 +89,7 @@ export function withEnv(env: UiEnv, element: ReactNode): ReactNode {
 /** The nearest UI root's env (throws outside a UI root). */
 export function useUiEnv(): UiEnv {
   const env = useContext(UiEnvContext);
-  if (env === null) throw new Error('Ducky UI hooks must be used inside a tree rendered by createUiRoot');
+  if (env === null) throw new Error('Shellduck UI hooks must be used inside a tree rendered by createUiRoot');
   return env;
 }
 

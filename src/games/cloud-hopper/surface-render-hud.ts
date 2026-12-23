@@ -8,7 +8,7 @@
  *
  * Colours: the game's own palette for what belongs to the picture (sparkles, medals, the sky chips);
  * the theme's tokens for chrome (card surfaces, borders, text levels, keycaps), so cards match the
- * rest of Ducky Games in every theme. Prompts ("GET READY", keycaps, "fly again") are hidden in
+ * rest of Shellduck in every theme. Prompts ("GET READY", keycaps, "fly again") are hidden in
  * attract mode, where nobody is playing, and so is every best score: a bot's record is nobody's.
  */
 

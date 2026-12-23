@@ -1,5 +1,5 @@
 /**
- * LAN security for Ducky Games: who an install is, how two installs become friends, and how
+ * LAN security for Shellduck: who an install is, how two installs become friends, and how
  * friends talk. Three folders, one model.
  *
  * - `src/net/identity`  one Ed25519 key pair per install (`identity/ed25519.json`, 0600), its

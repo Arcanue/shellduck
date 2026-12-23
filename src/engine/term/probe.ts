@@ -83,7 +83,7 @@ export interface QueryBatch {
 /**
  * Modes asked about with DECRQM. 1003/1004/1006/2004/2026 are enabled even when unanswered (they
  * are harmless where unknown); 1016, 2031, 2033 and 2048 need a positive answer (report 02 §3.1 #5).
- * 2027 is only read: Ducky never turns grapheme clustering on, so the teardown need not undo it.
+ * 2027 is only read: Shellduck never turns grapheme clustering on, so the teardown need not undo it.
  */
 export const PROBED_MODES: readonly number[] = Object.freeze([1003, 1004, 1006, 1016, 2004, 2026, 2027, 2031, 2033, 2048]);
 

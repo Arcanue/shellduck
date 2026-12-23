@@ -63,7 +63,7 @@ try {
   await dump(app, 'c4j-reopen', true);
   await app.focus(true);
   await app.key('ctrl+c');
-  await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 }).catch(() => undefined);
+  await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 }).catch(() => undefined);
   await app.key('ctrl+c');
   const exit = await app.waitForExit({ timeoutMs: 10_000 });
   out.exit = { code: exit.code, restore: restoreCheck(app).ok, echo: echoCheck(app) ?? null };

@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "about": "Ducky Games music pack. Generated with ElevenLabs Eleven Music (model eleven_music_v2_5). NOT MIT: these audio files are a separately licensed asset pack (see LICENSE.md in this folder) and are not committed to git; this manifest is, so every track can be regenerated with the same prompt, model and settings.",
+  "about": "Shellduck music pack. Generated with ElevenLabs Eleven Music (model eleven_music_v2_5). NOT MIT: these audio files are a separately licensed asset pack (see LICENSE.md in this folder) and are not committed to git; this manifest is, so every track can be regenerated with the same prompt, model and settings.",
   "model_id": "eleven_music_v2_5",
   "tracks": [
     {

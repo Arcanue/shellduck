@@ -89,7 +89,7 @@ describe('runOpenFlow', () => {
     await hub(h, handler);
     const rec = { windows: 0, here: 0, claims: [] };
     const r = await runOpenFlow(args({ session: 'sess-9' }), deps(h, {}, rec));
-    expect(r).toMatchObject({ outcome: 'focused', exitCode: 0, hubVersion: '0.3.0', precision: 'window', message: 'Ducky Games is open in another window.' });
+    expect(r).toMatchObject({ outcome: 'focused', exitCode: 0, hubVersion: '0.3.0', precision: 'window', message: 'Shellduck is open in another window.' });
     expect(handler.calls).toEqual(['focus:shell:sess-9']);
     expect(rec).toEqual({ windows: 0, here: 0, claims: [] });
   });
@@ -99,7 +99,7 @@ describe('runOpenFlow', () => {
     const handler = fakeHandler();
     await hub(h, handler);
     const r = await runOpenFlow(args({ game: 'snake' }), deps(h));
-    expect(r).toMatchObject({ outcome: 'focused', message: 'Ducky Games: snake is starting in the hub window.' });
+    expect(r).toMatchObject({ outcome: 'focused', message: 'Shellduck: snake is starting in the hub window.' });
     expect(handler.calls).toEqual(['open:snake']);
   });
 
@@ -122,7 +122,7 @@ describe('runOpenFlow', () => {
         rec,
       ),
     );
-    expect(r).toMatchObject({ outcome: 'launched', exitCode: 0, message: 'Ducky Games: snake is starting in the hub window.' });
+    expect(r).toMatchObject({ outcome: 'launched', exitCode: 0, message: 'Shellduck: snake is starting in the hub window.' });
     expect(r.steps).toEqual(expect.arrayContaining(['connect', 'claim', 'window', 'window:fixture', 'wait:launched', 'open']));
     expect(rec.windows).toBe(1);
     expect(rec.claims[0]?.won).toBe(true);
@@ -143,7 +143,7 @@ describe('runOpenFlow', () => {
     const h = (home = await makeTempHome());
     const rec = { windows: 0, here: 0, claims: [] as ClaimOutcome[] };
     const a = await runOpenFlow(args(), deps(h, { interactive: true, runHere: async () => (rec.here++, 0) }, rec));
-    expect(a).toMatchObject({ outcome: 'ran-here', exitCode: 0, message: 'Ducky Games closed.' });
+    expect(a).toMatchObject({ outcome: 'ran-here', exitCode: 0, message: 'Shellduck closed.' });
     expect(rec).toMatchObject({ windows: 1, here: 1 });
     const b = await runOpenFlow(args({ here: true }), deps(h, { interactive: true, runHere: async () => 3 }, rec));
     expect(b).toMatchObject({ outcome: 'failed', exitCode: 3 });

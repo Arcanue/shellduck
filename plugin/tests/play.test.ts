@@ -65,7 +65,7 @@ test('a bad game id starts nothing and says why', async ($, on) => {
   expect(seen.toasts).toEqual([expect.stringContaining('../etc')])
 })
 
-test('a Ducky-internal session registers nothing and leaves /play alone', async ($, on) => {
+test('a Shellduck-internal session registers nothing and leaves /play alone', async ($, on) => {
   const seen = answer(on, { DUCKY_INTERNAL: '1' })
   await $.session.start(START)
   expect(seen.registered).toEqual([])

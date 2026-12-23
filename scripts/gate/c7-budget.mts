@@ -230,7 +230,7 @@ try {
   await sleep(1500);
   await phase('cloud-hopper-paused-menu', PAUSED);
   await app.key('ctrl+c');
-  await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+  await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
   await app.key('ctrl+c');
   const exit = await app.waitForExit({ timeoutMs: 10_000 });
   result.exit = { code: exit.code, restore: restoreCheck(app).ok, echo: echoCheck(app) ?? null };

@@ -29,7 +29,7 @@ describe.skipIf(!ptySupported())('UI host demo under the harness', () => {
   it('drives the chrome story: palette, preview slot under a toast, quit confirm (Ghostty 120×36)', async () => {
     const app = await demo(['--story', 'chrome'], 'ghostty', 120, 36);
     try {
-      const ready = await app.waitForText('Ducky Games', { timeoutMs: 20_000 });
+      const ready = await app.waitForText('Shellduck', { timeoutMs: 20_000 });
       expect(ready.buffer).toBe('alternate');
       expect(ready.contains('Cloud Hopper')).toBe(true);
       // The preview slot animates (a fake slot owner) and the toast stays on top of it.
@@ -42,7 +42,7 @@ describe.skipIf(!ptySupported())('UI host demo under the harness', () => {
       await app.key('escape');
       await app.waitFor((s) => !s.contains('Type a command'), { timeoutMs: 3000 });
       await app.key('q');
-      await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+      await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
       await app.key('right');
       await app.key('enter');
       const exit = await app.waitForExit({ timeoutMs: 8000 });

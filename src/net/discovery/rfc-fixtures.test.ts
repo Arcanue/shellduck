@@ -84,7 +84,7 @@ describe('packets in the shape of a system responder', () => {
     expect('types' in nsec2! && nsec2.types).toEqual([TYPE.A, TYPE.AAAA]);
   });
 
-  it('turns that announcement into a Ducky peer', () => {
+  it('turns that announcement into a Shellduck peer', () => {
     const r = decodeMessage(ANNOUNCEMENT);
     if (!r.ok) throw new Error(r.error);
     const peer = readDuckyPeer(['Dock Pond', '_ducky', '_udp', 'local'], [...r.value.answers, ...r.value.additionals]);

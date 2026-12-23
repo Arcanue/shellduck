@@ -331,7 +331,7 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
     if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, duckyVersion: d.version, audio }, null, 2));
     else {
       const { formatAudioDoctor } = await import('../audio/doctor.js');
-      io.out(`Ducky Games ${d.version} doctor`);
+      io.out(`Shellduck ${d.version} doctor`);
       io.out('');
       for (const line of formatAudioDoctor(audio)) io.out(line);
     }
@@ -343,7 +343,7 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
     if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, duckyVersion: d.version, providers }, null, 2));
     else {
       const { formatProvidersDoctor } = await import('../providers/doctor.js');
-      io.out(`Ducky Games ${d.version} doctor`);
+      io.out(`Shellduck ${d.version} doctor`);
       io.out('');
       for (const line of formatProvidersDoctor(providers)) io.out(line);
     }
@@ -353,7 +353,7 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
     const hub = d.hub !== undefined ? await d.hub() : undefined;
     if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, duckyVersion: d.version, ...(hub !== undefined ? { hub } : {}) }, null, 2));
     else {
-      io.out(`Ducky Games ${d.version} doctor`);
+      io.out(`Shellduck ${d.version} doctor`);
       io.out('');
       for (const line of hub !== undefined ? formatHubDoctor(hub) : ['Hub', '  (not available)']) io.out(line);
     }
@@ -363,7 +363,7 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
     const network = d.network !== undefined ? await d.network() : undefined;
     if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, duckyVersion: d.version, ...(network !== undefined ? { network } : {}) }, null, 2));
     else {
-      io.out(`Ducky Games ${d.version} doctor`);
+      io.out(`Shellduck ${d.version} doctor`);
       io.out('');
       for (const line of network !== undefined ? formatNetworkDoctor(network) : ['Network (LAN play)', '  (not available)']) io.out(line);
     }

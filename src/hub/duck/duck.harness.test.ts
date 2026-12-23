@@ -1,5 +1,5 @@
 // The duck in the whole hub (`ducky hub` from source) in the harness pty, with a temporary HOME and
-// Ducky home: the egg on My Duck hatches, a real game of Snake earns XP, enough of it levels the duck
+// Shellduck home: the egg on My Duck hatches, a real game of Snake earns XP, enough of it levels the duck
 // up with the banner and another duck at a stage boundary, and all of it is there after the hub
 // restarts. A run of Snake played by keys alone, from its ready card to its game over. Then Continue
 // (save, switch, restart, an outdated save), Prompt Return and the 0.2 home coming along. The very
@@ -203,7 +203,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     } finally {
       await second.close();
     }
-    // Nothing was written outside the Ducky home (HOME holds it, the fake runner's log and nothing else).
+    // Nothing was written outside the Shellduck home (HOME holds it, the fake runner's log and nothing else).
     expect(readdirSync(h.dir).sort()).toEqual(['d', 'runs.ndjson']);
   }, 240_000);
 
@@ -609,7 +609,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
         // My Duck says that the file is not saved, and by whom it was written.
         await openDuck(app, 5, 200, 'duck.json was written by a newer');
         // (A toast about earlier trophies lies over the end of the line for a while.)
-        await app.waitForText('duck.json was written by a newer Ducky Games (v99): changes made here are not saved to it', { timeoutMs: 15_000 });
+        await app.waitForText('duck.json was written by a newer Shellduck (v99): changes made here are not saved to it', { timeoutMs: 15_000 });
         await clickText(app, 'Name');
         await app.waitForText('Futura', { timeoutMs: 5000 });
         await app.key('escape');
@@ -662,7 +662,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     } finally {
       await first.close();
     }
-    // The old home is byte for byte what it was, and a copy sits in the Ducky home.
+    // The old home is byte for byte what it was, and a copy sits in the Shellduck home.
     for (const [name, text] of Object.entries(files)) {
       expect(readFileSync(join(old, name), 'utf8'), name).toBe(text);
       expect(readFileSync(join(h.ducky, 'store', 'claude-game-0.2', name), 'utf8'), `backup of ${name}`).toBe(text);

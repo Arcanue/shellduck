@@ -225,7 +225,7 @@ describe('HubShell: hints and legends', () => {
     const s = shell('games', { width: 120, height: 36, reducedMotion: true });
     s.ui.key('f1');
     expect(s.text()).not.toMatch(/Esc +Back/);
-    expect(s.text()).toMatch(/q +Quit Ducky Games/);
+    expect(s.text()).toMatch(/q +Quit Shellduck/);
     s.ui.key('esc');
     s.ui.key('6');
     s.ui.key('f1');

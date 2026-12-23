@@ -104,7 +104,7 @@ describe('ghostty-mac adapter', () => {
     expect(r).toMatchObject({ ok: true });
     const args = runner.calls.find((c) => c.argv[0] === 'osascript')!.argv.slice(3);
     expect(args[0]).toBe("'/usr/local/bin/node' '/opt/ducky/dist/main.js' 'hub'");
-    expect(args.slice(1, 3)).toEqual(['/home/u', 'Ducky Games']);
+    expect(args.slice(1, 3)).toEqual(['/home/u', 'Shellduck']);
     expect(args).toContain('DUCKY_HOME=/home/u/.ducky');
     expect(args).toContain('DUCKY_HUB=1');
     expect(args.join(' ')).not.toContain('sk-secret');
@@ -116,7 +116,7 @@ describe('ghostty-mac adapter', () => {
     expect(r).toMatchObject({ ok: true, detail: 'new Ghostty process (open -n)' });
     const open = runner.calls.find((c) => c.argv[0] === 'open')!.argv;
     expect(open.slice(0, 5)).toEqual(['open', '-n', '-b', 'com.mitchellh.ghostty', '--args']);
-    expect(open).toContain('--title=Ducky Games');
+    expect(open).toContain('--title=Shellduck');
     const e = open.indexOf('-e');
     expect(open.slice(e + 1, e + 2)).toEqual(['/usr/bin/env']);
     expect(open.slice(-3)).toEqual(['/usr/local/bin/node', '/opt/ducky/dist/main.js', 'hub']);

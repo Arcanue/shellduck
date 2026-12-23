@@ -123,7 +123,7 @@ async function withHub(cols: number, rows: number, replyDelayMs: number | undefi
     await sleep(2000);
     await body(ctx);
     await app.key('ctrl+c');
-    await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+    await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
     await app.key('ctrl+c');
     const e = await app.waitForExit({ timeoutMs: 10_000 });
     exit = { code: e.code, restore: restoreCheck(app).ok };
@@ -272,7 +272,7 @@ async function detailUnderLoad(cols: number, rows: number): Promise<{ phases: Re
     if (starved!.distinctPoses < 3) failures.push(`detail: the duck hardly moved while starved (${starved!.distinctPoses} poses): input lost?`);
     await leaveGame(app, 'Featherstorm', 'quit');
     await app.key('ctrl+c');
-    await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+    await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
     await app.key('ctrl+c');
     const e = await app.waitForExit({ timeoutMs: 10_000 });
     exit = { code: e.code, restore: restoreCheck(app).ok };

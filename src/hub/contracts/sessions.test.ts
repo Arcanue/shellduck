@@ -163,7 +163,7 @@ describe('values passed to other programs', () => {
     for (const bad of ['/dev/../etc/passwd', 'ttys004', '/dev/ttys004"', '-/dev/tty1']) expect(isSafeTtyPath(bad), bad).toBe(false);
   });
 
-  it('recognises Ducky’s own agent children', () => {
+  it('recognises Shellduck’s own agent children', () => {
     expect(isInternalAgentEnv({ [DUCKY_INTERNAL_ENV]: '1' })).toBe(true);
     expect(isInternalAgentEnv({ [DUCKY_INTERNAL_ENV]: '0' })).toBe(false);
     expect(isInternalAgentEnv({})).toBe(false);

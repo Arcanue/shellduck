@@ -129,7 +129,7 @@ describe('versions', () => {
 });
 
 describe('hub.json', () => {
-  const info = { v: 1, pid: 4321, startedAt: 1, version: '0.3.0', protocol: 1, token: TOKEN, endpoint: '/x/run/hub.sock', platform: 'darwin', title: 'Ducky Games', appId: 'dev.ducky.hub', terminal: { program: 'ghostty', tty: '/dev/ttys003', junk: 1 } };
+  const info = { v: 1, pid: 4321, startedAt: 1, version: '0.3.0', protocol: 1, token: TOKEN, endpoint: '/x/run/hub.sock', platform: 'darwin', title: 'Shellduck', appId: 'dev.ducky.hub', terminal: { program: 'ghostty', tty: '/dev/ttys003', junk: 1 } };
 
   it('validates and normalizes', () => {
     expect(parseHubInfo(info)).toEqual({ ...info, terminal: { program: 'ghostty', tty: '/dev/ttys003' } });

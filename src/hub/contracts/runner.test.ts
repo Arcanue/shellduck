@@ -55,7 +55,7 @@ describe('Windows rules', () => {
     expect(isWindowsBatch('C:\\x\\ducky.CMD')).toBe(true);
     expect(validateArgv(['ducky.cmd', 'open'], 'win32')).toHaveLength(1);
     expect(validateArgv(['ducky.cmd', 'open'], 'darwin')).toEqual([]);
-    expect(validateArgv(['wt.exe', '-w', 'ducky-games'], 'win32')).toEqual([]);
+    expect(validateArgv(['wt.exe', '-w', 'shellduck'], 'win32')).toEqual([]);
   });
 
   it('checks arguments bound for cmd.exe and quotes launcher values', () => {

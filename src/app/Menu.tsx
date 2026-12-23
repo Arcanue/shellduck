@@ -179,7 +179,7 @@ export function Menu({
     <Box flexDirection="column" width={area.columns} height={area.rows} alignItems="center">
       {big ? (
         <Box flexDirection="column" alignItems="center" marginTop={1}>
-          <BlockText text="DUCKY GAMES" from={colors.claude} to={colors.gold} shine={(f % 110) - 15} shadow={shade(colors.claudeDark, 0.55)} />
+          <BlockText text="SHELLDUCK" from={colors.claude} to={colors.gold} shine={(f % 110) - 15} shadow={shade(colors.claudeDark, 0.55)} />
           <Box marginTop={1}>
             <Tagline text={tagline} f={f} />
           </Box>

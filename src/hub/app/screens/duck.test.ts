@@ -19,10 +19,10 @@ describe('My Duck', () => {
   it('says what a session just did, and says in one line at every width why it is not saved', () => {
     const line = 'web-app finished. Take a bow, then a look.';
     expect(duckPage('profile', { reaction: { kind: 'done', key: 'k', project: 'web-app', line } }).text()).toContain(line);
-    const notice = 'duck.json was written by a newer Ducky Games (v99): changes made here are not saved to it';
+    const notice = 'duck.json was written by a newer Shellduck (v99): changes made here are not saved to it';
     expect(duckPage('profile', { notice }, { width: 120, height: 40 }).text()).toContain(notice);
-    for (const [width, height] of [[80, 24], [60, 20]] as const) expect(duckPage('profile', { notice }, { width, height }).text()).toContain('From a newer Ducky Games: changes are not saved.');
-    expect(duckPage('profile', { notice: 'duck.json is outside the Ducky home: nothing is read from it or saved to it' }, { width: 60, height: 20 }).text()).toContain('Changes to your duck are not saved.');
+    for (const [width, height] of [[80, 24], [60, 20]] as const) expect(duckPage('profile', { notice }, { width, height }).text()).toContain('From a newer Shellduck: changes are not saved.');
+    expect(duckPage('profile', { notice: 'duck.json is outside the Shellduck home: nothing is read from it or saved to it' }, { width: 60, height: 20 }).text()).toContain('Changes to your duck are not saved.');
   });
 
   it('petting it can be repeated for ever', () => {

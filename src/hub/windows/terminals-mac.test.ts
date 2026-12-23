@@ -85,7 +85,7 @@ const ROWS: readonly Row[] = [
     terminal: 'kitty', name: 'kitty', bundle: 'net.kovidgoyal.kitty', pgrep: 'kitty', process: `${app('kitty')}/MacOS/kitty`,
     // Remote control is off by default: the hub gets its own copy and a jump raises the app.
     env: { TERM: 'xterm-kitty', KITTY_WINDOW_ID: '3' },
-    opens: { adapter: 'kitty', command: 'open -n -b net.kovidgoyal.kitty --args --title Ducky Games' }, jump: 'app',
+    opens: { adapter: 'kitty', command: 'open -n -b net.kovidgoyal.kitty --args --title Shellduck' }, jump: 'app',
     programs: { kitten: '/opt/bin/kitten', kitty: '/opt/bin/kitty' },
   },
   {
@@ -109,15 +109,15 @@ const ROWS: readonly Row[] = [
   {
     terminal: 'warp', name: 'Warp', bundle: 'dev.warp.Warp-Stable', process: `${app('Warp')}/MacOS/stable`,
     env: { TERM: 'xterm-256color', TERM_PROGRAM: 'WarpTerminal', WARP_FOCUS_URL: `warp://session/${URL_ID}` },
-    opens: { adapter: 'warp', command: 'open -b dev.warp.Warp-Stable warp://tab_config/ducky-games?new_window=true' }, jump: 'exact',
-    tools: [{ match: ['/bin/sh', '-c', ANY_REST] }, { match: ['open', '-b', 'dev.warp.Warp-Stable', `warp://session/${URL_ID}`] }, { match: ['open', '-b', 'dev.warp.Warp-Stable', 'warp://tab_config/ducky-games?new_window=true'] }],
+    opens: { adapter: 'warp', command: 'open -b dev.warp.Warp-Stable warp://tab_config/shellduck?new_window=true' }, jump: 'exact',
+    tools: [{ match: ['/bin/sh', '-c', ANY_REST] }, { match: ['open', '-b', 'dev.warp.Warp-Stable', `warp://session/${URL_ID}`] }, { match: ['open', '-b', 'dev.warp.Warp-Stable', 'warp://tab_config/shellduck?new_window=true'] }],
   },
   {
     // A session recorded before the hub kept the link.
     terminal: 'warp', name: 'Warp Preview', bundle: 'dev.warp.Warp-Preview', process: `${app('WarpPreview')}/MacOS/preview`,
     env: { TERM: 'xterm-256color', TERM_PROGRAM: 'WarpTerminal' },
-    opens: { adapter: 'warp', command: 'open -b dev.warp.Warp-Preview warppreview://tab_config/ducky-games?new_window=true' }, jump: 'app',
-    tools: [{ match: ['/bin/sh', '-c', ANY_REST] }, { match: ['open', '-b', 'dev.warp.Warp-Preview', 'warppreview://tab_config/ducky-games?new_window=true'] }],
+    opens: { adapter: 'warp', command: 'open -b dev.warp.Warp-Preview warppreview://tab_config/shellduck?new_window=true' }, jump: 'app',
+    tools: [{ match: ['/bin/sh', '-c', ANY_REST] }, { match: ['open', '-b', 'dev.warp.Warp-Preview', 'warppreview://tab_config/shellduck?new_window=true'] }],
   },
   {
     terminal: 'rio', name: 'Rio', bundle: 'com.raphaelamorim.rio', pgrep: 'rio', process: `${app('rio')}/MacOS/rio`,
@@ -266,12 +266,12 @@ describe('the size a new hub window asks for', () => {
     expect(await sizes(named('WezTerm'), big)).toContain('--config initial_cols=160 --config initial_rows=48');
     expect(await sizes(named('kitty with remote control'), big)).toContain('resize-os-window --match id:9 --unit cells --width 160 --height 48');
     expect(await sizes(named('kitty as installed'), big)).toContain('-o macos_quit_when_last_window_closed=yes -o remember_window_size=no -o initial_window_width=160c -o initial_window_height=48c');
-    expect(await sizes(named('iTerm2'), big)).toMatch(/Ducky Games 160 48 0 25 1920 1080$/);
-    expect(await sizes(named('Terminal'), big)).toMatch(/Ducky Games 160 48 0 25 1920 1080$/);
+    expect(await sizes(named('iTerm2'), big)).toMatch(/Shellduck 160 48 0 25 1920 1080$/);
+    expect(await sizes(named('Terminal'), big)).toMatch(/Shellduck 160 48 0 25 1920 1080$/);
   });
 
   it('is smaller on a small screen, and the default when the screen is unknown', async () => {
     expect(await sizes(named('Alacritty'), '0 25 1280 775')).toContain('columns=150 -o window.dimensions.lines=39');
-    expect(await sizes(named('Terminal'), 'garbage')).toMatch(/Ducky Games 160 48$/);
+    expect(await sizes(named('Terminal'), 'garbage')).toMatch(/Shellduck 160 48$/);
   });
 });

@@ -1,10 +1,10 @@
 /**
- * `ducky setup claude|codex [options]`: installs the Ducky plugin for an agent through the agent's
- * own CLI, from the `ducky-games` marketplace (.claude-plugin/marketplace.json: `ducky` for Claude
- * Code, `ducky-codex` for Codex), and prepares the Ducky home (`ensureHome`, `bin/ducky-hub`).
+ * `ducky setup claude|codex [options]`: installs the Shellduck plugin for an agent through the agent's
+ * own CLI, from the `shellduck` marketplace (.claude-plugin/marketplace.json: `ducky` for Claude
+ * Code, `ducky-codex` for Codex), and prepares the Shellduck home (`ensureHome`, `bin/ducky-hub`).
  *
  * - Everything it writes is under the HOME it is given (`ctx.env.HOME`, `USERPROFILE` on Windows):
- *   the Ducky home, and through the agents' CLIs their own config. Tests pass a temp HOME and a fake
+ *   the Shellduck home, and through the agents' CLIs their own config. Tests pass a temp HOME and a fake
  *   runner. It is idempotent: a second run finds everything in place and changes nothing.
  * - It never edits a shell rc file unless `--add-to-path` is given, and then only appends one marked
  *   line, once.
@@ -13,7 +13,7 @@
  *   `--keep-legacy` is given.
  * - Codex: Codex runs plugin hooks only once the person trusts them in `/hooks`, and asks again
  *   whenever the hooks change (trust is kept per hook bundle); setup says so. Codex installs a copy of
- *   the plugin (`<CODEX_HOME>/plugins/cache/ducky-games/ducky-codex/<version>/`), and
+ *   the plugin (`<CODEX_HOME>/plugins/cache/shellduck/ducky-codex/<version>/`), and
  *   `codex plugin marketplace upgrade` does not refresh a local marketplace: setup compares the copy
  *   with this package's plugin-codex/ and runs `codex plugin add` again when they differ (or when it
  *   is not installed and enabled), and leaves an identical copy, and its trust, alone.
@@ -30,17 +30,17 @@ import type { SetupArgs } from './dispatch.js';
 import type { CommandContext } from './io.js';
 
 /** The marketplace name (.claude-plugin/marketplace.json). */
-export const MARKETPLACE = 'ducky-games';
+export const MARKETPLACE = 'shellduck';
 /** What each agent installs from it. */
 export const PLUGIN_IDS = Object.freeze({ claude: `ducky@${MARKETPLACE}`, codex: `ducky-codex@${MARKETPLACE}` });
 /** The legacy claude-game plugin and marketplace that `setup claude` retires. */
 export const LEGACY = Object.freeze({ plugin: 'arcade@claude-game-arcade', marketplace: 'claude-game-arcade' });
 /** The line `--add-to-path` puts before its PATH line (and looks for, to add it once). */
-export const PATH_MARKER = '# Ducky Games: ducky on PATH (added by `ducky setup --add-to-path`)';
+export const PATH_MARKER = '# Shellduck: ducky on PATH (added by `ducky setup --add-to-path`)';
 /** The files of plugin-codex/ that Codex's cached copy must match (the hooks, their writer, the manifest). */
 export const CODEX_PLUGIN_FILES = Object.freeze(['.codex-plugin/plugin.json', 'hooks/codex-hooks.json', 'bin/ducky-report', 'bin/ducky-report.mjs', 'bin/ducky-report.cmd']);
 /** How to get `ducky` onto PATH while the npm package is not published. */
-export const GET_DUCKY = 'run `npm link` in your ducky-games clone';
+export const GET_DUCKY = 'run `npm link` in your shellduck clone';
 /** Timeouts: agent CLIs that may clone a marketplace, and quick queries. */
 export const SETUP_TIMEOUTS = Object.freeze({ install: 180_000, query: 20_000 });
 
@@ -64,7 +64,7 @@ export const SETUP_USAGE = [
   '  --dry-run, --print       show what would happen; change nothing',
   '  --marketplace <source>   install from this marketplace (path, owner/repo or git URL)',
   '  --scope user|project|local  Claude Code install scope (default user)',
-  '  --add-to-path            put ducky on PATH: a shim in the Ducky home and one line in your shell rc file',
+  '  --add-to-path            put ducky on PATH: a shim in the Shellduck home and one line in your shell rc file',
   '  --keep-legacy            leave an old claude-game install alone',
   '  --pet                    the desktop pet (not available yet)',
 ].join('\n');
@@ -172,15 +172,15 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
   if (source === undefined) {
     ctx.io.err(
       isNpxCache(ctx.self)
-        ? `ducky setup: ducky is running from npx, whose files do not last. Run it from a clone of ducky-games instead (${GET_DUCKY} to put it on PATH) and run \`ducky setup\` again, or pass --marketplace <owner/repo>.`
-        : 'ducky setup: cannot find the Ducky Games marketplace next to this ducky. Pass --marketplace <path or owner/repo>.',
+        ? `ducky setup: ducky is running from npx, whose files do not last. Run it from a clone of shellduck instead (${GET_DUCKY} to put it on PATH) and run \`ducky setup\` again, or pass --marketplace <owner/repo>.`
+        : 'ducky setup: cannot find the Shellduck marketplace next to this ducky. Pass --marketplace <path or owner/repo>.',
     );
     return 1;
   }
   const agentName = args.agent === 'claude' ? 'Claude Code' : 'Codex';
-  out(`Ducky Games setup for ${agentName}${o.dryRun ? ' (dry run: nothing is changed)' : ''}`);
+  out(`Shellduck setup for ${agentName}${o.dryRun ? ' (dry run: nothing is changed)' : ''}`);
 
-  // The Ducky home and its hub launcher.
+  // The Shellduck home and its hub launcher.
   const paths = pathsFor({ env: ctx.env, platform, homedir: home, ...(deps.uid !== undefined ? { uid: deps.uid } : {}) });
   if (o.dryRun) out(`  would prepare ${paths.home} and ${paths.launcher}`);
   else {
@@ -190,7 +190,7 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
       return 1;
     }
     const launcher = ctx.self.length > 0 ? await installLauncher(paths, platform, { kind: 'self', self: ctx.self }, deps.writer) : undefined;
-    out(`  Ducky home: ${paths.home}${launcher?.ok === false ? ` (launcher not written: ${launcher.reason})` : ''}`);
+    out(`  Shellduck home: ${paths.home}${launcher?.ok === false ? ` (launcher not written: ${launcher.reason})` : ''}`);
   }
 
   // The agent's CLI.
@@ -266,15 +266,15 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
 
   out('');
   if (args.agent === 'claude') {
-    out('Done. In Claude Code, type /play (or /ducky) to open Ducky Games: it uses no tokens.');
+    out('Done. In Claude Code, type /play (or /ducky) to open Shellduck: it uses no tokens.');
     out('Sessions already running pick the plugin up after /reload-plugins or a restart.');
   } else {
     const trust =
       codexCopy?.state === 'current'
-        ? ['  1. Nothing changed in the hooks, so the trust you gave them in /hooks stays. (Not trusted yet? Start', '     Codex, type /hooks, and trust the seven Ducky Games hooks.)']
+        ? ['  1. Nothing changed in the hooks, so the trust you gave them in /hooks stays. (Not trusted yet? Start', '     Codex, type /hooks, and trust the seven Shellduck hooks.)']
         : codexCopy?.state === 'stale'
-          ? ['  1. The hooks changed, so Codex asks you to trust them again: start Codex, type /hooks, and trust the', '     seven Ducky Games hooks.']
-          : ['  1. Codex runs a plugin\'s hooks only after you trust them: start Codex, type /hooks, and trust the', '     seven Ducky Games hooks.'];
+          ? ['  1. The hooks changed, so Codex asks you to trust them again: start Codex, type /hooks, and trust the', '     seven Shellduck hooks.']
+          : ['  1. Codex runs a plugin\'s hooks only after you trust them: start Codex, type /hooks, and trust the', '     seven Shellduck hooks.'];
     out(o.dryRun ? 'Then, in Codex:' : 'Done. Two things to finish in Codex:');
     for (const line of trust) out(line);
     out('     Each runs ducky-report, which writes one small file per event to');
@@ -300,7 +300,7 @@ export interface CodexCopy {
   readonly version?: string;
 }
 
-/** Compares `<codexHome>/plugins/cache/ducky-games/ducky-codex/<version>/` with `<source>/plugin-codex/`. */
+/** Compares `<codexHome>/plugins/cache/shellduck/ducky-codex/<version>/` with `<source>/plugin-codex/`. */
 export async function codexCopyState(source: string, codexHome: string, platform: string): Promise<CodexCopy> {
   const plugin = joinPath(platform, source, 'plugin-codex');
   const manifest = await readFile(joinPath(platform, plugin, '.codex-plugin', 'plugin.json'), 'utf8').catch(() => undefined);
@@ -472,7 +472,7 @@ async function retireLegacyClaude(ctx: CommandContext, dryRun: boolean, home: st
 /** The rc file for the person's shell, and the line that puts `bin` on PATH in it. */
 export function rcFileFor(shell: string | undefined, home: string, platform: string, bin: string): { readonly file: string; readonly line: string } {
   const name = basenameOf(shell ?? '');
-  if (name === 'fish') return { file: joinPath(platform, home, '.config', 'fish', 'conf.d', 'ducky-games.fish'), line: `fish_add_path --prepend ${shQuote(bin)}` };
+  if (name === 'fish') return { file: joinPath(platform, home, '.config', 'fish', 'conf.d', 'shellduck.fish'), line: `fish_add_path --prepend ${shQuote(bin)}` };
   const line = `export PATH=${shQuote(bin)}:"$PATH"`;
   if (name === 'zsh') return { file: joinPath(platform, home, '.zshrc'), line };
   if (name === 'bash') return { file: joinPath(platform, home, platform === 'darwin' ? '.bash_profile' : '.bashrc'), line };
@@ -488,7 +488,7 @@ async function addToPath(ctx: CommandContext, dryRun: boolean, home: string, bin
   }
   if (ctx.self.length === 0) return;
   const shim = joinPath(ctx.platform, bin, 'ducky');
-  const shimText = ['#!/bin/sh', '# Ducky Games: runs ducky (written by `ducky setup --add-to-path`).', `exec ${ctx.self.map(shQuote).join(' ')} "$@"`, ''].join('\n');
+  const shimText = ['#!/bin/sh', '# Shellduck: runs ducky (written by `ducky setup --add-to-path`).', `exec ${ctx.self.map(shQuote).join(' ')} "$@"`, ''].join('\n');
   const { file, line } = rcFileFor(ctx.env.SHELL, home, ctx.platform, bin);
   const current = await readFile(file, 'utf8').catch(() => '');
   const has = current.includes(PATH_MARKER);

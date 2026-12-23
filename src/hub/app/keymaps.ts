@@ -41,7 +41,7 @@ export const SHELL_KEYMAP: Keymap = defineKeymap({
     { id: 'hub.urgent', label: 'Jump', description: 'Jump to who needs you most', group: 'context', priority: 25, hint: false, chip: 'J', keys: ['J'] },
     { id: 'hub.resume', label: 'Resume game', description: 'Back to the paused game', group: 'context', priority: 21, hint: false, chip: 'G', keys: ['G'] },
     SEARCH,
-    { id: 'hub.quit', label: 'Quit', description: 'Quit Ducky Games', group: 'back', priority: 90, hint: false, chip: 'q', keys: ['q'] },
+    { id: 'hub.quit', label: 'Quit', description: 'Quit Shellduck', group: 'back', priority: 90, hint: false, chip: 'q', keys: ['q'] },
   ],
 });
 
@@ -53,7 +53,7 @@ export const SHELL_KEYMAP_PAUSED: Keymap = defineKeymap({
     { id: 'hub.resume', label: 'Resume', description: 'Back to the paused game', group: 'primary', priority: 2, chip: 'G', keys: ['G'] },
     { id: 'hub.urgent', label: 'Jump', description: 'Jump to who needs you most', group: 'context', priority: 25, hint: false, chip: 'J', keys: ['J'] },
     SEARCH,
-    { id: 'hub.quit', label: 'Quit', description: 'Quit Ducky Games', group: 'back', priority: 90, hint: false, chip: 'q', keys: ['q'] },
+    { id: 'hub.quit', label: 'Quit', description: 'Quit Shellduck', group: 'back', priority: 90, hint: false, chip: 'q', keys: ['q'] },
   ],
 });
 
@@ -145,7 +145,7 @@ export const PLAY_HELP_KEYMAP: Keymap = defineKeymap({
     { id: 'game.pause', label: 'Pause', description: 'Pause menu', group: 'back', priority: 5, keys: ['esc'] },
     { id: HUB_ACTIONS.sidebar, label: 'Sessions', description: 'Sessions: strip, panel, hidden', group: 'context', priority: 70, keys: ['f2'] },
     { id: HUB_ACTIONS.jumpAnywhere, label: 'Jump', description: 'Jump to who needs you most', group: 'context', priority: 71, keys: ['f3'] },
-    { id: 'app.quit', label: 'Quit', description: 'Quit Ducky Games', group: 'back', priority: 90, keys: ['ctrl+c'] },
+    { id: 'app.quit', label: 'Quit', description: 'Quit Shellduck', group: 'back', priority: 90, keys: ['ctrl+c'] },
   ],
 });
 
@@ -181,5 +181,5 @@ export function chainFor(screen: Keymap | undefined, paused = false, atRoot = fa
   push(byContext.get('nav'));
   push(byContext.get('global'));
   if (!atRoot) return chain;
-  return chain.map((m) => (m.actions.some((a) => a.id === 'nav.back') ? { ...m, actions: m.actions.map((a) => (a.id === 'nav.back' ? { ...a, label: 'Quit (asks)', description: 'Quit Ducky Games (asks first)' } : a)) } : m));
+  return chain.map((m) => (m.actions.some((a) => a.id === 'nav.back') ? { ...m, actions: m.actions.map((a) => (a.id === 'nav.back' ? { ...a, label: 'Quit (asks)', description: 'Quit Shellduck (asks first)' } : a)) } : m));
 }

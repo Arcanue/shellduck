@@ -403,9 +403,9 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
       await clickText(app, 'Search');
       await app.waitForText('Find a game, a session, a screen', { timeoutMs: 3000 });
       await app.run('scroll down 40 14 60');
-      await app.waitForText('Quit Ducky Games', { timeoutMs: 3000 });
+      await app.waitForText('Quit Shellduck', { timeoutMs: 3000 });
       await shot(app, 'mouse-journey-quit');
-      await clickText(app, 'Quit Ducky Games');
+      await clickText(app, 'Quit Shellduck');
       await app.waitForExit({ timeoutMs: 10_000 });
       expectCleanExit(app);
     } finally {

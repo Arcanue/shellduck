@@ -105,7 +105,7 @@ describe('transition', () => {
 describe('enterPrefix', () => {
   it('enters the alternate screen, hides the cursor, turns autowrap off, pushes the title and sets ours', () => {
     expect(enterPrefix(undefined)).toBe(Seq.altScreenEnter + Seq.cursorHide + Seq.autowrapOff + Seq.titlePush);
-    expect(enterPrefix('Ducky \x07Hub')).toBe(Seq.altScreenEnter + Seq.cursorHide + Seq.autowrapOff + Seq.titlePush + '\x1b]2;Ducky Hub\x1b\\');
+    expect(enterPrefix('Shellduck \x07Hub')).toBe(Seq.altScreenEnter + Seq.cursorHide + Seq.autowrapOff + Seq.titlePush + '\x1b]2;Shellduck Hub\x1b\\');
   });
 });
 

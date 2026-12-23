@@ -129,7 +129,7 @@ export function createHyprlandAdapter(): DuckyWindowAdapter {
       const windows = await clients(ctx);
       if (windows === undefined) return failed('hyprctl clients failed');
       const mine = chooseSelfWindow(windows, self);
-      if (mine === undefined) return failed('no window titled "Ducky Games"');
+      if (mine === undefined) return failed('no window titled "Shellduck"');
       if (mine.focused === true) return focused(mine, 'already in front');
       return (await focusAddress(ctx, mine.id)) ? focused(mine, 'the hub window') : failed('hyprctl dispatch was refused');
     },

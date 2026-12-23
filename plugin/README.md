@@ -1,6 +1,6 @@
-# Ducky Games for Claude Code (`ducky`)
+# Shellduck for Claude Code (`ducky`)
 
-Type `/play` (or `/ducky`) in Claude Code to open the [Ducky Games](../README.md) hub in its own
+Type `/play` (or `/ducky`) in Claude Code to open the [Shellduck](../README.md) hub in its own
 window. Nothing is sent to the model, so it uses no tokens. The hub also lists your Claude Code
 sessions and shows which are working, done or waiting for you.
 
@@ -10,13 +10,13 @@ sessions and shows which are working, done or waiting for you.
 ducky setup claude
 ```
 
-This adds the `ducky-games` marketplace, installs `ducky@ducky-games`, and removes an old
+This adds the `shellduck` marketplace, installs `ducky@shellduck`, and removes an old
 claude-game install (the `arcade` plugin and its settings hooks; your `settings.json` is backed up
 first). To do it by hand:
 
 ```sh
-claude plugin marketplace add <path-or-repo-of-ducky-games>
-claude plugin install ducky@ducky-games
+claude plugin marketplace add <path-or-repo-of-shellduck>
+claude plugin install ducky@shellduck
 ```
 
 Sessions that are already running pick the plugin up after `/reload-plugins` or a restart.
@@ -33,9 +33,9 @@ Sessions that are already running pick the plugin up after `/reload-plugins` or 
   Nothing else from your environment, and nothing from your prompts.
 - **Jump back**: when you pick this session in the hub and the hub cannot raise its tab itself, it
   asks the mod to post a notification from this terminal; clicking it takes you to the tab.
-- Sessions that Ducky starts itself (`DUCKY_INTERNAL=1`, its AI opponents) are left alone.
+- Sessions that Shellduck starts itself (`DUCKY_INTERNAL=1`, its AI opponents) are left alone.
 
-The Ducky home is `~/.ducky` on macOS, `${XDG_STATE_HOME:-~/.local/state}/ducky` on Linux and
+The Shellduck home is `~/.ducky` on macOS, `${XDG_STATE_HOME:-~/.local/state}/ducky` on Linux and
 `%LOCALAPPDATA%\ducky` on Windows, or `$DUCKY_HOME`.
 
 ## When mods are off
@@ -44,7 +44,7 @@ Where Claude Code runs no mods (turned off by a policy, or a version without the
 settings hooks report status instead: each runs `libexec/ducky-report`, which writes one small file
 to `<ducky home>/inbox/` and exits in about 10 ms. `/play` and `/ducky` are not there then: open the
 hub from a shell with `ducky`, or type `!ducky` at the Claude Code prompt (it needs `ducky` on your
-PATH: `npm link` in your ducky-games clone). Jump-back notifications need the mod.
+PATH: `npm link` in your shellduck clone). Jump-back notifications need the mod.
 
 When the mod is running it tells those hooks to do nothing (`DUCKY_CLAUDE_MOD`), so a session is
 never reported twice.
@@ -52,7 +52,7 @@ never reported twice.
 ## Which ducky runs
 
 `/play` runs, in order of preference: the command in `DUCKY_COMMAND` (for example
-`node /path/to/ducky-games/dist/main.js`; set it in your shell or in the `env` block of Claude
+`node /path/to/shellduck/dist/main.js`; set it in your shell or in the `env` block of Claude
 Code's `settings.json`, read when a session starts), the copy bundled with the plugin
 (`game/ducky.mjs`), or `ducky` on your PATH. Only Node.js is needed. The plugin has no
 `/plugin configure` options.

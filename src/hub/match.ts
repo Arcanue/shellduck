@@ -27,7 +27,7 @@ export interface MatchGame {
   readonly gameId: string;
   readonly module: AnyGameModule;
   readonly seats: readonly SeatInfo[];
-  /** The friend across the table: their duck, and the quick chat both ways. Left out: their Ducky is too old for it. */
+  /** The friend across the table: their duck, and the quick chat both ways. Left out: their Shellduck is too old for it. */
   readonly friend?: LanMatchFriend;
   /** The match is over (its last picture and the card may still be on screen). */
   readonly over: boolean;

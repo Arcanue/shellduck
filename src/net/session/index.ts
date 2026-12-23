@@ -30,7 +30,7 @@
  *   reliable channel closes the link and the unreliable one drops. Ducks and quick says have an
  *   allowance of their own that drops too.
  * - **Nothing is written.** This layer has no file access at all; the hub writes friends and
- *   settings, into the Ducky home only, and never a name or path a peer chose.
+ *   settings, into the Shellduck home only, and never a name or path a peer chose.
  *
  * Production code here imports `src/engine/contracts` (the clock), `src/net/transport` (bytes and
  * the connection type), `src/net/identity/names` (name cleaning) and `src/net/crypto/primitives`

@@ -52,7 +52,7 @@ describe('dispatch()', () => {
     expect(h.legacyCalls()).toBe(0);
   });
 
-  it('prints one Ducky Games help and never hands over to the legacy CLI (CL-04)', async () => {
+  it('prints one Shellduck help and never hands over to the legacy CLI (CL-04)', async () => {
     const h = harness();
     expect(await dispatch({ kind: 'help' }, h.deps)).toBe(0);
     const text = h.out.join('\n');
@@ -60,7 +60,7 @@ describe('dispatch()', () => {
       expect(text, cmd).toContain(cmd);
     }
     expect(text).toBe(duckyHelp('0.3.0-test'));
-    expect(text).toContain('Ducky Games 0.3.0-test');
+    expect(text).toContain('Shellduck 0.3.0-test');
     expect(text).toContain('Legacy (the 0.2 install');
     // CR-10: no classic game is listed any more, so the help does not advertise a classic games section.
     expect(text).not.toContain('Classic games');

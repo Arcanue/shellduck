@@ -259,7 +259,7 @@ describe.skipIf(process.platform === 'win32')('runHubMain, composed', () => {
     });
     expect(hub.parts.achievements.credited).toBe(0);
     hub.parts.duck.hatch('Pip', 'mallard');
-    expect(said).toEqual(['Ducky Games: Out of the Shell']);
+    expect(said).toEqual(['Shellduck: Out of the Shell']);
     expect(hub.parts.duck.view().totalXp).toBe(10);
     // A game played in the slot is a run of its own in the file.
     hub.parts.bus.command({ type: 'game.launch', gameId: 'cloud-hopper' });

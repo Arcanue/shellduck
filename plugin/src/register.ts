@@ -1,8 +1,8 @@
 /**
- * The Ducky Games mod for Claude Code: `/play` (alias `/ducky`), session status for the hub, and
+ * The Shellduck mod for Claude Code: `/play` (alias `/ducky`), session status for the hub, and
  * raise requests. Bundled into plugin/hooks/register.js by plugin/scripts/build-mod.mjs.
  *
- * - Nothing runs when DUCKY_INTERNAL is set: Ducky's own AI opponents are Claude sessions too, and
+ * - Nothing runs when DUCKY_INTERNAL is set: Shellduck's own AI opponents are Claude sessions too, and
  *   must neither show up in the hub nor offer /play.
  * - At start the mod sets DUCKY_CLAUDE_MOD to this session's CLAUDE_PID. The plugin's fallback
  *   settings hooks (hooks/hooks.json → libexec/ducky-report) see it and exit at once, so a session
@@ -24,11 +24,11 @@ import { StatusReporter } from './status.js';
 import { readTerminalEnv } from './terminal-env.js';
 
 /** The command with its alias. */
-const PLAY_WITH_ALIAS = { name: 'play', aliases: ['ducky'], description: 'Open Ducky Games (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
+const PLAY_WITH_ALIAS = { name: 'play', aliases: ['ducky'], description: 'Open Shellduck (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
 /** The command alone, when another command holds the alias (a taken alias refuses the registration). */
-const PLAY_ALONE = { name: 'play', description: 'Open Ducky Games (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
+const PLAY_ALONE = { name: 'play', description: 'Open Shellduck (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
 /** The alias alone, when another plugin holds `/play` (the legacy arcade plugin does). */
-const DUCKY_ALONE = { name: 'ducky', description: 'Open Ducky Games (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
+const DUCKY_ALONE = { name: 'ducky', description: 'Open Shellduck (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
 
 /** How long after a /clear the new session id is looked up. */
 export const CLEAR_REFRESH_MS = 500;
@@ -235,7 +235,7 @@ async function onPlay(_$: ModApi, e: CommandRunEvent, next: (e: CommandRunEvent)
   const s = await state;
   if (s === undefined || s.command !== e.command) return next(e);
   const sessionId = s.reporter?.sessionId() ?? (await currentSessionId(s.io));
-  // `ducky open` may be what creates the Ducky home: show this session as soon as it exists.
+  // `ducky open` may be what creates the Shellduck home: show this session as soon as it exists.
   if (await runPlay(s.io, e.args, { command: commandOverride, sessionId, nonce, hosted: s.hosted })) s.reporter?.watchHome();
   return {};
 }

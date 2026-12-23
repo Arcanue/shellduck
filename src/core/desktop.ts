@@ -70,7 +70,7 @@ export function detectTerminal(): string | 'macos' | undefined {
 export const WINDOW_COLS = 112;
 export const WINDOW_ROWS = 36;
 /** Window title and class of a classic-games window: not the hub's (HUB_WINDOW_TITLE), so the hub never mistakes it for itself. */
-const TITLE = 'Ducky Games classic';
+const TITLE = 'Shellduck classic';
 const APP_ID = 'ducky-classic';
 
 export interface StyleProbe {

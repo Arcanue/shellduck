@@ -81,7 +81,7 @@ export function isAgentSessionVar(name: string): boolean {
 
 /**
  * The environment of a Claude process this app starts for itself (an AI opponent): marked internal
- * for the legacy hooks (CLAUDE_GAME_INTERNAL) and for Ducky's status writers and mod (DUCKY_INTERNAL),
+ * for the legacy hooks (CLAUDE_GAME_INTERNAL) and for Shellduck's status writers and mod (DUCKY_INTERNAL),
  * so it never shows up as a session in the hub, and without the variables of the agent session this
  * app was started from (isAgentSessionVar). PATH, HOME, CODEX_HOME and the rest stay.
  */

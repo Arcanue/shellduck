@@ -22,7 +22,7 @@ function games(x: ScreenMatch<never>, friend?: LanMatchFriend): readonly MatchGa
 const friendFeels = (both: readonly MatchGame[]): (string | undefined)[] => both.map((g, i) => g.module.talk?.({} as never, 1 - i)?.mood);
 
 describe('the friend across the table', () => {
-  it('is there when their Ducky knows the chat, and not when it does not', () => {
+  it('is there when their Shellduck knows the chat, and not when it does not', () => {
     const x = turnMatch(chess, CHESS_NET);
     expect(games(x as never, FRIEND)[0]!.friend).toBe(FRIEND);
     expect('friend' in games(x as never)[0]!).toBe(false);

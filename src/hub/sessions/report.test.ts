@@ -85,7 +85,7 @@ describe('reportHookEvent', () => {
     expect(inboxFiles()).toHaveLength(INBOX_LIMITS.writerMaxFiles + 1);
   });
 
-  it("does nothing at all for Ducky's own agents (stdin not even read)", async () => {
+  it("does nothing at all for Shellduck's own agents (stdin not even read)", async () => {
     const d = deps('{"session_id":"x"}', { DUCKY_INTERNAL: '1' });
     expect(await reportHookEvent('codex', 'stop', [], d)).toBe('internal');
     expect(d.reads).toBe(0);

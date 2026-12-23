@@ -1,5 +1,5 @@
 /**
- * Where Ducky keeps its files (`$DUCKY_HOME`, synthesis §3.2), and the per-terminal probe cache in it.
+ * Where Shellduck keeps its files (`$DUCKY_HOME`, synthesis §3.2), and the per-terminal probe cache in it.
  *
  * The defaults follow each platform's convention for per-user *state* (not config, not cache): the
  * probe cache, saves and the session registry are all data the app writes for itself and the user

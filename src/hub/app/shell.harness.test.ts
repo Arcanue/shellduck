@@ -38,7 +38,7 @@ describe.skipIf(!ptySupported())('the hub shell under the harness', () => {
       await app.key('1');
       await app.waitForText('Next tab', { timeoutMs: 3000 });
       await app.key('ctrl+c');
-      await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+      await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
       await app.key('ctrl+c');
       const exit = await app.waitForExit({ timeoutMs: 8000 });
       expect(exit.code).toBe(0);
@@ -70,7 +70,7 @@ describe.skipIf(!ptySupported())('the hub shell under the harness', () => {
       await app.key('2');
       await app.waitForText('Allow `npm test`?', { timeoutMs: 3000 });
       await app.key('q');
-      await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+      await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
       await app.key('enter');
       const exit = await app.waitForExit({ timeoutMs: 8000 });
       expect(exit.code).toBe(0);
@@ -87,7 +87,7 @@ describe.skipIf(!ptySupported())('the hub shell under the harness', () => {
       await app.waitForText('web-app', { timeoutMs: 20_000 });
       await app.waitForText('Allow `npm test`?', { timeoutMs: 3000 });
       await app.key('x');
-      await app.waitFor((s) => !s.contains('Allow `npm test`?') && s.contains('ducky-games'), { timeoutMs: 3000 });
+      await app.waitFor((s) => !s.contains('Allow `npm test`?') && s.contains('duck-camera'), { timeoutMs: 3000 });
       await app.key('enter');
       await app.key('q');
       const exit = await app.waitForExit({ timeoutMs: 8000 });

@@ -1,13 +1,13 @@
 {
   "name": "ducky-codex",
   "version": "0.3.0-alpha.0",
-  "description": "Ducky Games status for Codex: tiny hooks that tell the Ducky hub when a session works, finishes or waits for you. Type !ducky to open the hub.",
+  "description": "Shellduck status for Codex: tiny hooks that tell the Shellduck hub when a session works, finishes or waits for you. Type !ducky to open the hub.",
   "keywords": ["ducky", "games", "status", "hooks"],
   "hooks": "./hooks/codex-hooks.json",
   "interface": {
-    "displayName": "Ducky Games (Codex status)",
-    "shortDescription": "Session status for the Ducky Games hub",
-    "developerName": "Ducky Games",
+    "displayName": "Shellduck (Codex status)",
+    "shortDescription": "Session status for the Shellduck hub",
+    "developerName": "Shellduck",
     "category": "entertainment",
     "brandColor": "#F6C744"
   }

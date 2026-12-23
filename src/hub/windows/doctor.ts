@@ -55,7 +55,7 @@ function bestSetting(id: TerminalId | undefined, env: Readonly<Record<string, st
         : '`"terminal.integrated.enableKittyKeyboardProtocol": true`: key releases, if this version has it';
     case 'warp':
       // https://docs.warp.dev/terminal/more-features/full-screen-apps
-      return 'Settings > Features > Terminal > "Enable Mouse Reporting", if the mouse does nothing in Ducky';
+      return 'Settings > Features > Terminal > "Enable Mouse Reporting", if the mouse does nothing in Shellduck';
     case 'terminal-app':
       return caps.colorDepth === 'truecolor' ? HUB_ELSEWHERE : 'macOS 26 or later: 24-bit colour';
     case 'tabby':
@@ -69,7 +69,7 @@ function bestSetting(id: TerminalId | undefined, env: Readonly<Record<string, st
   }
 }
 
-const HUB_ELSEWHERE = 'Settings > Window in Ducky: open the hub in Ghostty, kitty or iTerm2 for key releases';
+const HUB_ELSEWHERE = 'Settings > Window in Shellduck: open the hub in Ghostty, kitty or iTerm2 for key releases';
 
 /** Summarises the terminal of `env` (macOS). */
 export function terminalSummary(caps: TerminalCaps, env: Readonly<Record<string, string | undefined>>): TerminalSummary {

@@ -22,7 +22,7 @@
  *   is its only writer (DECISIONS.md). A change whose write fails rejects; the list in memory keeps
  *   it and the next successful write stores it.
  * - **A damaged file is set aside**, not deleted, and the list starts empty with a message; single
- *   bad entries are dropped and counted. A file from a newer Ducky Games is left alone and the
+ *   bad entries are dropped and counted. A file from a newer Shellduck is left alone and the
  *   store does not open.
  */
 
@@ -217,7 +217,7 @@ export async function openFriendsStore(options: FriendsStoreOptions): Promise<Fr
         ok: false,
         reason: 'newer-version',
         path,
-        message: `The friends list was written by a newer Ducky Games (version ${version} of the file; this build reads version ${FRIENDS_FILE_VERSION}). It was left untouched. Update Ducky Games to see your friends.`,
+        message: `The friends list was written by a newer Shellduck (version ${version} of the file; this build reads version ${FRIENDS_FILE_VERSION}). It was left untouched. Update Shellduck to see your friends.`,
       };
     }
     if (version !== FRIENDS_FILE_VERSION || value === null || !Array.isArray(value.friends)) {

@@ -249,7 +249,7 @@ describe.each(WRITERS)('$name', (w) => {
     expect(existsSync(join(home, 'pending'))).toBe(false);
   });
 
-  it('skips Ducky-internal sessions, unknown agents and events, and Claude sessions its mod reports', async () => {
+  it('skips Shellduck-internal sessions, unknown agents and events, and Claude sessions its mod reports', async () => {
     const silent: [string, string, Record<string, string>][] = [
       ['codex', 'prompt', { DUCKY_INTERNAL: '1' }],
       // The legacy classic games' Claude opponent (an older build sets only this).

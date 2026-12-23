@@ -63,7 +63,7 @@ describe('kitty adapter', () => {
     const plain = fakeContext([{ match: ['/usr/bin/kitty', '…'] }], { platform: 'linux', programs: { kitty: '/usr/bin/kitty' } });
     expect((await createKittyAdapter().openWindow!(openSpec(), plain.ctx)).ok).toBe(true);
     const spawned = plain.runner.calls.find((c) => c.kind === 'detached')!;
-    expect(spawned.argv.slice(0, 7)).toEqual(['/usr/bin/kitty', '--title', 'Ducky Games', '--class', 'dev.ducky.hub', '--directory', '/home/u']);
+    expect(spawned.argv.slice(0, 7)).toEqual(['/usr/bin/kitty', '--title', 'Shellduck', '--class', 'dev.ducky.hub', '--directory', '/home/u']);
     expect(spawned.options).toMatchObject({ cleanEnv: true });
   });
 });
@@ -130,7 +130,7 @@ describe('ghostty-gtk adapter', () => {
   it('opens with +new-window, else a separate process with its own class', async () => {
     const ok = fakeContext([{ match: ['/usr/bin/ghostty', '+new-window', '…'] }], { platform: 'linux', programs: { ghostty: '/usr/bin/ghostty' } });
     expect((await createGhosttyGtkAdapter().openWindow!(openSpec(), ok.ctx)).detail).toBe('new window in the running Ghostty');
-    expect(ok.runner.calls[1]!.argv.slice(0, 5)).toEqual(['/usr/bin/ghostty', '+new-window', '--title=Ducky Games', '--working-directory=/home/u', '-e']);
+    expect(ok.runner.calls[1]!.argv.slice(0, 5)).toEqual(['/usr/bin/ghostty', '+new-window', '--title=Shellduck', '--working-directory=/home/u', '-e']);
     const fallback = fakeContext([{ match: ['/usr/bin/ghostty', '+new-window', '…'], result: { code: 1 } }, { match: ['/usr/bin/ghostty', '…'] }], { platform: 'linux', programs: { ghostty: '/usr/bin/ghostty' } });
     expect((await createGhosttyGtkAdapter().openWindow!(openSpec(), fallback.ctx)).detail).toBe('new Ghostty process');
     expect(fallback.runner.calls.find((c) => c.kind === 'detached')!.argv[1]).toBe('--class=dev.ducky.hub');
@@ -156,7 +156,7 @@ describe('openers', () => {
     expect(runner.calls.find((c) => c.kind === 'detached')!.argv).toEqual([
       '/usr/bin/xdg-terminal-exec',
       '--app-id=dev.ducky.hub',
-      '--title=Ducky Games',
+      '--title=Shellduck',
       '--',
       '/usr/local/bin/node',
       '/opt/ducky/dist/main.js',
@@ -167,7 +167,7 @@ describe('openers', () => {
   it('alacritty uses its IPC socket when invoked from Alacritty, else a process', async () => {
     const ipc = fakeContext([{ match: ['/usr/bin/alacritty', 'msg', '…'] }], { platform: 'linux', programs });
     await createAlacrittyAdapter().openWindow!(openSpec({ ALACRITTY_SOCKET: '/run/user/1000/Alacritty-wayland-1-5000.sock' }), ipc.ctx);
-    expect(ipc.runner.commands()[0]).toContain('msg --socket /run/user/1000/Alacritty-wayland-1-5000.sock create-window --title Ducky Games --class dev.ducky.hub');
+    expect(ipc.runner.commands()[0]).toContain('msg --socket /run/user/1000/Alacritty-wayland-1-5000.sock create-window --title Shellduck --class dev.ducky.hub');
     const plain = fakeContext([{ match: ['/usr/bin/alacritty', '…'] }], { platform: 'linux', programs });
     expect((await createAlacrittyAdapter().openWindow!(openSpec(), plain.ctx)).detail).toBe('new Alacritty process');
   });
@@ -184,7 +184,7 @@ describe('openers', () => {
     expect(g.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 4)).toEqual(['/usr/bin/gnome-terminal', '--window', '--working-directory=/home/u', '--']);
     const x = fakeContext([{ match: ['/usr/bin/xterm', '…'] }], { platform: 'linux', programs });
     await createXtermAdapter().openWindow!(openSpec(), x.ctx);
-    expect(x.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 6)).toEqual(['/usr/bin/xterm', '-T', 'Ducky Games', '-class', 'dev.ducky.hub', '-e']);
+    expect(x.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 6)).toEqual(['/usr/bin/xterm', '-T', 'Shellduck', '-class', 'dev.ducky.hub', '-e']);
   });
 
   it('$TERMINAL is split on whitespace and given the right exec flag', async () => {

@@ -23,7 +23,7 @@ export interface LanMatch {
   readonly gameId: string;
   readonly title: string;
   readonly screen: NetScreen<unknown, unknown>;
-  /** Left out: their Ducky is too old for ducks and quick chat. */
+  /** Left out: their Shellduck is too old for ducks and quick chat. */
   readonly friend?: LanMatchFriend;
   /** The card over the picture now: somebody else holds the match, or it ended. */
   card(): LanMatchCard | undefined;

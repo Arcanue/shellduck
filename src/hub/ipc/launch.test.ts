@@ -96,7 +96,7 @@ describe('hubCommand and hubWindowSpec', () => {
     await ensureHome(h.paths, h.owner);
     const r = await hubWindowSpec(ctx(h), args({ session: 's-1', game: 'snake' }));
     if (!r.ok) throw new Error(r.reason);
-    expect(r.spec).toMatchObject({ argv: expectedArgv(h, ['hub', '--window', '--from', 'claude', '--session', 's-1'], false), title: 'Ducky Games', appId: 'dev.ducky.hub', cwd: '/home/d' });
+    expect(r.spec).toMatchObject({ argv: expectedArgv(h, ['hub', '--window', '--from', 'claude', '--session', 's-1'], false), title: 'Shellduck', appId: 'dev.ducky.hub', cwd: '/home/d' });
     expect(r.spec.env).toMatchObject({ PATH: '/usr/bin', DUCKY_HUB: '1', DUCKY_HOME: h.dir, TERM: 'xterm-ghostty' });
     expect(r.spec.env).not.toHaveProperty('CLAUDECODE');
     expect(r.spec.env).not.toHaveProperty('CLAUDE_CODE_SESSION_ID');

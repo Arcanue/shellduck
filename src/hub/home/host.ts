@@ -52,7 +52,7 @@ export function homeEnvOf(host: HomeHost): HomeEnv {
   };
 }
 
-/** Every Ducky path for `host` (contracts/home.ts `duckyPaths`). */
+/** Every Shellduck path for `host` (contracts/home.ts `duckyPaths`). */
 export function pathsFor(host: HomeHost): DuckyPaths {
   return duckyPaths(homeEnvOf(host));
 }
@@ -66,5 +66,5 @@ export function pathsFor(host: HomeHost): DuckyPaths {
  */
 export function homeWarningOf(home: HomeEnv): string | undefined {
   const warning = resolveDuckyHome(home).warning;
-  return warning === undefined ? undefined : `Ducky Games: ${cleanUntrustedText(warning, 300)}`;
+  return warning === undefined ? undefined : `Shellduck: ${cleanUntrustedText(warning, 300)}`;
 }

@@ -1,11 +1,11 @@
 {
-  "name": "ducky-games",
+  "name": "shellduck",
   "version": "0.3.0-alpha.0",
-  "description": "Ducky Games: a terminal game hub for Claude Code and Codex",
+  "description": "Shellduck: a terminal game hub for Claude Code and Codex",
   "type": "module",
   "bin": {
     "ducky": "dist/main.js",
-    "ducky-games": "dist/main.js"
+    "shellduck": "dist/main.js"
   },
   "files": [
     "dist",

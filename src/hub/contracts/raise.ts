@@ -31,7 +31,7 @@ export const RAISE_REQUEST_TTL_MS = 15_000;
 /** Longest notification text. */
 export const RAISE_TEXT_MAX = 120;
 /** The text when the hub gives none. */
-export const DEFAULT_RAISE_TEXT = 'Ducky Games: this session needs you. Click to switch here.';
+export const DEFAULT_RAISE_TEXT = 'Shellduck: this session needs you. Click to switch here.';
 
 /** `run/raise/<agent>-<id>.json`. */
 export interface RaiseRequest {

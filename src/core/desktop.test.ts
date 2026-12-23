@@ -40,7 +40,7 @@ describe('styleTerminal', () => {
   const p = { fontSize: 13, xdgTerminal: () => 'foot.desktop', footFamily: () => 'JetBrainsMono Nerd Font' };
   it('gives foot a bigger font and a game-sized window, keeping the family', () => {
     expect(styleTerminal('foot', p)).toBe(
-      "foot -a ducky-classic -T 'Ducky Games classic' -o 'main.font=JetBrainsMono Nerd Font:size=13' -o initial-window-size-chars=112x36",
+      "foot -a ducky-classic -T 'Shellduck classic' -o 'main.font=JetBrainsMono Nerd Font:size=13' -o initial-window-size-chars=112x36",
     );
   });
   it('resolves xdg-terminal-exec to the real terminal', () => {

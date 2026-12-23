@@ -101,7 +101,7 @@ describe('Settings', () => {
 
   it('Friends: off until it is turned on; the name and the port have a page each', () => {
     const s = openPage('settings/friends', { tier: 0, services: { lan: fakeLan({ ...lanOn(), state: 'off', explained: true }) } });
-    expect(s.text()).toContain('Off: Ducky Games opens no connection at all.');
+    expect(s.text()).toContain('Off: Shellduck opens no connection at all.');
     s.keys('enter');
     expect(saved(s).lan.enabled).toBe(true);
     s.keys('down', 'enter');

@@ -3,7 +3,7 @@
  * against /Applications/Ghostty.app/Contents/Resources/Ghostty.sdef 1.4.0):
  * - focus: `focus (every terminal whose tty is …)` then `activate`: exact to the split;
  * - open: `new window with configuration` (command, initial working directory, environment
- *   variables), then a `name override` of "Ducky Games";
+ *   variables), then a `name override` of "Shellduck";
  * - below 1.4 (AppleScript was a preview in 1.3, `tty` arrived in 1.4) or when AppleScript is refused,
  *   it opens a separate Ghostty process with `open -n -b … --args -e …` instead, which needs no Apple
  *   Events at all. Only that way can ask for a size (`window-width` and `window-height`, in cells:

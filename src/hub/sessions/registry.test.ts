@@ -192,7 +192,7 @@ describe('session registry: sources and merging', () => {
     await t.registry.stop();
   });
 
-  it("ignores sessions of Ducky's own agents", async () => {
+  it("ignores sessions of Shellduck's own agents", async () => {
     const t = setup();
     writeRecordFile(t.paths, record({ id: 'opp', seq: NOW, cwd: join(t.paths.ai, 'match-1') }));
     writeEventFile(t.paths, { event: 'start', session: 'int', epochS: S }, `agent=codex\nevent=start\nDUCKY_INTERNAL=1\n--\n{"session_id":"int"}\n`);

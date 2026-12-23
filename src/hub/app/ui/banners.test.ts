@@ -51,7 +51,7 @@ describe('the achievement banner', () => {
 
   it('names the achievement, its metal and its game', () => {
     expect(achievementLine({ achievement: won('a', 'bronze'), gameTitle: 'Snake' })).toBe('Bronze · Snake');
-    expect(achievementLine({ achievement: won('a', 'silver', HUB_ACHIEVEMENTS_ID), gameTitle: 'whatever' })).toBe('Silver · Ducky Games');
+    expect(achievementLine({ achievement: won('a', 'silver', HUB_ACHIEVEMENTS_ID), gameTitle: 'whatever' })).toBe('Silver · Shellduck');
     ui = over(banner());
     expect(ui.text()).toContain('Won a');
     expect(ui.text()).toContain('Gold · Snake');

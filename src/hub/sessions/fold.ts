@@ -54,7 +54,7 @@ export function sortInboxFiles<T extends Pick<FileFacts, 'name' | 'mtimeMs'>>(fi
 }
 
 /**
- * True when an event file's header says it came from one of Ducky's own agent processes (a writer
+ * True when an event file's header says it came from one of Shellduck's own agent processes (a writer
  * that forgot to stay silent under DUCKY_INTERNAL). Defence in depth: writers already exit early.
  */
 export function isInternalEventText(text: string): boolean {

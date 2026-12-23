@@ -27,7 +27,7 @@ describe('who sits at the table', () => {
     expect(tableFor({ mode: 'solo', seats: [you] })).toBeUndefined();
     expect(tableFor({ mode: 'attract', seats: [bot, bot] })).toBeUndefined();
     expect(tableFor({ mode: 'versus', seats: [you, you] } as never)).toBeUndefined();
-    // A friend whose Ducky knows no quick chat.
+    // A friend whose Shellduck knows no quick chat.
     expect(tableFor({ mode: 'lan', seats: [you, sam] })).toBeUndefined();
   });
 

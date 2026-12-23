@@ -145,7 +145,7 @@ export async function bindEndpoint(endpoint: HubEndpoint, makeServer: () => Serv
   const where = endpoint.kind === 'unix' ? 'the hub socket' : 'the hub pipe';
   const squatted = (how: string): BindResult => ({
     kind: 'failed',
-    message: `${where} ${endpoint.path} is held by another program that is not a Ducky hub (${how}); close that program and start the hub again`,
+    message: `${where} ${endpoint.path} is held by another program that is not a Shellduck hub (${how}); close that program and start the hub again`,
   });
   let silent = 0;
   for (let attempt = 0; attempt < 10; attempt++) {

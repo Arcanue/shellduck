@@ -84,7 +84,7 @@ describe('doctorTips', () => {
 describe('formatDoctorReport', () => {
   it('prints the sections people look for', () => {
     const text = formatDoctorReport(doctorReport({ caps, duckyVersion: '1.2.3', size: { width: 120, height: 40 }, bench })).join('\n');
-    for (const label of ['Ducky Games 1.2.3 doctor', 'Terminal', 'Tier', 'Glyph tier', 'Size', 'Keyboard', 'Mouse', 'Sync output', 'Probe', 'Time', 'Render benchmark', 'Frame rate', 'Encode', 'Bytes per frame', 'Process CPU', 'Fence latency']) {
+    for (const label of ['Shellduck 1.2.3 doctor', 'Terminal', 'Tier', 'Glyph tier', 'Size', 'Keyboard', 'Mouse', 'Sync output', 'Probe', 'Time', 'Render benchmark', 'Frame rate', 'Encode', 'Bytes per frame', 'Process CPU', 'Fence latency']) {
       expect(text).toContain(label);
     }
     expect(text).toContain(`Tier              ${caps.tier} (`);

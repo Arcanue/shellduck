@@ -25,7 +25,7 @@ export function kittySocket(env: FocusTarget['env']): string | undefined {
 /** How to turn on what the adapter needs. */
 export const KITTY_REMOTE_HINT: PermissionHint = Object.freeze({
   app: 'kitty',
-  message: 'kitty remote control is off, so Ducky can only bring kitty forward, not the exact window.',
+  message: 'kitty remote control is off, so Shellduck can only bring kitty forward, not the exact window.',
   fix: 'Add "allow_remote_control socket-only" and "listen_on unix:/tmp/kitty" to kitty.conf, then restart kitty.',
 });
 

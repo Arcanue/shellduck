@@ -131,7 +131,7 @@ export function endFor(matchId: number, reason: EndReason, seat: number | undefi
 
 /**
  * The end of a match because of the seat whose link closed. Only a player who went (left the table,
- * closed Ducky, removed the friend) gives the match up. A computer that fell silent, or a connection
+ * closed Shellduck, removed the friend) gives the match up. A computer that fell silent, or a connection
  * that broke, is nobody's doing: it ends like the reconnect time running out, and in the same way at
  * both ends, whichever of the two noticed first.
  */

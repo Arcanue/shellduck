@@ -37,7 +37,7 @@ const themeArg = arg('--theme');
 const { services, props } = storySetup(story, themeArg !== undefined ? { settings: { ...(story.options.settings ?? (await import('../../contracts/index.js')).DEFAULT_SETTINGS), theme: themeArg } } : {});
 
 const io = createNodeTermIO();
-const term = await openTerminal(io, { title: 'Ducky Games (demo)' });
+const term = await openTerminal(io, { title: 'Shellduck (demo)' });
 term.enter();
 let caps = term.caps;
 let size = term.size;

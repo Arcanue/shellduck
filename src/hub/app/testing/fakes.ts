@@ -82,7 +82,7 @@ export const DEMO_SESSIONS: readonly FakeSessionSpec[] = Object.freeze([
   { agent: 'codex', id: 's-web', state: 'needs-permission', ago: 12, cwd: '/Users/pip/code/web-app', title: 'Fix the flaky login test', waitingFor: 'Allow `npm test`?', precision: 'exact', term: 'ghostty' },
   { agent: 'claude', id: 's-api', state: 'working', ago: 240, cwd: '/Users/pip/code/api-server', title: 'Editing src/routes.ts', precision: 'tab', term: 'iTerm.app' },
   { agent: 'claude', id: 's-infra', state: 'working', ago: 31, cwd: '/Users/pip/code/infra', title: 'Running terraform plan', precision: 'window', term: 'ghostty' },
-  { agent: 'claude', id: 's-ducky', state: 'done', ago: 60, cwd: '/Users/pip/code/ducky-games', title: 'Finished: 3 files changed', precision: 'exact', term: 'ghostty' },
+  { agent: 'claude', id: 's-ducky', state: 'done', ago: 60, cwd: '/Users/pip/code/duck-camera', title: 'Finished: 3 files changed', precision: 'exact', term: 'ghostty' },
   { agent: 'codex', id: 's-notes', state: 'idle', ago: 7200, cwd: '/Users/pip/notes', title: 'Waiting for input', precision: 'app', term: 'Apple_Terminal' },
 ] satisfies FakeSessionSpec[]);
 

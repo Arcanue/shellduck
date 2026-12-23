@@ -90,7 +90,7 @@ describe('LAN play off', () => {
     const s = snap(a);
     expect(s.state).toBe('on');
     expect(s.port).not.toBe(47777);
-    expect(s.problem).toMatch(/Port 47777 is in use by another program, so this time Ducky Games listens on \d+/);
+    expect(s.problem).toMatch(/Port 47777 is in use by another program, so this time Shellduck listens on \d+/);
   });
 });
 
@@ -427,7 +427,7 @@ describe('a table over LAN', () => {
     expect(a.service.report().online).toBe(0);
   });
 
-  it('ends the match when a player quits Ducky Games or turns LAN play off', async () => {
+  it('ends the match when a player quits Shellduck or turns LAN play off', async () => {
     world = lanWorld();
     const a = world.hub('Ada');
     const b = world.hub('Bo');
@@ -450,7 +450,7 @@ describe('a table over LAN', () => {
     await closing;
     expect(snap(d).table).toBeUndefined();
     // First "Cy closed the table.", then the reason behind it, which is what stays on screen.
-    expect(snap(d).notice?.text).toBe('Cy closed Ducky Games or turned Friends off.');
+    expect(snap(d).notice?.text).toBe('Cy closed Shellduck or turned Friends off.');
     expect(snap(d).friends[0]!.online).toBe(false);
     await w2.dispose();
   });

@@ -20,7 +20,7 @@
  * - **A peer can only move lobby state.** What arrives is decoded and limited by the session layer;
  *   here it becomes seats, ready flags and moves of a game this build has. No message starts a
  *   program, reaches a model or a prompt, or names a file.
- * - **The only files written** are `identity/` and `friends.json` in the Ducky home (through
+ * - **The only files written** are `identity/` and `friends.json` in the Shellduck home (through
  *   `src/net/identity`), plus `config.json` through the settings store. No path comes from a peer.
  * - **Names are cleaned** where they enter (the decoder, the friends store) and every other text in
  *   a snapshot is this build's wording.
@@ -415,7 +415,7 @@ export function createLanService(options: LanServiceOptions): HubLanService {
       case 'left':
         return say(`${n.name} left the table.`);
       case 'quit':
-        return say(`${n.name} closed Ducky Games or turned Friends off.`);
+        return say(`${n.name} closed Shellduck or turned Friends off.`);
       case 'timed-out':
         return say(`${n.name} did not come back in time.`);
       case 'lost':
@@ -615,7 +615,7 @@ export function createLanService(options: LanServiceOptions): HubLanService {
       if (why.told !== true) return;
       const refusal = driver.refusal ?? (info.reason === 'rejected' ? refusalFromLinkCode(info.detail, build) : undefined);
       if (refusal !== undefined) say(refusal.text, 'error');
-      else if (info.reason === 'connect-timeout') say(nobodyAnswered(to, 'Check the address and that Ducky Games is open there with Friends on.'), 'error');
+      else if (info.reason === 'connect-timeout') say(nobodyAnswered(to, 'Check the address and that Shellduck is open there with Friends on.'), 'error');
       else if (info.reason !== 'endpoint-closed' && info.reason !== 'local') say(`Could not connect to ${formatAddress(to)}.`, 'error');
     });
   };
@@ -747,12 +747,12 @@ export function createLanService(options: LanServiceOptions): HubLanService {
       if (kind === 'in-use' && wanted.port !== 0) {
         try {
           socket = await options.openSocket({ host, port: 0 });
-          portNote = `Port ${wanted.port} is in use by another program, so this time Ducky Games listens on ${socket.local.port}. A friend who connects by address needs the new number.`;
+          portNote = `Port ${wanted.port} is in use by another program, so this time Shellduck listens on ${socket.local.port}. A friend who connects by address needs the new number.`;
         } catch {
           return fail(`Another program uses port ${wanted.port}. Close it, or choose another port in Settings, under Friends.`);
         }
       } else if (kind === 'denied') {
-        return fail(`This computer does not let Ducky Games open port ${wanted.port}. Choose another one in Settings, under Friends.`);
+        return fail(`This computer does not let Shellduck open port ${wanted.port}. Choose another one in Settings, under Friends.`);
       } else {
         return fail(`Friends could not open its network port (${first instanceof Error ? first.message : String(first)}).`);
       }
@@ -862,7 +862,7 @@ export function createLanService(options: LanServiceOptions): HubLanService {
       case 'not-ready':
         return `Waiting for ${table.seats.find((s) => s.taken && !s.ready)?.name ?? 'the other player'} to be ready.`;
       case 'missing-game':
-        return `${other?.name ?? 'Your friend'}'s Ducky Games does not have this game in the same version. Update both computers.`;
+        return `${other?.name ?? 'Your friend'}'s Shellduck does not have this game in the same version. Update both computers.`;
     }
   };
 

@@ -22,7 +22,7 @@ describe('marketplace', () => {
   const market = json('.claude-plugin/marketplace.json') as { name: string; plugins: { name: string; source: string; version: string }[] };
 
   it('lists ducky and ducky-codex from this repository at the package version', () => {
-    expect(market.name).toBe('ducky-games');
+    expect(market.name).toBe('shellduck');
     expect(market.plugins.map((p) => [p.name, p.source])).toEqual([
       ['ducky', './plugin'],
       ['ducky-codex', './plugin-codex'],

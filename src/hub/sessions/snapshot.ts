@@ -55,7 +55,7 @@ export const readSessionSnapshot: (paths: DuckyPaths, now: number, options?: Sna
   const internalDirs = internalAgentDirs(paths.ai, deps.env ?? process.env, platform, deps.homedir);
   const table = new Map<string, SessionRecord>();
   const offer = (rec: SessionRecord): void => {
-    // Ducky's own opponents (<home>/ai, and the legacy classic games' ~/.claude-game/ai).
+    // Shellduck's own opponents (<home>/ai, and the legacy classic games' ~/.claude-game/ai).
     if (isInternalCwd(rec.cwd, internalDirs, platform)) return;
     const key = sessionKey(rec.agent, rec.id);
     const existing = table.get(key);

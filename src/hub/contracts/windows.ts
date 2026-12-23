@@ -69,7 +69,7 @@ export const PRECISION_LABELS: Readonly<Record<Precision, string>> = Object.free
 });
 
 /** The hub window's forced title: compositors and AppleScript find the hub by it. */
-export const HUB_WINDOW_TITLE = 'Ducky Games';
+export const HUB_WINDOW_TITLE = 'Shellduck';
 /**
  * The size a new hub window asks for where its terminal takes one: the hub's widest layout. The macOS
  * adapters ask for less when the screen is smaller (windows/mac-open.ts).
@@ -77,8 +77,8 @@ export const HUB_WINDOW_TITLE = 'Ducky Games';
 export const HUB_WINDOW_CELLS = Object.freeze({ columns: 160, rows: 48 });
 /** The hub window's app id / class where the terminal sets one per window. */
 export const HUB_APP_ID = 'dev.ducky.hub';
-/** The Windows Terminal window name (`wt -w ducky-games`); dispatching to it summons it. */
-export const WT_WINDOW_NAME = 'ducky-games';
+/** The Windows Terminal window name (`wt -w shellduck`); dispatching to it summons it. */
+export const WT_WINDOW_NAME = 'shellduck';
 /** Timeout for one osascript call (a longer wait means a consent dialog is up). */
 export const OSASCRIPT_TIMEOUT_MS = 5_000;
 /** The whole focus chain gives up after this long and shows directions. */

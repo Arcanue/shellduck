@@ -117,7 +117,7 @@ async function twoHubs(): Promise<void> {
 
     // The host quits: the guest is told, in words.
     await quitHub(a);
-    await b.waitFor(says('Ada closed Ducky Games or turned Friends off.'), { timeoutMs: 15_000, what: 'Bo told that Ada left' });
+    await b.waitFor(says('Ada closed Shellduck or turned Friends off.'), { timeoutMs: 15_000, what: 'Bo told that Ada left' });
     check('G5', 'the other hub is told in words when a hub quits mid-table', true, 'Ada quit with Ctrl+C twice');
   } catch (e) {
     check('G1', 'two-hub run', false, String(e).slice(0, 1500));
@@ -150,7 +150,7 @@ async function sockets(): Promise<void> {
       const identityFiles = existsSync(join(h.ducky, 'identity')) ? readdirSync(join(h.ducky, 'identity')) : [];
     check('G5', 'LAN off: no identity key and no friends file is made', identityFiles.length === 0 && !files.includes('friends.json'), `identity folder: ${identityFiles.length} files; ${files.join(',')}`);
       await app.key('ctrl+c');
-      await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+      await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
       await app.key('ctrl+c');
       await app.waitForExit({ timeoutMs: 15_000 });
     } catch (e) {
@@ -180,7 +180,7 @@ async function sockets(): Promise<void> {
       if (how === 'q') await app.key('q');
       else if (how === 'ctrl+c') {
         await app.key('ctrl+c');
-        await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+        await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
         await app.key('ctrl+c');
       } else if (how === 'term') await app.signal('TERM');
       else if (how === 'hup') await app.run('hangup');

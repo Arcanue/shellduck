@@ -49,7 +49,7 @@ export async function runAchievements(args: { readonly game?: string; readonly j
 
   const [file, duckFile, library] = await Promise.all([readAchievementsFile(paths), readDuckFile(paths), readStoreFile(join(paths.store, LIBRARY_FILE), LIBRARY_SPEC)]);
   for (const [what, read] of [['achievements', file], ['duck', duckFile], ['library', library]] as const) {
-    if (read.origin === 'newer') ctx.io.err(`The ${what} file was written by a newer Ducky Games; some of it may be missing here.`);
+    if (read.origin === 'newer') ctx.io.err(`The ${what} file was written by a newer Shellduck; some of it may be missing here.`);
     else if (read.origin === 'unusable') ctx.io.err(`The ${what} file could not be read.`);
   }
   const games = HUB_GAMES.map((g) => ({ id: g.info.id, title: g.info.title }));

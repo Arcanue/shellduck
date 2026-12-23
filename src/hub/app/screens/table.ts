@@ -53,7 +53,7 @@ export function seatState(s: LanSeatView, t: Pick<LanTableView, 'phase'>): strin
   return s.ready ? 'ready' : 'not ready';
 }
 
-/** The seats as ducks: everybody's own bird, or one picked by the name where theirs is not known (an older Ducky). */
+/** The seats as ducks: everybody's own bird, or one picked by the name where theirs is not known (an older Shellduck). */
 function useTableSeats(t: LanTableView): readonly PondSeat[] {
   const mine = useMySeat();
   const half = t.seats.length / 2;

@@ -191,7 +191,7 @@ export async function runOpenFlow(args: OpenArgs, deps: OpenFlowDeps): Promise<O
       if (next === undefined) break;
       event = next;
     }
-    return { outcome: 'failed', exitCode: 1, message: 'Ducky Games: internal error (the open flow stopped).', steps: 'steps' in state ? state.steps : [] };
+    return { outcome: 'failed', exitCode: 1, message: 'Shellduck: internal error (the open flow stopped).', steps: 'steps' in state ? state.steps : [] };
   } finally {
     dropConnection();
     await release();

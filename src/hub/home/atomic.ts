@@ -72,7 +72,7 @@ export function createAtomicWriter(options: AtomicWriterOptions = {}): AtomicWri
   return {
     writeFile,
     async writeJson(target, value, opts) {
-      if (!isVersioned(value)) throw new TypeError(`refusing to write ${target}: every Ducky file carries a numeric "v"`);
+      if (!isVersioned(value)) throw new TypeError(`refusing to write ${target}: every Shellduck file carries a numeric "v"`);
       await writeFile(target, `${JSON.stringify(value)}\n`, opts);
     },
   };

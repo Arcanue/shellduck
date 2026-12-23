@@ -1,5 +1,5 @@
 /**
- * Ducky Games discovery: announce this machine's game, browse for others, and the join intent that
+ * Shellduck discovery: announce this machine's game, browse for others, and the join intent that
  * lets a host knock back through a one-way firewall (research 05 §4.3 "double knock", step 1).
  *
  * One `DuckyDiscovery` per hub. Its instance id is random per session (service.ts explains what is
@@ -241,7 +241,7 @@ export class DuckyDiscovery {
     this.peerBrowse = undefined;
   }
 
-  /** Other Ducky Games machines, sorted by display name. Our own announcement is never listed. */
+  /** Other Shellduck machines, sorted by display name. Our own announcement is never listed. */
   peers(): DuckyPeer[] {
     return [...this.known.values()].sort((a, b) => a.displayName.localeCompare(b.displayName) || a.instance.localeCompare(b.instance));
   }

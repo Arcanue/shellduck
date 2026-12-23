@@ -155,9 +155,9 @@ describe.skipIf(!ptySupported() || players.length === 0)('no child of the hub ou
       strays.push(...pids(), ...ai);
 
       if (exit === 'quit') {
-        // The player quits the hub from inside the match: Ctrl+C asks "Quit Ducky Games?", a second confirms.
+        // The player quits the hub from inside the match: Ctrl+C asks "Quit Shellduck?", a second confirms.
         await app.key('ctrl+c');
-        await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+        await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
         await app.key('ctrl+c');
         await app.waitForExit({ timeoutMs: 15_000 });
       } else {

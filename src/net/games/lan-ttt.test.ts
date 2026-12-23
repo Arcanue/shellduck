@@ -166,14 +166,14 @@ describe('Tic-Tac-Toe with a friend, between two hubs', () => {
     a.service.rematch(true);
     b.service.rematch(true);
     expect(await world!.until(() => a.matches.length === 2 && b.matches.length === 2, 10_000)).toBe(true);
-    // Bo quits Ducky Games.
+    // Bo quits Shellduck.
     await b.service.close();
     expect(await world!.until(() => table(a).phase !== 'playing', 20_000)).toBe(true);
     expect(card(a)).toMatchObject({ kind: 'end', line: 'Bo left.' });
     expect(ra).toEqual([]);
   });
 
-  it('closing Ducky in a match gives it up, for the host and for the guest alike, and both books say so', async () => {
+  it('closing Shellduck in a match gives it up, for the host and for the guest alike, and both books say so', async () => {
     for (const leaves of ['Ada', 'Bo'] as const) {
       const { a, b } = await two();
       const [goes, stays] = leaves === 'Ada' ? [a, b] : [b, a];

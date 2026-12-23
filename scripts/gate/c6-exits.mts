@@ -49,7 +49,7 @@ for (const profile of profiles) {
           if (how === 'q') await app.key('q');
           else if (how === 'ctrl+c') {
             await app.key('ctrl+c');
-            await app.waitForText('Quit Ducky Games?', { timeoutMs: 3000 });
+            await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
             await app.key('ctrl+c');
           } else if (how === 'term') await app.signal('TERM');
           else if (how === 'hup') await app.run('hangup');

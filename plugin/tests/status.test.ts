@@ -227,7 +227,7 @@ describe('session status', () => {
   })
 })
 
-describe('the Ducky home', () => {
+describe('the Shellduck home', () => {
   test('writes nothing into a missing home, and finds it within a second after the /play that creates it', async ($, on) => {
     const clock = mock.clock(on, { now: NOW })
     const w = world(on, { home: false })
@@ -281,7 +281,7 @@ describe('raise requests', () => {
     // Another session's request is not ours.
     w.files.set(`${HOME}/run/raise/claude-other.json`, JSON.stringify({ v: 1, agent: 'claude', id: 'other', at: NOW, nonce: 'abc124', text: 'x' }))
     await clock.advance(1_000)
-    expect(w.notifies).toEqual([{ text: 'Back to api (Claude)', title: 'Ducky Games' }])
+    expect(w.notifies).toEqual([{ text: 'Back to api (Claude)', title: 'Shellduck' }])
     expect(w.files.has(path)).toBe(false)
     expect(w.files.has(`${HOME}/run/raise/claude-other.json`)).toBe(true)
     await clock.advance(3_000)

@@ -81,15 +81,15 @@ describe('realEntryScript', () => {
   it.skipIf(process.platform === 'win32')('resolves an npm bin link, so the marketplace and the classic CLI are found', async () => {
     const root = mkdtempSync(join(tmpdir(), 'ducky-entry-'));
     try {
-      const pkg = join(root, 'lib', 'node_modules', 'ducky-games');
+      const pkg = join(root, 'lib', 'node_modules', 'shellduck');
       mkdirSync(join(pkg, 'dist'), { recursive: true });
       mkdirSync(join(pkg, '.claude-plugin'), { recursive: true });
       mkdirSync(join(root, 'bin'), { recursive: true });
       writeFileSync(join(pkg, 'dist', 'main.js'), '');
       writeFileSync(join(pkg, 'dist', 'cli.js'), '');
-      writeFileSync(join(pkg, '.claude-plugin', 'marketplace.json'), '{ "name": "ducky-games" }');
+      writeFileSync(join(pkg, '.claude-plugin', 'marketplace.json'), '{ "name": "shellduck" }');
       const link = join(root, 'bin', 'ducky');
-      symlinkSync(join('..', 'lib', 'node_modules', 'ducky-games', 'dist', 'main.js'), link);
+      symlinkSync(join('..', 'lib', 'node_modules', 'shellduck', 'dist', 'main.js'), link);
 
       const exists = (p: string): boolean => p.endsWith(join('dist', 'cli.js'));
       // Through the link nothing is found: this is what the fix is for.
@@ -97,7 +97,7 @@ describe('realEntryScript', () => {
       expect(legacyCliPath(['/usr/bin/node', link], () => false)).toBeUndefined();
 
       const real = realEntryScript(link);
-      expect(real.endsWith(join('ducky-games', 'dist', 'main.js'))).toBe(true);
+      expect(real.endsWith(join('shellduck', 'dist', 'main.js'))).toBe(true);
       expect(await findPackageRoot(['/usr/bin/node', real], process.platform)).toBe(realEntryScript(pkg));
       expect(legacyCliPath(['/usr/bin/node', real], exists)).toBe(join(realEntryScript(pkg), 'dist', 'cli.js'));
     } finally {

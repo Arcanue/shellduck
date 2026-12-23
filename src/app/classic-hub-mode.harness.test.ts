@@ -142,7 +142,7 @@ describe.skipIf(!ptySupported())('classic games run by the hub (DUCKY_CLASSIC=1)
         expect(select.contains('REAL CLAUDE')).toBe(false);
         expect(select.contains('LOCAL ENGINE')).toBe(true);
         // The legacy header's logo is not drawn above the game.
-        expect(select.lines[0]).not.toContain('ducky games');
+        expect(select.lines[0]).not.toContain('shellduck');
         for (const step of game.steps) {
           for (const k of step.keys) await app.key(k);
           const s = await app.waitForText(step.ready, { timeoutMs: 10_000 });
@@ -191,7 +191,7 @@ describe.skipIf(!ptySupported())('the same games straight from the legacy CLI', 
     try {
       const select = await app.waitForText('REAL CLAUDE', { timeoutMs: 25_000 });
       expect(select.contains('LOCAL ENGINE')).toBe(true);
-      expect(select.contains('ducky games')).toBe(true);
+      expect(select.contains('shellduck')).toBe(true);
       // The local engine is still called Bot here; only the real model is Claude.
       expect(select.contains('to face Bot (normal)')).toBe(true);
       expect(select.lines.join('\n')).not.toMatch(/claude-game/i);

@@ -156,7 +156,7 @@ export function agreeSessionVersion(a: { readonly version: number; readonly minV
 export function describePeerClose(reason: PeerCloseReason, by: PeerClose['by'], name: string): string {
   switch (reason) {
     case 'version':
-      return `${name} runs a different version of Ducky Games. Update both computers to the same version to play together.`;
+      return `${name} runs a different version of Shellduck. Update both computers to the same version to play together.`;
     case 'protocol':
       return by === 'remote' ? `${name}'s computer did not understand this one and hung up.` : `${name}'s computer sent something this one does not understand, so the connection was closed.`;
     case 'flood':
@@ -164,7 +164,7 @@ export function describePeerClose(reason: PeerCloseReason, by: PeerClose['by'], 
     case 'duplicate':
       return `A second connection to ${name} was closed; the first one stays.`;
     case 'quit':
-      return by === 'remote' ? `${name} closed Ducky Games or turned Friends off.` : 'Friends stopped on this computer.';
+      return by === 'remote' ? `${name} closed Shellduck or turned Friends off.` : 'Friends stopped on this computer.';
     case 'unfriended':
       return by === 'remote' ? `${name} removed you from their friends.` : `${name} is no longer in your friends.`;
     case 'timeout':

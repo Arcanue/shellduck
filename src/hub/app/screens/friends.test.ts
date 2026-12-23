@@ -31,10 +31,10 @@ const NEARBY = [
   { id: 'b', name: 'Pip', address: '192.168.1.40:47777', compatible: true },
   { id: 'c', name: 'Old Duck', address: '192.168.1.41:47777', compatible: false },
 ];
-const HELP = ['Both computers need Ducky Games open on the Friends screen, on the same Wi-Fi.', 'Guest and office Wi-Fi often keep devices apart. Try a home network or a phone hotspot.', 'Or type the address on their screen, like 192.168.1.20:47777.', 'Check System Settings → Privacy & Security → Local Network: Ghostty must be on.'];
+const HELP = ['Both computers need Shellduck open on the Friends screen, on the same Wi-Fi.', 'Guest and office Wi-Fi often keep devices apart. Try a home network or a phone hotspot.', 'Or type the address on their screen, like 192.168.1.20:47777.', 'Check System Settings → Privacy & Security → Local Network: Ghostty must be on.'];
 const PROBLEM = 'Another program uses port 47777. Close it, or choose another port in Settings, under Friends.';
 
-const LEFT = { text: 'Bo closed Ducky Games or turned Friends off.', tone: 'info', at: FAKE_NOW } as const;
+const LEFT = { text: 'Bo closed Shellduck or turned Friends off.', tone: 'info', at: FAKE_NOW } as const;
 const both = [BO, CY];
 const crowd = [...both, ...['Dot', 'Eve', 'Fin', 'Gus', 'Hal', 'Ivy', 'Jo', 'Kit', 'Lou', 'Mo', 'Ned', 'Oz', 'Pat', 'Quin', 'Ray'].map((n) => fakeFriend(n))];
 const options = Array.from({ length: 8 }, (_, i) => ({ key: `o${i}`, label: `Option ${i}`, value: 'a', values: [{ value: 'a', label: 'Something' }, { value: 'b', label: 'Other' }] }));
@@ -45,7 +45,7 @@ const PAGES: Readonly<Record<string, readonly [string, () => LanSnapshot | undef
   starting: ['', () => lanOn({ state: 'starting' })],
   failed: ['', () => lanOn({ state: 'failed', problem: PROBLEM })],
   alone: ['', () => lanOn()],
-  friends: ['', () => lanOn({ friends: both, notice: { text: 'Bo left the table.', tone: 'info', at: FAKE_NOW }, problem: 'Port 47777 is in use by another program, so this time Ducky Games listens on 50123.' })],
+  friends: ['', () => lanOn({ friends: both, notice: { text: 'Bo left the table.', tone: 'info', at: FAKE_NOW }, problem: 'Port 47777 is in use by another program, so this time Shellduck listens on 50123.' })],
   crowd: ['', () => lanOn({ friends: crowd })],
   all: ['all', () => lanOn({ friends: crowd })],
   join: ['join', () => lanOn({ friends: both })],
@@ -55,7 +55,7 @@ const PAGES: Readonly<Record<string, readonly [string, () => LanSnapshot | undef
   code: ['add/code', () => lanOn({ pairing: { state: 'offering', code: '7K2-M9Q', expiresInMs: 272_000 } })],
   who: ['add/who', () => lanOn({ friends: both, nearby: NEARBY })],
   'who, nobody': ['add/who', () => lanOn({ nobodyHelp: HELP })],
-  'who, trouble': ['add/who', () => lanOn({ discovery: { state: 'trouble', text: 'macOS blocked the local network for Ghostty. Turn it on in System Settings → Privacy & Security → Local Network, then reopen Ducky Games. Joining by address needs the same permission.' } })],
+  'who, trouble': ['add/who', () => lanOn({ discovery: { state: 'trouble', text: 'macOS blocked the local network for Ghostty. Turn it on in System Settings → Privacy & Security → Local Network, then reopen Shellduck. Joining by address needs the same permission.' } })],
   'who by address': ['add/address', () => lanOn()],
   'their code': ['add/enter/192.168.1.40:47777', () => lanOn({ nearby: NEARBY })],
   friend: ['friend/key-Bo', () => lanOn({ friends: [{ ...BO, record: { wins: 12, losses: 10, draws: 3 } }] })],

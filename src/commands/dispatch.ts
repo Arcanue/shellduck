@@ -97,18 +97,18 @@ export function formatGameList(games: readonly ListedGame[], format: ListFormat)
   const row = (mark: string, id: string, title: string, tagline: string) => `  ${mark} ${id.padEnd(idW)}${title.padEnd(titleW)}${tagline}`;
   return [
     ...games.map((g) => row(g.kind === 'classic' ? '◦' : ' ', g.id, g.title, g.tagline)),
-    row(' ', 'random', 'Surprise me', 'Ducky picks one of the games above.'),
+    row(' ', 'random', 'Surprise me', 'Shellduck picks one of the games above.'),
     '',
     ...(games.some((g) => g.kind === 'classic') ? ['  ◦ classic game: it takes over the whole window while you play.'] : []),
     '  Play one with `ducky <id>` (or `ducky play <id>`), or pick it in the hub (`ducky`).',
   ];
 }
 
-/** The Ducky Games help (`ducky --help`): every command, one help, no legacy block. */
+/** The Shellduck help (`ducky --help`): every command, one help, no legacy block. */
 export function duckyHelp(version: string): string {
   return [
     '',
-    `  Ducky Games ${version}: a game hub for your terminal, made for the time your Claude Code and`,
+    `  Shellduck ${version}: a game hub for your terminal, made for the time your Claude Code and`,
     '  Codex sessions work.',
     '',
     '  The hub',
@@ -118,7 +118,7 @@ export function duckyHelp(version: string): string {
     '    ducky hub                         run the hub in this terminal (what its window runs)',
     '    ducky status [--json]             your agent sessions and the hub, at a glance',
     '    ducky achievements [game]         what you have unlocked, in all or in one game',
-    '    ducky setup claude|codex          install the Ducky plugin for Claude Code or Codex',
+    '    ducky setup claude|codex          install the Shellduck plugin for Claude Code or Codex',
     '',
     '  Games',
     '    ducky list [--json]               every game: id, title and what it is (◦ = classic)',
@@ -172,7 +172,7 @@ export function commandHelp(topic: HelpTopic): string {
 const COMMAND_HELP: Readonly<Record<HelpTopic, readonly string[]>> = {
   open: [
     OPEN_USAGE,
-    '  Opens the Ducky Games hub in its own terminal window, or brings it to the front if it is open.',
+    '  Opens the Shellduck hub in its own terminal window, or brings it to the front if it is open.',
     '  A bare `ducky` does the same; so do /play in Claude Code and !ducky in Codex.',
     '  [game], --game <id>   start or resume that game (ids: ducky list)',
     '  --here                run the hub in this terminal instead of a new window',
@@ -198,11 +198,11 @@ const COMMAND_HELP: Readonly<Record<HelpTopic, readonly string[]>> = {
   report: [
     'Usage: ducky report <claude|codex> <event> [--session <id>]',
     '  The hook writer built into ducky, for hooks you wire up yourself: records an agent event for',
-    '  the hub. The Ducky plugins run their own writers. Being a hook, it always exits 0 and prints {}.',
+    '  the hub. The Shellduck plugins run their own writers. Being a hook, it always exits 0 and prints {}.',
   ],
   setup: [
     'Usage: ducky setup claude|codex [options]',
-    '  Installs the Ducky plugin: /play for Claude Code, !ducky and session status for Codex.',
+    '  Installs the Shellduck plugin: /play for Claude Code, !ducky and session status for Codex.',
     '  ducky setup claude --help (or codex --help) lists the options.',
   ],
   classic: [
@@ -254,12 +254,12 @@ const COMMAND_HELP: Readonly<Record<HelpTopic, readonly string[]>> = {
   uninstall: [
     'Usage: ducky uninstall',
     '  Removes what an old 0.2 install left behind: its Claude Code hooks, the old /play plugin and',
-    '  the app-launcher entry. The Ducky Games plugins and your Ducky home stay.',
+    '  the app-launcher entry. The Shellduck plugins and your Shellduck home stay.',
   ],
   desktop: [
     'Usage: ducky desktop remove',
     '  Removes the app-launcher entry an old 0.2 install made (`ducky launcher remove` is the same).',
-    '  The entry itself is retired: `ducky` opens Ducky Games in its own window.',
+    '  The entry itself is retired: `ducky` opens Shellduck in its own window.',
     '  `ducky plugin remove` removes the old /play plugin from Claude Code.',
   ],
 };

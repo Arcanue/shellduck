@@ -77,7 +77,7 @@ const info = (token: string, extra: Partial<HubInfo> = {}): HubInfo => ({
   token,
   endpoint: '/x',
   platform: process.platform,
-  title: 'Ducky Games',
+  title: 'Shellduck',
   appId: 'dev.ducky.hub',
   terminal: {},
   ...extra,

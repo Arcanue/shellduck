@@ -375,10 +375,10 @@ describe('quitting', () => {
   it('asks first while a game waits: Esc stays, Enter quits', () => {
     const s = pausedHub();
     s.ui.key('q');
-    expect(s.text()).toContain('Quit Ducky Games?');
+    expect(s.text()).toContain('Quit Shellduck?');
     expect(s.text()).toContain('Your place is kept');
     s.ui.key('escape');
-    expect(s.text()).not.toContain('Quit Ducky Games?');
+    expect(s.text()).not.toContain('Quit Shellduck?');
     expect(s.sent('hub.quit')).toEqual([]);
     s.ui.key('q');
     s.ui.key('enter');
@@ -410,7 +410,7 @@ describe('quitting', () => {
     for (const press of [(s: Page) => void s.ui.key('ctrl+c'), (s: Page) => void s.ui.root.dispatch(kittyCtrlC())]) {
       const s = openPage('profile');
       press(s);
-      expect(s.text()).toContain('Quit Ducky Games?');
+      expect(s.text()).toContain('Quit Shellduck?');
       press(s);
       expect(s.sent('hub.quit')).toEqual([{ type: 'hub.quit', confirmed: true }]);
     }

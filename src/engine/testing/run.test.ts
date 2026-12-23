@@ -48,7 +48,7 @@ describe.skipIf(!ptySupported())('runScenario', () => {
     expect(r.stats.exit).toEqual({ code: 0, signal: null });
     expect(r.stats.cpu?.totalS).toBeGreaterThan(0);
     expect(r.stats.frames).toBe(1);
-    // Isolation: a throwaway home (Ducky and classic) that is gone afterwards, and no desktop windows.
+    // Isolation: a throwaway home (Shellduck and classic) that is gone afterwards, and no desktop windows.
     // CLAUDE_GAME_NO_LAUNCH is no longer set: nothing has read it since src/core/launcher.ts went.
     const env = (JSON.parse(readFileSync(log, 'utf8').split('\n')[0]!) as { env: Record<string, string | null> }).env;
     expect(env['DUCKY_NO_WINDOWS']).toBe('1');

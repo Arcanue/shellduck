@@ -295,8 +295,8 @@ export type TerminalRefusal = 'dumb' | 'ci';
  * that cannot show it (DEC-22), or undefined when it can.
  */
 export function fullTerminalProblem(reason: TerminalRefusal | undefined): string | undefined {
-  if (reason === 'dumb') return 'Ducky Games needs a full terminal (TERM=dumb). Try `ducky list` or `ducky status`.';
-  if (reason === 'ci') return 'Ducky Games needs an interactive terminal (CI is set). Try `ducky list` or `ducky status`.';
+  if (reason === 'dumb') return 'Shellduck needs a full terminal (TERM=dumb). Try `ducky list` or `ducky status`.';
+  if (reason === 'ci') return 'Shellduck needs an interactive terminal (CI is set). Try `ducky list` or `ducky status`.';
   return undefined;
 }
 
@@ -310,16 +310,16 @@ export function isRemoteSession(env: Readonly<Record<string, string | undefined>
 }
 
 /** The line printed when the hub could neither open a window nor run here. */
-export const OPEN_NO_TERMINAL_MESSAGE = 'Ducky Games: could not open a hub window. Run `ducky` in a terminal, or check `ducky doctor`.';
+export const OPEN_NO_TERMINAL_MESSAGE = 'Shellduck: could not open a hub window. Run `ducky` in a terminal, or check `ducky doctor`.';
 
 /** The line printed for `ducky open --here` without a terminal to run the hub in. */
 export const OPEN_HERE_NEEDS_TTY_MESSAGE = 'ducky open --here needs a terminal (stdin and stdout must be a TTY).';
 
 /** The line printed when the hub socket is not ours (owned by another user, or a symlink). */
-export const OPEN_DENIED_MESSAGE = 'Ducky Games: the hub socket belongs to someone else (permission denied). Run `ducky doctor`.';
+export const OPEN_DENIED_MESSAGE = 'Shellduck: the hub socket belongs to someone else (permission denied). Run `ducky doctor`.';
 
 /** The note added when the hub is older than this client and a live game keeps it from restarting. */
-export const OPEN_OUTDATED_NOTE = ' (The hub is older than this ducky; it updates the next time you open Ducky Games with no game running.)';
+export const OPEN_OUTDATED_NOTE = ' (The hub is older than this ducky; it updates the next time you open Shellduck with no game running.)';
 
 /** One step's output. */
 export interface OpenStep {
@@ -378,25 +378,25 @@ function wait(steps: readonly string[], reason: WaitReason, now: number, deadlin
 function replyMessage(reply: FocusReply, launched: boolean, args: OpenArgs): string {
   if (args.game !== undefined) {
     const title = cleanUntrustedText(reply.gameTitle ?? '', 40) || args.game;
-    if (reply.started !== false) return `Ducky Games: ${title} is starting in the hub window.`;
+    if (reply.started !== false) return `Shellduck: ${title} is starting in the hub window.`;
     const status = reply.game.gameId === args.game ? reply.game.status : undefined;
-    return status === 'paused' ? `Ducky Games: ${title} is paused in the hub window.` : status === 'running' ? `Ducky Games: ${title} is running in the hub window.` : `Ducky Games: ${title} is in the hub window.`;
+    return status === 'paused' ? `Shellduck: ${title} is paused in the hub window.` : status === 'running' ? `Shellduck: ${title} is running in the hub window.` : `Shellduck: ${title} is in the hub window.`;
   }
-  if (launched) return 'Ducky Games opened in a new window.';
+  if (launched) return 'Shellduck opened in a new window.';
   const poor = reply.precision === 'none' || reply.precision === 'app';
   const directions = poor && args.from === 'shell' && reply.directions !== undefined ? cleanUntrustedText(reply.directions, 160) : '';
-  return directions !== '' ? `Ducky Games is open in another window: ${directions}` : 'Ducky Games is open in another window.';
+  return directions !== '' ? `Shellduck is open in another window: ${directions}` : 'Shellduck is open in another window.';
 }
 
 /** The line for an error answer (`busy` says what the hub is busy with; nothing else is quoted). */
 function errorMessage(code: IpcErrorCode | 'timeout' | 'closed', message: string): string {
   if (code === 'busy') {
     const why = cleanUntrustedText(message, 160).replace(/[.\s]+$/, '');
-    return why !== '' ? `Ducky Games is busy: ${why}.` : 'Ducky Games is busy.';
+    return why !== '' ? `Shellduck is busy: ${why}.` : 'Shellduck is busy.';
   }
-  if (code === 'timeout') return 'Ducky Games: the hub did not answer in time. Close its window, or run `ducky doctor`.';
-  if (code === 'closed') return 'Ducky Games: the hub closed the connection before it answered. Run `ducky` again.';
-  return `Ducky Games: the hub refused the request (${code}: ${cleanUntrustedText(message, 120)}).`;
+  if (code === 'timeout') return 'Shellduck: the hub did not answer in time. Close its window, or run `ducky doctor`.';
+  if (code === 'closed') return 'Shellduck: the hub closed the connection before it answered. Run `ducky` again.';
+  return `Shellduck: the hub refused the request (${code}: ${cleanUntrustedText(message, 120)}).`;
 }
 
 /**
@@ -415,7 +415,7 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
       if (event.type === 'connect-failed') {
         if (event.reason === 'denied') return finish(state.steps, 'failed', 1, OPEN_DENIED_MESSAGE);
         // Something holds the endpoint but does not answer: a second hub could not bind it either.
-        if (event.reason === 'timeout') return finish(state.steps, 'failed', 1, 'Ducky Games: the hub is not answering. Close its window, or run `ducky doctor`.');
+        if (event.reason === 'timeout') return finish(state.steps, 'failed', 1, 'Shellduck: the hub is not answering. Close its window, or run `ducky doctor`.');
         if (args.here) return runHere(state.steps, 'asked', false, ctx);
         if (ctx.remote === true) return runHere(state.steps, 'remote', false, ctx);
         return { state: { phase: 'claim', steps: [...state.steps, 'claim'] }, effects: [{ do: 'claim' }] };
@@ -439,7 +439,7 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
         return finish(state.steps, state.launched ? 'launched' : 'focused', 0, replyMessage(reply, state.launched, args) + note, base);
       }
       if (event.type === 'reply-error') {
-        if (event.code === 'unknown-game') return finish(state.steps, 'failed', 1, `Ducky Games: there is no game "${args.game ?? ''}". Run \`ducky list\`.`);
+        if (event.code === 'unknown-game') return finish(state.steps, 'failed', 1, `Shellduck: there is no game "${args.game ?? ''}". Run \`ducky list\`.`);
         if (event.code === 'version-mismatch' && !state.noRestart) {
           return { state: { phase: 'restart', steps: [...state.steps, 'restart'], launched: state.launched }, effects: [{ do: 'restart', timeoutMs: OPEN_TIMINGS.focusMs }] };
         }
@@ -457,7 +457,7 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
       if (event.type === 'reply-error') {
         // A game is live or the hub refused: focus it as it is and say the update waits.
         if (event.code === 'busy') return request(state.steps, ctx, state.launched, true);
-        return finish(state.steps, 'failed', 1, `Ducky Games: the hub could not restart (${event.code}: ${event.message}).`);
+        return finish(state.steps, 'failed', 1, `Shellduck: the hub could not restart (${event.code}: ${event.message}).`);
       }
       return unexpected(state, event);
 
@@ -475,8 +475,8 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
     case 'wait':
       if (event.type === 'slept') {
         if (ctx.now >= state.deadline) {
-          if (state.reason === 'restart') return finish(state.steps, 'failed', 1, 'Ducky Games: the hub did not come back after restarting. Run `ducky` again.');
-          if (state.reason === 'closing') return finish(state.steps, 'failed', 1, 'Ducky Games: the hub is still closing. Run `ducky` again in a moment.');
+          if (state.reason === 'restart') return finish(state.steps, 'failed', 1, 'Shellduck: the hub did not come back after restarting. Run `ducky` again.');
+          if (state.reason === 'closing') return finish(state.steps, 'failed', 1, 'Shellduck: the hub is still closing. Run `ducky` again in a moment.');
           return runHere([...state.steps, 'timeout'], 'timeout', state.reason === 'launched', ctx);
         }
         return { state: { ...state, connecting: true }, effects: [{ do: 'connect', timeoutMs: OPEN_TIMINGS.connectMs }] };
@@ -502,13 +502,13 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
       if (event.type === 'here-exited') {
         // The hub found another one answering (started between this client's connect and its bind)
         // and handed it the request: the hub is open, just not here.
-        if (event.code === HUB_DUPLICATE_EXIT_CODE) return finish([...state.steps, 'duplicate'], 'focused', 0, 'Ducky Games is open in another window.');
-        return finish(state.steps, event.code === 0 ? 'ran-here' : 'failed', event.code, event.code === 0 ? 'Ducky Games closed.' : `Ducky Games exited with code ${event.code}.`);
+        if (event.code === HUB_DUPLICATE_EXIT_CODE) return finish([...state.steps, 'duplicate'], 'focused', 0, 'Shellduck is open in another window.');
+        return finish(state.steps, event.code === 0 ? 'ran-here' : 'failed', event.code, event.code === 0 ? 'Shellduck closed.' : `Shellduck exited with code ${event.code}.`);
       }
       return unexpected(state, event);
   }
 }
 
 function unexpected(state: Exclude<OpenState, { phase: 'done' }>, event: OpenEvent): OpenStep {
-  return finish(state.steps, 'failed', 1, `Ducky Games: internal error (event ${event.type} in phase ${state.phase}).`);
+  return finish(state.steps, 'failed', 1, `Shellduck: internal error (event ${event.type} in phase ${state.phase}).`);
 }

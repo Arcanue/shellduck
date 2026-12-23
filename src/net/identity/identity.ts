@@ -19,7 +19,7 @@
  *   or cut-off file, invalid JSON, wrong field types, a public key that does not belong to the
  *   private key, something that is not a regular file. `message` then says in plain words what
  *   happened and that friends must pair again (their pinned key is the old one). Nothing throws.
- * - **A file from a newer Ducky Games is left alone** (DECISIONS.md: readers refuse versions newer
+ * - **A file from a newer Shellduck is left alone** (DECISIONS.md: readers refuse versions newer
  *   than they know): the result is `ok: false` and LAN play stays off rather than replacing an
  *   identity the newer version would still read.
  * - **A file other users could read** (mode not 0600 after a restore, say) is tightened and reported
@@ -185,7 +185,7 @@ export async function loadOrCreateIdentity(options: IdentityOptions): Promise<Id
       ok: false,
       reason: 'unusable-directory',
       path,
-      message: `Ducky Games cannot keep its network identity in ${dir}: the folder ${dirCheck.problems.join(' and ')}. Friends is off until that is fixed.`,
+      message: `Shellduck cannot keep its network identity in ${dir}: the folder ${dirCheck.problems.join(' and ')}. Friends is off until that is fixed.`,
     };
   }
 
@@ -207,7 +207,7 @@ export async function loadOrCreateIdentity(options: IdentityOptions): Promise<Id
       }
       const message =
         setAside !== undefined
-          ? `The network identity file could not be used (${setAside.reason}), so Ducky Games made a new identity. Friends have to pair with this computer again. The old file was kept as ${setAside.path}.`
+          ? `The network identity file could not be used (${setAside.reason}), so Shellduck made a new identity. Friends have to pair with this computer again. The old file was kept as ${setAside.path}.`
           : undefined;
       return { ok: true, identity: read.identity, created: false, path, ...(setAside !== undefined ? { setAside } : {}), ...(message !== undefined ? { message } : {}), warnings };
     }
@@ -217,7 +217,7 @@ export async function loadOrCreateIdentity(options: IdentityOptions): Promise<Id
         ok: false,
         reason: 'newer-version',
         path,
-        message: `The network identity file was written by a newer Ducky Games (version ${read.version} of the file; this build reads version ${IDENTITY_FILE_VERSION}). It was left untouched. Update Ducky Games to play with friends.`,
+        message: `The network identity file was written by a newer Shellduck (version ${read.version} of the file; this build reads version ${IDENTITY_FILE_VERSION}). It was left untouched. Update Shellduck to play with friends.`,
       };
     }
 
@@ -248,18 +248,18 @@ export async function loadOrCreateIdentity(options: IdentityOptions): Promise<Id
         ok: false,
         reason: 'io',
         path,
-        message: `Ducky Games could not write its network identity to ${path} (${errnoCode(error) ?? 'error'}). Friends is off until that works.`,
+        message: `Shellduck could not write its network identity to ${path} (${errnoCode(error) ?? 'error'}). Friends is off until that works.`,
       };
     }
     if (outcome === 'exists') continue;
     const message =
       setAside !== undefined
-        ? `The network identity file could not be used (${setAside.reason}), so Ducky Games made a new identity. Friends have to pair with this computer again. The old file was kept as ${setAside.path}.`
+        ? `The network identity file could not be used (${setAside.reason}), so Shellduck made a new identity. Friends have to pair with this computer again. The old file was kept as ${setAside.path}.`
         : undefined;
     return { ok: true, identity, created: true, path, ...(setAside !== undefined ? { setAside } : {}), ...(message !== undefined ? { message } : {}), warnings };
   }
 
-  return { ok: false, reason: 'io', path, message: `The network identity file ${path} keeps changing while Ducky Games reads it. Friends is off for now; try again.` };
+  return { ok: false, reason: 'io', path, message: `The network identity file ${path} keeps changing while Shellduck reads it. Friends is off for now; try again.` };
 }
 
 /** The mode the identity directory must have (re-exported for doctor checks). */

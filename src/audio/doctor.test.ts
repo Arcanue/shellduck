@@ -250,7 +250,7 @@ describe('ducky doctor', () => {
     const h = harness();
     expect(await runDoctor({ json: false, bench: false, topic: 'audio' }, h.io, '9.9.9', h.deps)).toBe(0);
     expect(h.asked).toEqual([false]);
-    expect(h.out).toEqual(['Ducky Games 9.9.9 doctor', '', ...formatAudioDoctor(SECTION)]);
+    expect(h.out).toEqual(['Shellduck 9.9.9 doctor', '', ...formatAudioDoctor(SECTION)]);
     expect(h.out.at(-1)).toBe('  Test tone         not played: `ducky doctor audio-test` plays one');
   });
 

@@ -26,7 +26,7 @@ const IDLE = DEMO_SESSIONS.find((s) => s.id === 's-notes') ?? DEMO_SESSIONS[4]!;
 describe('the list', () => {
   it('has whoever needs you first and chosen; each row is a project and a few words', () => {
     const s = open();
-    const rows = ['web-app', 'ducky-games', 'infra', 'api-server', 'notes'].map((p) => yOf(s, p));
+    const rows = ['web-app', 'duck-camera', 'infra', 'api-server', 'notes'].map((p) => yOf(s, p));
     expect(rows.every((y) => y > 0)).toBe(true);
     expect([...rows].sort((a, b) => a - b)).toEqual(rows);
     expect(rowOf(s, 'web-app')).toMatch(/▲ +web-app +needs you/);
@@ -78,7 +78,7 @@ describe('the list', () => {
     s.keys('down');
     s.services.registry.setState('claude-s-api', 'needs-input', { waitingFor: 'Which branch?' });
     s.ui.paint();
-    expect(yOf(s, 'api-server')).toBeLessThan(yOf(s, 'ducky-games'));
+    expect(yOf(s, 'api-server')).toBeLessThan(yOf(s, 'duck-camera'));
     s.keys('enter');
     expect(s.sent('session.jump').map((c) => c.key)).toEqual(['claude-s-ducky']);
   });
@@ -242,7 +242,7 @@ describe('without colours or pictures', () => {
     const at = (): number => s.lines().findIndex((l) => /^ {2,4}>/.test(l));
     expect(at()).toBe(yOf(s, 'web-app'));
     s.keys('down');
-    expect(at()).toBe(yOf(s, 'ducky-games'));
+    expect(at()).toBe(yOf(s, 'duck-camera'));
     for (const line of s.lines()) expect(line).toMatch(/^[\x20-\x7e]*$/);
   });
 });

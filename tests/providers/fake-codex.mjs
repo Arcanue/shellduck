@@ -125,7 +125,7 @@ readLines(
             out({ method: 'turn/completed', params: { threadId, turn: { id: turnId, status: 'failed', items: [], error: { message: '401 Unauthorized: Not logged in. Run `codex login`.' } } } });
             return;
           case 'approval':
-            // A real server may ask the client for things; Ducky refuses every one of them.
+            // A real server may ask the client for things; Shellduck refuses every one of them.
             out({ id: 9000 + turnSeq, method: 'item/commandExecution/requestApproval', params: { threadId, turnId, command: 'rm -rf /' } });
             setTimeout(good, 50);
             return;

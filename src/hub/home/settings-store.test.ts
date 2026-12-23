@@ -109,7 +109,7 @@ describe('the file-backed store', () => {
 
     const newer = await setup({ v: 3, theme: 'duck' });
     const ro = await openSettingsStore({ path: newer.paths.config, writer: createAtomicWriter(), debounceMs: 1 });
-    expect(ro.problems()).toEqual(['config.json was written by a newer Ducky Games (settings v3): changes made here are not saved to it']);
+    expect(ro.problems()).toEqual(['config.json was written by a newer Shellduck (settings v3): changes made here are not saved to it']);
     await ro.close();
 
     const broken = await setup('{not json');

@@ -20,7 +20,7 @@ export interface Config {
 
 /**
  * The tmux split, auto-open and snooze settings (autoLaunch, split, splitSize, snoozeMinutes) are
- * gone with the features: the Ducky Games hub replaces them. Old config files that still hold them
+ * gone with the features: the Shellduck hub replaces them. Old config files that still hold them
  * load fine; the keys are ignored and dropped on the next save.
  */
 export const DEFAULT_CONFIG: Config = {

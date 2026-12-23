@@ -310,7 +310,7 @@ describe('claude-agents source', () => {
     expect(ctx.emitted.map((e) => [e.record.id, e.record.state, e.record.source])).toEqual([['lost', 'gone', 'reconcile']]);
   });
 
-  it("ignores Ducky's own opponents (cwd inside <home>/ai)", async () => {
+  it("ignores Shellduck's own opponents (cwd inside <home>/ai)", async () => {
     const rows = [{ kind: 'interactive', pid: 9, status: 'busy', cwd: home.paths.ai, sessionId: 'opponent-1' }];
     const ctx = context(home, runnerWith(JSON.stringify(rows)));
     await (await createClaudeAgentsSource().start(ctx)).refresh('visible');

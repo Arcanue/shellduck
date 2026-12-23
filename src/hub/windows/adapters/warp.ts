@@ -13,8 +13,8 @@ import { appInstances } from '../mac-open.js';
 import { failed, type DuckyWindowAdapter } from '../types.js';
 import { terminalAppCommand } from './terminal-app.js';
 
-/** The tab config the hub window is opened from (`~/.warp/tab_configs/ducky-games.toml`). */
-export const WARP_TAB_CONFIG = 'ducky-games';
+/** The tab config the hub window is opened from (`~/.warp/tab_configs/shellduck.toml`). */
+export const WARP_TAB_CONFIG = 'shellduck';
 
 /** Warp's channels keep apart: each has its own link scheme and folder under the home directory. */
 const CHANNELS: Readonly<Record<string, { readonly scheme: string; readonly folder: string }>> = Object.freeze({
@@ -33,7 +33,7 @@ export function warpTabConfig(spec: OpenWindowSpec): string | undefined {
   const command = terminalAppCommand(spec.cwd, envPrefixedArgv(spec));
   if (command.includes('{{') || spec.cwd.includes('{{')) return undefined;
   return [
-    '# Written by Ducky Games each time it opens its window in Warp. Safe to delete.',
+    '# Written by Shellduck each time it opens its window in Warp. Safe to delete.',
     `name = ${tomlString(spec.title)}`,
     `title = ${tomlString(spec.title)}`,
     '',

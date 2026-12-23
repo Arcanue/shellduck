@@ -140,7 +140,7 @@ describe('two hubs at one table', () => {
   });
 });
 
-describe('a friend with an older Ducky', () => {
+describe('a friend with an older Shellduck', () => {
   for (const old of [0, 1] as const) {
     it(`${old === 0 ? 'hosts' : 'is the guest'}: the match is played as before, without ducks and quick chat`, async () => {
       const older: HubOptions = { lobbyVersion: 1 };

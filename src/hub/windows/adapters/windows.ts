@@ -1,14 +1,14 @@
 /**
  * Windows (research 07 §3.4, hub.md §13):
- * - Windows Terminal: the hub lives in the named window `wt -w ducky-games`; dispatching any command
+ * - Windows Terminal: the hub lives in the named window `wt -w shellduck`; dispatching any command
  *   line to it summons it (`focus-tab -t 0`), so raising the hub is window-precise. `wt` splits its
  *   own command line at `;` in any shell, so every argument after `wt` goes through `escapeWtArgs`.
  *   When wt hands the new tab to a window that is already running, the tab gets that window's
  *   environment, not the one wt.exe was started with: so the tab's own command line sets DUCKY_HUB
- *   and DUCKY_WT_WINDOW (`cmd.exe /d /c set "DUCKY_HUB=1" && set "DUCKY_WT_WINDOW=ducky-games" &&
+ *   and DUCKY_WT_WINDOW (`cmd.exe /d /c set "DUCKY_HUB=1" && set "DUCKY_WT_WINDOW=shellduck" &&
  *   <launcher> …`), and the launcher's arguments must pass `cmdArgProblems`.
  *   A session's `WT_SESSION` cannot be addressed, so jumping to a session is left to AppActivate.
- * - conhost fallback: `cmd.exe /d /s /c start "Ducky Games" <launcher> …`, only when every argument
+ * - conhost fallback: `cmd.exe /d /s /c start "" <launcher> …`, only when every argument
  *   passes `cmdArgProblems` (cmd.exe expands % and ! even inside quotes).
  * - AppActivate: a constant PowerShell script that reads the title from `$env:DUCKY_ARG_TITLE`, so a
  *   session title can never become PowerShell code. It matches the exact title, then a prefix, then a
@@ -62,7 +62,7 @@ export function createWindowsTerminalAdapter(): DuckyWindowAdapter {
   const wt = (ctx: AdapterContext) => ctx.runner.which('wt');
   return {
     id: 'wt',
-    label: 'Windows Terminal (wt -w ducky-games)',
+    label: 'Windows Terminal (wt -w shellduck)',
     layer: 'terminal',
     order: 10,
     platforms: ['win32'],
@@ -79,7 +79,7 @@ export function createWindowsTerminalAdapter(): DuckyWindowAdapter {
       const program = await wt(ctx);
       if (program === undefined) return failed('wt.exe is missing');
       const r = await ctx.runner.run([program, ...escapeWtArgs(['-w', WT_WINDOW_NAME, 'focus-tab', '-t', '0'])], { timeoutMs: 3_000, cleanEnv: true });
-      return r.code === 0 ? { ok: true, precision: 'window', detail: 'summoned the ducky-games window' } : failed('wt focus-tab failed');
+      return r.code === 0 ? { ok: true, precision: 'window', detail: 'summoned the shellduck window' } : failed('wt focus-tab failed');
     },
     async openWindow(spec, ctx) {
       const program = await wt(ctx);
@@ -91,7 +91,7 @@ export function createWindowsTerminalAdapter(): DuckyWindowAdapter {
       const args = typeof tab === 'string' ? wtOpenArgs(spec) : tab;
       const r = await ctx.runner.spawnDetached([program, ...args], detachedOptions(spec, ctx.platform, WT_TAB_ENV));
       const note = typeof tab === 'string' ? ` (the tab's own command line could not set its variables: ${tab})` : '';
-      return r.ok ? { ok: true, detail: `Windows Terminal window ducky-games${note}` } : { ok: false, detail: `wt: ${r.error}` };
+      return r.ok ? { ok: true, detail: `Windows Terminal window shellduck${note}` } : { ok: false, detail: `wt: ${r.error}` };
     },
   };
 }
@@ -109,7 +109,7 @@ export function conhostArgv(cmd: string, spec: OpenWindowSpec): string[] | strin
   return [cmd, '/d', '/s', '/c', ...args];
 }
 
-/** The console-host fallback (a plain console window titled "Ducky Games"). */
+/** The console-host fallback (a plain console window; the hub sets its title once it runs). */
 export function createConhostAdapter(): DuckyWindowAdapter {
   const cmd = async (ctx: AdapterContext) => (await ctx.runner.which('cmd')) ?? (await ctx.runner.which('cmd.exe'));
   return {

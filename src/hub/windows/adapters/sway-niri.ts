@@ -98,7 +98,7 @@ export function createSwayAdapter(): DuckyWindowAdapter {
     async focusSelf(self, ctx) {
       const list = await windows(ctx);
       const mine = list === undefined ? undefined : chooseSelfWindow(list, self);
-      if (mine === undefined) return failed('no window titled "Ducky Games"');
+      if (mine === undefined) return failed('no window titled "Shellduck"');
       return (await focusCon(ctx, mine.id)) ? done('sway', mine, 'the hub window') : failed('swaymsg focus was refused');
     },
   };
@@ -135,7 +135,7 @@ export function createNiriAdapter(): DuckyWindowAdapter {
     async focusSelf(self, ctx) {
       const list = await windows(ctx);
       const mine = list === undefined ? undefined : chooseSelfWindow(list, self);
-      if (mine === undefined) return failed('no window titled "Ducky Games"');
+      if (mine === undefined) return failed('no window titled "Shellduck"');
       return (await focus(ctx, mine.id)) ? done('niri', mine, 'the hub window') : failed('niri refused to focus');
     },
   };

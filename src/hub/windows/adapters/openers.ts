@@ -2,7 +2,7 @@
  * Terminals that can open the hub window but have no focus API of their own (research 07 §3.1 and
  * §6.2): Alacritty (`alacritty msg create-window`, else a new process), Rio on macOS, foot (`footclient` when a
  * server runs, else `foot`), GNOME Terminal, Ptyxis, xterm, and the Linux defaults
- * `xdg-terminal-exec --app-id=dev.ducky.hub --title="Ducky Games"` (Omarchy's own launcher path),
+ * `xdg-terminal-exec --app-id=dev.ducky.hub --title="Shellduck"` (Omarchy's own launcher path),
  * `$TERMINAL` and `x-terminal-emulator`. Their windows are raised by the compositor layer. Konsole
  * also selects a session over D-Bus (an in-window step; KWin raises the window).
  */

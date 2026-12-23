@@ -40,7 +40,7 @@ export interface LanFriendView {
   readonly record?: { readonly wins: number; readonly losses: number; readonly draws: number };
 }
 
-/** A Ducky Games found on the network (it announces a name, a port and a version; never who it is). */
+/** A Shellduck found on the network (it announces a name, a port and a version; never who it is). */
 export interface LanNearbyView {
   readonly id: string;
   readonly name: string;

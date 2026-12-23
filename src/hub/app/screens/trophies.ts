@@ -42,7 +42,7 @@ export function GameTrophies(props: { readonly gameId: string }): ReactElement {
   const service = services.achievements;
   const totals = useTotals(service, props.gameId);
   const entry = services.catalog.get(props.gameId);
-  const title = props.gameId === HUB_ACHIEVEMENTS_ID ? 'Ducky' : (entry?.info.title ?? props.gameId);
+  const title = props.gameId === HUB_ACHIEVEMENTS_ID ? 'Shellduck' : (entry?.info.title ?? props.gameId);
   const roomy = isRoomy(ui.size);
   const titleRows = titleRowsFor(ui.size);
   const width = Math.min(132, ui.size.width - 4);
@@ -79,7 +79,7 @@ function TrophyRoom(): ReactElement {
   const service = services.achievements;
   const all = useTotals(service);
   const shelves: Shelf[] = service === undefined ? [] : [
-    { id: HUB_ACHIEVEMENTS_ID, title: 'Ducky', glyph: tier >= 1 ? '◆' : '*', accent: theme.brand.duckYellow, totals: service.totals(HUB_ACHIEVEMENTS_ID) },
+    { id: HUB_ACHIEVEMENTS_ID, title: 'Shellduck', glyph: tier >= 1 ? '◆' : '*', accent: theme.brand.duckYellow, totals: service.totals(HUB_ACHIEVEMENTS_ID) },
     ...services.catalog.entries.map((e) => ({ id: e.info.id, title: e.info.title, glyph: pickGlyph(e.info.icon, tier), accent: themedAccent(e.info.accent, theme, TEXT_CONTRAST, theme.surface.sunken), totals: service.totals(e.info.id) })),
   ].filter((s) => s.totals.total > 0);
   const [chosen, setChosen] = useRemembered<string | undefined>('trophies.shelf', shelves[0]?.id);

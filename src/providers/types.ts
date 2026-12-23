@@ -14,7 +14,7 @@ import type { MoveDecision, OpponentProvider, ProviderProbe } from '../engine/co
  * - 'not-installed': the command is not on PATH;
  * - 'not-signed-in': the CLI says nobody is signed in;
  * - 'error': the CLI is there but could not be asked (it crashed, timed out, or is a kind of file
- *   Ducky cannot start).
+ *   Shellduck cannot start).
  */
 export type ProviderState = 'ready' | 'not-installed' | 'not-signed-in' | 'error';
 

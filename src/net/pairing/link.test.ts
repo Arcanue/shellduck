@@ -45,7 +45,7 @@ afterEach(async () => {
   for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
 });
 
-/** One install: an identity and a friends list in its own temporary Ducky home. */
+/** One install: an identity and a friends list in its own temporary Shellduck home. */
 interface Install {
   readonly identity: Identity;
   readonly friends: FriendsStore;

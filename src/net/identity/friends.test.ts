@@ -290,13 +290,13 @@ describe('damaged friends files', () => {
     ]);
   });
 
-  it('a file from a newer Ducky Games is left untouched and the store does not open', async () => {
+  it('a file from a newer Shellduck is left untouched and the store does not open', async () => {
     const paths = await tempPaths();
     const newer = '{"v":7,"people":{}}';
     await writeFile(paths.friends, newer);
     const opened = await openFriendsStore({ paths });
     expect(opened).toMatchObject({ ok: false, reason: 'newer-version' });
-    expect(!opened.ok && opened.message).toContain('newer Ducky Games (version 7 of the file; this build reads version 1)');
+    expect(!opened.ok && opened.message).toContain('newer Shellduck (version 7 of the file; this build reads version 1)');
     expect(await readFile(paths.friends, 'utf8')).toBe(newer);
   });
 });

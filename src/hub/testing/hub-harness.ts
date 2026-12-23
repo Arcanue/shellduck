@@ -1,5 +1,5 @@
 /**
- * Helpers for the whole-hub pty scenarios (src/hub/*.harness.test.ts): a temporary Ducky home (and
+ * Helpers for the whole-hub pty scenarios (src/hub/*.harness.test.ts): a temporary Shellduck home (and
  * HOME) per run, the hub from source in the harness pty with the fake window runner (nothing ever
  * opens, focuses or queries a real window: every window command lands in `runs.ndjson`), seeded
  * session records, Codex hook events written by the real hook writer, and the checks every run

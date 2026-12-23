@@ -550,7 +550,7 @@ function Shell(props: HubShellProps): ReactElement {
         overlay: {
           kind: 'confirm',
           id: 'hub.quit',
-          title: 'Quit Ducky Games?',
+          title: 'Quit Shellduck?',
           // Honest about saving: the host keeps a game on Continue only when that game can save.
           body: state.slot.status === 'idle' || state.slot.over === true ? 'Your sessions keep running.' : state.slot.match === true ? 'You give up the match.' : 'Your place is kept if the game can save.',
           confirmLabel: 'Quit',

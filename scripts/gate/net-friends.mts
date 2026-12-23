@@ -156,7 +156,7 @@ export async function rematch(a: PtySession, b: PtySession, timeoutMs = 60_000):
 /** Ctrl+C twice, or once and the button when a match would be given up. */
 export async function quitHub(app: PtySession, timeoutMs = 30_000): Promise<void> {
   await app.key('ctrl+c');
-  await app.waitForText('Quit Ducky Games?', { timeoutMs: 10_000 });
+  await app.waitForText('Quit Shellduck?', { timeoutMs: 10_000 });
   await app.key('ctrl+c');
   await app.waitForExit({ timeoutMs });
 }

@@ -555,7 +555,7 @@ function CodePage(props: PageProps): ReactElement {
   );
 }
 
-/** Whose code: somebody Ducky Games found on this Wi-Fi, or an address. */
+/** Whose code: somebody Shellduck found on this Wi-Fi, or an address. */
 function WhoPage(props: PageProps): ReactElement {
   const { lan, snap } = props;
   const { size } = useHubUi();

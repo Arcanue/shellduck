@@ -44,7 +44,7 @@ describe('iterm2 adapter', () => {
     expect((await createITerm2Adapter().openWindow!(openSpec(ITERM), ctx)).ok).toBe(true);
     const args = runner.calls.find((c) => isScript(ITERM_OPEN_SCRIPT)(c.argv))!.argv.slice(3);
     expect(args[0]).toBe(cdAndExec('/home/u', ['/usr/bin/env', 'PATH=/usr/local/bin:/usr/bin:/bin', 'DUCKY_HOME=/home/u/.ducky', 'DUCKY_HUB=1', '/usr/local/bin/node', '/opt/ducky/dist/main.js', 'hub']));
-    expect(args[1]).toBe('Ducky Games');
+    expect(args[1]).toBe('Shellduck');
     expect(cdAndExec("/it's", ['x'])).toBe(`'/bin/sh' '-c' 'cd -- "$1" 2>/dev/null; shift; exec "$@"' 'sh' '/it'\\''s' 'x'`);
   });
 
@@ -199,7 +199,7 @@ describe('warp adapter', () => {
     expect(none.runner.commands()).toEqual([]);
     const { ctx, runner } = fakeContext([{ match: ['/bin/sh', '…'] }, { match: ['open', '…'] }], { env: { HOME: '/home/u' } });
     expect((await createWarpAdapter().openWindow!(openSpec(WARP), ctx)).ok).toBe(true);
-    expect(runner.calls[0]!.argv.slice(0, 6)).toEqual(['/bin/sh', '-c', WARP_WRITE_SCRIPT, 'sh', '/home/u/.warp/tab_configs', 'ducky-games.toml']);
+    expect(runner.calls[0]!.argv.slice(0, 6)).toEqual(['/bin/sh', '-c', WARP_WRITE_SCRIPT, 'sh', '/home/u/.warp/tab_configs', 'shellduck.toml']);
   });
 });
 

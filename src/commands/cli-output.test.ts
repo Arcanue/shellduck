@@ -68,15 +68,15 @@ describe('ducky output (from source)', () => {
     }
   });
 
-  it('prints one Ducky Games help, from both entry points, with a short legacy section', () => {
+  it('prints one Shellduck help, from both entry points, with a short legacy section', () => {
     const top = ducky('--help');
     expect(top.code).toBe(0);
     expectOneName(top, 'ducky --help');
-    expect(top.out).toContain(`Ducky Games ${VERSION}`);
+    expect(top.out).toContain(`Shellduck ${VERSION}`);
     expect(top.out).toContain('Legacy (the 0.2 install');
     expect(top.out).toContain('ducky list');
     // One help, not the engine help followed by the legacy one.
-    expect(top.out.match(/Ducky Games \d/g)).toHaveLength(1);
+    expect(top.out.match(/Shellduck \d/g)).toHaveLength(1);
     expect(top.out).not.toContain('F2: sessions sidebar');
     const legacy = run(CLI, 'help');
     expect(legacy.code).toBe(0);

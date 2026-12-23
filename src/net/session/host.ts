@@ -20,7 +20,7 @@
  * - A guest whose computer is silent is 'waiting' after 3 s, with the time left on every screen;
  *   after the reconnect time (30 s) its seat is freed and a running match ends without a winner. So
  *   it does when the connection breaks: that is nobody's doing, and the other end sees the same.
- * - A player who goes (leaves, closes Ducky, closes the table) gives a running match up.
+ * - A player who goes (leaves, closes Shellduck, closes the table) gives a running match up.
  * - The host's order counts. A guest's giving up, or its leaving, that comes after the move that
  *   decided the game changes nothing (`MatchChannel.settle`).
  * - What a player says with the quick chat goes past all of this (`Said` in table.ts). The host hears

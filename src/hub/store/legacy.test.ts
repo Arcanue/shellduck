@@ -18,7 +18,7 @@ import type { DuckFile } from '../duck/model.js';
 const NOW = Date.UTC(2026, 11, 20, 12, 0, 0);
 
 let root: string;
-/** The temporary HOME: the 0.2 home is `<home>/.claude-game`, the Ducky home `<home>/.ducky`. */
+/** The temporary HOME: the 0.2 home is `<home>/.claude-game`, the Shellduck home `<home>/.ducky`. */
 let home: string;
 let legacy: string;
 let paths: ReturnType<typeof duckyPaths>;
@@ -89,7 +89,7 @@ interface Opened {
   close(): Promise<void>;
 }
 
-/** Opens the stores of the temporary Ducky home the way the hub does. */
+/** Opens the stores of the temporary Shellduck home the way the hub does. */
 async function openStores(settings = fakeSettings()): Promise<Opened> {
   const real = createAtomicWriter();
   const targets: string[] = [];
@@ -119,7 +119,7 @@ beforeEach(async () => {
   home = join(root, 'home');
   legacy = join(home, '.claude-game');
   mkdirSync(home, { recursive: true });
-  // Named outright: Linux and Windows keep the Ducky home elsewhere.
+  // Named outright: Linux and Windows keep the Shellduck home elsewhere.
   paths = duckyPaths({ env: { HOME: home, DUCKY_HOME: join(home, '.ducky') }, platform: process.platform, homedir: home });
   expect((await ensureHome(paths, { platform: process.platform, ...(process.getuid !== undefined ? { uid: process.getuid() } : {}) })).ok).toBe(true);
 });
@@ -234,7 +234,7 @@ describe('migrating a seeded 0.2 home', () => {
     // The terminal command became the hub's terminal setting.
     expect(s.settings.get().hub.terminal).toEqual({ kind: 'argv', argv: ['alacritty', '-e', '{}'] });
 
-    // The backup: the three files byte for byte, private, inside the Ducky home.
+    // The backup: the three files byte for byte, private, inside the Shellduck home.
     const backup = join(paths.store, 'claude-game-0.2');
     expect(readdirSync(backup).sort()).toEqual(['config.json', 'profile.json', 'scores.json']);
     for (const name of ['profile.json', 'scores.json', 'config.json']) {
@@ -249,7 +249,7 @@ describe('migrating a seeded 0.2 home', () => {
 
     // The old home: not one byte, name or timestamp changed.
     expect(fingerprint(legacy)).toEqual(before);
-    // And nothing was written anywhere but the Ducky home.
+    // And nothing was written anywhere but the Shellduck home.
     for (const target of s.targets) expect(isInside(paths.home, target), target).toBe(true);
     expect(readdirSync(home).sort()).toEqual(['.claude-game', '.ducky']);
     expect(readdirSync(root)).toEqual(['home']);
@@ -411,7 +411,7 @@ describe('when there is nothing to import, or it cannot be done safely', () => {
     const s = await openStores();
     const result = await s.run();
     expect(result.status).toBe('skipped');
-    expect((result as { why: string }).why).toContain('written by a newer Ducky Games (v9)');
+    expect((result as { why: string }).why).toContain('written by a newer Shellduck (v9)');
     expect(s.targets).toEqual([]);
     expect(s.library.imported(LEGACY_IMPORT_ID)).toBe(false);
     await s.close();

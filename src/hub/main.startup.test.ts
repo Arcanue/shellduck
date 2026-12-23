@@ -91,8 +91,8 @@ describe.skipIf(process.platform === 'win32')('runHubMain startup', () => {
   // went raw and painted a frame on a terminal that can show none of it).
   it('refuses TERM=dumb and CI with one plain line, before binding or touching the terminal', async () => {
     for (const [extra, line] of [
-      [{ TERM: 'dumb' }, 'Ducky Games needs a full terminal (TERM=dumb). Try `ducky list` or `ducky status`.'],
-      [{ CI: 'true' }, 'Ducky Games needs an interactive terminal (CI is set). Try `ducky list` or `ducky status`.'],
+      [{ TERM: 'dumb' }, 'Shellduck needs a full terminal (TERM=dumb). Try `ducky list` or `ducky status`.'],
+      [{ CI: 'true' }, 'Shellduck needs an interactive terminal (CI is set). Try `ducky list` or `ducky status`.'],
     ] as const) {
       const t = tempHome();
       const env = { ...t.env, ...extra };

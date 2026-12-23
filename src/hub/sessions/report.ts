@@ -5,9 +5,9 @@
  * up yourself, and the reference the shims are tested against. Stdin is the hook's JSON. It must be
  * fast, silent and harmless. The rules are the same in all three writers:
  *
- * 1. `DUCKY_INTERNAL` set (Ducky's own AI opponents): exit at once, write nothing.
+ * 1. `DUCKY_INTERNAL` set (Shellduck's own AI opponents): exit at once, write nothing.
  * 2. Unknown agent or event: write nothing.
- * 3. Claude: when DUCKY_CLAUDE_MOD equals CLAUDE_PID, the Ducky mod reports this session in-process
+ * 3. Claude: when DUCKY_CLAUDE_MOD equals CLAUDE_PID, the Shellduck mod reports this session in-process
  *    (it sets the variable for its own process and the hooks it starts, and clears it when it is
  *    unloaded): write nothing, read nothing (research 06 §2.4).
  * 4. Read stdin, at most INBOX_PAYLOAD_LIMITS[event] bytes and REPORT_STDIN_TIMEOUT_MS.

@@ -1,5 +1,5 @@
 /**
- * The one-time import of the 0.2 home (`~/.claude-game`, or CLAUDE_GAME_HOME) into the Ducky home
+ * The one-time import of the 0.2 home (`~/.claude-game`, or CLAUDE_GAME_HOME) into the Shellduck home
  * (DECISIONS D10: "rebasing XP to the new curve and keeping the level").
  *
  * What comes along:
@@ -16,7 +16,7 @@
  * - **The old home is only ever read.** Nothing in it is written, moved or deleted, so `ducky classic`
  *   and an older install keep working.
  * - **A backup first.** The three files are copied byte for byte to `store/claude-game-0.2/` in the
- *   Ducky home before anything is imported; with no backup there is no import.
+ *   Shellduck home before anything is imported; with no backup there is no import.
  * - **Idempotent.** `duck.json` and `library.json` each record the import under LEGACY_IMPORT_ID and
  *   refuse it a second time, so a second start, or a start after a crash half way, never counts
  *   anything twice: whichever half is missing is completed, the other left alone.
@@ -244,7 +244,7 @@ export async function importLegacyHome(deps: LegacyImportDeps): Promise<LegacyIm
     const backup = join(deps.paths.store, LEGACY_BACKUP_DIR);
     // A 0.2 home that is the backup itself (or holds it) is not a source.
     if (isInside(deps.legacyDir, backup) || isInside(backup, deps.legacyDir)) return { status: 'none' };
-    if (deps.paths.home !== undefined && !isInside(deps.paths.home, backup)) return { status: 'skipped', why: 'the store is outside the Ducky home' };
+    if (deps.paths.home !== undefined && !isInside(deps.paths.home, backup)) return { status: 'skipped', why: 'the store is outside the Shellduck home' };
 
     const bytes = new Map<string, Uint8Array>();
     for (const name of LEGACY_FILES) {
@@ -258,7 +258,7 @@ export async function importLegacyHome(deps: LegacyImportDeps): Promise<LegacyIm
       return { status: 'skipped', why: blocked };
     }
 
-    // The backup first: the files as they were read, inside the Ducky home.
+    // The backup first: the files as they were read, inside the Shellduck home.
     try {
       await mkdir(backup, { recursive: true, mode: 0o700 });
       for (const [name, b] of bytes) await deps.writer.writeFile(join(backup, name), b);

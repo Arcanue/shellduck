@@ -88,7 +88,7 @@ const COMMANDS: readonly PaletteCommand[] = Object.freeze([
   { id: 'open:settings', label: 'Open Settings', group: 'Go to', keys: '6' },
   { id: 'theme:next', label: 'Next theme', group: 'Display', keys: 't' },
   { id: 'toggle:sidebar', label: 'Toggle sessions sidebar', group: 'View', keys: 'F2' },
-  { id: 'quit', label: 'Quit Ducky Games', group: 'App', keys: 'q' },
+  { id: 'quit', label: 'Quit Shellduck', group: 'App', keys: 'q' },
 ]);
 
 /** Options for the chrome story. */
@@ -160,7 +160,7 @@ export function ChromeStory(props: ChromeStoryProps): ReactElement {
       h(
         Box,
         { height: 1, flexShrink: 0, bg: 'surface.raised', columnGap: 1 },
-        h(Text, { fg: 'brand.duckYellow', bold: true, flexShrink: 0 }, ' Ducky Games'),
+        h(Text, { fg: 'brand.duckYellow', bold: true, flexShrink: 0 }, ' Shellduck'),
         h(Tabs, {
           items: HUB_TABS.map((t, i) => ({ id: t.id, label: t.label, hotkey: String(i + 1) })),
           active: section,
@@ -249,7 +249,7 @@ export function ChromeStory(props: ChromeStoryProps): ReactElement {
       palette ? h(CommandPalette, { commands: COMMANDS, onRun: run, onClose: () => setPalette(false) }) : null,
       confirm
         ? h(Confirm, {
-            title: 'Quit Ducky Games?',
+            title: 'Quit Shellduck?',
             message: 'Your sessions keep running in their own windows.',
             confirmLabel: 'Quit',
             danger: true,

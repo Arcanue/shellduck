@@ -5,7 +5,7 @@ import { hasCommand, selfCommand } from './shell.js';
 
 /*
  * The legacy Claude Code plugin ("arcade" from the "claude-game-arcade" marketplace) that
- * `claude-game setup` used to install. The Ducky Games plugin (`ducky setup claude`) replaces it and
+ * `claude-game setup` used to install. The Shellduck plugin (`ducky setup claude`) replaces it and
  * removes it; what is left here only finds and removes an old install (`claude-game status`,
  * `claude-game uninstall`, `claude-game plugin remove`).
  */

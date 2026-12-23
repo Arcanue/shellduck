@@ -120,7 +120,7 @@ export function builtinSinkProviders(host: ProbeHost = nodeProbeHost()): Builtin
     program('pw-cat', 'pw-cat', ['linux'], 100, 40, pcm('pw-cat', ['--playback', '--raw', '--format=s16', '--rate=48000', '--channels=2', '--latency=20ms', '-v', '-'], { leadMs: 40, position: 'pw-cat' }), () =>
       runtime === undefined ? 'no PipeWire socket (XDG_RUNTIME_DIR is not set)' : host.exists(join(runtime, 'pipewire-0')) ? undefined : `no PipeWire socket at ${join(runtime, 'pipewire-0')}`,
     ),
-    program('pacat', 'pacat', ['linux'], 90, 60, pcm('pacat', ['--playback', '--raw', '--format=s16le', '--rate=48000', '--channels=2', '--latency-msec=30', '--client-name=Ducky Games'], { leadMs: 60 }), () =>
+    program('pacat', 'pacat', ['linux'], 90, 60, pcm('pacat', ['--playback', '--raw', '--format=s16le', '--rate=48000', '--channels=2', '--latency-msec=30', '--client-name=Shellduck'], { leadMs: 60 }), () =>
       host.env.PULSE_SERVER !== undefined || (runtime !== undefined && host.exists(join(runtime, 'pulse', 'native'))) ? undefined : 'no PulseAudio server (no PULSE_SERVER and no pulse/native socket)',
     ),
     program('pwsh', 'powershell.exe', ['win32'], 100, 90, pcm('pwsh', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encodePowerShell(PWSH_HELPER)], { leadMs: 80, ready: 'ready' })),

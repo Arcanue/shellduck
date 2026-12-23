@@ -1,5 +1,5 @@
 {
-  "description": "Ducky Games: report session status to the Ducky hub (writes one small file per event; never blocks or decides anything).",
+  "description": "Shellduck: report session status to the Shellduck hub (writes one small file per event; never blocks or decides anything).",
   "hooks": {
     "SessionStart": [
       {

@@ -62,7 +62,7 @@ const answerShape = (id: string, talk: boolean): string => (talk ? `{"choiceId":
 /** The system prompt of a match: who the model is here, the rules, and the answer format. */
 export function buildSystemPrompt(spec: Pick<MatchSpec, 'game' | 'rules' | 'talk'>): string {
   return [
-    `You are the opponent in a small terminal game ("${cleanPromptText(spec.game, 64)}") inside Ducky Games.`,
+    `You are the opponent in a small terminal game ("${cleanPromptText(spec.game, 64)}") inside Shellduck.`,
     'Each message gives you the position as your seat may see it, and the list of legal moves with ids.',
     'Choose exactly one move from the list. Play to win.',
     `Answer with one JSON object and nothing else: ${answerShape('<an id from the list>', spec.talk !== undefined)}.`,

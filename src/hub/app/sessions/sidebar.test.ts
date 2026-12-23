@@ -28,7 +28,7 @@ const GONE: FakeSessionSpec = { agent: 'codex', id: 's-gone', state: 'gone', ago
 describe('the play sidebar', () => {
   it('is every session in two lines, its project and its state in words, and nothing else', () => {
     const s = shell('play-panel', { width: 120, height: 36 });
-    expect(panel(s).filter((l) => l !== '').map((l) => l.trim())).toEqual(['▲ web-app', 'needs you', '◆ ducky-games', 'done', '● infra', 'working 31 s', '● api-server', 'working 4 min', '○ notes', 'idle 2 h']);
+    expect(panel(s).filter((l) => l !== '').map((l) => l.trim())).toEqual(['▲ web-app', 'needs you', '◆ duck-camera', 'done', '● infra', 'working 31 s', '● api-server', 'working 4 min', '○ notes', 'idle 2 h']);
   });
 
   it('packs the rows when they do not all fit, and counts what is left out', () => {

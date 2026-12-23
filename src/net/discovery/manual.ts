@@ -13,7 +13,7 @@
  * address (joiner → host) and from the joiner's mDNS join intent (host → joiner, discovery.ts), or,
  * when mDNS is blocked too, from the address the joiner's screen shows and the host types in.
  *
- * A knock proves only that a Ducky Games of a compatible protocol is listening there; it carries
+ * A knock proves only that a Shellduck of a compatible protocol is listening there; it carries
  * nothing secret and nothing about the person: magic "DKNK", format 1, protocol version, a flag
  * saying "I hear you", an 8-byte random nonce and the echo of the other side's nonce. Fixed length
  * 24 bytes, so the transport can tell it from its own packets (`isKnockPacket`).
@@ -166,7 +166,7 @@ export type KnockFailure =
   | { readonly kind: 'no-answer'; readonly target: PacketSource; readonly port: number }
   /** Their knocks reach us but ours never reach them: a one-way block on their side. */
   | { readonly kind: 'one-way'; readonly target: PacketSource; readonly port: number }
-  /** A Ducky Games answered with another protocol version. */
+  /** A Shellduck answered with another protocol version. */
   | { readonly kind: 'version'; readonly target: PacketSource; readonly theirs: number; readonly ours: number }
   /** The system refused to send (macOS Local Network permission, no route). */
   | { readonly kind: 'blocked'; readonly target: PacketSource; readonly detail: string }

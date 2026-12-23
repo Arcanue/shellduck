@@ -190,7 +190,7 @@ export function createSessionRegistry(deps: SessionRegistryDeps, options: Sessio
       return;
     }
     const rec = check.record;
-    // Ducky's own AI opponents work in <home>/ai (the legacy classic games in ~/.claude-game/ai):
+    // Shellduck's own AI opponents work in <home>/ai (the legacy classic games in ~/.claude-game/ai):
     // never sessions, whoever reports them.
     if (isInternalCwd(rec.cwd, internalDirs, deps.platform)) return;
     const key = sessionKey(rec.agent, rec.id);

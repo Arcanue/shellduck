@@ -217,22 +217,22 @@ describe('the hub-wide set', () => {
   it('hatching, playing five games and a Prompt Return unlock when they happen', () => {
     const t = setup();
     t.duck.hatch('Pip', 'mallard');
-    expect(t.unlocked).toEqual(['Ducky Games: out-of-the-shell']);
+    expect(t.unlocked).toEqual(['Shellduck: out-of-the-shell']);
     for (const g of ['pond', 'lake', 'river', 'brook']) t.played(g);
     expect(t.unlocked).toHaveLength(1);
     t.played('pond');
     expect(t.unlocked).toHaveLength(1);
     t.played('marsh');
     // Five of five: this catalog has no more.
-    expect(t.unlocked.slice(1).sort()).toEqual(['Ducky Games: grand-tour', 'Ducky Games: pond-hopper']);
+    expect(t.unlocked.slice(1).sort()).toEqual(['Shellduck: grand-tour', 'Shellduck: pond-hopper']);
     t.duck.promptReturn(T0 - 1000, T0);
-    expect(t.unlocked).toContain('Ducky Games: back-to-work');
+    expect(t.unlocked).toContain('Shellduck: back-to-work');
   });
 
   it('one unlock can bring the next: its XP a level, its medal a full set', () => {
     const t = setup({ duck: { ...emptyDuckFile(), xp: xpAtLevel(5) - 5 } });
     t.start({ gameId: 'lake' }).event(result());
-    expect(t.unlocked).toEqual(expect.arrayContaining(['Lake: splash', 'Ducky Games: leaving-the-nest', 'Ducky Games: full-set']));
+    expect(t.unlocked).toEqual(expect.arrayContaining(['Lake: splash', 'Shellduck: leaving-the-nest', 'Shellduck: full-set']));
     expect(new Set(t.unlocked).size).toBe(t.unlocked.length);
   });
 
@@ -250,7 +250,7 @@ describe('the hub-wide set', () => {
     expect(t.unlocked.filter((u) => /model|codex/.test(u))).toEqual([]);
     match({ id: 'claude', moves: 3, benched: false });
     match({ id: 'codex', moves: 1, benched: false });
-    expect(t.unlocked).toEqual(expect.arrayContaining(['Ducky Games: model-behavior', 'Ducky Games: cracked-the-codex']));
+    expect(t.unlocked).toEqual(expect.arrayContaining(['Shellduck: model-behavior', 'Shellduck: cracked-the-codex']));
   });
 
   it('a rematch counts the rival\'s moves of that match only', () => {
@@ -263,17 +263,17 @@ describe('the hub-wide set', () => {
     moves = 6;
     run.restart(2);
     run.event(result());
-    expect(t.unlocked).not.toContain('Ducky Games: model-behavior');
+    expect(t.unlocked).not.toContain('Shellduck: model-behavior');
     moves = 7;
     run.event(result());
-    expect(t.unlocked).toContain('Ducky Games: model-behavior');
+    expect(t.unlocked).toContain('Shellduck: model-behavior');
   });
 
   it('a LAN match counts its outcome from the local seat, never its numbers', () => {
     const t = setup();
     const lan = (r: GameResultEvent, localSeat: number): void => t.service.lanResult({ gameId: 'pond', result: r, localSeat });
     lan(result({ winner: 1, scores: [0, 99] }), 0);
-    expect(t.unlocked).toEqual(['Ducky Games: same-pond']);
+    expect(t.unlocked).toEqual(['Shellduck: same-pond']);
     lan(result({ winner: 1, scores: [0, 99] }), 1);
     lan(result({ winner: 1, scores: [0, 99] }), 1);
     expect(gameUnlocks(t)).toEqual(['winner']);
@@ -390,7 +390,7 @@ describe('the views', () => {
     const run = t.start({ gameId: 'river', specs: [{ id: 'river/ford', title: 'Ford', description: 'Cross the river.' }] });
     expect(t.service.list('river').map((v) => v.key)).toEqual(['river/ford']);
     run.event({ type: 'achievement', id: 'river/ford' });
-    expect(t.unlocked).toEqual(['River: ford', 'Ducky Games: full-set']);
+    expect(t.unlocked).toEqual(['River: ford', 'Shellduck: full-set']);
   });
 });
 

@@ -326,7 +326,7 @@ const modern = (extra: Record<number, DecrpmValue> = {}): Record<number, DecrpmV
   ...extra,
 });
 
-/** Recorded behaviour of the terminals Ducky targets (report 02 §2.1 replies, §2.2 support). */
+/** Recorded behaviour of the terminals Shellduck targets (report 02 §2.1 replies, §2.2 support). */
 export const PERSONAS = {
   ghostty: {
     name: 'Ghostty 1.4 (macOS)',

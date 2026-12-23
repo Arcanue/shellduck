@@ -2,7 +2,7 @@
 // names the terminal, then the hub opens, every section is shown, one engine game is started, played
 // and left, and the hub quits. Checks per run: nothing the terminal would print as text (violations,
 // escape fragments on any screen), colours and keyboard mode as the terminal has them, no frame over
-// the profile's hard cap or rate, the terminal restored, exit code 0. It tells how Ducky talks to each
+// the profile's hard cap or rate, the terminal restored, exit code 0. It tells how Shellduck talks to each
 // terminal, not how that terminal draws: the replies come from scripts/harness/ptyrun.py.
 //
 //   npx tsx scripts/gate/terminals-mac.mts [profiles] [sizes]

@@ -57,7 +57,7 @@ describe.skipIf(!ptySupported())('legacy CLI without tmux split, auto-open and s
       const exit = await app.waitForExit({ timeoutMs: 20_000 });
       expect(exit.code).toBe(0);
       const out = new TextDecoder().decode(app.output());
-      expect(out).toContain('Every game now runs in the Ducky Games hub');
+      expect(out).toContain('Every game now runs in the Shellduck hub');
       expect(out).not.toContain('Cannot read properties');
       expectRestored(app.recording);
     } finally {

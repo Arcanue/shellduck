@@ -193,7 +193,7 @@ describe.skipIf(!ptySupported())('two hubs on loopback', () => {
     await quitHub(a, 'q');
     expectCleanExit(a);
     // Bo is told, in words, and Ada is no longer online.
-    const alone = await b.waitFor((s) => says('Ada closed Ducky Games or turned Friends off.')(s) && s.lines.some((l) => /Ada +(seen|not online)/.test(l)), { timeoutMs: 10_000, what: 'Bo sees Ada leave' });
+    const alone = await b.waitFor((s) => says('Ada closed Shellduck or turned Friends off.')(s) && s.lines.some((l) => /Ada +(seen|not online)/.test(l)), { timeoutMs: 10_000, what: 'Bo sees Ada leave' });
     expect(alone.contains('Rematch')).toBe(false);
     await shot(b, 'lan-b-80x24-host-quit');
     await quitHub(b, 'q');

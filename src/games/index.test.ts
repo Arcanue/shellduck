@@ -19,7 +19,7 @@ describe('legacy GAMES text', () => {
     for (const g of GAMES) expect(BORROWED_NAME_PATTERN.exec(text(g))?.[0], g.id).toBeUndefined();
   });
 
-  it('uses Ducky Games wording for the renamed lines', () => {
+  it('uses Shellduck wording for the renamed lines', () => {
     const byId = (id: string) => GAMES.find((g) => g.id === id)!;
     expect(byId('four-in-a-row').tagline).toContain('line up four');
     expect(byId('merge-up').tagline).toContain('climb the tile ladder');

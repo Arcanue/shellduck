@@ -56,7 +56,7 @@ export interface HubAudioOptions {
   readonly shelfOf: (gameId: string) => string | undefined;
   /** Writes to the hub's own terminal (the bell). */
   readonly writeRaw: (bytes: string) => void;
-  /** The Ducky home: rendered loops are cached under it, and an installed pack is looked for there. */
+  /** The Shellduck home: rendered loops are cached under it, and an installed pack is looked for there. */
   readonly home?: string;
   /** Epoch or monotonic ms (default `performance.now`). */
   readonly now?: () => number;

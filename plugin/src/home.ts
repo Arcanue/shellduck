@@ -1,5 +1,5 @@
 /**
- * Where the mod finds the Ducky home, resolved as every other Ducky writer does
+ * Where the mod finds the Shellduck home, resolved as every other Shellduck writer does
  * (src/hub/contracts/home.ts `resolveDuckyHome`), from the session's own environment.
  */
 

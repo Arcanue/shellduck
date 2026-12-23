@@ -95,7 +95,7 @@ describe('kde adapter', () => {
       platform: 'linux',
     });
     expect((await createKdeAdapter().focusSelf!(selfTarget({}), ctx)).ok).toBe(true);
-    expect(runner.commands()).toContain('kdotool search --name ^Ducky Games$');
+    expect(runner.commands()).toContain('kdotool search --name ^Shellduck$');
   });
 });
 
@@ -108,7 +108,7 @@ describe('gnome-shell adapter (Window Calls)', () => {
     const w = parseWindowCalls(WINDOW_CALLS_LIST);
     expect(w.map((x) => [x.id, x.pid, x.titles[0]])).toEqual([
       ['3141592653', 7000, 'api-server — claude'],
-      ['2718281828', 7100, 'Ducky Games'],
+      ['2718281828', 7100, 'Shellduck'],
     ]);
   });
 
@@ -157,7 +157,7 @@ describe('x11 adapter', () => {
   it('needs a display and a tool', async () => {
     expect((await createX11Adapter().detect(fakeContext([], { platform: 'linux' }).ctx)).available).toBe(false);
     expect((await createX11Adapter().detect(fakeContext([], { platform: 'linux', env: { DISPLAY: ':0' } }).ctx)).reason).toContain('xdotool');
-    const { ctx } = fakeContext([{ match: ['wmctrl', '-F', '-a', 'Ducky Games'] }], { platform: 'linux', programs: { wmctrl: '/usr/bin/wmctrl' } });
+    const { ctx } = fakeContext([{ match: ['wmctrl', '-F', '-a', 'Shellduck'] }], { platform: 'linux', programs: { wmctrl: '/usr/bin/wmctrl' } });
     expect((await createX11Adapter().focusSelf!(selfTarget({}), ctx)).ok).toBe(true);
   });
 });

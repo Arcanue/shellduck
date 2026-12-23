@@ -57,7 +57,7 @@ export const SHELL_STORIES: readonly ShellStory[] = Object.freeze<ShellStory[]>(
     name: 'confirm',
     description: 'The quit confirm',
     options: { slot: playing(NOW, 'paused') },
-    overlay: { kind: 'confirm', id: 'hub.quit', title: 'Quit Ducky Games?', body: 'Your place is kept if the game can save.', confirmLabel: 'Quit', cancelLabel: 'Stay' },
+    overlay: { kind: 'confirm', id: 'hub.quit', title: 'Quit Shellduck?', body: 'Your place is kept if the game can save.', confirmLabel: 'Quit', cancelLabel: 'Stay' },
   },
   {
     name: 'toasts',

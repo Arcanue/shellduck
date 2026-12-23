@@ -85,7 +85,7 @@ export function createSettingsStore(options: SettingsStoreOptions): FileSettings
   const notSaved = !readOnly
     ? undefined
     : options.initial.newerVersion !== undefined
-      ? `config.json was written by a newer Ducky Games (settings v${options.initial.newerVersion}): changes made here are not saved to it`
+      ? `config.json was written by a newer Shellduck (settings v${options.initial.newerVersion}): changes made here are not saved to it`
       : failure !== undefined && failure !== 'missing'
         ? 'changes made here are not saved, so config.json stays as it is'
         : 'config.json cannot be rewritten: changes made here are not saved';

@@ -1,5 +1,5 @@
 /**
- * What a Ducky Games machine announces on the LAN, and how a browser reads it back.
+ * What a Shellduck machine announces on the LAN, and how a browser reads it back.
  *
  * PRIVACY RULE (synthesis §3.12, research 05 §4.2): the announcement holds ONLY
  * - a random per-session instance id (16 hex digits from the system CSPRNG, new every hub start), used
@@ -135,7 +135,7 @@ export function joinRecords(j: JoinIntent): ServiceRecords {
 // Reading
 
 export interface DuckyPeer {
-  /** The DNS-SD instance label (our ids for Ducky Games; anything for a foreign responder). */
+  /** The DNS-SD instance label (our ids for Shellduck; anything for a foreign responder). */
   readonly instance: string;
   /** The instance id when the label is one of ours, else undefined. */
   readonly id: string | undefined;

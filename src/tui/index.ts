@@ -1,5 +1,5 @@
 /**
- * Ducky's UI host (`src/tui`): React 19 on our own react-reconciler 0.34 host, laid out by
+ * Shellduck's UI host (`src/tui`): React 19 on our own react-reconciler 0.34 host, laid out by
  * yoga-layout 3.2 and painted into the engine's Surface. Implements the hub contract in
  * `src/hub/contracts/ui.ts` (`CreateUiRoot`); the shell (`src/hub/app`) imports only this file.
  *

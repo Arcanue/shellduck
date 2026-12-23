@@ -350,11 +350,11 @@ describe('the cache', () => {
 
 describe('enter', () => {
   it('enters the alternate screen, pushes game flags and the modes the caps allow', async () => {
-    const { session, terminal } = await openOn(PERSONAS.ghostty, { session: { title: 'Ducky Games' } });
+    const { session, terminal } = await openOn(PERSONAS.ghostty, { session: { title: 'Shellduck' } });
     session.enter();
     expect(terminal.screen).toBe('alt');
     expect(terminal.cursorVisible).toBe(false);
-    expect(terminal.title).toBe('Ducky Games');
+    expect(terminal.title).toBe('Shellduck');
     expect(terminal.titleDepth).toBe(1);
     expect(terminal.kittyStacks.alt).toEqual([KITTY_FLAGS_GAME]);
     expect(terminal.kittyStacks.main).toEqual([]);

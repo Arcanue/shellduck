@@ -7,7 +7,7 @@ import { procIdentity, runsScript, sameProcess } from './proc.js';
  * Every running claude-game registers itself in ~/.claude-game/instances/<pid>.json, so
  * `claude-game status` can list the open games and several open games don't all fire the same
  * desktop notification. (The tmux split, auto-open and its launch lock and snooze are gone: the
- * Ducky Games hub replaces them.)
+ * Shellduck hub replaces them.)
  */
 
 export type InstanceKind =

@@ -1,4 +1,4 @@
-# The Ducky hub
+# The Shellduck hub
 
 Phase 1 turns the engine from Phase 0 into the product: one hub window that lists the games, shows
 every Claude Code and Codex session with its state, plays one game at a time beside a sessions
@@ -32,7 +32,7 @@ with the legacy tmux split).
 ```text
  Claude Code session                Codex session                    Any shell
  ───────────────────                ─────────────                    ─────────
- Ducky mod (in-process)             hooks (sh, ~5 ms)                `ducky`
+ Shellduck mod (in-process)             hooks (sh, ~5 ms)                `ducky`
    │ writes sessions/claude-*.json    │ writes inbox/*.evt             │
    │ `/play` → ducky open             │ `!ducky` → ducky open          │
    ▼                                  ▼                                ▼
@@ -60,7 +60,7 @@ with the legacy tmux split).
   Codex hooks run the sh shim (`sh <plugin>/bin/ducky-report`); on Windows they run
   `<plugin>\bin\ducky-report.cmd`, which starts the Node writer `ducky-report.mjs` beside it.
   `ducky report` is the CLI's own Node writer, for hooks that cannot run either. Every writer stays silent when
-  `DUCKY_INTERNAL` (or the legacy classic games' `CLAUDE_GAME_INTERNAL`) is set: Ducky's own
+  `DUCKY_INTERNAL` (or the legacy classic games' `CLAUDE_GAME_INTERNAL`) is set: Shellduck's own
   AI-opponent processes, `isInternalAgentEnv`, which both markers set. Writers that
   cannot run Node resolve the home with the canonical sh snippet `DUCKY_HOME_SH` (home.ts, tested
   against `resolveDuckyHome`), never their own variant.
@@ -104,7 +104,7 @@ are 0700, files 0600, the launcher 0700. Contract: `home.ts` (`duckyPaths`, `HOM
 
 | Path | Writer | Reader | Contract |
 | --- | --- | --- | --- |
-| `run/hub.sock` (Unix) / `\\.\pipe\ducky-games-<hex8>` (Windows) | hub (bind) | clients | `hubEndpoint`; Linux prefers `$XDG_RUNTIME_DIR/ducky/hub.sock`; over 103/107 bytes → `/tmp/ducky-<uid>/<hex8>.sock` |
+| `run/hub.sock` (Unix) / `\\.\pipe\shellduck-<hex8>` (Windows) | hub (bind) | clients | `hubEndpoint`; Linux prefers `$XDG_RUNTIME_DIR/ducky/hub.sock`; over 103/107 bytes → `/tmp/ducky-<uid>/<hex8>.sock` |
 | `run/hub.json` | hub (atomic, after bind; removed on exit) | clients | ipc.ts `HubInfo` (a fresh token per start, versions, the hub's terminal from its environment; no tty) |
 | `run/launch-hub.lock` | `ducky open` (O_EXCL) | `ducky open` | home.ts `LaunchClaim`, stale after 15 s or a dead pid |
 | `sessions/<agent>-<id>.json` | mod (source 'mod'); hub for hook and reconciled records, and over a mod's record in two cases (DEC-10, §5) | hub, `ducky status`, `ducky report` (exists check) | sessions.ts `SessionRecord` |
@@ -338,7 +338,7 @@ Contracts: `app.ts`, `keymap.ts`, `settings.ts`, `catalog.ts`.
   (`HUB_ACTIONS.helpAnywhere`, in `PLAY_SAFE_ACTIONS`): it opens help over a running game (which
   pauses behind it) and never resumes one.
 - **Toasts**: top right, 4 s, at most 3; needs-you toasts stay while the user plays (setting).
-- **Alerts beyond the toast** (DEC-9): Ducky sends no OS notification itself. At the *loud* level the
+- **Alerts beyond the toast** (DEC-9): Shellduck sends no OS notification itself. At the *loud* level the
   hub rings its own terminal: with "desktop notification when the hub is in the background" on and
   the window unfocused it writes the best notification sequence the terminal supports (OSC 99, then
   777, then 9), else BEL; while a classic game owns the terminal, BEL only (`src/hub/sessions/alerts.ts`).
@@ -601,10 +601,10 @@ Outside the engine, the engine is imported only through `src/engine/index.ts`, a
 | Concern | macOS | Linux | Windows |
 | --- | --- | --- | --- |
 | Home | `~/.ducky` | `$XDG_STATE_HOME/ducky` | `%LOCALAPPDATA%\ducky` |
-| Endpoint | `run/hub.sock` (≤ 103 B) | `$XDG_RUNTIME_DIR/ducky/hub.sock` (≤ 107 B) | `\\.\pipe\ducky-games-<hex8>` |
+| Endpoint | `run/hub.sock` (≤ 103 B) | `$XDG_RUNTIME_DIR/ducky/hub.sock` (≤ 107 B) | `\\.\pipe\shellduck-<hex8>` |
 | Launcher | `bin/ducky-hub` (sh) | `bin/ducky-hub` (sh) | `bin\ducky-hub.cmd` |
-| Open hub window | Ghostty/iTerm2/Terminal.app AppleScript, kitty, WezTerm, Alacritty, Rio, Warp (tab config), `open -n -b`; editors, Tabby and Hyper: another terminal | `ghostty +new-window`, kitty, WezTerm, Alacritty, foot, Konsole, GNOME Terminal/Ptyxis, xterm, xdg-terminal-exec | `wt -w ducky-games new-tab`, else conhost |
-| Raise hub | AppleScript self-focus, iTerm2 StealFocus, `open -b` | Ghostty D-Bus `present-surface`, compositor by app id/title | `wt -w ducky-games focus-tab` |
+| Open hub window | Ghostty/iTerm2/Terminal.app AppleScript, kitty, WezTerm, Alacritty, Rio, Warp (tab config), `open -n -b`; editors, Tabby and Hyper: another terminal | `ghostty +new-window`, kitty, WezTerm, Alacritty, foot, Konsole, GNOME Terminal/Ptyxis, xterm, xdg-terminal-exec | `wt -w shellduck new-tab`, else conhost |
+| Raise hub | AppleScript self-focus, iTerm2 StealFocus, `open -b` | Ghostty D-Bus `present-surface`, compositor by app id/title | `wt -w shellduck focus-tab` |
 | Focus a session | tmux, Ghostty/iTerm2/Terminal.app by tty, kitty, Warp by its session link, WezTerm pane + app, else the app (the copy the session runs in) | tmux, kitty, WezTerm, Konsole D-Bus, Hyprland/sway/niri, X11 wmctrl, GNOME extension, KDE kdotool | tmux (WSL), window-level only |
 | Codex hooks | sh shim | sh shim | `bin\ducky-report.cmd` → `ducky-report.mjs` (Node, `"async": true`, stdin capped by time and size) |
 | Running other programs | argv only | argv only | argv only; `.cmd`/`.bat` never as `argv[0]` (`validateArgv(argv, 'win32')`); through `cmd.exe` only with `cmdArgProblems`-clean arguments; `wt` arguments through `escapeWtArgs`; PowerShell values in env vars |

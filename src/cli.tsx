@@ -18,22 +18,22 @@ const VERSION: string = pkg.version;
 
 /**
  * What `setup`, `install` and `plugin` say now that `ducky setup` installs the plugins. No old product
- * name in it: Ducky Games is the only name the CLI uses (CL-04).
+ * name in it: Shellduck is the only name the CLI uses (CL-04).
  */
 const SETUP_MOVED = [
-  '  The old setup has moved: the Ducky Games plugin replaces the old hooks, tmux split and auto-open.',
+  '  The old setup has moved: the Shellduck plugin replaces the old hooks, tmux split and auto-open.',
   '    ducky setup claude    /play in Claude Code (and removes the old hooks and plugin)',
   '    ducky setup codex     !ducky and session status for Codex',
 ].join('\n');
 
 /** What `ducky desktop` / `ducky launcher` say: the old app-launcher entry is retired (CL-04). */
 const LAUNCHER_RETIRED =
-  '  The app-launcher entry is retired: `ducky` (or `ducky open`) opens Ducky Games in its own window. `ducky desktop remove` removes an old entry.';
+  '  The app-launcher entry is retired: `ducky` (or `ducky open`) opens Shellduck in its own window. `ducky desktop remove` removes an old entry.';
 
 /** The message for a game id the classic games do not know. */
 const unknownGameText = (id: string): string => `Unknown game "${id}". Run \`ducky list\`.`;
 
-/** The Ducky Games help (one help for the whole CLI, src/commands/dispatch.ts). */
+/** The Shellduck help (one help for the whole CLI, src/commands/dispatch.ts). */
 async function printHelp(): Promise<void> {
   const { duckyHelp } = await import('./commands/dispatch.js');
   console.log(duckyHelp(VERSION));
@@ -66,7 +66,7 @@ async function main() {
       if (removeLauncher()) console.log('  ✻ old app-launcher entry removed');
       const { uninstallPlugin } = await import('./core/plugin.js');
       if (uninstallPlugin().ok) console.log('  ✻ old /play plugin removed from Claude Code');
-      console.log('  (This removes the old 0.2 install only: the Ducky Games plugins and the Ducky home stay.)');
+      console.log('  (This removes the old 0.2 install only: the Shellduck plugins and the Shellduck home stay.)');
       return;
     }
     case 'plugin': {
@@ -104,7 +104,7 @@ async function main() {
       const msg = 'No terminal found to open the classic games in. Set one: ducky config terminalCommand "alacritty -e"';
       console.error(`  ${msg}`);
       const { desktopNotify } = await import('./core/notify.js');
-      desktopNotify('Ducky Games', msg);
+      desktopNotify('Shellduck', msg);
       process.exit(1);
     }
     case 'status': {
@@ -115,7 +115,7 @@ async function main() {
       if (hooksInstalled()) console.log('  hooks:    old 0.2 hooks installed (ducky setup claude replaces them)');
       const { pluginInstalled } = await import('./core/plugin.js');
       if (pluginInstalled()) console.log('  plugin:   old arcade plugin installed (ducky setup claude replaces it)');
-      console.log('  /play:    run `ducky setup claude` to install the Ducky Games plugin');
+      console.log('  /play:    run `ducky setup claude` to install the Shellduck plugin');
       if (launcherSupported() && launcherInstalled()) console.log('  launcher: old app-launcher entry installed (ducky desktop remove removes it)');
       const { liveInstances } = await import('./core/instances.js');
       const games = liveInstances();

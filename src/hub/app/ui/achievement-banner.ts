@@ -43,7 +43,7 @@ const METAL: Readonly<Record<Medal, string>> = { bronze: 'Bronze', silver: 'Silv
 
 /** The line under the name. */
 export function achievementLine(u: Unlock): string {
-  return `${METAL[u.achievement.medal]} · ${u.achievement.gameId === HUB_ACHIEVEMENTS_ID ? 'Ducky Games' : u.gameTitle}`;
+  return `${METAL[u.achievement.medal]} · ${u.achievement.gameId === HUB_ACHIEVEMENTS_ID ? 'Shellduck' : u.gameTitle}`;
 }
 
 export function AchievementBanner(props: AchievementBannerProps): ReactElement {

@@ -39,7 +39,7 @@ export function findOnPath(program: string, env: Env, platform: string = process
   return undefined;
 }
 
-/** True for a Windows batch shim (`claude.cmd`): Node cannot start one without a shell, and Ducky never uses a shell. */
+/** True for a Windows batch shim (`claude.cmd`): Node cannot start one without a shell, and Shellduck never uses a shell. */
 export function isBatchFile(file: string): boolean {
   return /\.(cmd|bat)$/i.test(file);
 }

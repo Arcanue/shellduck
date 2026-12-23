@@ -1,5 +1,5 @@
 /**
- * The Ducky Games LAN transport: connections over UDP datagrams, with a reliable-ordered and an
+ * The Shellduck LAN transport: connections over UDP datagrams, with a reliable-ordered and an
  * unreliable-sequenced kind of channel (synthesis §3.10, report 05 §4.3).
  *
  * ```text

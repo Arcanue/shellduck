@@ -1,6 +1,6 @@
 /**
  * The part of the Claude Code mod API (`$`, the `claude-code` module of Claude Code 2.1.35x) that the
- * Ducky mod uses, written out so the mod can be type-checked and unit-tested without Claude Code
+ * Shellduck mod uses, written out so the mod can be type-checked and unit-tested without Claude Code
  * installed. Every member has the shape the real API documents (see the plugin-authoring types,
  * `claude-code.d.ts`); vitest implements it with a fake (tests/plugin/fake-api.ts).
  *
@@ -190,5 +190,5 @@ export interface On {
   (event: 'command.run', matcher: { readonly command: string }, hook: Hook<CommandRunEvent, unknown>): Registration<CommandRunEvent>;
 }
 
-/** The plugin's `userConfig` values (the Ducky plugin declares none; DUCKY_COMMAND replaces its old option). */
+/** The plugin's `userConfig` values (the Shellduck plugin declares none; DUCKY_COMMAND replaces its old option). */
 export type PluginOptions = Readonly<Record<string, string | number | boolean | readonly string[]>>;

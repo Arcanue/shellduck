@@ -184,7 +184,7 @@ export function formatDoctorReport(report: DoctorReport): string[] {
   const t = report.terminal;
   const name = t.version !== undefined ? `${t.name} ${t.version}` : t.name;
   const lines: string[] = [];
-  lines.push(`Ducky Games ${report.duckyVersion} doctor`);
+  lines.push(`Shellduck ${report.duckyVersion} doctor`);
   lines.push('');
   lines.push(row('Terminal', `${name} (identified via ${t.via}${t.profile !== undefined ? `, profile ${t.profile}` : ''})`));
   if (t.xtversion !== undefined) lines.push(row('XTVERSION', t.xtversion));

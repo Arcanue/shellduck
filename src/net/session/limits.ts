@@ -24,7 +24,7 @@ export const CHAT_SINCE = 2;
 /** A peer is told of a new look at most this often: with what the quick chat lets through it stays inside `chatPerSec`. */
 export const DUCK_EVERY_MS = 2_500;
 
-/** The transport's application protocol id for Ducky Games sessions ("DKY1"). */
+/** The transport's application protocol id for Shellduck sessions ("DKY1"). */
 export const SESSION_PROTOCOL_ID = 0x444b5931;
 
 /** Seats a table can have. Decision O5 plays two computers; the wire carries seat numbers for more. */

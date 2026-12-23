@@ -51,7 +51,7 @@ function setup(slot: GameSlot = { status: 'idle' }, canSuspend = true, saves: bo
       refresh: async () => undefined,
       get: (key) => (key === 'claude-abc' ? ({ key } as SessionView) : undefined),
     },
-    focusSelf: async (): Promise<JumpResult> => ({ ok: false, precision: 'none', attempts: [], directions: 'Switch to the window titled "Ducky Games".' }),
+    focusSelf: async (): Promise<JumpResult> => ({ ok: false, precision: 'none', attempts: [], directions: 'Switch to the window titled "Shellduck".' }),
     terminal: 'ghostty',
     requestExit: (r) => {
       exits.push(r);
@@ -66,7 +66,7 @@ describe('the hub’s IPC answers', () => {
   it('focus tells the shell, marks the asking session seen and raises the window', async () => {
     const t = setup({ status: 'paused', gameId: 'snake', runtime: 'engine', startedAt: 1, pausedBy: 'session-jump', menuOpen: true });
     const reply = await t.handler.focus({ v: 1, id: 1, op: 'focus', token: 'x', from: 'claude', session: 'abc' } as never, INFO);
-    expect(reply).toEqual({ hubVersion: '0.3.0', precision: 'none', game: { status: 'paused', gameId: 'snake', runtime: 'engine' }, directions: 'Switch to the window titled "Ducky Games".' });
+    expect(reply).toEqual({ hubVersion: '0.3.0', precision: 'none', game: { status: 'paused', gameId: 'snake', runtime: 'engine' }, directions: 'Switch to the window titled "Shellduck".' });
     expect(t.notices).toContainEqual({ type: 'ipc.focus', from: 'claude', session: 'abc' });
     expect(t.seen).toEqual(['claude-abc']);
     // A paused game stays paused: the user resumes it with one key.

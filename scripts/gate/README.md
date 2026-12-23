@@ -133,7 +133,7 @@ npx tsx scripts/gate/terminals-mac.mts warp,jetbrains 80x24     # some of them
 | --- | --- |
 | `terminals-mac.mts` | per terminal profile and size: `ducky doctor terminal --json` names the terminal, its tier, colours and key releases; the hub starts, the five sections and Home show, Snake starts, moves, pauses, saves and returns, the hub quits. Fails on a violation (something that terminal prints as text), a piece of an escape sequence on any screen or after the exit, 24-bit colour or the kitty keyboard sent to a terminal without them (or missing on one with them), a frame over the terminal's hard cap or more frames a second than its budget, a terminal not restored, a nonzero exit. What it knows about the hub's screens is the `HUB` object near the top: change that when the UI changes. `TM_JOBS` (4 at most), `TM_PNG=all` (PNGs at every size) |
 
-It proves what Ducky sends to each terminal, not how that terminal draws it. Which window opens and
+It proves what Shellduck sends to each terminal, not how that terminal draws it. Which window opens and
 what a jump reaches is tested in `src/hub/windows/terminals-mac.test.ts`, with a simulated Mac.
 
 ## Party-games gate (stream party-games: Bread Lobbers, Quack Bluff, Pond Push, Splash Arena)

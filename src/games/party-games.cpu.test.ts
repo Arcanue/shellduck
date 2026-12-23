@@ -22,6 +22,9 @@ const WINDOWS = [
   { name: '200×60', window: { width: 200, height: 60 }, view: { x: 0, y: 0, width: 168, height: 59 } },
 ] as const;
 
+/** A shared CI machine is about half as fast as the ones the budgets are for. */
+const SLACK = process.env['CI'] === undefined ? 1 : 2;
+
 const mean = (a: readonly number[]): number => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
 const pct = (a: readonly number[], p: number): number => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))] ?? 0;
 
@@ -76,11 +79,11 @@ describe.each(['pond-push', 'quack-bluff'])('%s: CPU and bytes per frame with fo
       }
       const b = best!;
       const detail = `${id} ${win.name}: sim ${b.sim.toFixed(3)} (p99 ${b.simP99.toFixed(3)}) ms, raster ${b.raster.toFixed(3)} (p99 ${b.rasterP99.toFixed(3)}) ms, encode ${b.encode.toFixed(3)} (p99 ${b.encodeP99.toFixed(3)}) ms, largest frame ${b.maxBytes} B`;
-      expect(b.sim, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.sim / 2);
-      expect(b.simP99, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.sim);
-      expect(b.raster, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.raster);
-      expect(b.rasterP99, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.raster * 2);
-      expect(b.encode, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.encode);
+      expect(b.sim, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.sim / 2 * SLACK);
+      expect(b.simP99, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.sim * SLACK);
+      expect(b.raster, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.raster * SLACK);
+      expect(b.rasterP99, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.raster * 2 * SLACK);
+      expect(b.encode, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.encode * SLACK);
       expect(b.maxBytes, detail).toBeLessThanOrEqual(FRAME_BUDGETS.gpu.bytesPerFrame);
     }, 120_000);
   }

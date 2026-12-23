@@ -4,7 +4,7 @@
  * no escapes; the Friends pages lay them out. Every message says what to do next.
  *
  * Facts behind the macOS text (research 05 §4.1, TN3179): sending UDP and receiving multicast need
- * the Local Network permission, which macOS attributes to the terminal app that started Ducky Games
+ * the Local Network permission, which macOS attributes to the terminal app that started Shellduck
  * (an inference to confirm on the first real run); a denial shows up as "No route to host".
  */
 
@@ -43,7 +43,7 @@ export function firstRunExplainer(platform: Platform, terminal: string): Explain
       title: 'Finding players on your network',
       lines: [
         ...common,
-        // It names the app that started Ducky Games. After a "Don't Allow", `statusMessage` says where to change it.
+        // It names the app that started Shellduck. After a "Don't Allow", `statusMessage` says where to change it.
         `macOS may ask if ${terminal} can find devices on your local network. Choose Allow.`,
       ],
     };
@@ -69,7 +69,7 @@ export function firstRunExplainer(platform: Platform, terminal: string): Explain
 /** When browsing found nobody for a while. */
 export function nobodyFoundHelp(platform: Platform, terminal: string, port: number): Explainer {
   const lines = [
-    'Both computers need Ducky Games open on the Friends screen, on the same Wi-Fi.',
+    'Both computers need Shellduck open on the Friends screen, on the same Wi-Fi.',
     'Guest and office Wi-Fi often keep devices apart. Try a home network or a phone hotspot.',
     `Or type the address on their screen, like 192.168.1.20:${port}.`,
   ];
@@ -87,7 +87,7 @@ export function statusMessage(status: DiscoveryStatus, platform: Platform, termi
       return undefined;
     case 'blocked':
       if (platform === 'darwin') {
-        return `macOS blocked the local network for ${terminal}. Turn it on in System Settings → Privacy & Security → Local Network, then reopen Ducky Games. Joining by address needs the same permission.`;
+        return `macOS blocked the local network for ${terminal}. Turn it on in System Settings → Privacy & Security → Local Network, then reopen Shellduck. Joining by address needs the same permission.`;
       }
       if (platform === 'win32') return 'Windows blocked the local network. Allow Node.js on Private networks in Windows Defender Firewall, or join by address.';
       return platform === 'linux'
@@ -127,10 +127,10 @@ export function knockFailureMessage(f: KnockFailure, platform: Platform, termina
       };
     case 'version':
       return {
-        title: 'Different Ducky Games versions',
+        title: 'Different Shellduck versions',
         lines: [
           `The other computer speaks network version ${f.theirs}; this one speaks ${f.ours}.`,
-          'Update Ducky Games on both computers to the same version, then try again.',
+          'Update Shellduck on both computers to the same version, then try again.',
         ],
       };
     case 'blocked':
@@ -138,7 +138,7 @@ export function knockFailureMessage(f: KnockFailure, platform: Platform, termina
         title: 'This computer blocked the connection',
         lines:
           platform === 'darwin'
-            ? [`macOS has not allowed ${terminal} to use the local network.`, `System Settings → Privacy & Security → Local Network → turn on ${terminal}, then reopen Ducky Games.`]
+            ? [`macOS has not allowed ${terminal} to use the local network.`, `System Settings → Privacy & Security → Local Network → turn on ${terminal}, then reopen Shellduck.`]
             : [`The system refused to send (${f.detail}).`, 'Check the firewall settings for Node.js, or connect to the network again.'],
       };
     case 'cancelled':

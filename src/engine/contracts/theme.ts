@@ -67,7 +67,7 @@ export interface ThemeTokens {
     readonly primary: Color;
     readonly secondary: Color;
   };
-  /** The Ducky brand colours, the same hue family in every theme. */
+  /** The Shellduck brand colours, the same hue family in every theme. */
   readonly brand: {
     readonly duckYellow: Color;
     readonly pondTeal: Color;

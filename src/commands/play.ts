@@ -89,11 +89,11 @@ export interface PlaySettings {
   readonly controls: ControlChoice;
   /** Settings › Playing › Opponent talks. */
   readonly talk: boolean;
-  /** Whether Ducky listens to the mouse at all. */
+  /** Whether Shellduck listens to the mouse at all. */
   readonly mouse: boolean;
 }
 
-/** `PlaySettings` from config.json in the Ducky home `host` points at. Never throws: a missing or unreadable file gives the defaults. */
+/** `PlaySettings` from config.json in the Shellduck home `host` points at. Never throws: a missing or unreadable file gives the defaults. */
 export async function readPlaySettings(host: { readonly env: Readonly<Record<string, string | undefined>>; readonly platform: string; readonly homedir?: string }, gameId: string): Promise<PlaySettings> {
   try {
     const [home, contracts, input] = await Promise.all([import('../hub/home/index.js'), import('../hub/contracts/home.js'), import('../engine/contracts/index.js')]);

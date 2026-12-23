@@ -165,5 +165,5 @@ function NoClassicGames({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     done.current();
   }, []);
-  return <Text>Every game now runs in the Ducky Games hub. Run `ducky` to open it.</Text>;
+  return <Text>Every game now runs in the Shellduck hub. Run `ducky` to open it.</Text>;
 }

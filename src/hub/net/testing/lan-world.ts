@@ -1,6 +1,6 @@
 /**
  * Test world for the LAN service: hubs on a simulated network with a manual clock, each with its
- * own temporary Ducky home on disk (identity and friends are real files; no real socket is opened).
+ * own temporary Shellduck home on disk (identity and friends are real files; no real socket is opened).
  *
  * The network and the timers are exact; only the file writes are real, so a test lets both run with
  * `world.run(ms)` / `world.until(done)`, which move simulated time and let pending file work finish.

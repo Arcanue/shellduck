@@ -408,7 +408,7 @@ describe('plays are runs, not launches', () => {
 });
 
 describe('the library file is part of the single-writer store', () => {
-  it('a file from a newer Ducky Games is shown and never rewritten', async () => {
+  it('a file from a newer Shellduck is shown and never rewritten', async () => {
     const p = await paths();
     await (await import('node:fs/promises')).mkdir(p.store, { recursive: true });
     const newer = JSON.stringify({ v: 3, favorites: ['snake'], recent: ['snake'], stats: { snake: { plays: 4, best: 90 } }, shelves: { custom: ['chess'] } });
@@ -416,7 +416,7 @@ describe('the library file is part of the single-writer store', () => {
     const lib = await open(p);
     expect([...lib.shelfContext().favorites]).toEqual(['snake']);
     expect(lib.stats('snake')).toEqual({ plays: 4, best: 90 });
-    expect(lib.readOnly).toContain('written by a newer Ducky Games (v3)');
+    expect(lib.readOnly).toContain('written by a newer Shellduck (v3)');
     // The session still works in memory.
     lib.played('snake');
     lib.score('snake', 120);
@@ -449,7 +449,7 @@ describe('the library file is part of the single-writer store', () => {
   it('refuses to write a library outside the home it was given', async () => {
     const p = await paths();
     const lib = await openGameLibrary({ paths: { store: p.store, saves: p.saves, home: join(p.dir, 'somewhere-else') }, writer: createAtomicWriter(), now: () => 1_000, debounceMs: 0 });
-    expect(lib.readOnly).toContain('outside the Ducky home');
+    expect(lib.readOnly).toContain('outside the Shellduck home');
     lib.played('snake');
     await lib.close();
     await expect(readdir(p.store)).rejects.toThrow();

@@ -177,7 +177,7 @@ describe('launch helpers', () => {
     const leaked = { CLAUDE_CODE_MESSAGING_TOKEN: 'tok', CLAUDE_PLUGIN_ROOT: '/p', CLAUDE_PROJECT_DIR: '/w', DUCKY_CLAUDE_MOD: 'm', CODEX_THREAD_ID: 't', CODEX_HOME: '/h/.codex', CLAUDECODE: '1' };
     const spec = openSpec({}, { env: { PATH: '/bin', DUCKY_HOME: '/h', DUCKY_HUB: '1', ...leaked } });
     expect(detachedOptions(spec, 'linux')).toEqual({ cleanEnv: true, cwd: '/home/u', env: { PATH: '/bin', DUCKY_HOME: '/h', DUCKY_HUB: '1', CODEX_HOME: '/h/.codex' } });
-    expect(detachedOptions(spec, 'win32', { DUCKY_WT_WINDOW: 'ducky-games' }).env).toEqual({ PATH: '/bin', DUCKY_HOME: '/h', DUCKY_HUB: '1', CODEX_HOME: '/h/.codex', DUCKY_WT_WINDOW: 'ducky-games' });
+    expect(detachedOptions(spec, 'win32', { DUCKY_WT_WINDOW: 'shellduck' }).env).toEqual({ PATH: '/bin', DUCKY_HOME: '/h', DUCKY_HUB: '1', CODEX_HOME: '/h/.codex', DUCKY_WT_WINDOW: 'shellduck' });
     const { ctx, runner } = fakeContext([{ match: ['/usr/bin/foot', '…'] }], { programs: { foot: '/usr/bin/foot' } });
     await spawnWindow(ctx, ['/usr/bin/foot', ...spec.argv], spec, 'foot');
     const env = (runner.calls.find((c) => c.kind === 'detached')!.options as { env: Record<string, string> }).env;

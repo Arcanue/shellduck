@@ -1,7 +1,7 @@
 // `ducky status` without a hub, end to end: the real CLI from source (node --import tsx src/main.ts)
 // reads a temporary home through readSessionSnapshot. What it must show (DEC-1, SE-05, SE-07):
 // a session that ended less than 10 minutes ago is listed last with state gone and counted nowhere
-// but under `gone`; one that ended earlier is not listed; Ducky's own AI opponents are never sessions,
+// but under `gone`; one that ended earlier is not listed; Shellduck's own AI opponents are never sessions,
 // neither the hub's (<home>/ai) nor the legacy classic games' ($CLAUDE_GAME_HOME/ai, ~/.claude-game/ai).
 // Nothing here starts a hub, an agent or a window, and the session files are only read.
 
@@ -30,7 +30,7 @@ afterEach(() => {
   for (const dir of roots.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-/** A temporary HOME with a Ducky home in it; `env` is what the CLI runs with. */
+/** A temporary HOME with a Shellduck home in it; `env` is what the CLI runs with. */
 function tempRoot(classicHome: boolean): { readonly home: string; readonly ducky: string; readonly sessions: string; readonly env: Record<string, string> } {
   const home = mkdtempSync(join(tmpdir(), 'ducky-status-'));
   roots.push(home);

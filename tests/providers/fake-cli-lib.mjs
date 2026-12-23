@@ -124,7 +124,7 @@ export function liveProcesses(cli) {
 
 /**
  * What a real CLI does when a session starts: it runs the player's hooks. With the script's
- * `hookWriter` set (Ducky's own status hook), this runs it with this process's environment, so a test
+ * `hookWriter` set (Shellduck's own status hook), this runs it with this process's environment, so a test
  * can see that a provider child (DUCKY_INTERNAL) leaves no session behind.
  */
 export function runSessionHook(cli, sessionId) {
