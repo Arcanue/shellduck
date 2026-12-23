@@ -19,7 +19,7 @@ You need Node.js 22.12 or later.
 **Only `/play` in Claude Code?** The plugin carries the whole game:
 
 ```sh
-claude plugin marketplace add CyVenus/shellduck
+claude plugin marketplace add Arcanue/shellduck
 claude plugin install ducky@shellduck
 ```
 
