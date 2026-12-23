@@ -12,7 +12,7 @@ import { join } from 'node:path';
 
 import type { Clock } from '../../../engine/contracts/loop.js';
 import { manualClock, type ManualClock } from '../../../engine/loop/clock.js';
-import { DEFAULT_SETTINGS, type HubSettings, type SettingsStore } from '../../contracts/index.js';
+import { DEFAULT_SETTINGS, type AtomicWriter, type HubSettings, type SettingsStore } from '../../contracts/index.js';
 import { fakeSettings } from '../../app/testing/fakes.js';
 import { createAtomicWriter } from '../../home/index.js';
 import type { LinkConditions } from '../../../net/sim/conditions.js';
@@ -134,8 +134,6 @@ function sleepingClock(main: Clock): Clock & { asleep: boolean; wake(): void } {
   return clock;
 }
 
-const tick = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
-
 export function lanWorld(options: { readonly seed?: number; readonly conditions?: LinkConditions } = {}): LanWorld {
   const clock = manualClock(10_000);
   const network = createSimNetwork({ clock, seed: options.seed ?? 1, ...(options.conditions !== undefined ? { conditions: options.conditions } : {}) });
@@ -143,6 +141,25 @@ export function lanWorld(options: { readonly seed?: number; readonly conditions?
   const root = mkdtempSync(join(tmpdir(), 'ducky-lan-test-'));
   let epoch = 1_800_000_000_000;
   const sleeping = new Set<TestHub>();
+
+  // Simulated seconds pass in real milliseconds, and a disk (Windows', above all) can need longer than
+  // that for one file: time stands still until what is being written is written.
+  const disk = createAtomicWriter();
+  const writes = new Set<Promise<void>>();
+  const written = (write: Promise<void>): Promise<void> => {
+    writes.add(write);
+    const done = (): void => void writes.delete(write);
+    write.then(done, done);
+    return write;
+  };
+  const writer: AtomicWriter = {
+    writeFile: (...args) => written(disk.writeFile(...args)),
+    writeJson: (...args) => written(disk.writeJson(...args)),
+  };
+  const tick = async (): Promise<void> => {
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    while (writes.size > 0) await Promise.allSettled(writes);
+  };
 
   let owed = 0;
   /** Simulated time passes, for the network and for the games on screen. */
@@ -181,7 +198,7 @@ export function lanWorld(options: { readonly seed?: number; readonly conditions?
         version: '0.3.0-test',
         platform: 'linux',
         // The files are real, so they are written by this machine's rules: Windows needs its retries.
-        writer: createAtomicWriter(),
+        writer,
         env: {},
         games: hubOptions.games ?? [nimAdapter(hubOptions.rules ?? NIM, turns)],
         openSocket: async (request) => {

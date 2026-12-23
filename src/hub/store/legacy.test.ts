@@ -142,7 +142,7 @@ describe('where the 0.2 home is', () => {
   });
 
   it('the temporary home of this test is not the real one', () => {
-    expect(paths.home).toBe(process.platform === 'win32' ? join(home, 'AppData', 'Local', 'ducky') : join(home, '.ducky'));
+    expect(paths.home).toBe(join(home, '.ducky'));
     expect(isInside(root, paths.home)).toBe(true);
     expect(isInside(root, legacy)).toBe(true);
   });
@@ -251,7 +251,7 @@ describe('migrating a seeded 0.2 home', () => {
     expect(fingerprint(legacy)).toEqual(before);
     // And nothing was written anywhere but the Shellduck home.
     for (const target of s.targets) expect(isInside(paths.home, target), target).toBe(true);
-    expect(readdirSync(home).sort()).toEqual(['.claude-game', process.platform === 'win32' ? 'AppData' : '.ducky']);
+    expect(readdirSync(home).sort()).toEqual(['.claude-game', '.ducky']);
     expect(readdirSync(root)).toEqual(['home']);
   });
 

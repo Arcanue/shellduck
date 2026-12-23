@@ -156,9 +156,11 @@ and no windows) and the built hub, `ducky play` and the plugin bundle in the pty
 quit, terminal restored). A Bun job runs the built binaries, every game's golden replays and a hub
 smoke under the pty harness.
 
-Two jobs run only when started by hand (Actions, CI, "Run workflow"): Windows, which has no pty and is
-deferred, and the window tests (`*.harness.test.ts`). Those play in real time, so run them on your own
-computer before a change to the engine, the hub or a game: `npm test` includes them.
+A Windows job checks the types, builds and runs the unit tests; it has no pty, so nothing is played there.
+
+The window tests (`*.harness.test.ts`) run only when started by hand (Actions, CI, "Run workflow"). They play
+in real time, so run them on your own computer before a change to the engine, the hub or a game: `npm
+test` includes them.
 
 `npm run test:plugin` needs the `claude` CLI and is not run in CI: run it before you change `plugin/`.
 

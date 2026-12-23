@@ -1,9 +1,9 @@
-# On every push: typecheck, unit tests, build and a smoke test on macOS and Linux, over the supported
+# On every push: typecheck, unit tests and build on macOS, Linux and Windows (and, on the first two, a
+# smoke test in a pseudo-terminal), over the supported
 # Node lines (DECISIONS.md D2: Node >= 22.12 is the runtime, so the exact floor 22.12.0 is tested, not
 # only the newest 22.x; Bun gets a smoke test).
-# Started by hand (Actions > CI > Run workflow): the same on Windows, which is deferred (DECISIONS.md
-# O6) and known to fail in places, and the window tests, which play whole games in real time and need
-# a computer faster than a shared runner to be fair.
+# Started by hand (Actions > CI > Run workflow): also the window tests, which play whole games in real
+# time and need a computer faster than a shared runner to be fair.
 # No publishing and no secrets: this workflow only reads the repo.
 #
 # Not run here: `npm run test:plugin` (it needs the `claude` CLI: `claude plugin test` and
@@ -169,8 +169,7 @@ jobs:
             -- bun dist/main.js hub
 
   windows:
-    name: windows / node 24 (by hand)
-    if: github.event_name == 'workflow_dispatch'
+    name: windows / node 24
     runs-on: windows-latest
     timeout-minutes: 30
     steps:

@@ -54,6 +54,14 @@
     "tui"
   ],
   "license": "MIT",
+  "homepage": "https://github.com/Arcanue/shellduck#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Arcanue/shellduck.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Arcanue/shellduck/issues"
+  },
   "dependencies": {
     "ink": "^6.8.0",
     "react": "^19.3.1",

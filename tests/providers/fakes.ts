@@ -7,8 +7,8 @@
  */
 
 import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { delimiter, dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { delimiter, dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -111,7 +111,10 @@ export function installFakeAi(root: string, which: { readonly claude?: boolean; 
           copyFileSync(process.execPath, node);
         }
       }
-      writeFileSync(join(bin, `${name}.cmd`), `@ECHO off\r\nSET dp0=%~dp0\r\n"%dp0%\\node.exe"  "%dp0%\\${relative(bin, join(HERE, `fake-${name}.mjs`))}" %*\r\n`);
+      // A shim names its script relative to itself, and the repository may be on another drive: a script
+      // beside the shim passes it on.
+      writeFileSync(join(bin, `${name}.mjs`), `await import(${JSON.stringify(pathToFileURL(join(HERE, `fake-${name}.mjs`)).href)});\n`);
+      writeFileSync(join(bin, `${name}.cmd`), `@ECHO off\r\nSET dp0=%~dp0\r\n"%dp0%\\node.exe"  "%dp0%\\${name}.mjs" %*\r\n`);
       return;
     }
     const file = join(bin, name);
