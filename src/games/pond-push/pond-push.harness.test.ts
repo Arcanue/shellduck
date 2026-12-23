@@ -17,8 +17,8 @@ import { pondLayout, toPixel } from './surface-layout.js';
 const home = mkdtempSync(join(tmpdir(), 'ducky-pond-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
-function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: number, level: string) {
-  return spawnPty([process.execPath, '--import', 'tsx', join(REPO_ROOT, 'src', 'games', 'pond-push', 'dev-play.ts'), '--seed', '5', '--level', level, '--plan-seconds', '5'], {
+function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: number, level: string, planSeconds = 5) {
+  return spawnPty([process.execPath, '--import', 'tsx', join(REPO_ROOT, 'src', 'games', 'pond-push', 'dev-play.ts'), '--seed', '5', '--level', level, '--plan-seconds', String(planSeconds)], {
     cols,
     rows,
     profile,
@@ -79,7 +79,8 @@ describe.skipIf(!ptySupported())('engine Pond Push under the harness', () => {
   }, 180_000);
 
   it('plays a full match by mouse against the normal bot: drag each duck, click LOCK IN (Ghostty 120×40)', async () => {
-    const app = await play('ghostty', 120, 40, 'normal');
+    // Four drags one after another take a slow computer most of the usual five seconds.
+    const app = await play('ghostty', 120, 40, 'normal', 20);
     try {
       await app.waitForText('LOCK IN', { timeoutMs: 20_000 });
       // The game's view is the window less the hint row and the sidebar strip: 118×39 at the origin.
@@ -106,7 +107,7 @@ describe.skipIf(!ptySupported())('engine Pond Push under the harness', () => {
         }
         await app.click(lay.lock.x + 3, lay.lock.y + 1);
         // Locked: either still waiting for the bot, or (it had locked already) the reveal began, well
-        // before the 5 s planning timer could have ended the round on its own.
+        // before the planning timer could have ended the round on its own.
         await app.waitFor((snap) => /LOCKED IN/.test(snap.text()) || !PLANNING.test(snap.text()), { timeoutMs: 1500 });
       });
       expect(rounds).toBeGreaterThan(0);

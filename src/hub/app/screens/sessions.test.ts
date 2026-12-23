@@ -12,7 +12,7 @@ afterEach(() => void vi.useRealTimers());
 
 const open = (options: Parameters<typeof openPage>[1] = {}): Page => openPage('sessions', options);
 /** The row of the list that names `project`: never the bar's chip on row 0. */
-const rowOf = (s: Page, project: string): string => s.lines().slice(1).find((l) => l.includes(`${project} `) && !l.includes('needs you ↗')) ?? '';
+const rowOf = (s: Page, project: string): string => s.lines().slice(1).find((l) => l.includes(`${project} `) && !l.includes('needs you ↗'))?.replace(/[▀▄]/g, ' ') ?? '';
 const yOf = (s: Page, project: string): number => s.lines().findIndex((l, y) => y > 0 && l.includes(`${project} `));
 const toastsOf = (s: Page): string[] => {
   const out: string[] = [];

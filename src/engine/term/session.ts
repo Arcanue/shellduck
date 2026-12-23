@@ -184,6 +184,12 @@ export const CLOSE_WAIT_MS = 300;
  */
 export const EXIT_DRAIN_MS = 30;
 
+/**
+ * The same bound where a sentinel was sent. Its reply ends the wait, so only a computer too busy to
+ * answer at once spends any of this (on a loaded one 30 ms let the replies echo at the prompt).
+ */
+export const EXIT_ANSWER_MS = 200;
+
 /** A DA1 reply (`CSI ? … c`) in a byte stream read as latin1. */
 const DA1_REPLY = /\x1b\[\?[0-9;]*c/g;
 
@@ -571,7 +577,7 @@ class TermSession implements DuckyTerminalSession {
    * The synchronous half of `restoreNow()`: raw mode is still on and the process ends as soon as
    * this returns, so replies still on their way are read here, for at most EXIT_DRAIN_MS, instead of
    * landing on the cooked tty (a frame fence written right before a crash echoed `^[[0n` at the
-   * prompt in about 1 of 40 mid-game crashes, Phase 1 audit RT-14).
+   * prompt in about 1 of 40 mid-game crashes, Phase 1 audit RT-14). With a sentinel: EXIT_ANSWER_MS.
    *
    * What it waits for is a DA1 reply per query still unanswered: the terminal answers in order, so
    * the last one means everything before it was read. Those are the probe batches in flight, a close
@@ -593,7 +599,7 @@ class TermSession implements DuckyTerminalSession {
     let seen = 0;
     this.safely(() => {
       io.drainInputSync?.(
-        EXIT_DRAIN_MS,
+        sentinel ? EXIT_ANSWER_MS : EXIT_DRAIN_MS,
         (chunk) => {
           if (expected === 0) return false;
           for (const byte of chunk) tail += String.fromCharCode(byte);

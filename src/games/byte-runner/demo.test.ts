@@ -59,7 +59,8 @@ describe('autopilot', () => {
     for (let i = 0; i < 100; i++) choosePlan(st.g, 'normal', rng);
     // Every candidate plays forward through the real physics. The preview decides every third step
     // (about once a frame), so a decision must leave most of the 2 ms frame for the drawing.
-    expect((performance.now() - t0) / 100).toBeLessThan(1.5);
+    // A shared CI computer gets twice the time, like the other timing tests (tui/testing/perf.test.ts).
+    expect((performance.now() - t0) / 100).toBeLessThan(process.env.CI !== undefined ? 3 : 1.5);
     expect(PLANS.length).toBeLessThanOrEqual(12);
   });
 });

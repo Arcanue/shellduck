@@ -130,7 +130,7 @@ describe('HubShell: overlays', () => {
     const at = s.find('Hide it')!;
     s.services.bus.notify({ type: 'toast', toast: { id: 't1', level: 'info', text: 'Saved to Continue', createdAt: s.services.now(), ttlMs: 4000 } });
     // Every word of the sheet is still there.
-    const words = (lines: readonly string[]): string[] => lines.slice(top).map((l) => l.replace(/[▀▄]/g, ' '));
+    const words = (lines: readonly string[]): string[] => lines.slice(top).map((l) => l.replace(/[▀▄]/g, ' ').trimEnd());
     expect(words(s.lines())).toEqual(words(sheet));
     expect(s.find('Hide it')).toEqual(at);
     // It waits under the sheet: long after its own 4 s it is still there when the sheet closes.
@@ -254,7 +254,8 @@ describe('HubShell: hints and legends', () => {
     s.ui.key('2');
     s.ui.key('?');
     s.services.clock.advance(300);
-    const y = s.lines().findIndex((l) => /[▀▄ ]Esc[▀▄ ]/.test(l));
+    // The first one is the sheet's own; nothing may stand after it on its row.
+    const y = s.lines().findIndex((l) => /[▀▄ ]Esc([▀▄ ]|$)/.test(l));
     const x = s.lines()[y]!.indexOf('Esc');
     s.ui.click(x, y);
     expect(s.overlayOpen).toBe(false);

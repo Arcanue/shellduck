@@ -146,18 +146,21 @@ set), for a slower machine. The frame and CPU numbers of the Phase 1 gate come f
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on Ubuntu, macOS and Windows with Node 22.12.0 (the `engines` floor),
-24 and 26: `npm ci --ignore-scripts`, `npm run typecheck`, `npm test` (from source, so nothing is
-skipped for a missing build), `npm run build`, then checks that the committed bundles match the
-sources (`build-mod --check` and `git diff --exit-code` on `plugin/game` and
+`.github/workflows/ci.yml` runs on every push, on Ubuntu (Node 22.12.0, the `engines` floor, and 26)
+and macOS (24): `npm ci --ignore-scripts`, `npm run typecheck`, the unit tests (from source, so
+nothing is skipped for a missing build), `npm run build`, then checks that the committed bundles match
+the sources (`build-mod --check` and `git diff --exit-code` on `plugin/game` and
 `plugin/hooks/register.js`: **commit the rebuilt bundles with your change**), and smoke-tests the
 built CLI (`--version`, `list`, `status --json` and `open --json --from codex` with a temporary home
-and no windows) and, on Linux and macOS, the built hub, `ducky play` and the plugin bundle in the pty
-harness (start, draw, quit, terminal restored). The Windows cells have no pty: there `npm test` runs
-the unit tests, including the Windows-only suites (named-pipe IPC, `ducky-hub.cmd` under `cmd.exe`,
-the hook `.cmd` writer). A Bun job runs the built binaries, every game's golden replays and a
-hub smoke under the pty harness. `npm run test:plugin` needs the `claude` CLI and is not run in CI:
-run it before you change `plugin/`.
+and no windows) and the built hub, `ducky play` and the plugin bundle in the pty harness (start, draw,
+quit, terminal restored). A Bun job runs the built binaries, every game's golden replays and a hub
+smoke under the pty harness.
+
+Two jobs run only when started by hand (Actions, CI, "Run workflow"): Windows, which has no pty and is
+deferred, and the window tests (`*.harness.test.ts`). Those play in real time, so run them on your own
+computer before a change to the engine, the hub or a game: `npm test` includes them.
+
+`npm run test:plugin` needs the `claude` CLI and is not run in CI: run it before you change `plugin/`.
 
 ## Original games only
 

@@ -209,7 +209,7 @@ describe('muting', () => {
         expect(quiet).not.toMatch(/muted|%|♪/);
         s.ui.key('m');
         expect(s.sent('settings.update')).toEqual([{ type: 'settings.update', patch: { audio: { muted: true } } }]);
-        expect(s.lines()[0], `${width}`).toMatch(/ muted *$/);
+        expect(s.lines()[0], `${width}`).toMatch(/[ ▀▄]muted *$/);
         const at = s.find('muted')!;
         s.ui.click(at.x + 2, at.y);
         expect(s.services.settings.get().audio.muted).toBe(false);
@@ -330,7 +330,7 @@ describe('Settings › Sound', () => {
     change('Volume', 'up');
     s.ui.key('enter');
     expect(get().muted).toBe(true);
-    expect(s.lines()[0]).toMatch(/ muted *$/);
+    expect(s.lines()[0]).toMatch(/[ ▀▄]muted *$/);
     for (const c of s.sent('settings.update')) expect(Object.keys(c.patch)).toEqual(['audio']);
   });
 

@@ -25,6 +25,7 @@ import { endedNotice, isGone, sessionAsk, stateWords, useAgeTicker, useSessionsO
 import { drawPlate } from '../ui/card.js';
 import { useAutoFocus, useHubUi } from '../ui/context.js';
 import { BigText, CardList, PondBackdrop, Screen, useArrows, usePondPalette, type CardRow } from '../ui/kit.js';
+import { Words } from '../ui/words.js';
 import { useSequence } from '../ui/motion.js';
 import { isRoomy, titleRowsFor } from '../ui/sizes.js';
 
@@ -192,7 +193,8 @@ export function SessionsScreen(props: SessionsScreenProps): ReactElement {
     const duck = fitting(look, lowest - top);
     const scale = roomy && lowest - top >= 2 * duckHeight(duck) ? 2 : 1;
     const x = empty ? Math.round(p.width / 2) : p.width - 5 - Math.round(l.side! / 2);
-    const y = Math.min(lowest, Math.max(empty ? Math.round(p.height * (roomy ? 0.8 : 0.84)) : p.height - (roomy ? 12 : 6), top + duckHeight(duck) * scale));
+    // In a small window high enough that its rings stay off the row of key hints.
+    const y = Math.min(lowest, Math.max(empty ? Math.round(p.height * (roomy ? 0.8 : 0.78)) : p.height - (roomy ? 12 : 6), top + duckHeight(duck) * scale));
     const still = ctx.reducedMotion;
     if (!still) {
       const s = ctx.t % BEAT_MS;
@@ -225,10 +227,14 @@ export function SessionsScreen(props: SessionsScreenProps): ReactElement {
       ? h(
           Column,
           { flexGrow: 1, marginTop: roomy ? 1 : 0, alignItems: 'center', focusable: true, ...emptyFocus, focusId: 'sessions.empty', focusStyle: {}, keymap: SESSIONS_KEYMAP, onAction },
-          h(Text, { bold: true, fg: 'text.primary' }, hidden > 0 ? `${hidden} hidden, nobody else here` : 'Nobody is working'),
-          h(Text, { fg: 'text.secondary', wrap: 'truncate' }, hidden > 0 ? 'They come back by themselves when something changes.' : NO_SESSIONS),
-          // The same empty page when the hooks are not installed: the way to find out.
-          hidden > 0 ? null : h(Text, { fg: 'text.secondary', wrap: 'truncate' }, 'Running but not here? Run ducky setup claude (or codex)'),
+          h(
+            Words,
+            { align: 'center', maxWidth: size.width - 4 },
+            h(Text, { bold: true, fg: 'text.primary' }, hidden > 0 ? `${hidden} hidden, nobody else here` : 'Nobody is working'),
+            h(Text, { fg: 'text.secondary', wrap: 'truncate' }, hidden > 0 ? 'They come back by themselves when something changes.' : NO_SESSIONS),
+            // The same empty page when the hooks are not installed: the way to find out.
+            hidden > 0 ? null : h(Text, { fg: 'text.secondary', wrap: 'truncate' }, 'Running but not here? Run ducky setup claude (or codex)'),
+          ),
         )
       : h(
           Box,

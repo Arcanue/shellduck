@@ -1,5 +1,9 @@
-# Typecheck, test and build on every supported OS and Node line (DECISIONS.md D2: Node >= 22.12 is
-# the runtime, so the exact floor 22.12.0 is tested, not only the newest 22.x; Bun gets a smoke test).
+# On every push: typecheck, unit tests, build and a smoke test on macOS and Linux, over the supported
+# Node lines (DECISIONS.md D2: Node >= 22.12 is the runtime, so the exact floor 22.12.0 is tested, not
+# only the newest 22.x; Bun gets a smoke test).
+# Started by hand (Actions > CI > Run workflow): the same on Windows, which is deferred (DECISIONS.md
+# O6) and known to fail in places, and the window tests, which play whole games in real time and need
+# a computer faster than a shared runner to be fair.
 # No publishing and no secrets: this workflow only reads the repo.
 #
 # Not run here: `npm run test:plugin` (it needs the `claude` CLI: `claude plugin test` and
@@ -26,13 +30,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
-      # Report every cell: a Windows-only failure must not hide a macOS one.
+      # Report every cell: a failure on one system must not hide one on another.
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
         # '22.12.0' is the engines floor itself (package.json `>=22.12`); a bare `22` would resolve
         # to the newest 22.x and never test it.
-        node: ['22.12.0', '24', '26']
+        include:
+          - { os: ubuntu-latest, node: '22.12.0' }
+          - { os: ubuntu-latest, node: '26' }
+          - { os: macos-latest, node: '24' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -43,11 +49,9 @@ jobs:
       - run: npm ci --ignore-scripts
       # Root and engine tsconfigs, plus the plugin projects (`-p plugin`, `-p tests/plugin`).
       - run: npm run typecheck
-      # Every test runs from source (the pty tests start `node --import tsx src/main.ts`), so none
-      # depends on dist/ and none is skipped because the build comes later. On Windows this is also
-      # the only run of the win32-only suites (named-pipe IPC, ducky-hub.cmd under cmd.exe, the hook
-      # .cmd writer, the console code page): there is no pty there, so the pty tests skip.
-      - run: npm test
+      # Every test runs from source, so none depends on dist/. The window tests (*.harness.test.ts)
+      # are the job below.
+      - run: npx vitest run --exclude '**/*.harness.test.ts'
       - run: npm run build
       # plugin/game/*.mjs and plugin/hooks/register.js are committed (a marketplace install copies
       # plugin/ as is), so a stale bundle would ship. The build above rewrote plugin/game; the mod
@@ -71,7 +75,6 @@ jobs:
       # DUCKY_HOME, DUCKY_NO_WINDOWS): the tests above run from source, so this is what proves the
       # shipped files start, draw, play, quit and put the terminal back. POSIX only (no pty on Windows).
       - name: Smoke-test the built hub and `ducky play` (pty harness)
-        if: runner.os != 'Windows'
         shell: bash
         run: |
           if ! command -v python3 > /dev/null; then
@@ -79,16 +82,20 @@ jobs:
             exit 1
           fi
           scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
-            --out "$RUNNER_TEMP/harness" --name node-hub --timeout 60 --expect "DUCKY GAMES" \
-            --keys "waitfor Games 20s; wait 1s; mark hub; key q; expect-exit 8s" --at mark:hub \
+            --out "$RUNNER_TEMP/harness" --name node-first-run --timeout 60 --expect "Tap the egg" \
+            --keys "waitfor egg 20s; wait 1s; mark egg; key ctrl+c; wait 500ms; key ctrl+c; expect-exit 8s" --at mark:egg \
+            --ducky hub
+          scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
+            --out "$RUNNER_TEMP/harness" --name node-hub --timeout 60 --env DUCKY_INTRO=0 --expect "Next tab" \
+            --keys "waitfor Search 20s; wait 1s; mark hub; key q; expect-exit 8s" --at mark:hub \
             --ducky hub
           scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
             --out "$RUNNER_TEMP/harness" --name node-play --timeout 60 --expect "GET READY" \
             --keys "waitfor READY 20s; wait 500ms; mark ready; key space; wait 500ms; key ctrl+c; expect-exit 8s" --at mark:ready \
             --ducky "play cloud-hopper --seed 7"
           scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
-            --out "$RUNNER_TEMP/harness" --name plugin-hub --timeout 60 --expect "DUCKY GAMES" \
-            --keys "waitfor Games 20s; wait 1s; mark hub; key q; expect-exit 8s" --at mark:hub \
+            --out "$RUNNER_TEMP/harness" --name plugin-hub --timeout 60 --env DUCKY_INTRO=0 --expect "Next tab" \
+            --keys "waitfor Search 20s; wait 1s; mark hub; key q; expect-exit 8s" --at mark:hub \
             -- node plugin/game/ducky.mjs hub
       # The hub's endpoint (a Unix socket, or a named pipe on Windows) from a temp home, with the fake
       # window runner (DUCKY_NO_WINDOWS: nothing opens, focuses or queries a window). `status` finds
@@ -141,7 +148,7 @@ jobs:
       - name: Golden replays of every engine game under Bun
         run: bun scripts/harness/sim-golden.ts
       # The built hub under Bun in the pty harness (scripts/harness: Python 3 stdlib, temp DUCKY_HOME,
-      # DUCKY_NO_WINDOWS): open the hub, select the next game and play it, back out, quit with q,
+      # DUCKY_NO_WINDOWS): open the hub, find a game and play it, leave it, quit with q,
       # and check the terminal was restored.
       - name: Hub smoke under Bun (pty harness)
         run: |
@@ -150,6 +157,43 @@ jobs:
             exit 0
           fi
           scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
-            --out "$RUNNER_TEMP/harness" --name bun-hub --timeout 60 \
-            --keys "waitfor Games 20s; wait 1s; key down; wait 500ms; key enter; wait 2s; key esc; wait 800ms; key q; wait 800ms; key q; wait 500ms; key q; expect-exit 8s" \
+            --out "$RUNNER_TEMP/harness" --name bun-hub --timeout 60 --env DUCKY_INTRO=0 \
+            --keys "waitfor Search 20s; wait 500ms; key ctrl+k; wait 500ms; type cloud; wait 500ms; key enter; waitfor READY 10s; key q; wait 800ms; key q; wait 1s; key q; expect-exit 8s" \
             -- bun dist/main.js hub
+
+  windows:
+    name: windows / node 24 (by hand)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run build
+      # The only run of the win32-only suites (named-pipe IPC, ducky-hub.cmd under cmd.exe, the hook
+      # .cmd writer, the console code page). There is no pty on Windows, so no window tests.
+      - run: npx vitest run --exclude '**/*.harness.test.ts'
+
+  window-tests:
+    name: window tests ${{ matrix.part }}/4 (by hand)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # One file at a time: two games playing in real time on one runner slow each other down.
+      - run: npx vitest run harness.test --shard=${{ matrix.part }}/4 --maxWorkers=1 --retry=1

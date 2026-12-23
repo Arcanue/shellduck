@@ -119,7 +119,8 @@ beforeEach(async () => {
   home = join(root, 'home');
   legacy = join(home, '.claude-game');
   mkdirSync(home, { recursive: true });
-  paths = duckyPaths({ env: { HOME: home }, platform: process.platform, homedir: home });
+  // Named outright: Linux and Windows keep the Ducky home elsewhere.
+  paths = duckyPaths({ env: { HOME: home, DUCKY_HOME: join(home, '.ducky') }, platform: process.platform, homedir: home });
   expect((await ensureHome(paths, { platform: process.platform, ...(process.getuid !== undefined ? { uid: process.getuid() } : {}) })).ok).toBe(true);
 });
 

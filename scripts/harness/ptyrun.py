@@ -57,6 +57,17 @@ RECORDING_VERSION = 1
 COMMON_MODES: Tuple[int, ...] = (1, 6, 7, 12, 25, 47, 1000, 1002, 1003, 1004, 1006, 1047, 1048, 1049, 2004)
 
 
+def again(step, tries: int = 5) -> None:
+    """Runs `step`, up to `tries` times while the system says EPERM: a busy macOS does so once in a while."""
+    for left in range(tries - 1, -1, -1):
+        try:
+            return step()
+        except PermissionError as e:
+            if e.errno != errno.EPERM or left == 0:
+                raise
+            time.sleep(0.05)
+
+
 @dataclass(frozen=True)
 class Profile:
     """
@@ -1627,7 +1638,7 @@ def _session_leader(argv: Sequence[str], env: Dict[str, str], cwd: Optional[str]
                 os.close(status_w)
                 os.close(life_r)
                 os.setpgid(0, 0)
-                os.tcsetpgrp(slave, os.getpid())  # SIGTTOU is ignored here, so this is allowed
+                again(lambda: os.tcsetpgrp(slave, os.getpid()))  # SIGTTOU is ignored here, so this is allowed
                 # Python ignores SIGPIPE and SIGXFSZ; a shell's children get the defaults.
                 for s in (signal.SIGINT, signal.SIGQUIT, signal.SIGTSTP, signal.SIGTTIN, signal.SIGTTOU,
                           signal.SIGPIPE, signal.SIGXFSZ, signal.SIGHUP, signal.SIGCHLD):
@@ -1639,7 +1650,7 @@ def _session_leader(argv: Sequence[str], env: Dict[str, str], cwd: Optional[str]
                     os.close(slave)
                 if cwd:
                     os.chdir(cwd)
-                os.execvpe(argv[0], list(argv), env)
+                again(lambda: os.execvpe(argv[0], list(argv), env))
             except BaseException as e:  # noqa: BLE001 - report anything, then die
                 try:
                     os.write(exec_w, ('%s: %s' % (argv[0], e)).encode())

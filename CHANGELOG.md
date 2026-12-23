@@ -18,6 +18,8 @@
   row in Settings, Trophies and Friends. Turning on Wi-Fi play in Settings shows what others will see first.
 - **A resized window never freezes.** Now and then, when a window changed its size twice within a few
   milliseconds, the picture stood still until the next resize.
+- **The empty Sessions page always reads.** A firefly could drift behind a letter there and hide it for a moment.
+- **A crash leaves a cleaner prompt.** On a busy computer a few stray characters could be left behind.
 - **Quitting loses no run in silence.** When a run cannot be written (a full disk), Quit says which one and
   lets you stay, make room and try again.
 

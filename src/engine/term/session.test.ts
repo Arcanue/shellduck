@@ -3,7 +3,7 @@ import { KITTY_FLAGS_GAME, KITTY_FLAGS_TEXT, Seq, TEARDOWN_SEQUENCE, type Decode
 import { createMemoryCapsCache, type CapsCache } from './cache.js';
 import { KITTY_DELETE_IMAGES } from './modes.js';
 import { CELL_SIZE_QUERY, identifyBatch, kittyConfirmBatch } from './probe.js';
-import { CLOSE_WAIT_MS, EXIT_DRAIN_MS, SUSPEND_WAIT_MS, openTerminal, type DuckyTerminalSession, type OpenTerminalOptions } from './session.js';
+import { CLOSE_WAIT_MS, EXIT_ANSWER_MS, EXIT_DRAIN_MS, SUSPEND_WAIT_MS, openTerminal, type DuckyTerminalSession, type OpenTerminalOptions } from './session.js';
 import { FakeWriter, PERSONAS, createRig, settle, type PersonaId, type TerminalPersona, type TestRig } from './testkit.js';
 
 const open: DuckyTerminalSession[] = [];
@@ -745,7 +745,7 @@ describe('replies in flight never reach the shell', () => {
       // The teardown, then one sentinel: its reply ends the read (the terminal answers in order).
       expect(io.output.slice(before)).toBe(TEARDOWN_SEQUENCE + Seq.da1);
       expect(io.drains).toHaveLength(1);
-      expect(io.drains[0]?.maxMs).toBe(EXIT_DRAIN_MS);
+      expect(io.drains[0]?.maxMs).toBe(EXIT_ANSWER_MS);
       expect(io.drains[0]?.bytes).toMatch(/^\x1b\[0n\x1b\[\?[0-9;]+c$/);
       expect(io.raw).toBe(false);
       expect(session.state).toBe('closed');
