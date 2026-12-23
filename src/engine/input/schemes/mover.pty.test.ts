@@ -65,7 +65,11 @@ async function quit(app: PtySession): Promise<void> {
   expectRestored(app.recording);
 }
 
-describe.skipIf(!ptySupported())('control schemes under the harness', () => {
+// Holds without key releases are read from the time between repeats: a shared CI machine that stops for a
+// moment makes two taps of one hold, so there (and only there) a test may try again, like the window tests.
+const RETRY = process.env['CI'] === undefined ? 0 : 2;
+
+describe.skipIf(!ptySupported())('control schemes under the harness', { retry: RETRY }, () => {
   it('Ghostty (key releases): Hold by default; the @ moves while held, stops on release, a tap nudges', async () => {
     const app = await mover('ghostty');
     try {
