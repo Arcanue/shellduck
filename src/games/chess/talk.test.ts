@@ -9,6 +9,7 @@ import { THINKING } from '../../engine/util/talk-lines.js';
 import { Position, START_FEN, sanToMove } from './logic.js';
 import { initChess, loadPosition, stepChess, type ChessGame, type ChessInput } from './module-state.js';
 import { CHESS_LINES as L, OPENINGS, chessTalk } from './talk.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 /** A game in which the player has White (or Black) and these moves were made. */
 function game(sans: string, options: { side?: 'white' | 'black'; fen?: string } = {}): ChessGame {
@@ -168,6 +169,6 @@ describe('chess talk: how it is asked', () => {
     const t = performance.now();
     chessTalk(state, 1);
     // Three small searches at most; far more than they take, so that a busy machine does not fail it.
-    expect(performance.now() - t).toBeLessThan(250);
+    expect(performance.now() - t).toBeLessThan(250 * TIME_SLACK);
   });
 });

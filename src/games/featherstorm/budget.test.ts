@@ -37,6 +37,7 @@ import { featherstorm } from './engine.js';
 import { drainFeatherstorm, initFeatherstorm, stepFeatherstorm } from './module-state.js';
 import { detailLevelOf, renderFeatherstorm, resetDetailLadders } from './surface-render.js';
 import { bench, stand } from './test-bench.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const TARGET = FRAME_BUDGETS.gpu.bytesPerFrame;
 const HARD_CAP = FRAME_BUDGETS.gpu.hardCapBytes;
@@ -177,11 +178,11 @@ describe('CPU per frame (engine.md §8, at 160×48)', { timeout: 60_000 }, () =>
     playThrough(80, 24);
     const run = playThrough(160, 48);
     // Medians: a shared machine's hiccups are not the game's cost. Measured 0.002 / 0.07 / 0.07 ms.
-    expect(median(run.sim), 'sim').toBeLessThan(1);
-    expect(median(run.raster), 'raster').toBeLessThan(1);
-    expect(median(run.encode), 'encode').toBeLessThan(0.5);
+    expect(median(run.sim), 'sim').toBeLessThan(1 * TIME_SLACK);
+    expect(median(run.raster), 'raster').toBeLessThan(1 * TIME_SLACK);
+    expect(median(run.encode), 'encode').toBeLessThan(0.5 * TIME_SLACK);
     // The whole frame leaves most of a 60 Hz tick free even at the 95th percentile.
-    expect(p95(run.sim) * 2 + p95(run.raster) + p95(run.encode)).toBeLessThan(8);
+    expect(p95(run.sim) * 2 + p95(run.raster) + p95(run.encode)).toBeLessThan(8 * TIME_SLACK);
   });
 });
 
@@ -350,8 +351,8 @@ describe('the picker preview', { timeout: 60_000 }, () => {
       const view = createSurface({ size: { width: w, height: h }, caps: { glyphTier: 1, pixelModes: ['cell', 'half', 'quadrant'], colorDepth: 'truecolor' }, measure: defaultMeasure });
       const r = runDemoHeadless(featherstorm, view, { index: 0, frames: DEMO_FPS * 20, theme: TEST_THEME });
       expect(r.frameMs.length).toBeGreaterThan(DEMO_FPS * 10);
-      expect(median(r.frameMs), `${w}×${h} median frame`).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(r.overBudget, `${w}×${h} frames over budget`).toBeLessThanOrEqual(Math.ceil(r.frameMs.length * 0.05));
+      expect(median(r.frameMs), `${w}×${h} median frame`).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(r), `${w}×${h} frames over budget`).toBeLessThanOrEqual(Math.ceil(r.frameMs.length * 0.05));
     }
   });
 

@@ -12,6 +12,7 @@ import { ticTacToe } from './engine.js';
 import { NEXT_DELAY, drainTtt, initTtt, stepTtt, type TttGame } from './module-state.js';
 import { cellAt, cellRect, tttLayout } from './surface-layout.js';
 import { seatNames } from './surface-render.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const SENTINEL = '¤';
 
@@ -238,8 +239,8 @@ describe('tic-tac-toe attract demo', () => {
       runDemoHeadless(ticTacToe, view, { theme: TEST_THEME, frames: 40 });
       const report = runDemoHeadless(ticTacToe, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 });

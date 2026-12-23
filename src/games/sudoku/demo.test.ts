@@ -6,6 +6,7 @@ import { createSurface } from '../../engine/render/surface.js';
 import { defaultMeasure } from '../../engine/render/text-measure.js';
 import { DEMO_FPS, DEMO_LOOP_MS, DEMO_SEEDS, SUDOKU_DEMO, SudokuDemoRun, demoDifficulty } from './demo.js';
 import { sudoku } from './engine.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 function surface(width: number, height: number): RootSurface {
   return createSurface({ size: { width, height }, caps: { glyphTier: 1, pixelModes: ['cell', 'half', 'quadrant'], colorDepth: 'truecolor' }, measure: defaultMeasure });
@@ -72,8 +73,8 @@ describe('sudoku attract demo', () => {
       for (const index of [0, 1]) {
         const report = runDemoHeadless(sudoku, view, { theme: TEST_THEME, index });
         expect(report.frameMs.length).toBeGreaterThan(50);
-        expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-        expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+        expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+        expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
       }
     });
   }

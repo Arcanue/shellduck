@@ -23,6 +23,7 @@ import { planBest } from './bot.js';
 import { breadLobbers } from './engine.js';
 import { SIM_HZ } from './rules.js';
 import { SHAPES } from './terrain.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 function surface(width: number, height: number): RootSurface {
   return createSurface({ size: { width, height }, caps: { glyphTier: 1, pixelModes: ['cell', 'half', 'quadrant'], colorDepth: 'truecolor' }, measure: defaultMeasure });
@@ -184,13 +185,13 @@ describe('bread-lobbers attract demo: inside the preview budget', () => {
         // A shared machine can stall any one frame: what must hold is that the demo is not over budget
         // as a habit (the runner's own rule is a window of frames, not one).
         let best: ReturnType<typeof runDemoHeadless> | undefined;
-        for (let attempt = 0; attempt < 3 && (best === undefined || best.overBudget > 2); attempt++) {
+        for (let attempt = 0; attempt < 3 && (best === undefined || framesOver(best) > 2); attempt++) {
           const r = runDemoHeadless(breadLobbers, view, { theme: TEST_THEME, index });
-          if (best === undefined || r.overBudget < best.overBudget) best = r;
+          if (best === undefined || framesOver(r) < framesOver(best)) best = r;
         }
         expect(best!.frameMs.length).toBe((DEMO_LOOP_MS / 1000) * DEMO_FPS);
-        expect(best!.overBudget, `seed ${index} at ${w}x${h}: ${best!.overBudget} frames over, max ${best!.maxFrameMs.toFixed(2)} ms, mean ${best!.meanFrameMs.toFixed(3)} ms`).toBeLessThanOrEqual(2);
-        expect(best!.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS / 4);
+        expect(framesOver(best!), `seed ${index} at ${w}x${h}: ${framesOver(best!)} frames over, max ${best!.maxFrameMs.toFixed(2)} ms, mean ${best!.meanFrameMs.toFixed(3)} ms`).toBeLessThanOrEqual(2);
+        expect(best!.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS / 4 * TIME_SLACK);
       }
     }
   });

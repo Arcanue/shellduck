@@ -21,6 +21,7 @@ import { defaultMeasure } from '../../engine/render/text-measure.js';
 import { splatBot } from './bot.js';
 import { NEXT_DELAY, drainSplat, initSplat, stepSplat, type SplatGame, type SplatInput } from './module-state.js';
 import { renderSplat } from './surface-render.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 interface Cost {
   /** Bytes of every frame after the first, and the first (a full paint). */
@@ -122,10 +123,10 @@ describe('splat standoff: time per frame at 160×48', { timeout: 60_000 }, () =>
     const stepMs = steadyCost(runs.map((r) => r.stepMs));
     const drawMs = steadyCost(runs.map((r) => r.drawMs));
     // Typical frames, and nearly all of them: the bots' thinking steps included.
-    expect(median(stepMs), `step median ${median(stepMs).toFixed(3)} ms`).toBeLessThan(1);
-    expect(p95(stepMs), `step p95 ${p95(stepMs).toFixed(3)} ms`).toBeLessThan(1);
-    expect(median(drawMs), `draw median ${median(drawMs).toFixed(3)} ms`).toBeLessThan(1);
-    expect(p95(drawMs), `draw p95 ${p95(drawMs).toFixed(3)} ms`).toBeLessThan(1);
+    expect(median(stepMs), `step median ${median(stepMs).toFixed(3)} ms`).toBeLessThan(TIME_SLACK);
+    expect(p95(stepMs), `step p95 ${p95(stepMs).toFixed(3)} ms`).toBeLessThan(TIME_SLACK);
+    expect(median(drawMs), `draw median ${median(drawMs).toFixed(3)} ms`).toBeLessThan(TIME_SLACK);
+    expect(p95(drawMs), `draw p95 ${p95(drawMs).toFixed(3)} ms`).toBeLessThan(TIME_SLACK);
   });
 
   it('measures past a busy machine: a frame preempted in one pass is costed by the passes that were not', () => {

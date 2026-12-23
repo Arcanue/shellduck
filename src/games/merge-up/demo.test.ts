@@ -11,6 +11,7 @@ import { DEMO_FPS, DEMO_LOOP_MS, DEMO_SEEDS, MERGE_UP_DEMO, MergeDemoRun, demoBo
 import { mergeUp } from './engine.js';
 import { maxTile, move } from './logic.js';
 import { ANIM_STEPS, initMerge, stepMerge } from './module-state.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const seat = (level: BotLevel): readonly SeatInfo[] => [{ kind: 'bot', name: 'Bot', level }];
 
@@ -161,9 +162,9 @@ describe('attract-mode demo', () => {
       runDemoHeadless(mergeUp, view, { theme: TEST_THEME, frames: 60 });
       const report = runDemoHeadless(mergeUp, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
       // Occasional GC pauses are tolerated by the runner (strikes), so only a sliver may run over.
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 

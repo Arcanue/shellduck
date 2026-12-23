@@ -7,6 +7,7 @@ import { createSurface } from '../../engine/render/surface.js';
 import { defaultMeasure } from '../../engine/render/text-measure.js';
 import { DEMO_FPS, DEMO_SEEDS, POND_DEMO, PondDemoRun } from './demo.js';
 import { FLOE_R0 } from './module-state.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 const view = () => createSurface({ size: { width: 40, height: 16 }, caps: { glyphTier: 1, pixelModes: ['cell', 'half'], colorDepth: 'truecolor' }, measure: defaultMeasure });
 
@@ -44,8 +45,8 @@ describe('pond push demo', () => {
     }
     times.sort((a, b) => a - b);
     // The host falls back to the title card if 6 of 24 frames go over 2 ms; the median sits far below.
-    expect(times[Math.floor(times.length / 2)]!).toBeLessThan(2);
-    expect(times.filter((t) => t > 2).length / times.length).toBeLessThan(0.1);
+    expect(times[Math.floor(times.length / 2)]!).toBeLessThan(2 * TIME_SLACK);
+    expect(times.filter((t) => t > 2 * TIME_SLACK).length / times.length).toBeLessThan(0.1);
     expect(run.finished).toBe(false);
   });
 

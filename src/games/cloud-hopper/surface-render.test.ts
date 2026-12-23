@@ -12,6 +12,7 @@ import { calloutRow, layoutFor, MIN_VIEW_UNITS, worldX } from './surface-render-
 import { bigLines, fontBitmap, fontWidth, miniLines } from './surface-render-font.js';
 import { PIP_X, SPAWN_X } from './module-state.js';
 import { SKY_FADE_STEPS } from './palette.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 const SIZES = [
   [32, 11],
@@ -357,7 +358,7 @@ describe('render cost', () => {
     for (let i = 0; i < n; i++) cloudHopper.render(state, s, ctx());
     const ms = (performance.now() - t0) / n;
     // The budget is 1 ms on the reference machine; vitest's module getters and CI noise get headroom.
-    expect(ms).toBeLessThan(4);
+    expect(ms).toBeLessThan(4 * TIME_SLACK);
   });
 });
 

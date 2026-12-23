@@ -8,5 +8,8 @@ export default defineConfig({
     // .worktrees holds local git worktrees of this same repo (parallel work streams): each runs its
     // own tests from inside, so the main tree must not pick them up.
     exclude: [...configDefaults.exclude, 'plugin/tests/**', '.worktrees/**'],
+    // CI runners are shared, and some are several times slower than others: a test that is only slow there
+    // is not a broken one (src/engine/testing/slack.ts has the same for time budgets).
+    ...(process.env['CI'] === undefined ? {} : { testTimeout: 30_000, hookTimeout: 30_000 }),
   },
 });

@@ -22,6 +22,7 @@ import { splashArena } from './engine.js';
 import { CHAIN_TICKS, FX_CHAIN, Phase, TICK_HZ, cellAt } from './rules.js';
 import { hashSplash } from './snapshot.js';
 import { splashLayout } from './surface-layout.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 function surface(width: number, height: number, mono = false): RootSurface {
   return createSurface({ size: { width, height }, caps: { glyphTier: 1, pixelModes: ['cell', 'half', 'quadrant'], colorDepth: mono ? 'mono' : 'truecolor' }, measure: defaultMeasure });
@@ -197,15 +198,15 @@ describe('splash arena attract demo: inside the preview budget', () => {
         // A shared machine can stall any one frame: what must hold is that the demo is not over
         // budget as a habit (the runner's own rule is a window of frames, not one).
         let best: ReturnType<typeof runDemoHeadless> | undefined;
-        for (let attempt = 0; attempt < 3 && (best === undefined || best.overBudget > 2); attempt++) {
+        for (let attempt = 0; attempt < 3 && (best === undefined || framesOver(best) > 2); attempt++) {
           const r = runDemoHeadless(splashArena, view, { theme: TEST_THEME, index });
-          if (best === undefined || r.overBudget < best.overBudget) best = r;
+          if (best === undefined || framesOver(r) < framesOver(best)) best = r;
         }
-        const detail = `seed ${index} at ${w}×${h}: ${best!.overBudget} frames over, max ${best!.maxFrameMs.toFixed(2)} ms, mean ${best!.meanFrameMs.toFixed(3)} ms`;
+        const detail = `seed ${index} at ${w}×${h}: ${framesOver(best!)} frames over, max ${best!.maxFrameMs.toFixed(2)} ms, mean ${best!.meanFrameMs.toFixed(3)} ms`;
         expect(best!.frameMs.length, detail).toBeGreaterThan(8 * DEMO_FPS);
         expect(best!.finished, detail).toBe(true);
-        expect(best!.overBudget, detail).toBeLessThanOrEqual(2);
-        expect(best!.meanFrameMs, detail).toBeLessThan(DEMO_FRAME_BUDGET_MS / 4);
+        expect(framesOver(best!), detail).toBeLessThanOrEqual(2);
+        expect(best!.meanFrameMs, detail).toBeLessThan(DEMO_FRAME_BUDGET_MS / 4 * TIME_SLACK);
       }
     }
   });

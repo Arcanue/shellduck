@@ -28,6 +28,7 @@ import { beakBrawl } from './engine.js';
 import { brawlBot, initBrawl } from './module-state.js';
 import { renderBrawl } from './surface-render.js';
 import { drawCtx, makeView, stepWith } from './test-view.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 /** The preview slot of the picker in an 80 × 24, 100 × 30, 120 × 40, 160 × 48 and 200 × 60 window (demoSlot). */
 const SLOTS = [
@@ -111,6 +112,6 @@ describe('beak brawl: the picker preview', () => {
     const ms = (performance.now() - t0) / n;
     // The largest slot gets 4.2 ms; the smallest 2. A shared machine gets headroom, not a looser budget.
     expect(demoBudgetMs({ width: 60, height: 36 })).toBeGreaterThan(4);
-    expect(ms).toBeLessThan(DEMO_FRAME_BUDGET_MS);
+    expect(ms).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
   });
 });

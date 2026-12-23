@@ -77,7 +77,7 @@ describe('cleanPeerName', () => {
       if (!LONE_SURROGATE.test(name)) expect(cleanPeerName(utf8(name))).toBe(clean);
       expect(utf8(clean).length).toBeLessThanOrEqual(PEER_NAME_WIRE_BYTES);
       // Bounded work, whatever the input size.
-      expect(performance.now() - started).toBeLessThan(200);
+      expect(performance.now() - started).toBeLessThan(process.env['CI'] === undefined ? 200 : 800);
     });
   }
 

@@ -9,6 +9,7 @@ import { defaultMeasure } from '../../engine/render/text-measure.js';
 import { BOT_READY_S, BOT_RETRY_S, CLOUD_HOPPER_DEMO, DEMO_FPS, DEMO_LOOP_MS, DEMO_SEEDS, DEMO_STEPS_PER_FRAME, HopperDemoRun, OPENING_SCORE, demoGiveUp, giveUpScore, hopperBot } from './demo.js';
 import { cloudHopper } from './engine.js';
 import { initHopper, stepHopper } from './module-state.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const seat = (level: BotLevel): readonly SeatInfo[] => [{ kind: 'bot', name: 'Bot', level }];
 const rng = createRng(1);
@@ -156,14 +157,14 @@ describe('attract-mode demo', () => {
       // Wall time: a busy machine (the full suite) only makes a run slower, so up to three runs are
       // made and one must hold the same budget (as in Wake Riders' demo test).
       let report = runDemoHeadless(cloudHopper, view, { theme: TEST_THEME, index: 1 });
-      for (let i = 1; i < 3 && !(report.meanFrameMs < DEMO_FRAME_BUDGET_MS && report.overBudget <= Math.ceil(report.frameMs.length * 0.05)); i++) {
+      for (let i = 1; i < 3 && !(report.meanFrameMs < DEMO_FRAME_BUDGET_MS * TIME_SLACK && framesOver(report) <= Math.ceil(report.frameMs.length * 0.05)); i++) {
         report = runDemoHeadless(cloudHopper, view, { theme: TEST_THEME, index: 1 });
       }
       expect(report.frameMs.length).toBeGreaterThan(100);
       expect(report.finished).toBe(true);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
       // Occasional GC pauses are tolerated by the runner (strikes), so only a sliver may run over.
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     }, 30_000);
   }
 

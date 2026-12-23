@@ -16,6 +16,7 @@ import { COUNT_FRAMES, NEXT_DELAY, REVEAL_MIN, TARGET, drainRps, initRps, stepRp
 import { callWidth } from './font.js';
 import { SLEEVE_CUT, buttonAt, rpsLayout } from './surface-layout.js';
 import { reasonText, seatNames } from './surface-render.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const SENTINEL = '¤';
 const ROCK = 0;
@@ -381,8 +382,8 @@ describe('rps attract demo', () => {
       runDemoHeadless(rps, view, { theme: TEST_THEME, frames: 40 });
       const report = runDemoHeadless(rps, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 });

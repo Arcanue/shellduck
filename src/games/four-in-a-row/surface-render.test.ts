@@ -14,6 +14,7 @@ import { NEXT_DELAY, drainFiar, initFiar, stepFiar, type FiarGame, fallFrames } 
 import { ART, ART_16, ART_256, artFor } from './palette.js';
 import { cellRect, colAt, colX, fiarLayout } from './surface-layout.js';
 import { seatNames } from './surface-render.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const SENTINEL = '¤';
 
@@ -347,8 +348,8 @@ describe('four-in-a-row attract demo', () => {
       runDemoHeadless(fourInARow, view, { theme: TEST_THEME, frames: 40 });
       const report = runDemoHeadless(fourInARow, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 });

@@ -19,6 +19,7 @@ import { FONT, FONT_H, FONT_W } from './surface-font.js';
 import { KEY_ROWS, OFFER_SLOTS, T_ACTION, T_NONE, T_OFFER, hmLayout, targetAt, tileFor } from './surface-layout.js';
 import { seatNames, statusText, wordTiles } from './surface-render.js';
 import { POP_ORDER, balloonUp, rigTop, sceneGeometry, textRig } from './surface-scene.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const SENTINEL = '¤';
 
@@ -708,8 +709,8 @@ describe('hangman attract demo', () => {
       runDemoHeadless(hangman, view, { theme: TEST_THEME, frames: 40 });
       const report = runDemoHeadless(hangman, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 });

@@ -17,6 +17,7 @@ import { FALL_FRAMES } from './physics.js';
 import { PANEL_H, PANEL_W, cellToWorld, duckNumbers, inRect, pondLayout, seatPanel, toPixel } from './surface-layout.js';
 import { renderPond } from './surface-render.js';
 import { duckTags } from './view-state.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 function surface(width: number, height: number, depth: ColorDepth = 'truecolor', tier: GlyphTier = 1): RootSurface {
   return createSurface({ size: { width, height }, caps: { glyphTier: tier, pixelModes: tier >= 1 ? ['cell', 'half', 'quadrant'] : ['cell'], colorDepth: depth }, measure: defaultMeasure });
@@ -386,6 +387,6 @@ describe('pond push cost', () => {
     expect(avg).toBeLessThan(12 * 1024);
     // Measured: max 13 KB, average 5.1 KB, 0.2 ms a render on an M-series Mac. The time limit is generous
     // for a machine shared by many agents; re-run alone before judging a failure.
-    expect(renderMs / frames).toBeLessThan(12);
+    expect(renderMs / frames).toBeLessThan(12 * TIME_SLACK);
   });
 });

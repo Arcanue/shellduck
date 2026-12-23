@@ -6,6 +6,7 @@ import { createSurface } from '../../engine/render/surface.js';
 import { defaultMeasure } from '../../engine/render/text-measure.js';
 import { DEMO_FPS, DEMO_LOOP_MS, DEMO_SEEDS, SWEEP_DEMO, SweepDemoRun, demoDifficulty } from './demo.js';
 import { bugSweeper } from './engine.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 function surface(width: number, height: number): RootSurface {
   return createSurface({ size: { width, height }, caps: { glyphTier: 1, pixelModes: ['cell', 'half', 'quadrant'], colorDepth: 'truecolor' }, measure: defaultMeasure });
@@ -71,9 +72,9 @@ describe('bug-sweeper attract demo', () => {
       for (const index of [1, 3]) {
         const report = runDemoHeadless(bugSweeper, view, { theme: TEST_THEME, index });
         expect(report.frameMs.length).toBeGreaterThan(50);
-        expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
+        expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
         // Occasional GC pauses are tolerated by the runner (strikes), so only a sliver may run over.
-        expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+        expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
       }
     });
   }

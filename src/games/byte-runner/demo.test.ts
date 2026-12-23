@@ -13,6 +13,7 @@ import { byteRunner } from './engine.js';
 import { LEVELS } from './levels.js';
 import { Btn } from './module-keymap.js';
 import { INTRO_SKIP, SIM_HZ, initRunner, stepRunner } from './module-state.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const seat = (level: BotLevel): readonly SeatInfo[] => [{ kind: 'bot', name: 'Bot', level }];
 
@@ -59,8 +60,7 @@ describe('autopilot', () => {
     for (let i = 0; i < 100; i++) choosePlan(st.g, 'normal', rng);
     // Every candidate plays forward through the real physics. The preview decides every third step
     // (about once a frame), so a decision must leave most of the 2 ms frame for the drawing.
-    // A shared CI computer gets twice the time, like the other timing tests (tui/testing/perf.test.ts).
-    expect((performance.now() - t0) / 100).toBeLessThan(process.env.CI !== undefined ? 3 : 1.5);
+    expect((performance.now() - t0) / 100).toBeLessThan(1.5 * TIME_SLACK);
     expect(PLANS.length).toBeLessThanOrEqual(12);
   });
 });
@@ -176,9 +176,9 @@ describe('attract-mode demo', () => {
       runDemoHeadless(byteRunner, view, { theme: TEST_THEME, frames: 60 });
       const report = runDemoHeadless(byteRunner, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
       // Occasional GC pauses are tolerated by the runner (strikes), so only a sliver may run over.
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 

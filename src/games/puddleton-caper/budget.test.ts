@@ -28,6 +28,7 @@ import { drainCaper, initCaper, stepCaper } from './module-state.js';
 import { addHeat } from './sim-patrol.js';
 import { WHO } from './sim-types.js';
 import { renderCaper } from './surface-render.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const kb = (bytes: number): number => Math.round(bytes / 102.4) / 10;
 const sorted = (values: readonly number[]): number[] => [...values].sort((a, b) => a - b);
@@ -132,10 +133,10 @@ describe('CPU per frame (engine.md §8, at 160×48)', { timeout: 60_000 }, () =>
     ride(80, 23, { seconds: 10 });
     const run = ride(160, 47, { clock: 18 * 60 + 20, story: 5, heat: 3 });
     // Medians: a shared machine's hiccups are not the game's cost.
-    expect(median(run.sim), 'sim').toBeLessThan(1);
-    expect(median(run.raster), 'raster').toBeLessThan(1);
-    expect(median(run.encode), 'encode').toBeLessThan(0.5);
-    expect(p95(run.sim) * 2 + p95(run.raster) + p95(run.encode)).toBeLessThan(8);
+    expect(median(run.sim), 'sim').toBeLessThan(1 * TIME_SLACK);
+    expect(median(run.raster), 'raster').toBeLessThan(1 * TIME_SLACK);
+    expect(median(run.encode), 'encode').toBeLessThan(0.5 * TIME_SLACK);
+    expect(p95(run.sim) * 2 + p95(run.raster) + p95(run.encode)).toBeLessThan(8 * TIME_SLACK);
   });
 });
 
@@ -215,8 +216,8 @@ describe('the picker preview', { timeout: 60_000 }, () => {
     for (const [w, h] of [[32, 11], [44, 24], [60, 36]] as const) {
       const view = createSurface({ size: { width: w, height: h }, caps: { glyphTier: 1, pixelModes: ['cell', 'half', 'quadrant'], colorDepth: 'truecolor' }, measure: defaultMeasure });
       const r = runDemoHeadless(puddletonCaper, view, { index: 0, frames: DEMO_FPS * 20, theme: TEST_THEME });
-      expect(median(r.frameMs), `${w}×${h} median frame`).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(r.overBudget, `${w}×${h} frames over budget`).toBeLessThanOrEqual(Math.ceil(r.frameMs.length * 0.05));
+      expect(median(r.frameMs), `${w}×${h} median frame`).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(r), `${w}×${h} frames over budget`).toBeLessThanOrEqual(Math.ceil(r.frameMs.length * 0.05));
     }
   });
 

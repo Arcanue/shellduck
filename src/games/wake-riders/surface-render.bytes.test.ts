@@ -23,6 +23,7 @@ import { stepWake } from './module-step.js';
 import { pilotStep, soloMatch } from './render-states.js';
 import { renderWake } from './surface-render.js';
 import { seatsOf, tap, wakeOpts } from './testing.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 const BUDGET = FRAME_BUDGETS.gpu.bytesPerFrame;
 /** Simulation steps per drawn frame: the hub draws at 30 fps. */
@@ -140,7 +141,7 @@ describe('wake riders: time per frame in play (engine.md §8)', () => {
       for (let k = 0; k < steps; k++) pilotStep(state, rng);
       return ((performance.now() - t0) / steps) * STEPS_PER_FRAME;
     });
-    expect(perFrame, `${perFrame.toFixed(3)} ms a frame`).toBeLessThan(1);
+    expect(perFrame, `${perFrame.toFixed(3)} ms a frame`).toBeLessThan(1 * TIME_SLACK);
   });
 
   it('simulates a frame without inputs from outside (rollback resimulation) at the same cost', () => {
@@ -158,7 +159,7 @@ describe('wake riders: time per frame in play (engine.md §8)', () => {
       }
       return ((performance.now() - t0) / steps) * STEPS_PER_FRAME;
     });
-    expect(perFrame, `${perFrame.toFixed(3)} ms a frame`).toBeLessThan(1);
+    expect(perFrame, `${perFrame.toFixed(3)} ms a frame`).toBeLessThan(1 * TIME_SLACK);
   });
 
   for (const [width, height, budget] of [
@@ -187,7 +188,7 @@ describe('wake riders: time per frame in play (engine.md §8)', () => {
         for (let k = 0; k < frames; k++) pilotStep(state, rng);
         return (both - (performance.now() - t1)) / frames;
       });
-      expect(perFrame, `${perFrame.toFixed(3)} ms a frame`).toBeLessThan(budget);
+      expect(perFrame, `${perFrame.toFixed(3)} ms a frame`).toBeLessThan(budget * TIME_SLACK);
     });
   }
 });

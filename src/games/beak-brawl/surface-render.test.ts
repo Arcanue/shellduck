@@ -25,6 +25,7 @@ import { MARGIN, OVERSCROLL, cameraFor, fighterSpot, paintScene, poseOf, wordsOf
 import { lab, place } from './test-lab.js';
 import { TIERS, VIEW_SIZES, cmd, copyOf, drawCtx, gallery, makeView, shown, stepWith } from './test-view.js';
 import { playMatch } from './tournament.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 const TRANSPARENT = 0xfe000000;
 /** As far apart as two fighters get, in pixels. */
@@ -855,6 +856,6 @@ describe('render cost', () => {
     for (let i = 0; i < n; i++) renderBrawl(state, view, ctx);
     const ms = (performance.now() - t0) / n;
     // The budget is 1 ms on the reference machine at 160 × 48; a shared machine gets headroom.
-    expect(ms).toBeLessThan(4);
+    expect(ms).toBeLessThan(4 * TIME_SLACK);
   });
 });

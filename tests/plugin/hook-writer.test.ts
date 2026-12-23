@@ -17,6 +17,7 @@ import { runReport } from '../../src/commands/report.js';
 import { DUCKY_HOME_SH } from '../../src/hub/contracts/home.js';
 import { HOOK_EVENTS, hookEventState, INBOX_LIMITS, INBOX_PAYLOAD_LIMITS, parseInboxEvent, parseInboxFileName, type HookEvent, type InboxEvent } from '../../src/hub/contracts/inbox.js';
 import { TERMINAL_ENV_KEYS } from '../../src/hub/contracts/sessions.js';
+import { TIME_SLACK } from '../../src/engine/testing/slack.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SH = join(ROOT, 'plugin', 'libexec', 'ducky-report');
@@ -324,7 +325,7 @@ describe.each(WRITERS)('$name', (w) => {
     times.sort((a, b) => a - b);
     const median = times[3]!;
     // About 7-15 ms for sh and 25 ms for Node on a laptop; the bounds leave room for a busy CI machine.
-    expect(median).toBeLessThan(w.sh ? 150 : 600);
+    expect(median).toBeLessThan((w.sh ? 150 : 600) * TIME_SLACK);
   });
 });
 

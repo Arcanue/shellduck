@@ -6,6 +6,7 @@ import type { BotLevel } from '../../engine/contracts/index.js';
 import { createRng } from '../../engine/contracts/index.js';
 import { BOT_K, choosePlan, pondBot, publicView, thinkFrames } from './bot.js';
 import { drainPond, initPond, stepPond } from './module-state.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 /** One bot-vs-bot match to its end; returns the winning seat (−1 draw). */
 function match(seed: number, levels: readonly BotLevel[]): number {
@@ -98,6 +99,6 @@ describe('pond push bots', () => {
     const t0 = performance.now();
     for (let i = 0; i < 5; i++) choosePlan(publicView(st, 0), 'hard', rng);
     // Once a round per bot; measured about 10 ms on an M-series Mac. Generous for a busy machine.
-    expect((performance.now() - t0) / 5).toBeLessThan(60);
+    expect((performance.now() - t0) / 5).toBeLessThan(60 * TIME_SLACK);
   });
 });

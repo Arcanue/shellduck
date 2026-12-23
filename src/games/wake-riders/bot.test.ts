@@ -24,6 +24,7 @@ import {
 } from './module-state.js';
 import { stepWake } from './module-step.js';
 import { raceOf, run, seatsOf, wakeOpts } from './testing.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 const LEVEL = ['easy', 'normal', 'hard'] as const;
 
@@ -251,6 +252,6 @@ describe('the computer riders', () => {
     expect(steps).toBeGreaterThan(300);
     // engine.md §8: 1 ms of simulation per frame, which is two steps. Measured: about 0.025 ms a step
     // (0.1 ms under the test runner, which slows module-level constants down).
-    expect(perStep).toBeLessThan(0.5);
+    expect(perStep).toBeLessThan(0.5 * TIME_SLACK);
   });
 });

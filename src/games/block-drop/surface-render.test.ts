@@ -17,6 +17,7 @@ import { KIND_COLORS, KIND_MARKS, blockDropPalette } from './palette.js';
 import { CLEAR_FRAMES, POND_H, POND_W } from './rules.js';
 import { cellRect, pondAt, pondLayout } from './surface-layout.js';
 import { OVER_TITLE, OVER_TITLE_SHORT } from './surface-render.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const SENTINEL = '¤';
 
@@ -425,8 +426,8 @@ describe('block-drop attract demo', () => {
       const report = runDemoHeadless(blockDrop, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
       expect(report.finished).toBe(true);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 

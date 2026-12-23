@@ -11,6 +11,7 @@ import { Btn } from './module-keymap.js';
 import { OVER_SKIP, initRunner, stepRunner, type RunnerGame } from './module-state.js';
 import { TALLEST, WIDE_FROM, cameraFor, drawnLayout, runnerLayout, worldPointAt } from './surface-layout.js';
 import { visibleCardRect } from './surface-render.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 function surface(width: number, height: number, glyphTier: GlyphTier = 1, colorDepth: ColorDepth = 'truecolor'): RootSurface {
   const pixelModes: readonly PixelMode[] = glyphTier === 0 ? ['cell'] : ['cell', 'half'];
@@ -282,6 +283,6 @@ describe('byte-runner renderer', () => {
     const t0 = performance.now();
     for (let i = 0; i < 50; i++) byteRunner.render(st, s, ctx());
     // A 30 Hz game at the largest size: a frame of drawing must stay well under its 33 ms.
-    expect((performance.now() - t0) / 50).toBeLessThan(8);
+    expect((performance.now() - t0) / 50).toBeLessThan(8 * TIME_SLACK);
   });
 });

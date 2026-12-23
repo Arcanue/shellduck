@@ -6,6 +6,7 @@ import { createSurface } from '../../engine/render/surface.js';
 import { defaultMeasure } from '../../engine/render/text-measure.js';
 import { DEMO_FPS, DEMO_LOOP_MS, DEMO_SEEDS } from './demo.js';
 import { tokenMuncher } from './engine.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 function surface(width: number, height: number): RootSurface {
   return createSurface({ size: { width, height }, caps: { glyphTier: 1, pixelModes: ['cell', 'half', 'quadrant'], colorDepth: 'truecolor' }, measure: defaultMeasure });
@@ -41,12 +42,12 @@ describe('token-muncher attract preview', () => {
       runDemoHeadless(tokenMuncher, view, { theme: TEST_THEME, frames: 60 });
       // Wall time: a busy machine only makes a run slower, so up to three runs are made.
       let report = runDemoHeadless(tokenMuncher, view, { theme: TEST_THEME, index: 1 });
-      for (let i = 1; i < 3 && !(report.meanFrameMs < DEMO_FRAME_BUDGET_MS && report.overBudget <= Math.ceil(report.frameMs.length * 0.05)); i++) {
+      for (let i = 1; i < 3 && !(report.meanFrameMs < DEMO_FRAME_BUDGET_MS * TIME_SLACK && framesOver(report) <= Math.ceil(report.frameMs.length * 0.05)); i++) {
         report = runDemoHeadless(tokenMuncher, view, { theme: TEST_THEME, index: 1 });
       }
       expect(report.frameMs.length).toBeGreaterThan(100);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     }, 30_000);
   }
 

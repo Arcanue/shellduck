@@ -9,6 +9,7 @@ import { createSurface } from '../../engine/render/surface.js';
 import { defaultMeasure } from '../../engine/render/text-measure.js';
 import { DEMO_FPS, DEMO_LOOP_MS, DEMO_SCRIPT, DEMO_SEEDS, QB_DEMO, QbDemoRun } from './demo.js';
 import { quackBluff } from './engine.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 function surface(width: number, height: number): RootSurface {
   return createSurface({ size: { width, height }, caps: { glyphTier: 1, pixelModes: ['cell', 'half', 'quadrant'], colorDepth: 'truecolor' }, measure: defaultMeasure });
@@ -59,8 +60,8 @@ describe('quack-bluff demo', () => {
       runDemoHeadless(quackBluff, view, { theme: TEST_THEME, frames: 40 });
       const report = runDemoHeadless(quackBluff, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
-      expect(report.meanFrameMs).toBeLessThan(Math.max(DEMO_FRAME_BUDGET_MS, demoBudgetMs({ width: w, height: h })));
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(report.meanFrameMs).toBeLessThan(Math.max(DEMO_FRAME_BUDGET_MS, demoBudgetMs({ width: w, height: h })) * TIME_SLACK);
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 

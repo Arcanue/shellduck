@@ -13,6 +13,7 @@ import { snake } from './engine.js';
 import { fontHas, fontWidth } from './font.js';
 import { initSnake, stepSnake, WORLD_H, WORLD_W, type SnakeGame } from './module-state.js';
 import { cameraFor, cellOf, snakeLayout, worldAt } from './surface-layout.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const SENTINEL = '¤';
 
@@ -348,8 +349,8 @@ describe('snake attract demo', () => {
       const report = runDemoHeadless(snake, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
       expect(report.finished).toBe(true);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 

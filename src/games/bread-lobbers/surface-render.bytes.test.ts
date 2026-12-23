@@ -23,6 +23,7 @@ import { drainLob, initLob, stepLob } from './module-state.js';
 import { SIM_HZ } from './rules.js';
 import { renderLob } from './surface-render.js';
 import { CARD_HELP, CARD_NONE, CARD_PAUSED, type LobGame, type LobInput } from './types.js';
+import { TIME_SLACK } from '../../engine/testing/slack.js';
 
 /** A window and the game's play view in it. */
 interface Screen {
@@ -88,9 +89,6 @@ function stage(screen: Screen, ducks: number, seed: number) {
 }
 
 const kb = (bytes: number): number => Math.round(bytes / 102.4) / 10;
-/** A shared CI machine is about half as fast as the ones the budgets are for. */
-const SLACK = process.env['CI'] === undefined ? 1 : 2;
-
 const mean = (a: readonly number[]): number => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
 const pct = (a: readonly number[], p: number): number => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))] ?? 0;
 
@@ -195,10 +193,10 @@ describe('bread-lobbers: CPU per frame at 160×48', () => {
     const m = best!;
     const detail = `${m.frames} frames: step mean ${m.step.toFixed(3)} ms, p99 ${m.stepP99.toFixed(3)}, max ${m.stepMax.toFixed(2)}; render mean ${m.render.toFixed(3)} ms, p99 ${m.renderP99.toFixed(3)}`;
     expect(m.frames).toBeGreaterThan(20 * SIM_HZ);
-    expect(m.step, detail).toBeLessThan(STAGE_BUDGET_MS.sim / 10 * SLACK);
+    expect(m.step, detail).toBeLessThan(STAGE_BUDGET_MS.sim / 10 * TIME_SLACK);
     // The bots' thinking is spread over their wait (bot.ts): 99 steps in 100 are far under the budget.
-    expect(m.stepP99, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.sim * SLACK);
-    expect(m.render, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.raster / 2 * SLACK);
-    expect(m.renderP99, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.raster * 2 * SLACK);
+    expect(m.stepP99, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.sim * TIME_SLACK);
+    expect(m.render, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.raster / 2 * TIME_SLACK);
+    expect(m.renderP99, detail).toBeLessThanOrEqual(STAGE_BUDGET_MS.raster * 2 * TIME_SLACK);
   }, 60_000);
 });

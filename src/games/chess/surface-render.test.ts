@@ -13,6 +13,7 @@ import { parseSq } from './logic.js';
 import { NEXT_DELAY, drainChess, initChess, setPosition, stepChess, turnSeat, type ChessGame } from './module-state.js';
 import { cellAt, cellRect, chessLayout, setupLayout } from './surface-layout.js';
 import { boardLook, glyphCol, glyphRow, seatNames } from './surface-render.js';
+import { framesOver, TIME_SLACK } from '../../engine/testing/slack.js';
 
 const SENTINEL = '¤';
 
@@ -351,8 +352,8 @@ describe('chess attract demo', () => {
       runDemoHeadless(chess, view, { theme: TEST_THEME, frames: 40 });
       const report = runDemoHeadless(chess, view, { theme: TEST_THEME, index: 1 });
       expect(report.frameMs.length).toBeGreaterThan(100);
-      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS);
-      expect(report.overBudget).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
+      expect(report.meanFrameMs).toBeLessThan(DEMO_FRAME_BUDGET_MS * TIME_SLACK);
+      expect(framesOver(report)).toBeLessThanOrEqual(Math.ceil(report.frameMs.length * 0.05));
     });
   }
 });

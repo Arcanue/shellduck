@@ -27,6 +27,7 @@ import {
 import { TEST_THEME, fakeDisplay } from './testing/fakes.js';
 import { createTextSurface } from './testing/text-surface.js';
 import { duel, turnGame, walker, type WalkerInput, type WalkerState } from './testing/toy-games.js';
+import { TIME_SLACK } from '../testing/slack.js';
 
 /** A custom demo that records what the runner asks of it. */
 function customGame(options: { readonly seeds?: readonly number[]; readonly fps?: number; readonly loopMs?: number; readonly throwAt?: number; readonly finishAt?: number } = {}) {
@@ -642,7 +643,7 @@ describe('runDemoHeadless()', () => {
   it('keeps the toy demos under the real 2 ms budget', () => {
     for (const game of [walker, duel] as AnyGameModule[]) {
       const result = runDemoHeadless(game, createTextSurface(40, 10), { theme: TEST_THEME, frames: 60 });
-      expect(result.meanFrameMs).toBeLessThan(2);
+      expect(result.meanFrameMs).toBeLessThan(2 * TIME_SLACK);
     }
   });
 });
