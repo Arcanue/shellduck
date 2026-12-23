@@ -53,8 +53,8 @@ describe.skipIf(!ptySupported())('Wake Riders under the harness', () => {
       expect(count.contains('Bot 2')).toBe(false);
       expect(count.contains('to 2')).toBe(true);
       expect(count.contains(/steer +Space +boost/)).toBe(true);
-      // The race is on once the countdown card is gone.
-      await app.waitFor((s) => !s.contains('Round 1:'), { timeoutMs: 6000, what: 'the countdown to end' });
+      // Paused in the countdown, so that the match is the same on every computer: a rival that is just
+      // choosing its way when the race is paused chooses again after it, and may choose differently.
       await app.key('p');
       const paused = await app.waitForText('Go on', { timeoutMs: 3000 });
       expect(paused.contains('steer')).toBe(true);
@@ -63,6 +63,8 @@ describe.skipIf(!ptySupported())('Wake Riders under the harness', () => {
       await pause(800);
       await app.key('p');
       await app.waitFor((s) => !s.contains('Go on'), { timeoutMs: 3000, what: 'the game to resume' });
+      // The race is on once the countdown card is gone.
+      await app.waitFor((s) => !s.contains('Round 1:'), { timeoutMs: 6000, what: 'the countdown to end' });
 
       // The host's menu says how the player rides, in one line.
       await app.key('esc');
@@ -109,6 +111,12 @@ describe.skipIf(!ptySupported())('Wake Riders under the harness', () => {
       await app.waitFor((s) => s.contains(/[▲^]1/), { timeoutMs: 1200, what: 'rider 1 heading up after a tap' });
       await app.key('right');
       await app.waitFor((s) => s.contains(/[▶>]1/), { timeoutMs: 1200, what: 'rider 1 heading right again' });
+      // P stops the race and lets it go on.
+      await app.key('p');
+      await app.waitForText('Go on', { timeoutMs: 3000 });
+      await pause(800);
+      await app.key('p');
+      await app.waitFor((s) => !s.contains('Go on'), { timeoutMs: 3000, what: 'the race to go on' });
       // C cycles the scheme; the menu's help follows.
       await app.key('c');
       await app.key('esc');

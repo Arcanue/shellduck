@@ -120,8 +120,11 @@ describe('the picker preview', () => {
     const posix = previewCostClocks('darwin');
     expect(posix.cpuTime).toBeTypeOf('function');
     const a = posix.cpuTime!();
+    // Work until the CPU clock moves: this test also runs on Windows, where it moves in steps of 16 ms.
+    const until = performance.now() + 2000;
     let spin = 0;
-    for (let i = 0; i < 2e6; i++) spin += Math.sqrt(i);
+    do for (let i = 0; i < 1e5; i++) spin += Math.sqrt(i);
+    while (posix.cpuTime!() <= a && performance.now() < until);
     expect(spin).toBeGreaterThan(0);
     expect(posix.cpuTime!()).toBeGreaterThan(a);
     expect(posix.now()).toBeLessThanOrEqual(performance.now());
