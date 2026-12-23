@@ -12,8 +12,9 @@ The `ducky` plugin carries its own copy of Shellduck (`plugin/game/ducky.mjs`, p
 for the classic games), so it needs nothing but Node.js 22.12 or later. `!ducky` in Codex and
 `ducky` in a shell need the `ducky` command on your PATH (step 1).
 
-Replace `/path/to/shellduck` below with where you cloned this repo. The npm package is not
-published yet, so `ducky` comes from the clone, with `npm link` (step 1).
+The short way is npm: `npm install -g shellduck`, then `ducky setup claude` and `ducky setup codex`. This
+page does the same from a clone, step by step. Replace `/path/to/shellduck` below with where you cloned
+this repo.
 
 Shellduck keeps its own files (the "Shellduck home") here; `DUCKY_HOME` overrides it on every system:
 

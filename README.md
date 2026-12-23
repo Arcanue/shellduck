@@ -23,17 +23,16 @@ claude plugin marketplace add Arcanue/shellduck
 claude plugin install ducky@shellduck
 ```
 
-**The `ducky` command as well**, from a clone of this repo (it is its own plugin marketplace):
+**The `ducky` command as well**, from npm:
 
 ```sh
-npm ci --ignore-scripts && npm run build
-npm link                      # puts `ducky` on your PATH
+npm install -g shellduck      # puts `ducky` (and `shellduck`) on your PATH
 ducky setup claude            # Claude Code: adds the shellduck marketplace, installs ducky@shellduck
 ducky setup codex             # Codex: installs ducky-codex@shellduck (then trust its hooks in /hooks)
 ```
 
 [docs/install.md](docs/install.md) has the same steps by hand (`claude plugin …`, `codex plugin …`),
-how to update and remove, and what each plugin contains.
+from a clone of this repo too, how to update and remove, and what each plugin contains.
 
 ## Open it
 
