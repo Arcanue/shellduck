@@ -14,11 +14,11 @@
  */
 
 import { fingerprintEnvironment, passiveReason } from '../engine/term/index.js';
-import { fullTerminalProblem, isRemoteSession, type OpenArgs, type OpenResult } from '../hub/contracts/open.js';
+import { fullTerminalProblem, isRemoteSession, OPEN_TIMINGS, type OpenArgs, type OpenResult } from '../hub/contracts/open.js';
 import type { HubTerminalSetting } from '../hub/contracts/windows.js';
 import { claimLaunch, createAtomicWriter, currentUid, ensureHome, homeEnvOf, homeWarningOf, readSettingsOnce, releaseLaunch, type HomeHost } from '../hub/home/index.js';
 import { hubArgsFor, hubCommand, hubHomeEnv, hubWindowSpec, installHubLauncher, runInline, runOpenFlow, type HubWindowOpener, type LaunchContext } from '../hub/ipc/index.js';
-import { duckyPaths } from '../hub/contracts/home.js';
+import { duckyPaths, WIN_LAUNCH_CLAIM_GRACE_MS } from '../hub/contracts/home.js';
 import type { CommandContext, CommandHost, CommandIO } from './io.js';
 
 /** What `runOpen` lets tests (and the integrator) replace. */
@@ -47,7 +47,9 @@ export interface OpenCommandDeps {
 export async function loadWindowOpener(host: CommandHost): Promise<HubWindowOpener | undefined> {
   const [{ createNodeRunner, createWindowChain }, { runnerForEnv }] = await Promise.all([import('../hub/windows/index.js'), import('../hub/fake-runner.js')]);
   const runner = runnerForEnv(host.env, () => createNodeRunner({ platform: host.platform }));
-  return createWindowChain({ platform: host.platform, env: host.env, runner, now: Date.now });
+  const uid = currentUid();
+  const { screen } = duckyPaths(homeEnvOf({ env: host.env, platform: host.platform, ...(uid !== undefined ? { uid } : {}) }));
+  return createWindowChain({ platform: host.platform, env: host.env, runner, now: Date.now, builtins: { screenFile: screen } });
 }
 
 const realSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -77,13 +79,14 @@ export async function openHub(args: OpenArgs, ctx: CommandContext, deps: OpenCom
     interactive,
     remote: isRemoteSession(ctx.env, ctx.platform),
     ...(hereRefused !== undefined ? { hereRefused } : {}),
+    ...(ctx.platform === 'win32' ? { windowWaitMs: OPEN_TIMINGS.winWindowWaitMs } : {}),
     now,
     sleep: deps.sleep ?? realSleep,
     ...(deps.tokenWaitMs !== undefined ? { tokenWaitMs: deps.tokenWaitMs } : {}),
     async claim() {
       const home = await ensureHome(paths, owner);
       if (!home.ok) return { won: false, reason: 'error', detail: home.problems[0] ?? 'the home is not private' };
-      return claimLaunch(paths.launchLock, { pid, now, platform: ctx.platform });
+      return claimLaunch(paths.launchLock, { pid, now, platform: ctx.platform, ...(ctx.platform === 'win32' ? { graceMs: WIN_LAUNCH_CLAIM_GRACE_MS } : {}) });
     },
     async release() {
       await releaseLaunch(paths.launchLock, pid);

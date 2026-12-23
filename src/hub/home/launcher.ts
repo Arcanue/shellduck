@@ -311,6 +311,8 @@ export function hubLauncherCmd(target: LauncherTarget): string | undefined {
     '  echo Shellduck stopped ^(status %ducky_status%^). Press any key to close this window.',
     '  pause >nul',
     ')',
+    'rem Windows Terminal keeps a tab whose command failed. The reason was shown above: let it close.',
+    'if defined DUCKY_WT_WINDOW exit /b 0',
     'exit /b %ducky_status%',
     '',
     'rem Seconds since midnight from the clock (spaces padded to zeros; : . and , all separate).',

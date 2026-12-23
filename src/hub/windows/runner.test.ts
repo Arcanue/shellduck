@@ -71,8 +71,9 @@ describe('createNodeRunner: run', () => {
     const show = node('process.stdout.write(JSON.stringify({ s: process.env.SECRET_TOKEN ?? null, h: process.env.HOME ?? null, x: process.env.EXTRA ?? null }))');
     const merged = await runner.run(show, { timeoutMs: 10_000, env: { EXTRA: '1', HOME: undefined } });
     expect(JSON.parse(merged.stdout)).toEqual({ s: 'shh', h: null, x: '1' });
+    // Windows programs find the home in USERPROFILE: HOME is not in its clean set.
     const clean = await runner.run(show, { timeoutMs: 10_000, cleanEnv: true, env: { EXTRA: '2' } });
-    expect(JSON.parse(clean.stdout)).toEqual({ s: null, h: '/nonexistent-home', x: '2' });
+    expect(JSON.parse(clean.stdout)).toEqual({ s: null, h: process.platform === 'win32' ? null : '/nonexistent-home', x: '2' });
   });
 
   // SE-13: a timeout that is no positive number gets DEFAULT_RUN_TIMEOUT_MS (it used to be 1 ms,

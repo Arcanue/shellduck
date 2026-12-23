@@ -432,6 +432,12 @@ export interface TerminalQuirks {
   readonly budget?: FrameBudgetName;
   /** Needs full repaints instead of cell diffs. */
   readonly fullRepaint?: boolean;
+  /**
+   * Quirks that replace the ones above once the terminal answered the kitty keyboard query: for a
+   * terminal that names no version anywhere, that reply is how a current one is told from an old one
+   * (Windows Terminal: 1.25 brought the protocol).
+   */
+  readonly whenKitty?: Pick<TerminalQuirks, 'budget' | 'builtinGlyphs' | 'fullRepaint'>;
   /** Notification sequences that display, best first. */
   readonly notifications?: readonly NotificationProtocol[];
   /** OSC 9;4 progress is understood (and not shown as a notification). */

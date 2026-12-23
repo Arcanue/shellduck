@@ -25,7 +25,7 @@ function start(options: FakeApiOptions = {}) {
   const api = createFakeApi({
     pluginRoot: '/p',
     hookEnv: { CLAUDE_CODE_SESSION_ID: 'sess-1', CLAUDE_PID: '4242', CLAUDE_PLUGIN_DATA: join(dir, 'data') },
-    info: { platform: 'macos', isHosted: false },
+    info: { platform: process.platform === 'win32' ? 'windows' : 'macos', isHosted: false },
     ...options,
     env: { DUCKY_HOME: duckyHome, HOME: dir, TERM_PROGRAM: 'ghostty', ...options.env },
   });
@@ -150,7 +150,7 @@ describe('register', () => {
     const api = start({ env: { DUCKY_COMMAND: 'node /opt/ducky.mjs' } });
     await api.fire('session.start', START);
     expect(await api.fire('command.run', RUN('play', 'snake'), 'play')).toEqual({});
-    expect(api.io.runs[0]!.argv).toEqual(['node', '/p/libexec/detach.mjs', join(dir, 'data', 'open-') + api.io.runs[0]!.argv[2]!.split('open-')[1], 'node', '/opt/ducky.mjs', 'open', '--from', 'claude', '--session', 'sess-1', '--game', 'snake', '--json']);
+    expect(api.io.runs[0]!.argv).toEqual(['node', '/p/libexec/detach.mjs', `${join(dir, 'data')}/open-` + api.io.runs[0]!.argv[2]!.split('open-')[1], 'node', '/opt/ducky.mjs', 'open', '--from', 'claude', '--session', 'sess-1', '--game', 'snake', '--json']);
   });
 
   it('shows the session within a second once the /play that creates the Shellduck home has run', async () => {

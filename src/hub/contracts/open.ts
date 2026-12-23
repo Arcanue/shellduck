@@ -59,6 +59,8 @@ export const OPEN_TIMINGS = Object.freeze({
   pollMs: 100,
   /** How long a launched (or someone else's) window gets to bind the endpoint. */
   windowWaitMs: 8_000,
+  /** The same on Windows: starting a terminal, cmd.exe and Node has taken 15 s on a busy machine. */
+  winWindowWaitMs: 20_000,
   /** How long a restarting hub gets to come back. */
   restartWaitMs: 5_000,
   claimGraceMs: LAUNCH_CLAIM_GRACE_MS,
@@ -281,6 +283,8 @@ export interface OpenContext {
    * IDE console): the one line printed instead of running the hub here (`fullTerminalProblem`).
    */
   readonly hereRefused?: string;
+  /** How long a new window gets to bind the endpoint (default `OPEN_TIMINGS.windowWaitMs`). */
+  readonly windowWaitMs?: number;
 }
 
 /**
@@ -362,8 +366,9 @@ function runHere(steps: readonly string[], why: string, holdsClaim: boolean, ctx
   return { state: { phase: 'here', steps: [...steps, `here:${why}`] }, effects: [{ do: 'run-here' }] };
 }
 
-function wait(steps: readonly string[], reason: WaitReason, now: number, deadline?: number): OpenStep {
-  const ms = reason === 'restart' || reason === 'closing' ? OPEN_TIMINGS.restartWaitMs : OPEN_TIMINGS.windowWaitMs;
+function wait(steps: readonly string[], reason: WaitReason, ctx: Pick<OpenContext, 'now' | 'windowWaitMs'>, deadline?: number): OpenStep {
+  const { now } = ctx;
+  const ms = reason === 'restart' || reason === 'closing' ? OPEN_TIMINGS.restartWaitMs : (ctx.windowWaitMs ?? OPEN_TIMINGS.windowWaitMs);
   // Waiting on (the same deadline): no new step, so polling a hub that takes a while to close stays one line.
   const next = deadline !== undefined ? steps : [...steps, `wait:${reason}`];
   return { state: { phase: 'wait', steps: next, reason, deadline: deadline ?? now + ms, connecting: false }, effects: [{ do: 'sleep', ms: OPEN_TIMINGS.pollMs }] };
@@ -443,17 +448,17 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
         if (event.code === 'version-mismatch' && !state.noRestart) {
           return { state: { phase: 'restart', steps: [...state.steps, 'restart'], launched: state.launched }, effects: [{ do: 'restart', timeoutMs: OPEN_TIMINGS.focusMs }] };
         }
-        if (event.code === 'shutting-down') return wait(state.steps, 'closing', ctx.now, state.closingDeadline);
+        if (event.code === 'shutting-down') return wait(state.steps, 'closing', ctx, state.closingDeadline);
         // The connection dropped before the answer: a hub that is closing ends its idle connections.
         // Wait for it to go and start a new one, as for 'shutting-down' (never for a hub this client
         // just launched: that one crashed, and launching again could loop).
-        if (event.code === 'closed' && !state.launched) return wait(state.steps, 'closing', ctx.now, state.closingDeadline);
+        if (event.code === 'closed' && !state.launched) return wait(state.steps, 'closing', ctx, state.closingDeadline);
         return finish(state.steps, 'failed', 1, errorMessage(event.code, event.message));
       }
       return unexpected(state, event);
 
     case 'restart':
-      if (event.type === 'restarting') return wait(state.steps, 'restart', ctx.now);
+      if (event.type === 'restarting') return wait(state.steps, 'restart', ctx);
       if (event.type === 'reply-error') {
         // A game is live or the hub refused: focus it as it is and say the update waits.
         if (event.code === 'busy') return request(state.steps, ctx, state.launched, true);
@@ -464,11 +469,11 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
     case 'claim':
       if (event.type === 'claim-won') return { state: { phase: 'window', steps: [...state.steps, 'window'] }, effects: [{ do: 'open-window' }] };
       // A retry keeps the first wait's deadline (and adds no step: polling stays one line).
-      if (event.type === 'claim-lost') return wait(state.steps, 'other-launcher', ctx.now, state.deadline);
+      if (event.type === 'claim-lost') return wait(state.steps, 'other-launcher', ctx, state.deadline);
       return unexpected(state, event);
 
     case 'window':
-      if (event.type === 'window-opened') return wait([...state.steps, `window:${event.adapter}`], 'launched', ctx.now);
+      if (event.type === 'window-opened') return wait([...state.steps, `window:${event.adapter}`], 'launched', ctx);
       if (event.type === 'window-failed') return runHere([...state.steps, `window-failed:${event.reason}`], 'no-window', true, ctx);
       return unexpected(state, event);
 

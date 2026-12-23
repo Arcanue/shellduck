@@ -67,6 +67,12 @@ export interface DeriveInput {
   readonly assumeAnswered?: boolean;
 }
 
+/** The profile's quirks, with its `whenKitty` ones on top when the terminal answered the kitty query. */
+function quirksFor(profile: TerminalProfile | undefined, kittyAnswered: boolean): ExtendedQuirks {
+  const quirks = extendedQuirks(profile);
+  return kittyAnswered && quirks.whenKitty !== undefined ? { ...quirks, ...quirks.whenKitty } : quirks;
+}
+
 const GAME_RELEASE_BITS = KittyFlags.EventTypes | KittyFlags.AllKeysAsEscapes;
 
 const COLOR_RANK: Readonly<Record<ColorDepth, number>> = { mono: 0, '16': 1, '256': 2, truecolor: 3 };
@@ -143,7 +149,7 @@ function tierCap(input: DeriveInput, quirks: ExtendedQuirks): Tier | undefined {
  */
 export function deriveCaps(input: DeriveInput): TerminalCaps {
   const { env, facts, overrides } = input;
-  const quirks = extendedQuirks(input.profile);
+  const quirks = quirksFor(input.profile, facts.kittyFlags !== undefined || facts.kittyHonoured !== undefined);
   const isTty = env.caps.isTty;
   const answered = isTty && !env.dumb && (facts.answered || input.assumeAnswered === true);
   const vtInput = env.caps.vtInput;
@@ -287,10 +293,13 @@ export function estimatedFacts(profile: TerminalProfile | undefined): ProbeFacts
   };
 }
 
-/** `TerminalCaps.repaint`: the user override first, then ConPTY (decision O6), then the profile. */
+/**
+ * `TerminalCaps.repaint`: the user override first, then ConPTY (decision O6) unless the profile says
+ * its ConPTY keeps diffs intact (`fullRepaint: false`), then the profile.
+ */
 function repaintOf(isConpty: boolean, overrides: CapsOverrides | undefined, quirks: TerminalQuirks): 'diff' | 'full' {
   if (overrides?.repaint === 'full' || overrides?.repaint === 'diff') return overrides.repaint;
-  if (isConpty) return 'full';
+  if (isConpty && quirks.fullRepaint !== false) return 'full';
   return quirks.fullRepaint === true ? 'full' : 'diff';
 }
 
@@ -299,7 +308,7 @@ function repaintOf(isConpty: boolean, overrides: CapsOverrides | undefined, quir
  * overrides separately (the same rule `deriveCaps` stores in `TerminalCaps.repaint`).
  */
 export function repaintMode(caps: TerminalCaps, overrides: CapsOverrides | undefined, profile: TerminalProfile | undefined): 'diff' | 'full' {
-  return repaintOf(caps.env.isConpty, overrides, profile?.quirks ?? {});
+  return repaintOf(caps.env.isConpty, overrides, quirksFor(profile, caps.keyboard.kitty));
 }
 
 /**

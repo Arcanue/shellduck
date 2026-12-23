@@ -27,7 +27,7 @@
 
 import type { MatchSession, MatchSpec, ModelInfo, MoveRequest } from '../engine/contracts/index.js';
 import { providerEnv } from './env.js';
-import { findOnPath, isBatchFile, runOnce, spawnLines, type LineProcess, type ProcessExit } from './process.js';
+import { cliCommand, findOnPath, runOnce, spawnLines, type LineProcess, type ProcessExit } from './process.js';
 import { buildMovePrompt, buildSystemPrompt, DECISION_SCHEMA, parseDecision, TALK_DECISION_SCHEMA } from './prompt.js';
 import { abortError, ProviderError, SIGN_IN_PATTERN, type DescribedProvider, type MoveDecisionDetail, type ProviderProbeDetail, type Spent } from './types.js';
 
@@ -171,15 +171,16 @@ export function createClaudeProvider(options: CliProviderOptions): DescribedProv
     if (options.allowCli === false) return notStartedProbe('Claude Code');
     const file = locate();
     if (file === undefined) return { ok: false, state: 'not-installed', reason: 'Claude Code is not installed (no `claude` on PATH).', fix: 'Install Claude Code, then check again.', models: [] };
-    if (isBatchFile(file)) return { ok: false, state: 'error', reason: '`claude` here is a batch shim, which Shellduck cannot start without a shell.', fix: 'Install the native Claude Code (claude.exe).', models: [] };
+    const cli = cliCommand(file, options.env, platform);
+    if (cli === undefined) return { ok: false, state: 'error', reason: '`claude` here is a batch shim, which Shellduck cannot start without a shell.', fix: 'Install the native Claude Code (claude.exe).', models: [] };
     const run = { env: env(), cwd: options.cwd, timeoutMs: options.probeTimeoutMs ?? 8_000 };
-    const ver = await runOnce(file, ['--version'], run);
+    const ver = await runOnce(cli.file, [...cli.args, '--version'], run);
     if (ver.spawnError !== undefined || ver.timedOut || ver.code !== 0) {
       log(`provider claude: --version failed (${ver.spawnError ?? (ver.timedOut ? 'timed out' : `exit ${ver.code}`)})`);
       return { ok: false, state: 'error', reason: '`claude --version` did not answer.', fix: 'Run `claude --version` in a terminal to see why.', models: [] };
     }
     const version = /\d+\.\d+\.\d+/.exec(ver.stdout)?.[0];
-    const auth = await runOnce(file, ['auth', 'status', '--json'], run);
+    const auth = await runOnce(cli.file, [...cli.args, 'auth', 'status', '--json'], run);
     const signedIn = auth.spawnError !== undefined || auth.timedOut ? undefined : claudeSignedIn(auth.stdout, auth.code);
     const base = { models: CLAUDE_MODELS, ...(version !== undefined ? { version } : {}) };
     if (signedIn === false) return { ok: false, state: 'not-signed-in', reason: 'Claude Code is not signed in.', fix: 'Run `claude` in a terminal and sign in (/login).', ...base };
@@ -191,7 +192,8 @@ export function createClaudeProvider(options: CliProviderOptions): DescribedProv
     if (options.allowCli === false) throw new ProviderError('failed', 'Claude Code is not started in a test run');
     const file = locate();
     if (file === undefined) throw new ProviderError('not-installed', 'Claude Code is not installed');
-    if (isBatchFile(file)) throw new ProviderError('crashed', 'Claude Code here is a batch shim');
+    const cli = cliCommand(file, options.env, platform);
+    if (cli === undefined) throw new ProviderError('crashed', 'Claude Code here is a batch shim');
     const maxTurns = Math.max(1, options.maxTurns ?? 30);
     let proc: LineProcess | undefined;
     let turns = 0;
@@ -201,7 +203,7 @@ export function createClaudeProvider(options: CliProviderOptions): DescribedProv
     const start = (): LineProcess => {
       turns = 0;
       seenCost = 0;
-      proc = spawnLines(file, claudeMatchArgs(spec), { env: env(), cwd: options.cwd });
+      proc = spawnLines(cli.file, [...cli.args, ...claudeMatchArgs(spec)], { env: env(), cwd: options.cwd });
       const started = proc;
       void started.exited.then((exit) => {
         if (exit.spawnError !== undefined || (exit.code !== 0 && exit.code !== null)) log(`provider claude: process ended (${exit.spawnError ?? `exit ${exit.code}`})`);

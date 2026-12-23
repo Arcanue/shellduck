@@ -43,7 +43,7 @@ import { meetsTier, parseChord } from '../contracts/index.js';
 import type { Clock } from '../contracts/loop.js';
 import { GAME_HOST_KEYMAP, connectFenceAcks, hostActionFor, startGameSession, type GameDisplay, type GameSession, type GameSessionEnd } from '../game/index.js';
 import { bindControls, createActionTracker, createClickSynthesizer, createControls, createHeldKeys } from '../input/index.js';
-import { createQualityLadder, defaultLadderRungs, frameTarget, systemClock } from '../loop/index.js';
+import { createQualityLadder, defaultLadderRungs, frameClock, frameTarget } from '../loop/index.js';
 import { createCellPresenter, createGlyphMeasure, createQuantizer, createSurface, fitPicture, type CellFrameStats, type CellPresenter, type CellPresenterTotals } from '../render/index.js';
 import { openTerminal, type CapsCache, type DuckyTerminalSession, type ExitSignal, type ProcessLike } from '../term/index.js';
 import { inputCapsOf, measureUnicodeOf, surfaceCapsOf, wantsLook } from './caps.js';
@@ -108,7 +108,7 @@ export interface PlayGameOptions {
   readonly writer?: 'worker' | 'inline';
   /** Inline sink (tests capture frames here); default writes to `io`. */
   readonly sink?: (bytes: Uint8Array) => void;
-  /** Engine clock for the loop and the terminal session (default `systemClock()`). */
+  /** Engine clock for the loop and the terminal session (default `frameClock()`). */
   readonly clock?: Clock;
   /** Probe cache (default `$DUCKY_HOME/terminals.json`; null disables it). */
   readonly cache?: CapsCache | null;
@@ -225,7 +225,7 @@ export async function playGame(options: PlayGameOptions): Promise<PlayOutcome> {
   if (!io.isTTY) {
     return { exitCode: 1, refused: 'not-a-terminal', message: `${meta.title} needs an interactive terminal (stdin and stdout must be a TTY).` };
   }
-  const clock = options.clock ?? systemClock();
+  const clock = options.clock ?? frameClock(io.platform);
   const theme = options.theme ?? DUCK_THEME;
   // The pointer turns the view: the terminal reports its plain motion, finer than a cell where it can.
   const look = wantsLook(game) && options.mouse !== false && options.controls?.mouseLook !== false;

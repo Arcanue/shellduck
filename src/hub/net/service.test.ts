@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -142,7 +142,7 @@ describe('pairing with a code', () => {
     await world.until(() => existsSync(`${a.home}/friends.json`), 5000);
     // The name is a field in friends.json; it never became a path.
     expect(readdirSync(a.home).filter((n) => !n.startsWith('.')).sort()).toEqual(['friends.json', 'identity']);
-    expect(readdirSync(join(a.home, '..')).sort()).toEqual([...new Set([a.home, evil.home].map((h) => h.split('/').at(-1)!))].sort());
+    expect(readdirSync(join(a.home, '..')).sort()).toEqual([...new Set([a.home, evil.home].map((h) => basename(h)))].sort());
     // And at a table: the seat shows the same cleaned name.
     a.service.hostTable();
     await world.until(() => snap(evil).friends[0]?.table?.open === true);

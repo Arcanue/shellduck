@@ -265,12 +265,29 @@ describe('helpers', () => {
 
   it('picks full repaints for ConPTY and profiles that ask for it, unless overridden', () => {
     const wt = BUILTIN_TERMINAL_PROFILES.find((p) => p.id === 'windows-terminal');
-    const winCaps = derive({ WT_SESSION: 'x' }, facts(), { platform: 'win32' });
-    expect(repaintMode(winCaps, {}, wt)).toBe('full');
-    expect(repaintMode(winCaps, { repaint: 'diff' }, wt)).toBe('diff');
+    const old = derive({ WT_SESSION: 'x' }, facts({ kittyFlags: undefined, kittyHonoured: undefined }), { platform: 'win32' });
+    expect(old.repaint).toBe('full');
+    expect(repaintMode(old, {}, wt)).toBe('full');
+    expect(repaintMode(old, { repaint: 'diff' }, wt)).toBe('diff');
     const ghostty = derive(GHOSTTY, facts());
     expect(repaintMode(ghostty, undefined, undefined)).toBe('diff');
     expect(repaintMode(ghostty, { repaint: 'full' }, undefined)).toBe('full');
+  });
+
+  // Windows Terminal names no version; 1.25 is the first to answer the kitty query.
+  it('drives a Windows Terminal that answers the kitty query like the other GPU terminals', () => {
+    const wt = BUILTIN_TERMINAL_PROFILES.find((p) => p.id === 'windows-terminal');
+    const now = derive({ WT_SESSION: 'x' }, facts(), { platform: 'win32' });
+    const mac = derive(GHOSTTY, facts());
+    expect(now.repaint).toBe('diff');
+    expect(repaintMode(now, {}, wt)).toBe('diff');
+    expect(repaintMode(now, { repaint: 'full' }, wt)).toBe('full');
+    expect({ budget: now.budget, tier: now.tier, glyphTier: now.glyphTier, pixelModes: now.pixelModes }).toEqual({ budget: mac.budget, tier: mac.tier, glyphTier: mac.glyphTier, pixelModes: mac.pixelModes });
+    const old = derive({ WT_SESSION: 'x' }, facts({ kittyFlags: undefined, kittyHonoured: undefined }), { platform: 'win32' });
+    expect(old.budget).toBe(FRAME_BUDGETS.noSync);
+    expect(old.unicode.sextants).toBe(false);
+    // Another terminal behind ConPTY keeps full repaints: its profile says nothing about it.
+    expect(derive({ TERM_PROGRAM: 'WezTerm' }, facts(), { platform: 'win32' }).repaint).toBe('full');
   });
 
   it('compares caps ignoring probe metadata and key order', () => {

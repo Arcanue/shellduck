@@ -185,7 +185,8 @@ describe('a PCM player process', () => {
     await sleep(80);
     expect(drained).toBe(0);
     await until(() => drained > 0, 4000, 'the drain');
-    expect(sink.write(BLOCK.slice())).toBe(true);
+    // (A Windows pipe holds every block for an instant, so there the sink asks for a pause after it.)
+    expect(sink.write(BLOCK.slice())).toBe(process.platform !== 'win32');
     await sink.close();
     // The block refused before it was ready was never sent: one block arrived.
     const got = await until(() => (readPcmLog(log).ended ? readPcmLog(log) : undefined), 4000, 'the fake player to end');

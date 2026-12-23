@@ -17,7 +17,8 @@
  * `releaseHeld()` sends them once the slot stops running. Only transitions into needs-* alert (never
  * error, done or a replayed old event: store.ts), several sessions at once make one alert, and
  * terminal alerts are rate-limited (ALERT_MIN_INTERVAL_MS). The sequences go to the hub's own
- * terminal, never to another session's TTY. Every text in them is cleaned (controls, `;`), and
+ * terminal, never to another session's TTY. Where the terminal shows no notification of its own
+ * (Windows Terminal), the host passes `desktop` and the system shows it instead. Every text in them is cleaned (controls, `;`), and
  * OSC 99 carries it base64-encoded.
  */
 
@@ -92,6 +93,8 @@ export type PlayingKind = 'engine' | 'classic';
 export interface AlertPlan {
   /** Bytes for the hub's terminal (BEL, or a desktop notification). */
   readonly sequence?: string;
+  /** The desktop notification `sequence` had to be a BEL for: the terminal shows none (AlertDispatcherDeps.desktop). */
+  readonly notice?: { readonly title: string; readonly body: string };
   /**
    * Hold the alert until the slot stops running: 'all' (nothing went out: `whilePlaying` is off),
    * or 'notice' (a classic game runs: the BEL went out, the desktop notification waits).
@@ -117,10 +120,11 @@ export interface AlertInput {
 }
 
 /** The desktop notification for `views`, or BEL when the window has focus or `osNotify` is off. */
-function loudSequence(input: AlertInput): string {
-  if (input.focused !== false || !input.osNotify) return BEL;
+function loudAlert(input: AlertInput): { readonly sequence: string; readonly notice?: { readonly title: string; readonly body: string } } {
+  if (input.focused !== false || !input.osNotify) return { sequence: BEL };
   const { title, body } = needsYouText(input.views);
-  return encodeNotification(pickNotificationProtocol(input.protocols), title, body);
+  const protocol = pickNotificationProtocol(input.protocols);
+  return { sequence: encodeNotification(protocol, title, body), ...(protocol === 'bel' ? { notice: { title, body } } : {}) };
 }
 
 /** Decides one alert (pure; see the table in the file comment). */
@@ -133,7 +137,7 @@ export function planNeedsYouAlert(input: AlertInput): AlertPlan {
     return { ...(input.limited ? {} : { sequence: BEL }), ...(notice ? { hold: 'notice' as const } : {}) };
   }
   if (input.level === 'toast' || input.limited) return {};
-  return { sequence: loudSequence(input) };
+  return loudAlert(input);
 }
 
 /** What the dispatcher needs from the hub (the host wires it). */
@@ -153,6 +157,8 @@ export interface AlertDispatcherDeps {
    * then). Default: `writeRaw(BEL)`.
    */
   readonly bell?: () => void;
+  /** Shows a desktop notification through the system, for a terminal that shows none. Default: BEL. */
+  readonly desktop?: (title: string, body: string) => void;
   readonly now: () => number;
 }
 
@@ -209,7 +215,8 @@ export function createAlertDispatcher(deps: AlertDispatcherDeps): AlertDispatche
     if (plan.hold === 'notice') for (const v of views) heldNotice.set(v.key, v.record.since);
     if (plan.sequence === undefined) return;
     lastTerminalAlert = now;
-    if (playing === 'classic' && plan.sequence === BEL) (deps.bell ?? (() => deps.writeRaw(BEL)))();
+    if (plan.notice !== undefined && deps.desktop !== undefined) deps.desktop(plan.notice.title, plan.notice.body);
+    else if (playing === 'classic' && plan.sequence === BEL) (deps.bell ?? (() => deps.writeRaw(BEL)))();
     else deps.writeRaw(plan.sequence);
   };
 
@@ -239,10 +246,12 @@ export function createAlertDispatcher(deps: AlertDispatcherDeps): AlertDispatche
     }).filter((v): v is SessionView => v !== undefined);
     if (views.length === 0) return;
     const now = deps.now();
-    const sequence = loudSequence(input(views, undefined, now));
-    if (sequence === BEL) return;
+    const { sequence, notice } = loudAlert(input(views, undefined, now));
+    const system = notice !== undefined ? deps.desktop : undefined;
+    if (sequence === BEL && system === undefined) return;
     lastTerminalAlert = now;
-    deps.writeRaw(sequence);
+    if (system !== undefined) system(notice!.title, notice!.body);
+    else deps.writeRaw(sequence);
   };
 
   return {

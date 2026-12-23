@@ -15,11 +15,13 @@
 //
 // Windows: a bare program name that is not an .exe (`ducky`, an npm .cmd shim) cannot start
 // without a shell, so after ENOENT it is retried once as `cmd.exe /d /s /c <program> <args...>`,
-// but only when every argument is safe on a cmd.exe line (no quotes, line breaks, %, !, & | < > ^).
+// but only when PATH has it (cmd.exe itself always starts, so a missing program would look started)
+// and every argument is safe on a cmd.exe line (no quotes, line breaks, %, !, & | < > ^).
 // Only Node built-ins are used.
 
 import { spawn } from 'node:child_process';
-import { closeSync, openSync } from 'node:fs';
+import { closeSync, openSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 const [out, program, ...args] = process.argv.slice(2);
 
@@ -30,6 +32,24 @@ function finish(code, result) {
 /** Why `arg` cannot go on a cmd.exe line safely (src/hub/contracts/runner.ts cmdArgProblems). */
 function cmdUnsafe(arg) {
   return /["\r\n%!&|<>^]/.test(arg);
+}
+
+/** Whether PATH holds `program` with one of PATHEXT's extensions (Windows only). */
+function onPath(program) {
+  const exts = (process.env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter((e) => e !== '');
+  const names = [...(/\.[^.]+$/.test(program) ? [program] : []), ...exts.map((e) => program + e)];
+  for (const entry of (process.env.PATH ?? '').split(';')) {
+    const dir = entry.replace(/^"(.*)"$/, '$1');
+    if (dir === '') continue;
+    for (const name of names) {
+      try {
+        if (statSync(join(dir, name)).isFile()) return true;
+      } catch {
+        // Not here.
+      }
+    }
+  }
+  return false;
 }
 
 function start(file, argv, stdout) {
@@ -61,7 +81,7 @@ async function main() {
   }
   let result = await start(program, args, fd);
   const bare = !/[\\/]/.test(program) && !/\.(exe|com)$/i.test(program);
-  if (!result.ok && result.error === 'ENOENT' && process.platform === 'win32' && bare && ![program, ...args].some(cmdUnsafe)) {
+  if (!result.ok && result.error === 'ENOENT' && process.platform === 'win32' && bare && ![program, ...args].some(cmdUnsafe) && onPath(program)) {
     const comspec = process.env.ComSpec ?? process.env.COMSPEC;
     const cmd = comspec !== undefined && /^[A-Za-z]:\\/.test(comspec) && !cmdUnsafe(comspec) ? comspec : 'cmd.exe';
     result = await start(cmd, ['/d', '/s', '/c', program, ...args], fd);

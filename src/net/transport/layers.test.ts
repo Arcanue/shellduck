@@ -115,7 +115,7 @@ describe('imports of src/net/transport and src/net/sim', () => {
     expect(problems).toEqual([]);
     // The one source of randomness outside a seeded Rng: the default connection ids, in one place.
     const users = [...productionFiles(TRANSPORT), ...productionFiles(SIM)].filter((file) => /getRandomValues/.test(codeOf(file)));
-    expect(users.map((f) => relative(NET, f))).toEqual(['transport/endpoint.ts']);
+    expect(users.map((f) => relative(NET, f))).toEqual([join('transport', 'endpoint.ts')]);
     expect(codeOf(join(TRANSPORT, 'endpoint.ts')).match(/getRandomValues/g)).toHaveLength(1);
   });
 

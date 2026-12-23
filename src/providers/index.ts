@@ -24,7 +24,7 @@ export { CLAUDE_COST_NOTE, CLAUDE_MODELS, claudeMatchArgs, claudeSignedIn, claud
 export { CODEX_COST_NOTE, CODEX_MAX_MODELS, codexSignedIn, codexTurnTokens, createCodexProvider, parseCodexModels } from './codex.js';
 export { AGENT_SESSION_PREFIXES, AGENT_SESSION_VARS, DUCKY_INTERNAL_ENV, LEGACY_INTERNAL_ENV, isAgentSessionVar, providerEnv } from './env.js';
 export { LOCAL_COST_NOTE, LOCAL_LEVELS, LOCAL_PROVIDER_ID, createLocalProvider } from './local.js';
-export { findOnPath, isBatchFile, liveProviderPids, runOnce, spawnLines, stopAllProviderProcesses, type LineProcess, type ProcessExit, type RunResult } from './process.js';
+export { cliCommand, findOnPath, isBatchFile, liveProviderPids, runOnce, spawnLines, stopAllProviderProcesses, type CliCommand, type LineProcess, type ProcessExit, type RunResult } from './process.js';
 export { DECISION_SCHEMA, TALK_DECISION_SCHEMA, MAX_CANDIDATES, MAX_LABEL_CHARS, MAX_RULES_CHARS, MAX_SAY_CHARS, MAX_STATE_CHARS, buildMovePrompt, buildSystemPrompt, cleanPromptText, decisionSchemaFor, listedCandidates, parseDecision, spokenLine } from './prompt.js';
 export { CANDIDATE_POLL_STEPS, MATCH_TOKEN_BUDGET, MAX_SEAT_FAILURES, createSeatDriver, rulesOf, type SeatDriver, type SeatDriverEvent, type SeatDriverOptions, type SeatOffReason } from './seat-driver.js';
 export { ProviderError, SIGN_IN_PATTERN, abortError, failureKindOf, probeDetail, type DescribedProvider, type MoveDecisionDetail, type ProviderCost, type ProviderFailureKind, type ProviderProbeDetail, type ProviderState, type Spent } from './types.js';

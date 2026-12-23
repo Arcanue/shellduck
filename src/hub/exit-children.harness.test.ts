@@ -135,7 +135,7 @@ async function gone(pids: readonly number[], ms = 6000): Promise<number[]> {
 describe.skipIf(!ptySupported() || players.length === 0)('no child of the hub outlives it', () => {
   const cases: [Exit, string, Player][] = [
     // The platform's first player through every exit; the others through the hardest one.
-    ...EXITS.map((exit): [Exit, string, Player] => [exit, players[0]!.command, players[0]!]),
+    ...players.slice(0, 1).flatMap((p) => EXITS.map((exit): [Exit, string, Player] => [exit, p.command, p])),
     ...players.slice(1).map((p): [Exit, string, Player] => ['KILL', p.command, p]),
   ];
   it.each(cases)('after %s of the hub mid-match: the %s player and the warm Claude are gone', async (exit, _name, player) => {

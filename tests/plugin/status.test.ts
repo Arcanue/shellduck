@@ -15,7 +15,7 @@ let n = 0;
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'ducky-mod-status-'));
-  home = modHomeFor('darwin', { DUCKY_HOME: join(dir, 'home') })!;
+  home = modHomeFor(process.platform, { DUCKY_HOME: join(dir, 'home') })!;
   io = createFakeIo();
 });
 

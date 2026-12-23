@@ -4,8 +4,7 @@
 // Each script is run by its own interpreter only where that exists: the sh launcher tests are
 // `it.skipIf(!posix)` (they run a fake ducky written in sh, send signals and check stty), the .cmd
 // tests are the "under cmd.exe" suite, skipped everywhere but Windows (restart on 75, 75 then 0; a
-// failure status 2; the hand-over status; the restart limit). That suite has not run anywhere yet:
-// no Windows host has executed this tree (docs/phase1-gate.md §9). The text of both scripts, the
+// failure status 2; the hand-over status; the restart limit). The text of both scripts, the
 // checked-in copies and `launcherArgv` are checked on every platform. The 0700 mode of the installed
 // launcher is asserted on POSIX only.
 import { spawn, spawnSync } from 'node:child_process';
@@ -410,11 +409,15 @@ describe('hubLauncherCmd', () => {
     expect(hubLauncherCmd({ kind: 'package' })).toContain(`if "%DUCKY_HUB%"=="1" if not "%ducky_status%"=="0" if not "%ducky_status%"=="${HUB_DUPLICATE_EXIT_CODE}"`);
   });
 
+  it('gives Windows Terminal a clean exit, which closes the tab', () => {
+    const lines = hubLauncherCmd({ kind: 'package' })!.split('\r\n');
+    expect(lines[lines.indexOf('exit /b %ducky_status%') - 1]).toBe('if defined DUCKY_WT_WINDOW exit /b 0');
+  });
+
   // RT-04: the generated .cmd really runs under cmd.exe. The stub "ducky" is node with a script, as
   // the installed launcher's command is (node.exe and main.js): it records every run and exits with
   // the next status of a list. (A .cmd stub would not do: a batch file run from a batch file without
-  // `call` never returns to it.) Windows only, so it is skipped everywhere else. It has NEVER run:
-  // no Windows host and no CI run of this tree exists yet (docs/phase1-gate.md lists it as open).
+  // `call` never returns to it.) Windows only, so it is skipped everywhere else.
   describe.skipIf(process.platform !== 'win32')('under cmd.exe', () => {
     /** Installs the launcher for a node stub that exits with `statuses` in turn, and runs it. */
     async function runCmd(statuses: readonly number[], args: readonly string[] = ['hub', '--window']): Promise<{ status: number | null; stderr: string; runs: string[] }> {
@@ -428,8 +431,8 @@ describe('hubLauncherCmd', () => {
           "import { appendFileSync, readFileSync } from 'node:fs';",
           `const runs = ${JSON.stringify(runs)};`,
           `const statuses = ${JSON.stringify(statuses)};`,
-          "appendFileSync(runs, `${process.argv.slice(2).join(' ')} home=${process.env.DUCKY_HOME ?? ''}\n`);",
-          "const n = readFileSync(runs, 'utf8').trimEnd().split('\n').length;",
+          "appendFileSync(runs, `${process.argv.slice(2).join(' ')} home=${process.env.DUCKY_HOME ?? ''}\\n`);",
+          "const n = readFileSync(runs, 'utf8').trimEnd().split('\\n').length;",
           'process.exit(statuses[Math.min(n, statuses.length) - 1]);',
           '',
         ].join('\n'),

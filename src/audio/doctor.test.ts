@@ -302,7 +302,7 @@ describe('ducky doctor', () => {
     writeFileSync(join(home, 'config.json'), config);
     const pack = tinyPack(join('ducky-home', 'music', 'loops'));
     // No PATH in this environment: no player is found, whatever this machine has.
-    const r = await collectAudioSection({ env: { DUCKY_HOME: home, HOME: dir }, platform: 'linux', tone: false, homedir: dir });
+    const r = await collectAudioSection({ env: { DUCKY_HOME: home, HOME: dir }, platform: process.platform === 'win32' ? 'win32' : 'linux', tone: false, homedir: dir });
     expect(r.settings).toMatchObject({ muted: true, master: 0.3, music: 0.5, effects: 0.7, musicSource: 'pack' });
     expect(r.music).toEqual({ source: 'pack', pack: { dir: pack, tracks: 1 } });
     expect(r).toMatchObject({ mode: 'bell', sink: 'bell' });

@@ -87,10 +87,16 @@ describe('claude-files source', () => {
     expect(ctx.logs.length).toBe(logs);
   });
 
-  it('never follows a symlink', async () => {
+  it('never follows a symlink', async (t) => {
     const secret = join(home.paths.home, 'secret.json');
     writeFileSync(secret, JSON.stringify(record({ id: 'stolen', seq: NOW })));
-    symlinkSync(secret, join(home.paths.sessions, 'claude-stolen.json'));
+    try {
+      symlinkSync(secret, join(home.paths.sessions, 'claude-stolen.json'));
+    } catch (error) {
+      // Windows lets only administrators (or Developer Mode) make one.
+      if (process.platform === 'win32' && (error as NodeJS.ErrnoException).code === 'EPERM') return t.skip();
+      throw error;
+    }
     const ctx = context(home);
     const h = await start(ctx);
     await h.refresh('start');
@@ -150,7 +156,7 @@ describe('claude-files source', () => {
     fire();
     expect(scheduler.pending()).toBe(1);
     scheduler.advance(100);
-    await new Promise((r) => setTimeout(r, 20));
+    for (let i = 0; i < 100 && ctx.emitted.length === 0; i++) await new Promise((r) => setTimeout(r, 20));
     expect(ctx.emitted.map((e) => e.record.id)).toEqual(['w']);
     await h.stop();
   });

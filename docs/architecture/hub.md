@@ -106,7 +106,7 @@ are 0700, files 0600, the launcher 0700. Contract: `home.ts` (`duckyPaths`, `HOM
 | --- | --- | --- | --- |
 | `run/hub.sock` (Unix) / `\\.\pipe\shellduck-<hex8>` (Windows) | hub (bind) | clients | `hubEndpoint`; Linux prefers `$XDG_RUNTIME_DIR/ducky/hub.sock`; over 103/107 bytes → `/tmp/ducky-<uid>/<hex8>.sock` |
 | `run/hub.json` | hub (atomic, after bind; removed on exit) | clients | ipc.ts `HubInfo` (a fresh token per start, versions, the hub's terminal from its environment; no tty) |
-| `run/launch-hub.lock` | `ducky open` (O_EXCL) | `ducky open` | home.ts `LaunchClaim`, stale after 15 s or a dead pid |
+| `run/launch-hub.lock` | `ducky open` (O_EXCL) | `ducky open` | home.ts `LaunchClaim`, stale after 15 s (Windows 30 s) or a dead pid |
 | `sessions/<agent>-<id>.json` | mod (source 'mod'); hub for hook and reconciled records, and over a mod's record in two cases (DEC-10, §5) | hub, `ducky status`, `ducky report` (exists check) | sessions.ts `SessionRecord` |
 | `inbox/<epoch-s>-<pid>-<agent>-<event>.evt` | sh hook shim, `ducky-report.cmd` → `ducky-report.mjs` (Windows), `ducky report` | hub (folds, then deletes; `INBOX_LIMITS`) | inbox.ts (headers + `minimalHookPayload`: only the fields the hub reads) |
 | `pending/` | hook shim | hook shim | permission markers (sessions builder) |
@@ -294,11 +294,11 @@ connect (150 ms) ──answers──▶ focus|open ──reply──▶ done (fo
    │ no
  remote (SSH)? ──yes──▶ run hub inline *
    │ no
- claim launch lock ──lost──▶ wait for the other launcher's socket (≤ 8 s)
+ claim launch lock ──lost──▶ wait for the other launcher's socket (≤ 8 s; Windows 20 s)
    │ won
  open window via adapters ──failed──▶ release claim, run inline *
    │ opened
- poll every 100 ms ≤ 8 s ──connected──▶ release claim, focus|open ──▶ done (launched)
+ poll every 100 ms ≤ 8 s (Windows 20 s) ──connected──▶ release claim, focus|open ──▶ done (launched)
    │ timeout
  release claim, run inline *
 
@@ -566,9 +566,8 @@ Outside the engine, the engine is imported only through `src/engine/index.ts`, a
   are written to run on every platform; on Windows only the tests of things that do not exist there
   are skipped (file modes, symbolic links, a file in the socket's place, POSIX signals: each file's
   header lists them), and the `.cmd` launcher has its own win32-only suite (`under cmd.exe` in
-  `src/hub/home/launcher.test.ts`, RT-04). **None of this has run on Windows yet**: no Windows machine
-  builds the repository and CI has not run this tree, so the Windows paths rest on unit tests with
-  fakes.
+  `src/hub/home/launcher.test.ts`, RT-04). The suites have run on one Windows 11 machine
+  (Windows Terminal 1.25); CI has not run this tree on Windows.
 - **UI**: `src/tui` renders into an offscreen Surface (`toText()` golden tests); the shell is tested
   with fake `HubServices`.
 - **Harness**: whole-hub scenarios through `scripts/harness/run.sh` (pty, impersonated terminals,
@@ -603,9 +602,9 @@ Outside the engine, the engine is imported only through `src/engine/index.ts`, a
 | Home | `~/.ducky` | `$XDG_STATE_HOME/ducky` | `%LOCALAPPDATA%\ducky` |
 | Endpoint | `run/hub.sock` (≤ 103 B) | `$XDG_RUNTIME_DIR/ducky/hub.sock` (≤ 107 B) | `\\.\pipe\shellduck-<hex8>` |
 | Launcher | `bin/ducky-hub` (sh) | `bin/ducky-hub` (sh) | `bin\ducky-hub.cmd` |
-| Open hub window | Ghostty/iTerm2/Terminal.app AppleScript, kitty, WezTerm, Alacritty, Rio, Warp (tab config), `open -n -b`; editors, Tabby and Hyper: another terminal | `ghostty +new-window`, kitty, WezTerm, Alacritty, foot, Konsole, GNOME Terminal/Ptyxis, xterm, xdg-terminal-exec | `wt -w shellduck new-tab`, else conhost |
+| Open hub window | Ghostty/iTerm2/Terminal.app AppleScript, kitty, WezTerm, Alacritty, Rio, Warp (tab config), `open -n -b`; editors, Tabby and Hyper: another terminal | `ghostty +new-window`, kitty, WezTerm, Alacritty, foot, Konsole, GNOME Terminal/Ptyxis, xterm, xdg-terminal-exec | `wt -w shellduck --size <cols>,<rows> new-tab` (160x48, or what fits the screen), else conhost |
 | Raise hub | AppleScript self-focus, iTerm2 StealFocus, `open -b` | Ghostty D-Bus `present-surface`, compositor by app id/title | `wt -w shellduck focus-tab` |
-| Focus a session | tmux, Ghostty/iTerm2/Terminal.app by tty, kitty, Warp by its session link, WezTerm pane + app, else the app (the copy the session runs in) | tmux, kitty, WezTerm, Konsole D-Bus, Hyprland/sway/niri, X11 wmctrl, GNOME extension, KDE kdotool | tmux (WSL), window-level only |
+| Focus a session | tmux, Ghostty/iTerm2/Terminal.app by tty, kitty, Warp by its session link, WezTerm pane + app, else the app (the copy the session runs in) | tmux, kitty, WezTerm, Konsole D-Bus, Hyprland/sway/niri, X11 wmctrl, GNOME extension, KDE kdotool | the window the agent's process runs in and, in Windows Terminal, its tab by title (UI Automation; the window alone when two tabs share a title); editors: the app; tmux (WSL) |
 | Codex hooks | sh shim | sh shim | `bin\ducky-report.cmd` → `ducky-report.mjs` (Node, `"async": true`, stdin capped by time and size) |
 | Running other programs | argv only | argv only | argv only; `.cmd`/`.bat` never as `argv[0]` (`validateArgv(argv, 'win32')`); through `cmd.exe` only with `cmdArgProblems`-clean arguments; `wt` arguments through `escapeWtArgs`; PowerShell values in env vars |
 | Clean child env (`cleanEnvFor`) | PATH, HOME, locale, TMPDIR | + D-Bus, DISPLAY/XAUTHORITY/WAYLAND, compositor sockets | PATH, PATHEXT, SystemRoot, ComSpec, profile dirs, TEMP |

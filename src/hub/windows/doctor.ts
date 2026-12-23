@@ -1,5 +1,5 @@
 /**
- * The first lines of `ducky doctor` on macOS: which terminal this is, what works in it, and the one
+ * The first lines of `ducky doctor` on macOS and Windows: which terminal this is, what works in it, and the one
  * setting that would improve it. Pure: the terminal's capabilities come from the probe, the rest from
  * the environment, with the same rules the hub uses (`matches` of the adapters, `expectedPrecision`).
  */
@@ -35,8 +35,12 @@ const JUMP_TEXT: Readonly<Record<Precision, string>> = {
 };
 
 /** The one change worth making, best first. Each names the setting where the terminal shows it. */
-function bestSetting(id: TerminalId | undefined, env: Readonly<Record<string, string | undefined>>, caps: TerminalCaps): string | undefined {
+function bestSetting(id: TerminalId | undefined, env: Readonly<Record<string, string | undefined>>, caps: TerminalCaps, platform: string): string | undefined {
   const releases = caps.keyboard.releaseEvents;
+  if (platform === 'win32') {
+    if (id !== 'wt') return 'play in Windows Terminal: mouse, 24-bit colour and key releases';
+    return caps.keyboard.kitty ? undefined : 'Windows Terminal 1.25 or later: finer pictures and smoother games';
+  }
   switch (id) {
     case 'ghostty':
       return olderGhostty(env['TERM_PROGRAM_VERSION']) ? 'Ghostty 1.4 or later: jumps to the exact tab' : undefined;
@@ -71,20 +75,21 @@ function bestSetting(id: TerminalId | undefined, env: Readonly<Record<string, st
 
 const HUB_ELSEWHERE = 'Settings > Window in Shellduck: open the hub in Ghostty, kitty or iTerm2 for key releases';
 
-/** Summarises the terminal of `env` (macOS). */
-export function terminalSummary(caps: TerminalCaps, env: Readonly<Record<string, string | undefined>>): TerminalSummary {
+/** Summarises the terminal of `env`. */
+export function terminalSummary(caps: TerminalCaps, env: Readonly<Record<string, string | undefined>>, platform = 'darwin'): TerminalSummary {
   const own = pickTerminalEnv(env);
   const mux = caps.env.mux[0];
   const id = mux === undefined ? identifyTerminal(own) : undefined;
   const remote = caps.env.isSsh;
   // XTVERSION names xterm.js, not the app built on it.
   const version = caps.terminal.xtversion?.startsWith('xterm.js') === true ? env['TERM_PROGRAM_VERSION'] : caps.terminal.version;
-  const target = { agent: 'claude', id: 'doctor', env: own, tty: '/dev/ttys000' };
-  const opens = builtinWindowAdapters('darwin').some((a) => a.openWindow !== undefined && (a.platforms === undefined || a.platforms.includes('darwin')) && a.matches?.(target) === true);
-  const jump = expectedPrecision({ v: 1, seq: 1, state: 'idle', since: 0, cwd: '/', source: 'hook', ...target }, 'darwin');
-  const setting = mux === undefined && !remote ? bestSetting(id, own, caps) : undefined;
+  // A session here has a tty on macOS and a known process on Windows.
+  const target = { agent: 'claude', id: 'doctor', env: own, ...(platform === 'win32' ? { agentPid: process.pid } : { tty: '/dev/ttys000' }) };
+  const opens = builtinWindowAdapters(platform).some((a) => a.openWindow !== undefined && (a.platforms === undefined || a.platforms.includes(platform)) && a.matches?.(target) === true);
+  const jump = expectedPrecision({ v: 1, seq: 1, state: 'idle', since: 0, cwd: '/', source: 'hook', ...target }, platform);
+  const setting = mux === undefined && !remote ? bestSetting(id, own, caps, platform) : undefined;
   return {
-    name: mux ?? terminalDisplayName(own) ?? caps.terminal.name,
+    name: mux ?? terminalDisplayName(own) ?? (platform === 'win32' && caps.terminal.name === 'conhost' ? 'Windows console' : caps.terminal.name),
     ...(version !== undefined ? { version } : {}),
     ...(remote ? {} : { hubWindow: opens ? ('here' as const) : ('elsewhere' as const) }),
     ...(remote || jump === undefined ? {} : { jump }),
@@ -96,11 +101,11 @@ export function terminalSummary(caps: TerminalCaps, env: Readonly<Record<string,
 }
 
 /** The summary as text: a heading and at most six lines. */
-export function formatTerminalSummary(s: TerminalSummary): string[] {
+export function formatTerminalSummary(s: TerminalSummary, platform = 'darwin'): string[] {
   const row = (label: string, value: string): string => `  ${label.padEnd(18)}${value}`;
   return [
     `This terminal: ${s.name}${s.version !== undefined ? ` ${s.version}` : ''}`,
-    ...(s.hubWindow !== undefined ? [row('Hub window', s.hubWindow === 'here' ? 'opens here, in a window of its own' : 'opens in another terminal (one that is running, else Terminal)')] : []),
+    ...(s.hubWindow !== undefined ? [row('Hub window', s.hubWindow === 'here' ? 'opens here, in a window of its own' : platform === 'win32' ? 'opens in Windows Terminal' : 'opens in another terminal (one that is running, else Terminal)')] : []),
     ...(s.jump !== undefined ? [row('Session jumps', JUMP_TEXT[s.jump])] : []),
     row('Key releases', s.keyReleases ? 'yes' : 'no: holding a key is guessed from its repeats'),
     row('Colour', s.color === 'truecolor' ? '24-bit' : s.color === 'mono' ? 'none' : `${s.color} colours`),

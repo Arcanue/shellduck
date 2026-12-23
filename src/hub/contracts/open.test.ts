@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WIN_LAUNCH_CLAIM_GRACE_MS } from './home.js';
 import type { FocusReply } from './ipc.js';
 import { HUB_DUPLICATE_EXIT_CODE } from './ipc.js';
 import {
@@ -59,7 +60,7 @@ function drive(
   args: Partial<OpenArgs>,
   answer: (effect: OpenEffect, now: number) => OpenEvent,
   clientVersion = '0.3.0',
-  ctx: { readonly interactive?: boolean; readonly remote?: boolean; readonly hereRefused?: string } = {},
+  ctx: { readonly interactive?: boolean; readonly remote?: boolean; readonly hereRefused?: string; readonly windowWaitMs?: number } = {},
 ): { result: OpenResult; effects: string[] } {
   const full: OpenArgs = { from: 'shell', here: false, json: false, ...args };
   let now = 0;
@@ -67,7 +68,7 @@ function drive(
   let event: OpenEvent = { type: 'start' };
   const effects: string[] = [];
   for (let guard = 0; guard < 1000; guard++) {
-    const step = openTransition(state, event, { args: full, clientVersion, now, interactive: ctx.interactive ?? true, ...(ctx.remote !== undefined ? { remote: ctx.remote } : {}), ...(ctx.hereRefused !== undefined ? { hereRefused: ctx.hereRefused } : {}) });
+    const step = openTransition(state, event, { args: full, clientVersion, now, interactive: ctx.interactive ?? true, ...(ctx.remote !== undefined ? { remote: ctx.remote } : {}), ...(ctx.hereRefused !== undefined ? { hereRefused: ctx.hereRefused } : {}), ...(ctx.windowWaitMs !== undefined ? { windowWaitMs: ctx.windowWaitMs } : {}) });
     state = step.state;
     let next: OpenEvent | undefined;
     for (const e of step.effects) {
@@ -336,6 +337,20 @@ describe('openTransition', () => {
     });
     expect(polls).toBe(OPEN_TIMINGS.windowWaitMs / OPEN_TIMINGS.pollMs);
     expect(held.result.steps).toContain('here:timeout');
+  });
+
+  it('Windows waits longer for the window, and its claim outlives that wait', () => {
+    let polls = 0;
+    drive({}, (e) => {
+      if (e.do === 'connect') return { type: 'connect-failed', reason: 'absent' };
+      if (e.do === 'claim') return { type: 'claim-won' };
+      if (e.do === 'open-window') return { type: 'window-opened', adapter: 'wt' };
+      if (e.do === 'sleep') return (polls++, { type: 'slept' });
+      if (e.do === 'run-here') return { type: 'here-exited', code: 0 };
+      throw new Error(e.do);
+    }, undefined, { windowWaitMs: OPEN_TIMINGS.winWindowWaitMs });
+    expect(polls).toBe(OPEN_TIMINGS.winWindowWaitMs / OPEN_TIMINGS.pollMs);
+    expect(WIN_LAUNCH_CLAIM_GRACE_MS).toBeGreaterThan(OPEN_TIMINGS.winWindowWaitMs + 5_000);
   });
 
   // RT-11: an inline hub that found another one (started in the gap) exited 0 and open said "closed".

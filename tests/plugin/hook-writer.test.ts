@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { sortInboxFiles } from '../../src/hub/sessions/fold.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runReport } from '../../src/commands/report.js';
 import { DUCKY_HOME_SH } from '../../src/hub/contracts/home.js';
@@ -77,8 +78,9 @@ async function events(): Promise<{ name: string; event: InboxEvent; text: string
   const inbox = join(home, 'inbox');
   if (!existsSync(inbox)) return [];
   const out = [];
-  for (const name of (await readdir(inbox)).sort()) {
-    if (name.startsWith('.')) continue;
+  // In the hub's order (fold.ts sortInboxFiles): names hold a pid, and Windows pids do not go up.
+  const files = (await readdir(inbox)).filter((name) => !name.startsWith('.')).map((name) => ({ name, mtimeMs: statSync(join(inbox, name)).mtimeMs }));
+  for (const { name } of sortInboxFiles(files)) {
     const text = await readFile(join(inbox, name), 'utf8');
     const check = parseInboxEvent(text);
     if (!check.ok) throw new Error(`${name}: ${check.problem}`);

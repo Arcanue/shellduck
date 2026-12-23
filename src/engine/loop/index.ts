@@ -11,6 +11,7 @@
 
 export { DEFAULT_SPIN_MS, MANUAL_CLOCK_MAX_FIRES, isPreciseClock, manualClock, systemClock } from './clock.js';
 export type { ManualClock, PreciseClock } from './clock.js';
+export { frameClock } from './win-clock.js';
 export { applyWindowEvent, createFixedStepLoop, resolveFixedStepConfig } from './fixed-step.js';
 export type { FixedStepOptions } from './fixed-step.js';
 export { LADDER_DEFAULTS, LADDER_FPS, createQualityLadder, defaultLadderRungs, frameTarget } from './ladder.js';

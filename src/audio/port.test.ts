@@ -257,6 +257,26 @@ describe('when things go wrong', () => {
     expect(played.at(-1)).toBe('closed');
   }, 20_000);
 
+  it('Windows: a player that was too slow to start gets another chance later; elsewhere the bell stays', async () => {
+    const run = (platform: string) => {
+      let opened = 0;
+      const sink: AudioSink = { kind: 'clip', preload: async () => {}, play: () => {}, loop: () => {}, close: async () => {} };
+      const slow: AudioSinkProvider = { id: 'slow', priority: 100, probe: async () => ({ ok: true }), open: () => (++opened <= 2 ? Promise.reject(new Error('never became ready')) : Promise.resolve(sink)) };
+      const messages: string[] = [];
+      const port = createAudioPort({ providers: [slow], environment: { env: {}, platform, isTTY: true }, log: (m) => messages.push(m), startOverMs: 100 });
+      ports.push(port);
+      return { port, messages, opened: () => opened };
+    };
+    const [win, linux] = [run('win32'), run('linux')];
+    await until(() => win.port.status.available && win.port.status.backend === 'slow', 8000, 'sound to come back');
+    expect(win.opened()).toBe(3);
+    expect(win.messages.filter((m) => m.includes('no sink left'))).toHaveLength(1);
+    await until(() => linux.messages.some((m) => m.includes('no sink left')), 8000, 'the bell');
+    await sleep(400);
+    expect(linux.opened()).toBe(2);
+    expect(linux.port.status.available).toBe(false);
+  }, 20_000);
+
   it('a plug-in PCM sink gets the mixed samples; when every sink has failed the bell is left', async () => {
     const blocks: Int16Array[] = [];
     let fail = false;

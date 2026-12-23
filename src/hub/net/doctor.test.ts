@@ -65,6 +65,8 @@ describe('the doctor lines for the network', () => {
   });
 
   it('collects them from a home without creating or opening anything', async () => {
+    // The temporary home is a path of this machine: a drive-letter path is no home on Linux.
+    const HOST = process.platform === 'win32' ? 'win32' : 'linux';
     const home = mkdtempSync(join(tmpdir(), 'ducky-lan-doctor-'));
     dirs.push(home);
     const env = { HOME: home, DUCKY_HOME: join(home, 'd'), TERM_PROGRAM: 'ghostty' };
@@ -80,7 +82,7 @@ describe('the doctor lines for the network', () => {
     writeFileSync(join(env.DUCKY_HOME, 'identity', 'key'), 'x');
     writeFileSync(join(env.DUCKY_HOME, 'friends.json'), JSON.stringify({ v: 1, friends: [{}, {}, {}] }));
     writeFileSync(join(env.DUCKY_HOME, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { enabled: true, name: 'Ada', port: 5000 } }));
-    const set = await collectLanDoctor({ env: { ...env, DUCKY_LAN_DISCOVERY: 'off' }, platform: 'linux', interfaces });
+    const set = await collectLanDoctor({ env: { ...env, DUCKY_LAN_DISCOVERY: 'off' }, platform: HOST, interfaces });
     expect(valueOf(set, 'LAN play')).toBe('on');
     expect(valueOf(set, 'Name')).toBe('Ada');
     expect(valueOf(set, 'Identity')).toMatch(/^present/);
@@ -89,7 +91,7 @@ describe('the doctor lines for the network', () => {
     expect(valueOf(set, 'Discovery')).toMatch(/^off \(DUCKY_LAN_DISCOVERY=off\)/);
     // A broken settings file is the defaults, not a crash.
     writeFileSync(join(env.DUCKY_HOME, 'config.json'), '{ not json');
-    expect(valueOf(await collectLanDoctor({ env, platform: 'linux', interfaces }), 'LAN play')).toMatch(/^off/);
+    expect(valueOf(await collectLanDoctor({ env, platform: HOST, interfaces }), 'LAN play')).toMatch(/^off/);
   });
 });
 

@@ -89,6 +89,28 @@ describe('planNeedsYouAlert', () => {
   });
 });
 
+describe('a terminal without notifications (Windows Terminal)', () => {
+  const plan = { views: [view('api', 'needs-permission')], osNotify: true, focused: false, protocols: ['bel'] as NotificationProtocol[], now: NOW, limited: false, level: 'loud' as const };
+
+  it('names the notice the system should show, only when a notification is due', () => {
+    expect(planNeedsYouAlert(plan)).toEqual({ sequence: '\x07', notice: { title: 'Shellduck', body: 'Claude in api needs permission.' } });
+    expect(planNeedsYouAlert({ ...plan, focused: true })).toEqual({ sequence: '\x07' });
+    expect(planNeedsYouAlert({ ...plan, osNotify: false })).toEqual({ sequence: '\x07' });
+    expect(planNeedsYouAlert({ ...plan, protocols: ['osc9', 'bel'] })).not.toHaveProperty('notice');
+  });
+
+  it('shows it through the system instead of ringing the bell', () => {
+    let listener: (c: SessionChange) => void = () => undefined;
+    const v = view('api', 'needs-permission');
+    const raw: string[] = [];
+    const shown: string[] = [];
+    const deps = { registry: { subscribe: (l: typeof listener) => ((listener = l), () => undefined), get: () => v }, settings: () => ({ ...DEFAULT_SETTINGS.notifications, needsYou: 'loud' as const, osNotify: true }), protocols: () => plan.protocols, focused: () => false, playing: () => undefined, writeRaw: (b: string) => void raw.push(b), now: () => NOW };
+    createAlertDispatcher({ ...deps, desktop: (title, body) => void shown.push(`${title}: ${body}`) });
+    listener({ alerts: [v.key] } as unknown as SessionChange);
+    expect({ raw, shown }).toEqual({ raw: [], shown: ['Shellduck: Claude in api needs permission.'] });
+  });
+});
+
 describe('createAlertDispatcher', () => {
   function harness(settings: Partial<HubSettings['notifications']> = {}) {
     const views = new Map<string, SessionView>();

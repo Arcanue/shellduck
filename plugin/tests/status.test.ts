@@ -30,6 +30,9 @@ type World = {
 
 type Options = { env?: Record<string, string>; hosted?: boolean; home?: boolean; runExit?: number }
 
+/** A path as the maps here hold it: on Windows the engine hands `/x/y` on as `C:\\x\\y`. */
+const at = (path: string): string => path.replace(/^[A-Za-z]:(?=[\\/])/, '').replaceAll('\\', '/')
+
 /** Answers every call the mod makes, from memory. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function world(on: any, options: Options = {}): World {
@@ -66,29 +69,29 @@ function world(on: any, options: Options = {}): World {
   on('session.cwd', () => ({ value: '/work/project' }))
   on('session.id', () => ({ value: w.hookEnv.CLAUDE_CODE_SESSION_ID }))
   on('process.hookEnv', () => ({ value: { ...w.hookEnv } }))
-  on('fs.exists', (_: unknown, e: { path: string }) => ({ value: dirs.has(e.path) || files.has(e.path) }))
+  on('fs.exists', (_: unknown, e: { path: string }) => ({ value: dirs.has(at(e.path)) || files.has(at(e.path)) }))
   on('fs.read', (_: unknown, e: { path: string }) => {
-    const text = files.get(e.path)
-    if (text === undefined) throw new Error(`ENOENT: ${e.path}`)
+    const text = files.get(at(e.path))
+    if (text === undefined) throw new Error(`ENOENT: ${at(e.path)}`)
     return { value: text }
   })
   on('fs.write', (_: unknown, e: { path: string; text: string }) => {
-    const parent = e.path.slice(0, e.path.lastIndexOf('/'))
-    if (!dirs.has(parent)) throw new Error(`the mod wrote into a missing folder: ${e.path}`)
-    w.writes.push({ path: e.path, text: e.text })
-    files.set(e.path, e.text)
+    const parent = at(e.path).slice(0, at(e.path).lastIndexOf('/'))
+    if (!dirs.has(parent)) throw new Error(`the mod wrote into a missing folder: ${at(e.path)}`)
+    w.writes.push({ path: at(e.path), text: e.text })
+    files.set(at(e.path), e.text)
     return { value: undefined }
   })
   on('fs.rename', (_: unknown, e: { from: string; to: string }) => {
-    const text = files.get(e.from)
-    if (text === undefined) throw new Error(`ENOENT: ${e.from}`)
-    files.delete(e.from)
-    files.set(e.to, text)
-    w.renames.push({ from: e.from, to: e.to })
+    const text = files.get(at(e.from))
+    if (text === undefined) throw new Error(`ENOENT: ${at(e.from)}`)
+    files.delete(at(e.from))
+    files.set(at(e.to), text)
+    w.renames.push({ from: at(e.from), to: at(e.to) })
     return { value: undefined }
   })
   on('fs.remove', (_: unknown, e: { path: string }) => {
-    files.delete(e.path)
+    files.delete(at(e.path))
     return { value: undefined }
   })
   on('ui.notify', (_: unknown, e: { text: string; title?: string }) => {

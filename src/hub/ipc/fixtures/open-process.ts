@@ -10,15 +10,14 @@
 import { spawn } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { duckyPaths } from '../../contracts/home.js';
-import { claimLaunch, currentUid, ensureHome, releaseLaunch } from '../../home/index.js';
+import { claimLaunch, currentUid, ensureHome, pathsFor, releaseLaunch } from '../../home/index.js';
 import { runOpenFlow } from '../open-flow.js';
 
 const env = process.env;
 const home = env.DUCKY_HOME;
 if (home === undefined) throw new Error('DUCKY_HOME is required');
 const uid = currentUid();
-const paths = duckyPaths({ env, platform: process.platform, homedir: home, ...(uid !== undefined ? { uid } : {}) });
+const paths = pathsFor({ env, platform: process.platform, homedir: home });
 const owner = { platform: process.platform, ...(uid !== undefined ? { uid } : {}) };
 const log = (line: string): void => {
   if (env.FIXTURE_LOG !== undefined) appendFileSync(env.FIXTURE_LOG, `${line}\n`);

@@ -24,7 +24,7 @@
 import { appendFile, lstat, mkdir, readFile, realpath, stat } from 'node:fs/promises';
 import type { AtomicWriter } from '../hub/contracts/home.js';
 import { basenameOf, dirnameOf, isAbsolutePath, joinPath } from '../hub/contracts/home.js';
-import { cmdArgProblems, commandOk, describeResult, isWindowsBatch, type CommandResult, type CommandRunner } from '../hub/contracts/runner.js';
+import { cmdArgProblems, commandOk, describeResult, isWindowsBatch, quoteCmdArg, type CommandResult, type CommandRunner } from '../hub/contracts/runner.js';
 import { createAtomicWriter, currentUid, ensureHome, installLauncher, pathsFor, shQuote } from '../hub/home/index.js';
 import type { SetupArgs } from './dispatch.js';
 import type { CommandContext } from './io.js';
@@ -261,7 +261,7 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
   }
   if (!ok) return 1;
 
-  if (o.addToPath) await addToPath(ctx, o.dryRun, home, paths.bin, deps.writer);
+  if (o.addToPath) await addToPath(ctx, o.dryRun, home, paths.bin, deps.writer, deps.runner);
   const onPath = o.addToPath || (await deps.runner.which('ducky')) !== undefined;
 
   out('');
@@ -479,11 +479,60 @@ export function rcFileFor(shell: string | undefined, home: string, platform: str
   return { file: joinPath(platform, home, '.profile'), line };
 }
 
+/**
+ * Puts $env:DUCKY_ARG_BIN first in the user's own PATH, once. It edits the stored text, so entries
+ * such as %USERPROFILE%\bin stay as they are, and tells running programs (setting any user variable
+ * through .NET sends the notice). Prints "added" or "already".
+ */
+export const USER_PATH_SCRIPT = [
+  "$ErrorActionPreference = 'Stop'",
+  '$bin = $env:DUCKY_ARG_BIN',
+  '$key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($env:DUCKY_ARG_KEY)',
+  "$old = [string]$key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')",
+  "$parts = @($old -split ';' | Where-Object { $_ -ne '' })",
+  "if (@($parts | Where-Object { [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\\') -ieq $bin.TrimEnd('\\') }).Count -gt 0) { 'already'; exit 0 }",
+  "$kind = if ($key.GetValueNames() -contains 'Path') { $key.GetValueKind('Path') } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }",
+  "$key.SetValue('Path', ((@($bin) + $parts) -join ';'), $kind)",
+  "[Environment]::SetEnvironmentVariable('DUCKY_PATH_NOTICE', $null, 'User')",
+  "'added'",
+].join('\n');
+
+/** `--add-to-path` on Windows: `ducky.cmd` (and `ducky` for Git Bash) in `<home>\bin`, and that folder in the user's PATH. */
+async function addToWindowsPath(ctx: CommandContext, dryRun: boolean, bin: string, writer: AtomicWriter, runner: CommandRunner): Promise<void> {
+  const out = (line: string): void => ctx.io.out(line);
+  if (ctx.self.length === 0) return;
+  const words = ctx.self.map(quoteCmdArg);
+  const byHand = `Add ${bin} to your user PATH in Settings > System > About > Advanced system settings, or ${GET_DUCKY}.`;
+  if (words.some((w) => w === undefined)) {
+    out(`  could not write a ducky command for ${ctx.self.join(' ')}: ${GET_DUCKY}`);
+    return;
+  }
+  const shims = [
+    { file: joinPath(ctx.platform, bin, 'ducky.cmd'), text: ['@echo off', 'rem Shellduck: runs ducky (written by `ducky setup --add-to-path`).', `${words.join(' ')} %*`, ''].join('\r\n') },
+    { file: joinPath(ctx.platform, bin, 'ducky'), text: ['#!/bin/sh', '# Shellduck: runs ducky (written by `ducky setup --add-to-path`).', `exec ${ctx.self.map((w) => shQuote(w.replace(/\\/g, '/'))).join(' ')} "$@"`, ''].join('\n') },
+  ];
+  if (dryRun) {
+    for (const s of shims) out(`  would write ${s.file}`);
+    out(`  would add to your user PATH: ${bin}`);
+    return;
+  }
+  for (const s of shims) if ((await readFile(s.file, 'utf8').catch(() => undefined)) !== s.text) await writer.writeFile(s.file, s.text, { mode: 0o700 });
+  const r = await runner.run(['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(USER_PATH_SCRIPT, 'utf16le').toString('base64')], {
+    timeoutMs: SETUP_TIMEOUTS.query,
+    cleanEnv: true,
+    env: { DUCKY_ARG_BIN: bin, DUCKY_ARG_KEY: 'Environment' },
+  });
+  const said = commandOk(r) ? r.stdout.trim() : '';
+  if (said === 'already') out('  your user PATH already has ducky');
+  else if (said === 'added') out('  added ducky to your user PATH (open a new terminal to use it)');
+  else out(`  could not change your user PATH. ${byHand}`);
+}
+
 /** `--add-to-path`: a `ducky` shim in `<home>/bin` and one marked line in the rc file (once). */
-async function addToPath(ctx: CommandContext, dryRun: boolean, home: string, bin: string, writer: AtomicWriter): Promise<void> {
+async function addToPath(ctx: CommandContext, dryRun: boolean, home: string, bin: string, writer: AtomicWriter, runner: CommandRunner): Promise<void> {
   const out = (line: string): void => ctx.io.out(line);
   if (ctx.platform === 'win32') {
-    out(`  --add-to-path does not change PATH on Windows. Add ${bin} to your user PATH in Settings > System > About > Advanced system settings, or ${GET_DUCKY}.`);
+    await addToWindowsPath(ctx, dryRun, bin, writer, runner);
     return;
   }
   if (ctx.self.length === 0) return;

@@ -15,7 +15,7 @@
 import * as childProcess from 'node:child_process';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { delimiter, join, posix } from 'node:path';
 
 import type { AudioSink, AudioSinkProbe, AudioSinkProvider } from '../engine/contracts/index.js';
 import { encodePowerShell, JXA_HELPER, PWSH_HELPER } from './helpers.js';
@@ -118,10 +118,10 @@ export function builtinSinkProviders(host: ProbeHost = nodeProbeHost()): Builtin
   return [
     program('jxa', 'osascript', ['darwin'], 100, 20, (path) => ({ kind: 'clip-helper', id: 'jxa', command: path, args: ['-l', 'JavaScript', '-e', JXA_HELPER] })),
     program('pw-cat', 'pw-cat', ['linux'], 100, 40, pcm('pw-cat', ['--playback', '--raw', '--format=s16', '--rate=48000', '--channels=2', '--latency=20ms', '-v', '-'], { leadMs: 40, position: 'pw-cat' }), () =>
-      runtime === undefined ? 'no PipeWire socket (XDG_RUNTIME_DIR is not set)' : host.exists(join(runtime, 'pipewire-0')) ? undefined : `no PipeWire socket at ${join(runtime, 'pipewire-0')}`,
+      runtime === undefined ? 'no PipeWire socket (XDG_RUNTIME_DIR is not set)' : host.exists(posix.join(runtime, 'pipewire-0')) ? undefined : `no PipeWire socket at ${posix.join(runtime, 'pipewire-0')}`,
     ),
     program('pacat', 'pacat', ['linux'], 90, 60, pcm('pacat', ['--playback', '--raw', '--format=s16le', '--rate=48000', '--channels=2', '--latency-msec=30', '--client-name=Shellduck'], { leadMs: 60 }), () =>
-      host.env.PULSE_SERVER !== undefined || (runtime !== undefined && host.exists(join(runtime, 'pulse', 'native'))) ? undefined : 'no PulseAudio server (no PULSE_SERVER and no pulse/native socket)',
+      host.env.PULSE_SERVER !== undefined || (runtime !== undefined && host.exists(posix.join(runtime, 'pulse', 'native'))) ? undefined : 'no PulseAudio server (no PULSE_SERVER and no pulse/native socket)',
     ),
     program('pwsh', 'powershell.exe', ['win32'], 100, 90, pcm('pwsh', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encodePowerShell(PWSH_HELPER)], { leadMs: 80, ready: 'ready' })),
     program('ffplay', 'ffplay', undefined, 60, 120, pcm('ffplay', FFPLAY_ARGS, { leadMs: 80, position: 'ffplay' })),

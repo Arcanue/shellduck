@@ -32,13 +32,15 @@ import { createTerminalAppAdapter } from './adapters/terminal-app.js';
 import { createTmuxAdapter } from './adapters/tmux.js';
 import { createWarpAdapter } from './adapters/warp.js';
 import { createWeztermAdapter } from './adapters/wezterm.js';
-import { createAppActivateAdapter, createConhostAdapter, createWindowsTerminalAdapter } from './adapters/windows.js';
+import { createAppActivateAdapter, createConhostAdapter, createWindowsTerminalAdapter, createWinWindowAdapter } from './adapters/windows.js';
 import type { DuckyWindowAdapter } from './types.js';
 
 /** Options for the built-ins. */
 export interface BuiltinAdapterOptions {
   /** Enables the session layer (Claude raise requests): where and how to write them. */
   readonly raise?: SessionRaiseOptions;
+  /** Windows: where the hub wrote down the screen's size (`rememberScreen`). */
+  readonly screenFile?: string;
 }
 
 /** Every built-in adapter (all platforms), in a stable order. */
@@ -62,7 +64,7 @@ export function builtinWindowAdapters(platform: string, options: BuiltinAdapterO
     createXdgTerminalExecAdapter(),
     createEnvTerminalAdapter(),
     createXTerminalEmulatorAdapter(),
-    createWindowsTerminalAdapter(),
+    createWindowsTerminalAdapter(options.screenFile),
     createHyprlandAdapter(),
     createSwayAdapter(),
     createNiriAdapter(),
@@ -70,6 +72,7 @@ export function builtinWindowAdapters(platform: string, options: BuiltinAdapterO
     createGnomeShellAdapter(),
     createX11Adapter(),
     createMacAppAdapter(),
+    createWinWindowAdapter(),
     createAppActivateAdapter(),
     createConhostAdapter(),
     ...(options.raise !== undefined ? [createSessionRaiseAdapter(options.raise)] : []),

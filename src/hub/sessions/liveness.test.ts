@@ -21,7 +21,7 @@ import {
   parsePsOutput,
   parseWindowsProbeOutput,
   ttyFromNr,
-  WINDOWS_PROBE_SCRIPT,
+  WINDOWS_PROBE_SCRIPT, WINDOWS_FACTS_MS,
 } from './liveness.js';
 import { fakeProbe } from './testkit.js';
 
@@ -124,6 +124,25 @@ describe('Windows probe', () => {
     expect(call.options).toMatchObject({ cleanEnv: true, env: { DUCKY_ARG_PIDS: '501,502' } });
     // The script never splices a value into itself.
     expect(WINDOWS_PROBE_SCRIPT).toContain('$env:DUCKY_ARG_PIDS');
+  });
+
+  it('asks PowerShell again only for a new pid or after a while, and sees an exit at once', async () => {
+    const line = (pid: number) => `${pid}\t4\t2026-12-19T06:07:49.0000000Z\tcodex.exe\r\n`;
+    const runner = createFakeRunner([{ match: ['powershell.exe', '…'], result: { stdout: line(501) + line(502) + line(503) } }], { platform: 'win32' });
+    const dead = new Set<number>();
+    let now = 0;
+    const probe = createWindowsProbe(runner, 4_000, (pid) => !dead.has(pid), () => now);
+    const pids = async (...ask: number[]) => [...(await probe.inspect(ask))!.keys()].filter((p) => ask.includes(p));
+    expect(await pids(501, 502)).toEqual([501, 502]);
+    now = 3_000;
+    dead.add(502);
+    expect(await pids(501, 502)).toEqual([501]);
+    expect(runner.calls).toHaveLength(1);
+    await pids(501, 503);
+    expect(runner.calls).toHaveLength(2);
+    now = 3_000 + WINDOWS_FACTS_MS;
+    await pids(501);
+    expect(runner.calls).toHaveLength(3);
   });
 
   it('parses defensively', () => {

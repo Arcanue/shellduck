@@ -7,10 +7,13 @@
  *   environment, not the one wt.exe was started with: so the tab's own command line sets DUCKY_HUB
  *   and DUCKY_WT_WINDOW (`cmd.exe /d /c set "DUCKY_HUB=1" && set "DUCKY_WT_WINDOW=shellduck" &&
  *   <launcher> …`), and the launcher's arguments must pass `cmdArgProblems`.
- *   A session's `WT_SESSION` cannot be addressed, so jumping to a session is left to AppActivate.
+ *   A new window is asked for at the hub's size (`--size`, as on macOS); wt ignores it for a window
+ *   that is already there. A session's `WT_SESSION` cannot be addressed: win-window finds its tab.
  * - conhost fallback: `cmd.exe /d /s /c start "" <launcher> …`, only when every argument
  *   passes `cmdArgProblems` (cmd.exe expands % and ! even inside quotes).
- * - AppActivate: a constant PowerShell script that reads the title from `$env:DUCKY_ARG_TITLE`, so a
+ * - win-window: the window (and the Windows Terminal tab) a session's process runs in, by its pid
+ *   (win-window.ts), the counterpart of the macOS adapters that go by tty.
+ * - AppActivate: when the pid is not known. A constant PowerShell script that reads the title from `$env:DUCKY_ARG_TITLE`, so a
  *   session title can never become PowerShell code. It matches the exact title, then a prefix, then a
  *   suffix (Claude adds a spinner glyph in front of its title).
  */
@@ -19,6 +22,7 @@ import {
   cleanUntrustedText,
   cmdArgProblems,
   escapeWtArgs,
+  HUB_WINDOW_CELLS,
   WT_WINDOW_NAME,
   type AdapterContext,
   type FocusResult,
@@ -27,6 +31,8 @@ import {
 import { identifyTerminal } from '../identify.js';
 import { detachedOptions } from '../launch.js';
 import { failed, type DuckyWindowAdapter } from '../types.js';
+import { powershellOf, raiseWindowOf, winHubWindowSize } from '../win-window.js';
+import type { HubWindowSize } from '../mac-open.js';
 
 /** Set in the hub window's environment when the wt adapter opened it (self-registration reads it). */
 export const WT_WINDOW_ENV = 'DUCKY_WT_WINDOW';
@@ -34,31 +40,33 @@ export const WT_WINDOW_ENV = 'DUCKY_WT_WINDOW';
 /** What the hub tab must find in its environment, whichever wt window process starts it. */
 export const WT_TAB_ENV: Readonly<Record<string, string>> = Object.freeze({ DUCKY_HUB: '1', [WT_WINDOW_ENV]: WT_WINDOW_NAME });
 
-function wtNewTab(spec: OpenWindowSpec): string[] {
-  return ['-w', WT_WINDOW_NAME, 'new-tab', '--title', spec.title, '--suppressApplicationTitle', '-d', spec.cwd];
+type Cells = Pick<HubWindowSize, 'columns' | 'rows'>;
+
+function wtNewTab(spec: OpenWindowSpec, size: Cells): string[] {
+  return ['-w', WT_WINDOW_NAME, '--size', `${size.columns},${size.rows}`, 'new-tab', '--title', spec.title, '--suppressApplicationTitle', '-d', spec.cwd];
 }
 
 /** The argv after `wt.exe` that opens the hub tab running the launcher directly (already escaped). */
-export function wtOpenArgs(spec: OpenWindowSpec): string[] {
-  return escapeWtArgs([...wtNewTab(spec), ...spec.argv]);
+export function wtOpenArgs(spec: OpenWindowSpec, size: Cells = HUB_WINDOW_CELLS): string[] {
+  return escapeWtArgs([...wtNewTab(spec, size), ...spec.argv]);
 }
 
 /**
  * The argv after `wt.exe` whose tab sets WT_TAB_ENV itself, through `cmd` (an absolute cmd.exe), then
  * runs the launcher; or why it cannot (a launcher argument cmd.exe would expand or split).
  */
-export function wtTabArgs(spec: OpenWindowSpec, cmd: string): string[] | string {
+export function wtTabArgs(spec: OpenWindowSpec, cmd: string, size: Cells = HUB_WINDOW_CELLS): string[] | string {
   for (const a of spec.argv) {
     const problem = cmdArgProblems(a);
     if (problem !== undefined) return `an argument ${problem}`;
   }
   // `set "NAME=value"`: the quotes keep the space before && out of the value.
   const sets = Object.entries(WT_TAB_ENV).flatMap(([k, v]) => ['set', `"${k}=${v}"`, '&&']);
-  return escapeWtArgs([...wtNewTab(spec), cmd, '/d', '/c', ...sets, ...spec.argv]);
+  return escapeWtArgs([...wtNewTab(spec, size), cmd, '/d', '/c', ...sets, ...spec.argv]);
 }
 
-/** The Windows Terminal adapter. */
-export function createWindowsTerminalAdapter(): DuckyWindowAdapter {
+/** The Windows Terminal adapter. `screenFile`: the screen the last hub saw (win-window.ts). */
+export function createWindowsTerminalAdapter(screenFile?: string): DuckyWindowAdapter {
   const wt = (ctx: AdapterContext) => ctx.runner.which('wt');
   return {
     id: 'wt',
@@ -85,10 +93,11 @@ export function createWindowsTerminalAdapter(): DuckyWindowAdapter {
       const program = await wt(ctx);
       if (program === undefined) return { ok: false, detail: 'wt.exe is missing' };
       const cmd = (await ctx.runner.which('cmd')) ?? (await ctx.runner.which('cmd.exe'));
-      const tab = cmd === undefined ? 'cmd.exe is missing' : wtTabArgs(spec, cmd);
+      const size = await winHubWindowSize(ctx, screenFile);
+      const tab = cmd === undefined ? 'cmd.exe is missing' : wtTabArgs(spec, cmd, size);
       // Without cmd.exe (or with a launcher path cmd.exe would mangle) the tab runs the launcher
       // directly: it still finds the variables when wt opens a new window for it.
-      const args = typeof tab === 'string' ? wtOpenArgs(spec) : tab;
+      const args = typeof tab === 'string' ? wtOpenArgs(spec, size) : tab;
       const r = await ctx.runner.spawnDetached([program, ...args], detachedOptions(spec, ctx.platform, WT_TAB_ENV));
       const note = typeof tab === 'string' ? ` (the tab's own command line could not set its variables: ${tab})` : '';
       return r.ok ? { ok: true, detail: `Windows Terminal window shellduck${note}` } : { ok: false, detail: `wt: ${r.error}` };
@@ -134,6 +143,34 @@ export function createConhostAdapter(): DuckyWindowAdapter {
   };
 }
 
+/** The window a process runs in, by pid (and its tab in Windows Terminal). */
+export function createWinWindowAdapter(): DuckyWindowAdapter {
+  const raise = async (pid: number | undefined, ctx: AdapterContext, self: boolean): Promise<FocusResult> => {
+    const r = await raiseWindowOf(ctx, pid);
+    if (!r.ok) return r;
+    return {
+      ...r,
+      // Only the app came forward: the session layer may still ask the session to say where it is.
+      stop: self || r.precision !== 'app',
+      resolved: { kind: 'win-window', id: String(pid), precision: r.precision, adapter: 'win-window' },
+    };
+  };
+  return {
+    id: 'win-window',
+    label: 'Window of the session (Windows Terminal tab)',
+    layer: 'app',
+    order: 10,
+    platforms: ['win32'],
+    promises: 'tab',
+    raises: true,
+    async detect(ctx) {
+      return (await powershellOf(ctx)) === undefined ? { available: false, reason: 'PowerShell is missing' } : { available: true };
+    },
+    focusTarget: (target, ctx) => raise(target.agentPid, ctx, false),
+    focusSelf: (self, ctx) => raise(self.pid, ctx, true),
+  };
+}
+
 /** The constant AppActivate script; the title arrives in $env:DUCKY_ARG_TITLE. */
 export const APP_ACTIVATE_SCRIPT =
   "$ErrorActionPreference='Stop'; $s = New-Object -ComObject WScript.Shell; if ($s.AppActivate($env:DUCKY_ARG_TITLE)) { 'ok' } else { 'missing' }";
@@ -143,9 +180,8 @@ const MIN_TITLE = 4;
 
 /** The AppActivate adapter (window by title). */
 export function createAppActivateAdapter(): DuckyWindowAdapter {
-  const powershell = async (ctx: AdapterContext) => (await ctx.runner.which('powershell')) ?? (await ctx.runner.which('pwsh'));
   const activate = async (title: string, ctx: AdapterContext, stop: boolean): Promise<FocusResult> => {
-    const program = await powershell(ctx);
+    const program = await powershellOf(ctx);
     if (program === undefined) return failed('PowerShell is missing');
     const r = await ctx.runner.run([program, '-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', APP_ACTIVATE_SCRIPT], {
       timeoutMs: 5_000,
@@ -164,7 +200,7 @@ export function createAppActivateAdapter(): DuckyWindowAdapter {
     promises: 'window',
     raises: true,
     async detect(ctx) {
-      return (await powershell(ctx)) === undefined ? { available: false, reason: 'PowerShell is missing' } : { available: true };
+      return (await powershellOf(ctx)) === undefined ? { available: false, reason: 'PowerShell is missing' } : { available: true };
     },
     async focusTarget(target, ctx) {
       const title = cleanUntrustedText(target.title ?? '', 120);

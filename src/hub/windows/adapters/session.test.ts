@@ -29,7 +29,7 @@ describe('claude-notify (session layer)', () => {
     const { ctx } = fakeContext();
     const r = await adapter.focusTarget!(target({}), ctx);
     expect(r).toMatchObject({ ok: true, precision: 'none', notified: true, stop: false });
-    const written = writer.files.get('/home/u/.ducky/run/raise/claude-abc123.json');
+    const written = writer.files.get(join('/home/u/.ducky/run/raise', 'claude-abc123.json'));
     expect(written).toEqual(makeRaiseRequest('claude', 'abc123', NOW, 'n0nce'));
     expect(parseRaiseRequest(written, NOW + 1000, { agent: 'claude', id: 'abc123' })).toBeDefined();
   });

@@ -25,7 +25,11 @@ export function switchTip(platform: string, env: FocusTarget['env']): string {
     if (id !== undefined && EDITOR_TERMINALS.has(id)) return 'Switch with ⌘Tab, then look in its terminal panel.';
     return 'Switch with ⌘Tab, then ⌘` between its windows.';
   }
-  if (platform === 'win32') return 'Switch with Alt+Tab.';
+  if (platform === 'win32') {
+    const id = identifyTerminal(env);
+    if (id !== undefined && EDITOR_TERMINALS.has(id)) return 'Switch with Alt+Tab, then look in its terminal panel.';
+    return id === 'wt' ? 'Switch with Alt+Tab, then Ctrl+Tab between its tabs.' : 'Switch with Alt+Tab.';
+  }
   if (env.HYPRLAND_INSTANCE_SIGNATURE !== undefined) return 'Switch with your Hyprland workspace keys (Super+number).';
   return 'Switch with Alt+Tab or your window manager.';
 }

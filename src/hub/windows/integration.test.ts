@@ -2,6 +2,7 @@
  * The real built-in adapters through the chain, against recorded command output (no process starts).
  */
 
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AtomicWriter } from '../contracts/index.js';
 import { createRegistry } from '../../engine/util/index.js';
@@ -61,7 +62,7 @@ describe('macOS jumps', () => {
     ]);
     expect(r).toMatchObject({ ok: true, precision: 'app', notified: true, permission: { app: 'iTerm2 → Ghostty' } });
     expect(r.directions).toContain('"api-server" (Claude) is in Ghostty, tty s004.');
-    expect(w.paths).toEqual(['/h/.ducky/run/raise/claude-abc123.json']);
+    expect(w.paths).toEqual([join('/h/.ducky/run/raise', 'claude-abc123.json')]);
   });
 
   it('a session in tmux inside Ghostty: tmux selects, Ghostty focuses the client tty', async () => {

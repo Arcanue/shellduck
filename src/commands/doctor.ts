@@ -1,5 +1,5 @@
 /**
- * `ducky doctor [topic] [--json] [--bench]`: on macOS, first a few lines naming this terminal, what
+ * `ducky doctor [topic] [--json] [--bench]`: on macOS and Windows, first a few lines naming this terminal, what
  * works in it and the one setting that would improve it (src/hub/windows/doctor.ts). Then what it
  * supports in detail (identity, tier,
  * glyph tier, keyboard, mouse, colour, graphics, Unicode widths, budgets, probe timings, VT input)
@@ -75,7 +75,7 @@ export async function defaultDoctorDeps(version: string): Promise<DoctorDeps> {
     hub: () => collectHubDoctor({ env: process.env, platform: process.platform, version }),
     providers: () => collectProvidersSection({ env: process.env, platform: process.platform, version }),
     audio: (options) => collectAudioSection({ env: process.env, platform: process.platform, tone: options.tone, ...(process.stdout.isTTY ? { bell: () => void process.stdout.write('\x07') } : {}) }),
-    ...(process.platform === 'darwin' ? { summary: await import('../hub/windows/doctor.js') } : {}),
+    ...(process.platform === 'darwin' || process.platform === 'win32' ? { summary: await import('../hub/windows/doctor.js') } : {}),
     network: async () => (await import('../hub/net/doctor-collect.js')).collectLanDoctor({ env: process.env, platform: process.platform }),
   };
 }
@@ -408,7 +408,7 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
     const bench = args.bench ? await d.headlessBench(await d.loadGame(BENCH_GAME_ID)) : undefined;
     report = d.report.doctorReport({ caps, duckyVersion: d.version, vtInput, ...(bench !== undefined ? { bench } : {}) });
   }
-  const summary = d.summary?.terminalSummary(caps, env);
+  const summary = d.summary?.terminalSummary(caps, env, d.platform ?? process.platform);
   const hub = withHub ? await d.hub!() : undefined;
   // The whole report never plays the test tone: that is `ducky doctor audio-test` alone.
   const audio = args.topic === undefined && d.audio !== undefined ? await d.audio({ tone: false }) : undefined;
@@ -417,7 +417,7 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
   if (args.json) io.out(JSON.stringify({ ...report, ...(summary !== undefined ? { summary } : {}), ...(benchError !== undefined ? { benchError } : {}), ...(hub !== undefined ? { hub } : {}), ...(audio !== undefined ? { audio } : {}), ...(providers !== undefined ? { providers } : {}), ...(network !== undefined ? { network } : {}) }, null, 2));
   else {
     const lines = d.report.formatDoctorReport(report);
-    if (summary !== undefined) lines.splice(2, 0, ...d.summary!.formatTerminalSummary(summary), '', 'Details');
+    if (summary !== undefined) lines.splice(2, 0, ...d.summary!.formatTerminalSummary(summary, d.platform ?? process.platform), '', 'Details');
     // The Hub section goes before the tips, after the terminal's own sections; the Audio section after it.
     const tipsAt = lines.lastIndexOf('Tips');
     const hubLines = [...(hub !== undefined ? ['', ...formatHubDoctor(hub)] : []), ...(audio !== undefined ? ['', ...(await import('../audio/doctor.js')).formatAudioDoctor(audio)] : []), ...(providers !== undefined ? ['', ...(await import('../providers/doctor.js')).formatProvidersDoctor(providers)] : []), ...(network !== undefined ? ['', ...formatNetworkDoctor(network)] : [])];

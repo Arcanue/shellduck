@@ -18,8 +18,11 @@ afterEach(() => home.cleanup());
 
 describe('readSessionSnapshot', () => {
   const live = { platform: 'linux', isAlive: (pid: number) => pid === 100 };
+  /** Sessions with a cwd of this machine: its own path rules decide what is inside what. */
+  const here = { ...live, platform: process.platform };
 
   it('reads, filters and sorts without changing anything on disk', async () => {
+    const live = here;
     writeRecordFile(home.paths, record({ id: 'work', seq: NOW - 1_000, state: 'working' }));
     writeRecordFile(home.paths, record({ id: 'ask', seq: NOW - 2_000, state: 'needs-input', agentPid: 100 }));
     writeRecordFile(home.paths, record({ id: 'dead', seq: NOW - 1_000, state: 'working', agentPid: 200 }));
@@ -69,6 +72,7 @@ describe('readSessionSnapshot', () => {
 
   // SE-07: the legacy classic games run `claude -p` in $CLAUDE_GAME_HOME/ai (default ~/.claude-game/ai).
   it("drops sessions of the legacy classic games' own opponents", async () => {
+    const live = here;
     const legacyHome = join(home.paths.home, 'cg');
     writeRecordFile(home.paths, record({ id: 'legacy-opp', seq: NOW, cwd: join(legacyHome, 'ai', 'x') }));
     writeRecordFile(home.paths, record({ id: 'default-opp', seq: NOW, cwd: join(home.paths.home, 'u', '.claude-game', 'ai') }));

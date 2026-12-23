@@ -1,7 +1,11 @@
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fakeContext, openSpec, selfTarget, target } from '../testing/harness.js';
 import { cmdArgProblems } from '../../contracts/index.js';
-import { APP_ACTIVATE_SCRIPT, conhostArgv, createAppActivateAdapter, createConhostAdapter, createWindowsTerminalAdapter, WT_WINDOW_ENV, wtOpenArgs, wtTabArgs } from './windows.js';
+import { rememberScreen, WIN_RAISE_SCRIPT } from '../win-window.js';
+import { APP_ACTIVATE_SCRIPT, conhostArgv, createAppActivateAdapter, createConhostAdapter, createWindowsTerminalAdapter, createWinWindowAdapter, WT_WINDOW_ENV, wtOpenArgs, wtTabArgs } from './windows.js';
 
 const WT = 'C:\\Users\\u\\AppData\\Local\\Microsoft\\WindowsApps\\wt.exe';
 const CMD = 'C:\\Windows\\System32\\cmd.exe';
@@ -17,7 +21,7 @@ describe('windows terminal adapter', () => {
     expect((await createWindowsTerminalAdapter().openWindow!(winSpec({ title: 'Shell; duck' }), ctx)).ok).toBe(true);
     const call = runner.calls.find((c) => c.kind === 'detached')!;
     // No cmd.exe found: the tab runs the launcher directly.
-    expect(call.argv).toEqual([WT, '-w', 'shellduck', 'new-tab', '--title', 'Shell\\; duck', '--suppressApplicationTitle', '-d', 'C:\\Users\\u', 'C:\\Program Files\\nodejs\\node.exe', 'C:\\ducky\\dist\\main.js', 'hub']);
+    expect(call.argv).toEqual([WT, '-w', 'shellduck', '--size', '160,48', 'new-tab', '--title', 'Shell\\; duck', '--suppressApplicationTitle', '-d', 'C:\\Users\\u', 'C:\\Program Files\\nodejs\\node.exe', 'C:\\ducky\\dist\\main.js', 'hub']);
     // The hub learns it lives in the named window through its environment.
     expect(call.options).toMatchObject({ cleanEnv: true, env: { [WT_WINDOW_ENV]: 'shellduck', DUCKY_HUB: '1' } });
     expect(wtOpenArgs(winSpec({ argv: ['a;b'] })).at(-1)).toBe('a\\;b');
@@ -33,6 +37,8 @@ describe('windows terminal adapter', () => {
       WT,
       '-w',
       'shellduck',
+      '--size',
+      '160,48',
       'new-tab',
       '--title',
       'Shell\\; duck',
@@ -74,7 +80,34 @@ describe('windows terminal adapter', () => {
     expect(await adapter.detect(ctx)).toEqual({ available: true });
     expect(await adapter.defaultOpen!.usable(ctx)).toBe(true);
     await adapter.openWindow!(winSpec(), ctx);
-    expect(runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 4)).toEqual([WT, '-w', 'shellduck', 'new-tab']);
+    expect(runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 6)).toEqual([WT, '-w', 'shellduck', '--size', '160,48', 'new-tab']);
+  });
+
+  it('asks for a size that fits the screen in use, as the macOS adapters do', async () => {
+    const PS = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+    const { ctx, runner } = fakeContext([{ match: [WT, '…'] }, { match: [PS, '…'], result: { stdout: '0 0 1280 680\r\n' } }], { platform: 'win32', programs: { wt: WT, cmd: CMD, powershell: PS } });
+    await createWindowsTerminalAdapter().openWindow!(winSpec(), ctx);
+    expect(runner.calls.find((c) => c.kind === 'detached')!.argv.slice(3, 5)).toEqual(['--size', '150,35']);
+  });
+
+  it('uses the screen the last hub wrote down without asking again', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'ducky-screen-'));
+    try {
+      const PS = 'C:\\ps\\powershell.exe';
+      const { ctx, runner } = fakeContext([{ match: [WT, '…'] }, { match: [PS, '…'], result: { stdout: '0 0 1280 680\r\n' } }], { platform: 'win32', programs: { wt: WT, cmd: CMD, powershell: PS } });
+      const file = join(dir, 'screen');
+      await rememberScreen(ctx, file, { writeFile: async (f, text) => void (await writeFile(f, text)) });
+      expect(await readFile(file, 'utf8')).toBe('0 0 1280 680');
+      await createWindowsTerminalAdapter(file).openWindow!(winSpec(), ctx);
+      expect(runner.calls.find((c) => c.kind === 'detached')!.argv.slice(3, 5)).toEqual(['--size', '150,35']);
+      expect(runner.calls.filter((c) => c.argv[0] === PS)).toHaveLength(1);
+      // Nonsense in the file: ask.
+      await writeFile(file, 'big');
+      await createWindowsTerminalAdapter(file).openWindow!(winSpec(), ctx);
+      expect(runner.calls.filter((c) => c.argv[0] === PS)).toHaveLength(2);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('summons the named window to raise the hub, only when the hub lives there', async () => {
@@ -115,6 +148,40 @@ describe('conhost adapter', () => {
     // A title without spaces would be read as the program: it is left empty instead.
     expect((conhostArgv('cmd.exe', winSpec({ title: 'Shellduck' })) as string[])[5]).toBe('');
     expect((conhostArgv('cmd.exe', winSpec({ title: 'Two words' })) as string[])[5]).toBe('Two words');
+  });
+});
+
+describe('win-window adapter', () => {
+  const PS = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+  const rig = (stdout: string, more = {}) => fakeContext([{ match: [PS, '…'], result: { stdout, ...more } }], { platform: 'win32', programs: { powershell: PS } });
+  const session = target({ WT_SESSION: 'x' }, { agentPid: 664, title: "x'; Remove-Item C:\\" });
+
+  it.each([
+    ['ok tab', 'tab', true],
+    ['ok window', 'window', true],
+    ['ok app', 'app', false],
+  ] as const)('%s: %s precision, stops %s', async (said, precision, stop) => {
+    const { ctx, runner } = rig(`${said}\r\n`);
+    expect(await createWinWindowAdapter().focusTarget!(session, ctx)).toMatchObject({ ok: true, precision, stop, resolved: { kind: 'win-window', id: '664', precision } });
+    const call = runner.calls.find((c) => c.argv[0] === PS)!;
+    // The script is a constant; the pid is its only input.
+    expect(Buffer.from(call.argv.at(-1)!, 'base64').toString('utf16le')).toBe(WIN_RAISE_SCRIPT);
+    expect(call.options).toMatchObject({ cleanEnv: true, env: { DUCKY_ARG_PID: '664' } });
+  });
+
+  it('fails without a process, without a window, and on an error', async () => {
+    const adapter = createWinWindowAdapter();
+    const none = rig('ok tab');
+    expect((await adapter.focusTarget!(target({ WT_SESSION: 'x' }), none.ctx)).ok).toBe(false);
+    expect(none.runner.calls.filter((c) => c.argv[0] === PS)).toEqual([]);
+    expect((await adapter.focusTarget!(session, rig('missing').ctx)).ok).toBe(false);
+    expect((await adapter.focusTarget!(session, rig('ok tab', { code: 1 }).ctx)).ok).toBe(false);
+  });
+
+  it('raises the hub by its own pid', async () => {
+    const { ctx, runner } = rig('ok window');
+    expect(await createWinWindowAdapter().focusSelf!(selfTarget({ WT_SESSION: 'x' }), ctx)).toMatchObject({ ok: true, stop: true });
+    expect(runner.calls.at(-1)!.options).toMatchObject({ env: { DUCKY_ARG_PID: '4100' } });
   });
 });
 

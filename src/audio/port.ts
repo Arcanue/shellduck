@@ -64,6 +64,8 @@ export interface AudioPortOptions {
   readonly now?: () => number;
   /** Starts the audio worker (default: a worker thread running the engine). */
   readonly startWorker?: (init: EngineInit) => AudioWorker;
+  /** Windows: how long after the last player failed to start over (default 30 s). */
+  readonly startOverMs?: number;
 }
 
 /** The hub's audio port: the contract, plus what only the hub needs. */
@@ -87,6 +89,13 @@ const RANK: Readonly<Record<AudioMode, number>> = { off: 0, bell: 1, alerts: 2, 
 const BELL_GAP_MS = 2000;
 const MAX_RESTARTS = 2;
 const MAX_ATTEMPTS = 2;
+/**
+ * Windows starts its player through PowerShell, which on a busy machine can take longer than a player
+ * may: sound would then stay off until the hub is closed. So when none is left, start over this much
+ * later, at most this often.
+ */
+const LATER_MS = 30_000;
+const MAX_LATER = 10;
 /** Cues prepared before any other: what a user hears in the first second. */
 const HOT_CUES = ['nav.move', 'nav.page', 'nav.category', 'nav.section', 'ui.confirm', 'ui.back', 'ui.toggle'];
 
@@ -136,6 +145,7 @@ export function createAudioPort(options: AudioPortOptions): HubAudioPort {
   let lastBell = -Infinity;
   let stopped: (() => void) | undefined;
   const attempts = new Map<string, number>();
+  let startedOver = 0;
   const lastAt = new Map<string, number>();
   const listeners = new Set<(status: AudioStatus) => void>();
   const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -296,6 +306,14 @@ export function createAudioPort(options: AudioPortOptions): HubAudioPort {
     if (next === undefined) {
       log('audio: no sink left; alerts ring the bell');
       noSink();
+      const first = pool[0];
+      if (options.environment.platform === 'win32' && first !== undefined && startedOver < MAX_LATER) {
+        startedOver++;
+        later(() => {
+          attempts.clear();
+          openSink(first);
+        }, options.startOverMs ?? LATER_MS);
+      }
       return;
     }
     // A moment between tries: a player that dies at once is not started in a tight loop.

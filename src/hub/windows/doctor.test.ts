@@ -44,6 +44,18 @@ describe('the summary of this terminal', () => {
     expect(formatTerminalSummary(s).join('\n')).toMatch(/Colour\s+256 colours[\s\S]*macOS 26/);
   });
 
+  it('describes Windows Terminal and the other consoles of Windows', () => {
+    const c = caps({ releases: true });
+    const wt = terminalSummary({ ...c, keyboard: { ...c.keyboard, kitty: true } }, { WT_SESSION: 'x' }, 'win32');
+    expect(wt).toMatchObject({ name: 'Windows Terminal', hubWindow: 'here', jump: 'tab', keyReleases: true });
+    expect(wt).not.toHaveProperty('setting');
+    expect(terminalSummary({ ...c, keyboard: { ...c.keyboard, kitty: false } }, { WT_SESSION: 'x' }, 'win32').setting).toMatch(/1\.25/);
+    const code = terminalSummary(c, { TERM_PROGRAM: 'vscode' }, 'win32');
+    expect(code).toMatchObject({ name: 'VS Code', hubWindow: 'elsewhere', jump: 'app' });
+    expect(formatTerminalSummary(code, 'win32').join('\n')).toContain('opens in Windows Terminal');
+    expect(terminalSummary({ ...c, terminal: { name: 'conhost', via: 'env' } }, {}, 'win32').name).toBe('Windows console');
+  });
+
   it('gives an editor its own version, not the one of xterm.js', () => {
     const c = caps({ version: '6.1.0-beta.140' });
     const s = terminalSummary({ ...c, terminal: { ...c.terminal, xtversion: 'xterm.js(6.1.0-beta.140)' } }, { TERM_PROGRAM: 'vscode', TERM_PROGRAM_VERSION: '1.152.0' });

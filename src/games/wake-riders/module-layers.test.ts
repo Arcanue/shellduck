@@ -4,7 +4,7 @@
 // simulation is built on) and its own directory. The dev entry, the golden replays and the test
 // helpers are not part of the module and must stay unreachable from it.
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
@@ -43,7 +43,7 @@ describe('wake riders stays inside its layer', () => {
       for (const bare of found.bare) problems.push(`${relative(SRC, file)} → ${bare}`);
       for (const target of found.relative) {
         const layer = relative(ENGINE, target);
-        if (ALLOWED_LAYERS.some((l) => layer.startsWith(`${l}/`))) continue;
+        if (ALLOWED_LAYERS.some((l) => layer.startsWith(l + sep))) continue;
         if (!relative(GAME_DIR, target).startsWith('..')) {
           if (target.endsWith('.tsx')) problems.push(`${relative(SRC, file)} → ${relative(SRC, target)} (Ink)`);
           queue.push(target);

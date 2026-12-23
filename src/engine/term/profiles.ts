@@ -430,6 +430,10 @@ const SPECS: readonly ProfileSpec[] = [
       dcsSafe: false,
       apcSafe: false,
       fullRepaint: true,
+      // 1.25 and later (it sends no XTVERSION, but it answers the kitty query): its ConPTY passes our
+      // bytes on instead of drawing them again, it has mode 2026, and it draws block, sextant, octant
+      // and braille glyphs itself (seen in 1.25.3131). So it is driven like the other GPU terminals.
+      whenKitty: { budget: 'gpu', builtinGlyphs: GLYPHS_ALL, fullRepaint: false },
       notifications: ['bel'],
       progress: true,
       hyperlinks: true,

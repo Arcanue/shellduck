@@ -7,7 +7,7 @@ import type { CommandResult } from '../hub/contracts/runner.js';
 import { createFakeRunner, type FakeRunner, type RunnerFixture } from '../hub/contracts/testing.js';
 import { createAtomicWriter } from '../hub/home/index.js';
 import type { CommandContext } from './io.js';
-import { agentArgv, CODEX_PLUGIN_FILES, codexCopyState, codexPluginEnabled, isLegacyHookCommand, isNpxCache, LEGACY, parseSetupOptions, PATH_MARKER, PLUGIN_IDS, rcFileFor, setupWith, stripLegacyHooks } from './setup.js';
+import { agentArgv, CODEX_PLUGIN_FILES, codexCopyState, codexPluginEnabled, isLegacyHookCommand, isNpxCache, LEGACY, parseSetupOptions, PATH_MARKER, PLUGIN_IDS, rcFileFor, setupWith, stripLegacyHooks, USER_PATH_SCRIPT } from './setup.js';
 
 /**
  * The platform the real-file tests run as: this machine's kind of paths. (macOS and Linux both run
@@ -430,6 +430,40 @@ describe('--add-to-path', () => {
     expect(await readFile(shim, 'utf8')).toContain(`exec '/usr/local/bin/node' '${join(pkg, 'dist', 'main.js')}' "$@"`);
   });
 
+  it.runIf(WIN)('writes both shims, and asks for the user PATH once per run', async () => {
+    const said = ['added', 'already', undefined];
+    const seen: string[] = [];
+    for (const word of said) {
+      const r = createFakeRunner([{ match: ['powershell.exe', '…'], result: word === undefined ? { code: 1 } : ok(`${word}\r\n`) }, { match: ['/opt/bin/codex', '…'], result: ok('') }], { programs: { codex: '/opt/bin/codex' } });
+      const ctx = context();
+      await setupWith({ agent: 'codex', args: ['--add-to-path'] }, ctx, deps(r));
+      seen.push(ctx.lines.find((l) => l.includes('user PATH'))!.trim());
+      const call = r.calls.find((c) => c.argv[0] === 'powershell.exe')!;
+      expect(call.options).toMatchObject({ env: { DUCKY_ARG_BIN: join(home, 'AppData', 'Local', 'ducky', 'bin'), DUCKY_ARG_KEY: 'Environment' } });
+      expect(Buffer.from(call.argv.at(-1)!, 'base64').toString('utf16le')).toBe(USER_PATH_SCRIPT);
+    }
+    expect(seen[0]).toMatch(/^added ducky to your user PATH/);
+    expect(seen[1]).toBe('your user PATH already has ducky');
+    expect(seen[2]).toMatch(/^could not change your user PATH\. Add /);
+    const bin = join(home, 'AppData', 'Local', 'ducky', 'bin');
+    expect(await readFile(join(bin, 'ducky.cmd'), 'utf8')).toMatch(/^@echo off\r\n[\s\S]*main\.js" %\*\r\n$/);
+    expect(await readFile(join(bin, 'ducky'), 'utf8')).not.toContain('\\');
+  });
+
+  // The script runs for real, on a throwaway key instead of the user's own Environment.
+  it.runIf(WIN)('puts the folder first in the stored PATH once and keeps %variables% as they are', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const key = `Software\\ShellduckTest-${process.pid}`;
+    const ps = (script: string) => spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { encoding: 'utf8', env: { ...process.env, DUCKY_ARG_BIN: 'C:\\duck pond\\bin', DUCKY_ARG_KEY: key } }).stdout.trim();
+    try {
+      ps(`New-Item 'HKCU:\\${key}' -Force | Out-Null; New-ItemProperty 'HKCU:\\${key}' Path -PropertyType ExpandString -Value '%USERPROFILE%\\x;C:\\y' | Out-Null`);
+      expect([ps(USER_PATH_SCRIPT), ps(USER_PATH_SCRIPT)]).toEqual(['added', 'already']);
+      expect(ps(`$k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('${key}'); "$($k.GetValueKind('Path')) $($k.GetValue('Path', '', 'DoNotExpandEnvironmentNames'))"`)).toBe('ExpandString C:\\duck pond\\bin;%USERPROFILE%\\x;C:\\y');
+    } finally {
+      ps(`Remove-Item 'HKCU:\\${key}' -Recurse -Force`);
+    }
+  }, 60_000);
+
   it('picks the rc file for the shell, and never edits one on Windows', async () => {
     expect(rcFileFor('/bin/bash', '/h', 'linux', '/h/b').file).toBe('/h/.bashrc');
     expect(rcFileFor('/bin/bash', '/h', 'darwin', '/h/b').file).toBe('/h/.bash_profile');
@@ -440,7 +474,7 @@ describe('--add-to-path', () => {
     const ctx = context({ USERPROFILE: 'C:\\Users\\me' }, 'win32', ['C:\\node\\node.exe', 'C:\\pkg\\dist\\main.js']);
     expect(await setupWith({ agent: 'codex', args: ['--dry-run', '--add-to-path', '--marketplace', 'C:\\pkg'] }, ctx, deps(r))).toBe(0);
     const text = ctx.lines.join('\n');
-    expect(text).toContain('does not change PATH on Windows');
+    expect(text).toContain('would add to your user PATH: C:\\Users\\me\\AppData\\Local\\ducky\\bin');
     expect(text).toContain('would prepare C:\\Users\\me\\AppData\\Local\\ducky');
   });
 });

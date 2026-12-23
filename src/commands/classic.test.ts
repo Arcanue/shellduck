@@ -1,6 +1,11 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { legacyCliPath, runClassic, type ClassicCommandDeps } from './classic.js';
 import type { CommandContext } from './io.js';
+
+/** As `legacyCliPath` spells them on this platform. */
+const CLI = join('/app/dist', 'cli.js');
+const CLI_TSX = join('/repo/src', 'cli.tsx');
 
 function ctx(self: readonly string[] = ['/usr/bin/node', '/app/dist/main.js']) {
   const out: string[] = [];
@@ -12,7 +17,7 @@ function ctx(self: readonly string[] = ['/usr/bin/node', '/app/dist/main.js']) {
 function deps(over: Partial<ClassicCommandDeps> = {}) {
   const ran: [string, string][] = [];
   const d: ClassicCommandDeps = {
-    exists: (p) => p === '/app/dist/cli.js' || p === '/src/cli.tsx',
+    exists: (p) => p === CLI || p === '/src/cli.tsx',
     isTTY: () => true,
     runLegacy: async (cli, id) => void ran.push([cli, id]),
     legacyIdFor: async (id) => (id === 'blocks' ? 'tetris' : undefined),
@@ -23,9 +28,9 @@ function deps(over: Partial<ClassicCommandDeps> = {}) {
 
 describe('ducky classic', () => {
   it('finds the legacy CLI beside the entry script, built or from source', () => {
-    const exists = (p: string) => ['/app/dist/cli.js', '/repo/src/cli.tsx'].includes(p);
-    expect(legacyCliPath(['/usr/bin/node', '/app/dist/main.js'], exists)).toBe('/app/dist/cli.js');
-    expect(legacyCliPath(['/usr/bin/node', '--import', 'tsx', '/repo/src/main.ts'], exists)).toBe('/repo/src/cli.tsx');
+    const exists = (p: string) => [CLI, CLI_TSX].includes(p);
+    expect(legacyCliPath(['/usr/bin/node', '/app/dist/main.js'], exists)).toBe(CLI);
+    expect(legacyCliPath(['/usr/bin/node', '--import', 'tsx', '/repo/src/main.ts'], exists)).toBe(CLI_TSX);
     expect(legacyCliPath(['/usr/bin/node', '/app/dist/other.js'], exists)).toBeUndefined();
     expect(legacyCliPath([], exists)).toBeUndefined();
   });
@@ -36,8 +41,8 @@ describe('ducky classic', () => {
     expect(await runClassic({ gameId: 'snake', args: [] }, c, d)).toBe(0);
     expect(await runClassic({ gameId: 'blocks', args: [] }, c, d)).toBe(0);
     expect(ran).toEqual([
-      ['/app/dist/cli.js', 'snake'],
-      ['/app/dist/cli.js', 'tetris'],
+      [CLI, 'snake'],
+      [CLI, 'tetris'],
     ]);
     expect(err).toEqual([]);
   });
@@ -58,6 +63,6 @@ describe('ducky classic', () => {
     const { c } = ctx();
     const { d, ran } = deps({ legacyIdFor: async () => Promise.reject(new Error('broken')) });
     expect(await runClassic({ gameId: 'snake', args: [] }, c, d)).toBe(0);
-    expect(ran).toEqual([['/app/dist/cli.js', 'snake']]);
+    expect(ran).toEqual([[CLI, 'snake']]);
   });
 });

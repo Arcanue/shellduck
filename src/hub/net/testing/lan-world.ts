@@ -14,6 +14,7 @@ import type { Clock } from '../../../engine/contracts/loop.js';
 import { manualClock, type ManualClock } from '../../../engine/loop/clock.js';
 import { DEFAULT_SETTINGS, type HubSettings, type SettingsStore } from '../../contracts/index.js';
 import { fakeSettings } from '../../app/testing/fakes.js';
+import { createAtomicWriter } from '../../home/index.js';
 import type { LinkConditions } from '../../../net/sim/conditions.js';
 import { createSimNetwork, type SimNetwork } from '../../../net/sim/network.js';
 import { createTurnSession, type MatchLink, type TurnGame, type TurnSession } from '../../../net/session/index.js';
@@ -179,6 +180,8 @@ export function lanWorld(options: { readonly seed?: number; readonly conditions?
         clock: own,
         version: '0.3.0-test',
         platform: 'linux',
+        // The files are real, so they are written by this machine's rules: Windows needs its retries.
+        writer: createAtomicWriter(),
         env: {},
         games: hubOptions.games ?? [nimAdapter(hubOptions.rules ?? NIM, turns)],
         openSocket: async (request) => {

@@ -26,7 +26,7 @@
 import type { MatchSession, MatchSpec, ModelInfo, MoveRequest } from '../engine/contracts/index.js';
 import { notStartedProbe, type CliProviderOptions } from './claude.js';
 import { providerEnv } from './env.js';
-import { findOnPath, isBatchFile, runOnce, spawnLines, type LineProcess, type ProcessExit } from './process.js';
+import { cliCommand, findOnPath, runOnce, spawnLines, type LineProcess, type ProcessExit } from './process.js';
 import { buildMovePrompt, buildSystemPrompt, decisionSchemaFor, parseDecision } from './prompt.js';
 import { abortError, ProviderError, SIGN_IN_PATTERN, type DescribedProvider, type MoveDecisionDetail, type ProviderProbeDetail, type Spent } from './types.js';
 
@@ -181,22 +181,23 @@ export function createCodexProvider(options: CliProviderOptions): DescribedProvi
     if (options.allowCli === false) return notStartedProbe('Codex');
     const file = locate();
     if (file === undefined) return { ok: false, state: 'not-installed', reason: 'Codex is not installed (no `codex` on PATH).', fix: 'Install the Codex CLI, then check again.', models: [] };
-    if (isBatchFile(file)) return { ok: false, state: 'error', reason: '`codex` here is a batch shim, which Shellduck cannot start without a shell.', fix: 'Install the native Codex CLI (codex.exe).', models: [] };
+    const cli = cliCommand(file, options.env, platform);
+    if (cli === undefined) return { ok: false, state: 'error', reason: '`codex` here is a batch shim, which Shellduck cannot start without a shell.', fix: 'Install the native Codex CLI (codex.exe).', models: [] };
     const run = { env: env(), cwd: options.cwd, timeoutMs: options.probeTimeoutMs ?? 8_000 };
-    const ver = await runOnce(file, ['--version'], run);
+    const ver = await runOnce(cli.file, [...cli.args, '--version'], run);
     if (ver.spawnError !== undefined || ver.timedOut || ver.code !== 0) {
       log(`provider codex: --version failed (${ver.spawnError ?? (ver.timedOut ? 'timed out' : `exit ${ver.code}`)})`);
       return { ok: false, state: 'error', reason: '`codex --version` did not answer.', fix: 'Run `codex --version` in a terminal to see why.', models: [] };
     }
     const version = /\d+\.\d+\.\d+/.exec(ver.stdout)?.[0];
     const base = version !== undefined ? { version } : {};
-    const login = await runOnce(file, ['login', 'status'], run);
+    const login = await runOnce(cli.file, [...cli.args, 'login', 'status'], run);
     if (login.spawnError !== undefined || login.timedOut) return { ok: false, state: 'error', reason: '`codex login status` did not answer.', fix: 'Run `codex login status` in a terminal to see why.', models: [], ...base };
     if (!codexSignedIn(`${login.stdout}\n${login.stderr}`, login.code)) return { ok: false, state: 'not-signed-in', reason: 'Codex is not signed in.', fix: 'Run `codex login` in a terminal.', models: [], ...base };
     // The catalog is about a megabyte of JSON; only slugs, names and descriptions are read from it.
     const big = { ...run, maxStdout: 8 * 1024 * 1024 };
-    let models = parseCodexModels((await runOnce(file, ['debug', 'models'], big)).stdout);
-    if (models.length === 0) models = parseCodexModels((await runOnce(file, ['debug', 'models', '--bundled'], big)).stdout);
+    let models = parseCodexModels((await runOnce(cli.file, [...cli.args, 'debug', 'models'], big)).stdout);
+    if (models.length === 0) models = parseCodexModels((await runOnce(cli.file, [...cli.args, 'debug', 'models', '--bundled'], big)).stdout);
     return { ok: true, state: 'ready', models, ...base };
   }
 
@@ -204,7 +205,8 @@ export function createCodexProvider(options: CliProviderOptions): DescribedProvi
     if (options.allowCli === false) throw new ProviderError('failed', 'Codex is not started in a test run');
     const file = locate();
     if (file === undefined) throw new ProviderError('not-installed', 'Codex is not installed');
-    if (isBatchFile(file)) throw new ProviderError('crashed', 'Codex here is a batch shim');
+    const cli = cliCommand(file, options.env, platform);
+    if (cli === undefined) throw new ProviderError('crashed', 'Codex here is a batch shim');
     const maxTurns = Math.max(1, options.maxTurns ?? 30);
     let closed = false;
     let turns = 0;
@@ -213,7 +215,7 @@ export function createCodexProvider(options: CliProviderOptions): DescribedProvi
 
     const start = (): NonNullable<typeof live> => {
       turns = 0;
-      const proc = spawnLines(file, ['app-server'], { env: env(), cwd: options.cwd, maxLineBytes: 4 * 1024 * 1024 });
+      const proc = spawnLines(cli.file, [...cli.args, 'app-server'], { env: env(), cwd: options.cwd, maxLineBytes: 4 * 1024 * 1024 });
       void proc.exited.then((exit) => {
         if (exit.spawnError !== undefined || (exit.code !== 0 && exit.code !== null)) log(`provider codex: process ended (${exit.spawnError ?? `exit ${exit.code}`})`);
       });

@@ -81,6 +81,8 @@ export interface DuckyPaths {
   readonly launchLock: string;
   /** `run/raise/`: raise requests the hub leaves for an agent's own integration (raise.ts). */
   readonly raise: string;
+  /** `run/screen`: the size of the screen the hub last ran on, for the next window (Windows). */
+  readonly screen: string;
   /** `sessions/<agent>-<id>.json`: one SessionRecord per agent session. */
   readonly sessions: string;
   /** `inbox/*.evt`: hook events (Codex, and Claude's fallback hooks). Hooks append; the hub consumes. */
@@ -263,6 +265,7 @@ export function duckyPaths(h: HomeEnv): DuckyPaths {
     hubInfo: at('run', 'hub.json'),
     launchLock: at('run', 'launch-hub.lock'),
     raise: at('run', 'raise'),
+    screen: at('run', 'screen'),
     sessions: at('sessions'),
     inbox: at('inbox'),
     pending: at('pending'),
@@ -377,6 +380,8 @@ export function atomicTempPath(target: string, pid: number, nonce: string): stri
 
 /** How long a launch claim protects a window that is still opening (research 07 §6.1). */
 export const LAUNCH_CLAIM_GRACE_MS = 15_000;
+/** The same on Windows, where a busy machine can take 15 s to start a hub: longer than `ducky open` waits there. */
+export const WIN_LAUNCH_CLAIM_GRACE_MS = 30_000;
 
 /**
  * The content of `run/launch-hub.lock`, created with O_EXCL by the `ducky open` that won the right to

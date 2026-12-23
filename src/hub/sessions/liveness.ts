@@ -8,7 +8,8 @@
  *   new), ~5 ms;
  * - Linux: `/proc/<pid>/stat` (ppid, tty_nr, start ticks, comm), no process at all;
  * - Windows: one PowerShell `Get-CimInstance Win32_Process` call (a constant script; the pids travel
- *   in `$env:DUCKY_ARG_PIDS`), ~0.3–0.5 s, so the registry polls it less often.
+ *   in `$env:DUCKY_ARG_PIDS`), 0.3 s to over 2 s. Its answers are kept for `WINDOWS_FACTS_MS`; in between, signal 0
+ *   says whether a pid still runs, so the registry polls as often as elsewhere.
  * Start times are only compared with values from the same kind of probe (`compareStart`), and two
  * lstart texts a whole number of quarter hours apart count as one instant seen in two time zones.
  */
@@ -196,21 +197,48 @@ export function parseWindowsProbeOutput(stdout: string): Map<number, ProcInfo> {
   return out;
 }
 
-/** A probe asking PowerShell (Windows has no ps and no /proc). */
-export function createWindowsProbe(runner: CommandRunner, timeoutMs = 4_000): ProcessProbe {
+/** How long what PowerShell said about a process is reused while that pid stays alive. */
+export const WINDOWS_FACTS_MS = 10_000;
+
+/** Whether `pid` runs: signal 0 only looks (Windows says ESRCH for one that exited). */
+export function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
+/**
+ * A probe asking PowerShell (Windows has no ps and no /proc). That takes half a second of CPU, so its
+ * answer is kept for WINDOWS_FACTS_MS and only "is it still there" is asked in between, which costs
+ * nothing: the registry can look as often as on macOS and a session that ended goes as soon.
+ */
+export function createWindowsProbe(runner: CommandRunner, timeoutMs = 4_000, alive: (pid: number) => boolean = pidAlive, now: () => number = Date.now): ProcessProbe {
   const encoded = encodePowerShell(WINDOWS_PROBE_SCRIPT);
+  const known = new Map<number, { readonly at: number; readonly info: ProcInfo }>();
   return {
     kind: 'windows',
     async inspect(pids) {
       const list = validPids(pids, 'win32');
       if (list.length === 0) return new Map();
+      const asked = now();
+      for (const [pid, k] of known) if (asked - k.at >= WINDOWS_FACTS_MS) known.delete(pid);
+      if (list.every((pid) => known.has(pid))) return new Map(list.filter(alive).map((pid) => [pid, known.get(pid)!.info]));
       const r = await runner.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], {
         timeoutMs,
         cleanEnv: true,
         env: { DUCKY_ARG_PIDS: list.join(',') },
       });
       if (r.error !== undefined || r.timedOut || r.code !== 0) return undefined;
-      return parseWindowsProbeOutput(r.stdout);
+      const table = parseWindowsProbeOutput(r.stdout);
+      for (const pid of list) {
+        const info = table.get(pid);
+        if (info === undefined) known.delete(pid);
+        else known.set(pid, { at: asked, info });
+      }
+      return table;
     },
   };
 }

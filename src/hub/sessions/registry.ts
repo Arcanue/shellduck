@@ -86,7 +86,7 @@ export function createSessionRegistry(deps: SessionRegistryDeps, options: Sessio
   const store = createSessionStore(deps.platform);
   const scheduler = options.scheduler ?? realScheduler;
   const probe = options.probe ?? createProcessProbe(deps.platform, deps.runner);
-  const livenessMs = options.livenessMs ?? (deps.platform === 'win32' ? 10_000 : 3_000);
+  const livenessMs = options.livenessMs ?? 3_000;
   const listeners = new Set<(change: SessionChange) => void>();
   const jumpListeners = new Set<(event: JumpEvent) => void>();
   const pending = { added: new Set<string>(), updated: new Set<string>(), removed: new Set<string>(), view: new Set<string>(), alerts: new Set<string>() };

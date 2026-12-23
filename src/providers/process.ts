@@ -11,8 +11,8 @@
  */
 
 import { spawn, type ChildProcess } from 'node:child_process';
-import { accessSync, constants, statSync } from 'node:fs';
-import { delimiter, isAbsolute, join } from 'node:path';
+import { accessSync, constants, readFileSync, statSync } from 'node:fs';
+import { delimiter, dirname, isAbsolute, join } from 'node:path';
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -42,6 +42,37 @@ export function findOnPath(program: string, env: Env, platform: string = process
 /** True for a Windows batch shim (`claude.cmd`): Node cannot start one without a shell, and Shellduck never uses a shell. */
 export function isBatchFile(file: string): boolean {
   return /\.(cmd|bat)$/i.test(file);
+}
+
+/** How to start a CLI: the program, and the arguments that go before the caller's own. */
+export interface CliCommand {
+  readonly file: string;
+  readonly args: readonly string[];
+}
+
+/** The program line of an npm shim: `"%_prog%"  "%dp0%\node_modules\…\codex.js" %*` (older npm: `%~dp0\`). */
+const NPM_SHIM_TARGET = /"%(?:~dp0|dp0%)\\?([^"%\r\n]+\.(?:[cm]?js|exe))"\s+%\*/i;
+
+/**
+ * How to start `file` without a shell. A program starts as it is. On Windows `npm install -g` leaves a
+ * batch shim that only runs `node <script> %*` (or an .exe): that target is started directly, so the
+ * CLI works as it does elsewhere and still no shell sees an argument. Undefined for any other batch file.
+ */
+export function cliCommand(file: string, env: Env, platform: string = process.platform): CliCommand | undefined {
+  if (!isBatchFile(file)) return { file, args: [] };
+  try {
+    if (statSync(file).size > 16 * 1024) return undefined;
+    const target = NPM_SHIM_TARGET.exec(readFileSync(file, 'utf8'))?.[1];
+    if (target === undefined) return undefined;
+    const program = join(dirname(file), target);
+    if (!statSync(program).isFile()) return undefined;
+    if (/\.exe$/i.test(program)) return { file: program, args: [] };
+    // The shim prefers a node.exe beside itself, then the one on PATH.
+    const node = findOnPath(join(dirname(file), 'node.exe'), env, platform) ?? findOnPath('node', env, platform);
+    return node === undefined || isBatchFile(node) ? undefined : { file: node, args: [program] };
+  } catch {
+    return undefined;
+  }
 }
 
 /** The outcome of a one-shot run. */

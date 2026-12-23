@@ -45,6 +45,8 @@ export interface OpenFlowDeps {
    * it (TERM=dumb; contracts/open.ts `fullTerminalProblem`).
    */
   readonly hereRefused?: string;
+  /** How long a new window gets to bind the endpoint (contracts/open.ts OpenContext.windowWaitMs). */
+  readonly windowWaitMs?: number;
   /** Epoch ms. */
   now(): number;
   sleep(ms: number): Promise<void>;
@@ -81,6 +83,7 @@ export async function runOpenFlow(args: OpenArgs, deps: OpenFlowDeps): Promise<O
     interactive: deps.interactive,
     ...(deps.remote ? { remote: true } : {}),
     ...(deps.hereRefused !== undefined ? { hereRefused: deps.hereRefused } : {}),
+    ...(deps.windowWaitMs !== undefined ? { windowWaitMs: deps.windowWaitMs } : {}),
   });
 
   const release = async (): Promise<void> => {

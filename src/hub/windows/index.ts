@@ -24,3 +24,5 @@ export { sessionDirections } from './adapters/directions.js';
 export { identifyTerminal, terminalDisplayName, bundleIdFor, TERMINALS, type TerminalId, type TerminalInfo } from './identify.js';
 export { adapterEnv, type ChainTarget, type DuckyWindowAdapter, type FocusTargetExtras, type DefaultOpener } from './types.js';
 export { ttyOfPid, emulatorOf } from './procinfo.js';
+export { createWinNotifier } from './win-notify.js';
+export { rememberScreen } from './win-window.js';

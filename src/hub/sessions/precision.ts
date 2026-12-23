@@ -47,7 +47,11 @@ export function expectedPrecision(record: SessionRecord, platform: string): Prec
         return 'app';
     }
   }
-  if (platform === 'win32') return env.WT_SESSION !== undefined ? 'window' : undefined;
+  if (platform === 'win32') {
+    // By the agent's pid (win-window.ts), the way macOS goes by its tty; by title without one.
+    if (identifyTerminal(env) === 'wt') return record.agentPid !== undefined ? 'tab' : 'window';
+    return record.agentPid !== undefined ? 'app' : undefined;
+  }
   if (terminalEnvArg(env, 'GHOSTTY_SURFACE_ID') !== undefined) return 'exact';
   if (terminalEnvArg(env, 'KONSOLE_DBUS_SESSION') !== undefined) return 'tab';
   if (env.HYPRLAND_INSTANCE_SIGNATURE !== undefined || env.WAYLAND_DISPLAY !== undefined || env.DISPLAY !== undefined) return 'window';

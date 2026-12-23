@@ -9,9 +9,8 @@
  */
 
 import { appendFileSync, readFileSync } from 'node:fs';
-import { duckyPaths } from '../../contracts/home.js';
 import { HUB_RESTART_EXIT_CODE } from '../../contracts/ipc.js';
-import { currentUid } from '../../home/index.js';
+import { currentUid, pathsFor } from '../../home/index.js';
 import { startHubServer } from '../server.js';
 import { fakeHandler } from '../testing/helpers.js';
 
@@ -19,7 +18,7 @@ const env = process.env;
 const home = env.DUCKY_HOME;
 if (home === undefined) throw new Error('DUCKY_HOME is required');
 const uid = currentUid();
-const paths = duckyPaths({ env, platform: process.platform, homedir: home, ...(uid !== undefined ? { uid } : {}) });
+const paths = pathsFor({ env, platform: process.platform, homedir: home });
 const version = env.FIXTURE_VERSION_FILE !== undefined ? readFileSync(env.FIXTURE_VERSION_FILE, 'utf8').trim() : (env.FIXTURE_VERSION ?? '0.3.0');
 
 const start = await startHubServer({

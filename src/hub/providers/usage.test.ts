@@ -1,5 +1,5 @@
 // The usage file: counts only, never trusted when read, written atomically and flushed on close.
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -65,7 +65,7 @@ describe('the usage store', () => {
     a.add('codex', { matches: 1, moves: 2, tokens: 900 });
     expect(changes).toBe(4);
     expect(a.get('claude')).toEqual({ matches: 1, moves: 1, fallbacks: 1, tokens: 321, costUsd: 0.0012, lastAt: 1_790_000_000_000 });
-    await sleep(60);
+    for (let i = 0; i < 50 && !existsSync(file); i++) await sleep(60);
     expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
       v: 1,
       usage: { claude: { matches: 1, moves: 1, fallbacks: 1, tokens: 321, costUsd: 0.0012, lastAt: 1_790_000_000_000 }, codex: { matches: 1, moves: 2, fallbacks: 0, tokens: 900, costUsd: 0, lastAt: 1_790_000_000_000 } },

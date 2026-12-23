@@ -29,7 +29,7 @@
 import { existsSync } from 'node:fs';
 
 import type { DuckFace, Theme, ThemeTokens } from '../engine/contracts/index.js';
-import { systemClock } from '../engine/loop/index.js';
+import { frameClock } from '../engine/loop/index.js';
 import { signalExitCode } from '../engine/app/index.js';
 import { DEFAULT_KEYMAPS, controlsFor, withGameScheme } from '../engine/input/index.js';
 import { createNodeTermIO, exitSignals, fingerprintEnvironment, nodeProcess, openTerminal, passiveReason, type DuckyTerminalSession, type ExitSignal, type OpenTerminalOptions, type ProcessLike } from '../engine/term/index.js';
@@ -68,7 +68,7 @@ import { createHubProviders, openUsageStore, usageFilePath, type UsageStore } fr
 import { createHubRegistries } from './registries.js';
 import { importLegacyHome, legacyHomeOf, openAchievementsStore, openDuckStore, type LegacyImportResult, type StoreFile } from './store/index.js';
 import { attachSessionCommands, createAlertDispatcher, createSessionRegistry, type HubSessionRegistry } from './sessions/index.js';
-import { createNodeRunner, createWindowChain, hubTerminalFacts, pruneRaiseRequests, resolveSelfTarget } from './windows/index.js';
+import { createNodeRunner, createWindowChain, createWinNotifier, hubTerminalFacts, pruneRaiseRequests, rememberScreen, resolveSelfTarget } from './windows/index.js';
 
 /** What tests may replace. */
 export interface HubMainOptions {
@@ -346,6 +346,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
   const pruneRaise = (): void => void pruneRaiseRequests(paths.raise, Date.now()).catch(() => undefined);
   const raiseTimer = setInterval(pruneRaise, RAISE_PRUNE_INTERVAL_MS);
   raiseTimer.unref?.();
+  if (platform === 'win32') void rememberScreen(chain.context, paths.screen, writer).catch(() => undefined);
 
   // Resolved in the background; focusSelf waits for it (and copes with a target it could not find).
   const selfTarget: Promise<SelfTarget> = resolveSelfTarget({ pid: process.pid, env: ctx.env, ctx: chain.context, cwd: ctx.cwd }).catch((error: unknown) => {
@@ -369,7 +370,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
   let code = 0;
 
   /** Builds the display, the shell and the game slot on the open terminal; runs until an exit. */
-  const runShell = async (session: DuckyTerminalSession, settingsStore: FileSettingsStore, gameLibrary: HubGameLibrary, sessionRegistry: HubSessionRegistry, clock: ReturnType<typeof systemClock>, duck: DuckProgress, achievementsStore: StoreFile<AchievementsFile>, imported: LegacyImportResult): Promise<void> => {
+  const runShell = async (session: DuckyTerminalSession, settingsStore: FileSettingsStore, gameLibrary: HubGameLibrary, sessionRegistry: HubSessionRegistry, clock: ReturnType<typeof frameClock>, duck: DuckProgress, achievementsStore: StoreFile<AchievementsFile>, imported: LegacyImportResult): Promise<void> => {
     session.enter();
     const theme = (): Theme => registries.themes.get(settingsStore.get().theme) ?? builtinTheme(settingsStore.get().theme);
     const keymaps = new Map([...DEFAULT_KEYMAPS, ...SHELL_KEYMAPS].map((m) => [m.context, m]));
@@ -645,7 +646,9 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
       }),
     );
     let focused: boolean | undefined;
+    const desktop = platform === 'win32' ? createWinNotifier(chain.context) : undefined;
     const alerts = createAlertDispatcher({
+      ...(desktop !== undefined ? { desktop } : {}),
       registry: sessionRegistry,
       settings: () => settingsStore.get().notifications,
       protocols: () => d.caps().notifications,
@@ -791,7 +794,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
     achievementsFile = achievementsStore;
     const sessionRegistry = createSessionRegistry({ paths, runner, platform, writer, sources: registries.sessionSources, windows: chain, now: Date.now, log: logLine }, { env: ctx.env });
     sessions = sessionRegistry;
-    const clock = systemClock();
+    const clock = frameClock(platform);
 
     // A signal before this point was recorded by the early listeners: the terminal is never touched.
     if (!closing()) {

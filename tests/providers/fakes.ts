@@ -6,8 +6,8 @@
  * either.
  */
 
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { chmodSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { delimiter, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -82,7 +82,7 @@ export interface FakeAi {
 }
 
 /** System directories only: `sh`, `ps` and friends, never a real `claude` or `codex`. */
-export const SYSTEM_PATH = '/usr/bin:/bin:/usr/sbin:/sbin';
+export const SYSTEM_PATH = process.platform === 'win32' ? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32') : '/usr/bin:/bin:/usr/sbin:/sbin';
 
 function isAlive(pid: number): boolean {
   try {
@@ -100,13 +100,27 @@ export function installFakeAi(root: string, which: { readonly claude?: boolean; 
   mkdirSync(dir, { recursive: true });
   mkdirSync(bin, { recursive: true });
   const install = (name: 'claude' | 'codex'): void => {
+    if (process.platform === 'win32') {
+      // What `npm install -g` leaves there: a batch shim around a script. PATH gets node.exe's directory
+      // no more than on POSIX (it may hold the real CLIs), so the shim's own node.exe is a hard link.
+      const node = join(bin, 'node.exe');
+      if (!existsSync(node)) {
+        try {
+          linkSync(process.execPath, node);
+        } catch {
+          copyFileSync(process.execPath, node);
+        }
+      }
+      writeFileSync(join(bin, `${name}.cmd`), `@ECHO off\r\nSET dp0=%~dp0\r\n"%dp0%\\node.exe"  "%dp0%\\${relative(bin, join(HERE, `fake-${name}.mjs`))}" %*\r\n`);
+      return;
+    }
     const file = join(bin, name);
     writeFileSync(file, `#!/bin/sh\nexec '${process.execPath}' '${join(HERE, `fake-${name}.mjs`)}' "$@"\n`);
     chmodSync(file, 0o755);
   };
   if (which.claude !== false) install('claude');
   if (which.codex !== false) install('codex');
-  const path = `${bin}:${SYSTEM_PATH}`;
+  const path = `${bin}${delimiter}${SYSTEM_PATH}`;
   const logFile = join(dir, 'log.ndjson');
   const log = (): FakeLogEntry[] =>
     existsSync(logFile)

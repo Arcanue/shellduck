@@ -83,7 +83,7 @@ export interface SinkHooks {
 
 /** A child process, as much of it as the sinks use. */
 export interface SinkChild {
-  readonly stdin: { write(chunk: Uint8Array): boolean; end(): void; on(event: string, listener: (...args: never[]) => void): unknown; readonly writableLength: number } | null;
+  readonly stdin: { write(chunk: Uint8Array, taken?: () => void): boolean; end(): void; on(event: string, listener: (...args: never[]) => void): unknown; readonly writableLength: number } | null;
   readonly stdout: { on(event: string, listener: (...args: never[]) => void): unknown } | null;
   readonly stderr: { on(event: string, listener: (...args: never[]) => void): unknown } | null;
   on(event: string, listener: (...args: never[]) => void): unknown;
@@ -285,6 +285,7 @@ export function sinksUnit(host: SinkHost): SinksLib {
     let stuckSince = -1;
     let timer: unknown;
     let waiting = false;
+    let heldUp = false;
     const openedAt = host.now();
 
     const fail = (reason: string): void => {
@@ -348,7 +349,8 @@ export function sinksUnit(host: SinkHost): SinksLib {
       }
       if (stuck(now)) return;
       const held = child?.stdin?.writableLength ?? 0;
-      const wait = held > 0 ? 10 : pacer.msUntilLow(now);
+      heldUp = held > 0;
+      const wait = heldUp ? 10 : pacer.msUntilLow(now);
       if (wait <= 0) {
         waiting = false;
         for (const listener of [...listeners]) listener();
@@ -374,7 +376,11 @@ export function sinksUnit(host: SinkHost): SinksLib {
           return false;
         }
         try {
-          child.stdin.write(new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength));
+          // A pipe on Windows takes every write a moment later, so each one is held for an instant: go on
+          // as soon as it is taken. A timer alone (about 16 ms there) would starve the player.
+          child.stdin.write(new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength), () => {
+            if (heldUp && !dead && child.stdin?.writableLength === 0) wake();
+          });
         } catch (error) {
           fail(`${spec.command}: ${String((error as { code?: unknown }).code ?? 'write failed')}`);
           return true;

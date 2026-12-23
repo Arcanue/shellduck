@@ -41,8 +41,8 @@ rebuild and `/reload-plugins` are enough. Codex installs a copy of each plugin i
 (`$CODEX_HOME/plugins/cache/`), so it needs the plugin added again (see "Updating and removing").
 
 Instead of `npm link`, `ducky setup claude --add-to-path` puts a small shim in `<ducky home>/bin`
-and appends one marked line to your shell rc file (macOS and Linux; on Windows add that folder to
-your user PATH yourself).
+and appends one marked line to your shell rc file. On Windows it writes `ducky.cmd` (and `ducky` for
+Git Bash) there and puts that folder first in your user PATH; open a new terminal afterwards.
 
 ## 2. Claude Code
 

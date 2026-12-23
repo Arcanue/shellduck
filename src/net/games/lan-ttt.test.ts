@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { TttGame } from '../../games/tic-tac-toe/module-state.js';
 import type { LanMatchCard, LanSnapshot } from '../../hub/contracts/index.js';
@@ -96,11 +96,11 @@ describe('Tic-Tac-Toe with a friend, between two hubs', () => {
     expect(await world!.until(() => [a, b].every((h) => h.service.snapshot().friends[0]?.record?.draws === 1), 5000)).toBe(true);
     expect(a.service.snapshot().friends[0]!.record).toEqual({ wins: 1, losses: 0, draws: 1 });
     expect(b.service.snapshot().friends[0]!.record).toEqual({ wins: 0, losses: 1, draws: 1 });
-    // The file is written off the main turn: wait for it.
+    // The file is written off the main turn: wait for it. (Not by reading it without a pause: Windows
+    // refuses to replace a file while it is open.)
     const fileRecord = (): unknown => (JSON.parse(readFileSync(join(a.home, 'friends.json'), 'utf8')) as { friends: { record?: unknown }[] }).friends[0]!.record;
     const want = { wins: 1, losses: 0, draws: 1 };
-    await world!.until(() => JSON.stringify(fileRecord()) === JSON.stringify(want), 5000);
-    expect(fileRecord()).toEqual(want);
+    await vi.waitFor(() => expect(fileRecord()).toEqual(want), { timeout: 4000, interval: 50 });
   });
 
   it('a pause, and a jump to a session, hold the match: the other screen says who, and no move is made', async () => {

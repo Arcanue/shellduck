@@ -7,10 +7,10 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { connect, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { duckyPaths, type DuckyPaths } from '../../contracts/home.js';
+import type { DuckyPaths } from '../../contracts/home.js';
 import type { FocusReply, GameSlotSummary, StatusReport } from '../../contracts/ipc.js';
 import { countSessions } from '../../contracts/sessions.js';
-import { currentUid, type DirOwner } from '../../home/index.js';
+import { currentUid, pathsFor, type DirOwner } from '../../home/index.js';
 import type { HubRequestHandler } from '../server.js';
 
 /** The repository root (cwd for fixture children, so `--import tsx` resolves). */
@@ -31,7 +31,8 @@ export async function makeTempHome(prefix = 'ducky-ipc-'): Promise<TempHome> {
   const dir = await mkdtemp(join(tmpdir(), prefix));
   const uid = currentUid();
   const env = { DUCKY_HOME: dir };
-  const paths = duckyPaths({ env, platform: process.platform, homedir: dir, ...(uid !== undefined ? { uid } : {}) });
+  // As every command does (with the user name, which is part of the Windows pipe name).
+  const paths = pathsFor({ env, platform: process.platform, homedir: dir });
   return {
     dir,
     paths,

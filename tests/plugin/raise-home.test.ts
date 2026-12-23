@@ -16,7 +16,7 @@ let home: ModHome;
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'ducky-mod-raise-'));
-  home = modHomeFor('darwin', { DUCKY_HOME: join(dir, 'home') })!;
+  home = modHomeFor(process.platform, { DUCKY_HOME: join(dir, 'home') })!;
   await makeHomeDirs(home.home);
 });
 

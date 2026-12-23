@@ -151,7 +151,9 @@ before the worker started, it reclaims the Ready slot and the newer frame replac
 
 Where SharedArrayBuffer is unavailable, `frame`/`raw`/`close` messages carry transferred buffers in
 order (`transport: 'transfer'`). On Windows under ConPTY the presenter repaints every row
-(`repaint: 'full'`, O6), because cell diffs can leave stale fragments there.
+(`repaint: 'full'`, O6), because cell diffs can leave stale fragments there. Windows Terminal 1.25 and
+later is the exception: it answers the kitty keyboard query, and then gets diffs, the GPU budget and
+the full glyph set like a macOS GPU terminal (`TerminalQuirks.whenKitty`).
 
 **Who may write fd 1:**
 - Before the presenter exists (probe, entering the alternate screen): `term/` through `TermIO.write`.
@@ -355,7 +357,7 @@ then `GameSession.setViewport`. The game session itself only requests a render o
 | Context | fps (default / max) | Bytes per frame (target / hard cap) |
 |---|---|---|
 | Local GPU terminal | 30 / 60 | 64 KB / 200 KB |
-| No or unreliable sync (VS Code, Warp, WT, Konsole, VTE) | 30 / 30 | 48 KB / 120 KB |
+| No or unreliable sync (VS Code, Warp, WT before 1.25, Konsole, VTE) | 30 / 30 | 48 KB / 120 KB |
 | Terminal.app | 30 / 30 | 32 KB / 80 KB |
 | tmux, zellij | 30 / 30 | 32 KB / 64 KB |
 | SSH | 20 / 20 | 16 KB / 32 KB |

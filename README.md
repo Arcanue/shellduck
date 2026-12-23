@@ -100,8 +100,9 @@ focuses the exact window or tab; otherwise it raises the app and tells you which
 
 ## Platforms
 
-Shellduck is built and tested on macOS. The code for Linux and Windows is there, with
-tests that imitate both, but this version is not checked on either for now. It runs in any terminal with colour and a full screen
+Shellduck is built and tested on macOS. On Windows it has been checked on one Windows 11 machine
+with Windows Terminal 1.25. The code for Linux is there, with tests that imitate it, but this version
+is not checked on it for now. It runs in any terminal with colour and a full screen
 (`TERM=dumb` consoles, such as an editor's shell buffer, get one line saying so and nothing else).
 Everything Shellduck writes lives in one private folder, its *home* (`DUCKY_HOME`, an absolute path,
 overrides it):
@@ -110,7 +111,7 @@ overrides it):
 |---|---|---|---|
 | macOS | `~/.ducky` | `sh <plugin>/bin/ducky-report` | Ghostty, iTerm2, Terminal.app, Warp, kitty (table below) |
 | Linux | `$XDG_STATE_HOME/ducky`, or `~/.local/state/ducky` | `sh <plugin>/bin/ducky-report` | kitty, Ghostty; Hyprland, Sway and niri windows |
-| Windows | `%LOCALAPPDATA%\ducky` | `<plugin>\bin\ducky-report.cmd` (runs `ducky-report.mjs` with Node) | by window title; the hub's own Windows Terminal window exactly |
+| Windows | `%LOCALAPPDATA%\ducky` | `<plugin>\bin\ducky-report.cmd` (runs `ducky-report.mjs` with Node) | Windows Terminal: the exact window and tab; other terminals: the window or app |
 
 The Claude Code plugin needs nothing per platform. On Windows the hub talks over a named pipe instead
 of a socket. Keyboard input: in Windows Terminal (`WT_SESSION` is set) Shellduck reads keys as VT
