@@ -28,7 +28,7 @@ jobs:
   test:
     name: ${{ matrix.os }} / node ${{ matrix.node }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30 # the unit tests alone take about 14 minutes on the Linux machines
     strategy:
       # Report every cell: a failure on one system must not hide one on another.
       fail-fast: false
@@ -52,16 +52,21 @@ jobs:
       # Every test runs from source, so none depends on dist/. The window tests (*.harness.test.ts)
       # are the job below.
       - run: npx vitest run --exclude '**/*.harness.test.ts'
+      # The build and the steps after it also run when a test failed: one run then reports everything.
       - run: npm run build
+        id: build
+        if: ${{ !cancelled() }}
       # plugin/game/*.mjs and plugin/hooks/register.js are committed (a marketplace install copies
       # plugin/ as is), so a stale bundle would ship. The build above rewrote plugin/game; the mod
       # bundle is checked against its sources.
       - name: Committed bundles match the sources
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
           node plugin/scripts/build-mod.mjs --check
           git diff --exit-code --stat -- plugin/game plugin/hooks/register.js
       - name: Smoke-test the built binaries
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
           version="$(node -p "require('./package.json').version")"
@@ -75,6 +80,7 @@ jobs:
       # DUCKY_HOME, DUCKY_NO_WINDOWS): the tests above run from source, so this is what proves the
       # shipped files start, draw, play, quit and put the terminal back. POSIX only (no pty on Windows).
       - name: Smoke-test the built hub and `ducky play` (pty harness)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
           if ! command -v python3 > /dev/null; then
@@ -102,6 +108,7 @@ jobs:
       # no hub; `open` from Codex has no terminal to run one in, so it fails with its fixed message
       # (exit 1) or, where a window runner succeeds, reports what it opened (exit 0).
       - name: Smoke-test status and open (socket / named pipe, no windows)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         env:
           DUCKY_NO_WINDOWS: '1'

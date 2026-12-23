@@ -1633,12 +1633,16 @@ def _session_leader(argv: Sequence[str], env: Dict[str, str], cwd: Optional[str]
         exec_r, exec_w = os.pipe()  # close-on-exec: EOF means the exec worked
         pid = os.fork()
         if pid == 0:
+            step = 'pipes'
             try:
                 os.close(exec_r)
                 os.close(status_w)
                 os.close(life_r)
-                os.setpgid(0, 0)
+                step = 'setpgid'
+                again(lambda: os.setpgid(0, 0))
+                step = 'tcsetpgrp'
                 again(lambda: os.tcsetpgrp(slave, os.getpid()))  # SIGTTOU is ignored here, so this is allowed
+                step = 'terminal'
                 # Python ignores SIGPIPE and SIGXFSZ; a shell's children get the defaults.
                 for s in (signal.SIGINT, signal.SIGQUIT, signal.SIGTSTP, signal.SIGTTIN, signal.SIGTTOU,
                           signal.SIGPIPE, signal.SIGXFSZ, signal.SIGHUP, signal.SIGCHLD):
@@ -1650,10 +1654,11 @@ def _session_leader(argv: Sequence[str], env: Dict[str, str], cwd: Optional[str]
                     os.close(slave)
                 if cwd:
                     os.chdir(cwd)
+                step = 'exec'
                 again(lambda: os.execvpe(argv[0], list(argv), env))
             except BaseException as e:  # noqa: BLE001 - report anything, then die
                 try:
-                    os.write(exec_w, ('%s: %s' % (argv[0], e)).encode())
+                    os.write(exec_w, ('%s: %s (at %s)' % (argv[0], e, step)).encode())
                 finally:
                     os._exit(127)
         os.close(exec_w)

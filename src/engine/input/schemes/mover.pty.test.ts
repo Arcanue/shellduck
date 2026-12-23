@@ -51,6 +51,11 @@ async function settled(app: PtySession): Promise<ReturnType<typeof status>> {
   throw new Error(`the @ never stopped (last ${JSON.stringify(last)})`);
 }
 
+/** The status once the `@` has got where `there` says: on a slow machine a step can take a while to show. */
+async function moved(app: PtySession, there: (x: number) => boolean): Promise<ReturnType<typeof status>> {
+  return status(await app.waitFor((s) => there(status(s).x), { timeoutMs: 3000, what: 'the @ to move' }));
+}
+
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 async function quit(app: PtySession): Promise<void> {
@@ -93,20 +98,16 @@ describe.skipIf(!ptySupported())('control schemes under the harness', () => {
       expect(start).toMatchObject({ scheme: 'Latch', x: 4, y: 4, inferred: true });
       await app.key('right');
       await sleep(400);
-      const a = status(await app.snapshot());
+      const a = await moved(app, (x) => x > start.x);
       await sleep(300);
-      const b = status(await app.snapshot());
-      expect(a.x).toBeGreaterThan(start.x);
-      expect(b.x).toBeGreaterThan(a.x); // still going with no key down
+      await moved(app, (x) => x > a.x); // still going with no key down
       await app.key('right'); // the same direction again stops it
       const stopped = await settled(app);
       expect(stopped.x).toBeLessThan(39);
       // Hold Left for 500 ms: auto-repeat must not toggle the latch off; it keeps going after the hold.
       await app.hold('left', 500);
       const c = status(await app.snapshot());
-      await sleep(100);
-      const d = status(await app.snapshot());
-      expect(d.x).toBeLessThan(c.x);
+      const d = await moved(app, (x) => x < c.x);
       await app.key('space'); // Stop, well before the wall
       const s1 = await settled(app);
       expect(s1.x).toBeGreaterThan(0);

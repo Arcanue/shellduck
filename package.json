@@ -28,7 +28,7 @@
   },
   "scripts": {
     "dev": "tsx src/main.ts",
-    "build": "tsdown",
+    "build": "tsdown --config-loader tsx",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.engine.json && tsc --noEmit -p plugin && tsc --noEmit -p tests/plugin",
     "test": "vitest run",
     "bench": "tsx src/main.ts doctor --bench",
