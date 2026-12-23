@@ -1,0 +1,7 @@
+# Line endings in every checkout, including Windows clones with core.autocrlf=true: the sh hook
+# shims, the bundled mod and everything compared byte for byte with its generator stay LF (a CRLF
+# `ducky-report` does not run under sh, and a CRLF register.js fails the bundle check); batch files
+# stay CRLF, which cmd.exe needs. Binary files are left alone (text=auto).
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

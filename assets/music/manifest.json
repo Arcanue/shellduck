@@ -1,0 +1,117 @@
+{
+  "v": 1,
+  "about": "Ducky Games music pack. Generated with ElevenLabs Eleven Music (model eleven_music_v2_5). NOT MIT: these audio files are a separately licensed asset pack (see LICENSE.md in this folder) and are not committed to git; this manifest is, so every track can be regenerated with the same prompt, model and settings.",
+  "model_id": "eleven_music_v2_5",
+  "tracks": [
+    {
+      "id": "hub-theme",
+      "use": "hub menu / game picker",
+      "duration_seconds": 60,
+      "instrumental": true,
+      "loop": true,
+      "prompt": "Cozy, bouncy chiptune menu theme: bright square-wave lead melody, warm triangle-wave bass, soft noise-channel hi-hats and snappy kick, light marimba and glockenspiel accents, major key, 112 BPM, cheerful and welcoming with a gentle groove; steady energy from start to finish so it loops seamlessly, instrumental.",
+      "status": "generated"
+    },
+    {
+      "id": "arcade-loop",
+      "use": "arcade games (Snake, Block Drop, Byte Runner, Cloud Hopper, Token Muncher, Wake Riders)",
+      "duration_seconds": 45,
+      "instrumental": true,
+      "loop": true,
+      "prompt": "Energetic chiptune action loop: fast arpeggiated square-wave leads, driving pulse-wave bass, punchy noise-channel drums with snare fills, 140 BPM, bright, urgent and fun; constant high energy from start to finish so it loops seamlessly, instrumental.",
+      "session_id": "nvytkUcjRUnhxKsJP7V2",
+      "status": "generated"
+    },
+    {
+      "id": "puzzle-chill",
+      "use": "puzzles and board games (Sudoku, Merge Up, Bug Sweeper, Chess, Four in a Row, Tic-Tac-Toe, Word Pond)",
+      "duration_seconds": 60,
+      "instrumental": true,
+      "loop": true,
+      "prompt": "Calm lo-fi chiptune for puzzle solving: soft triangle and sine pads, gentle plucked square-wave melody, mellow kick and brushed noise hi-hats, light vinyl warmth, 84 BPM, relaxed, focused and unhurried; steady energy throughout so it loops seamlessly, instrumental.",
+      "session_id": "RU1cliz3IDnQVtcFLFw8",
+      "status": "generated"
+    },
+    {
+      "id": "lobby-versus",
+      "use": "Multiplayer section / LAN lobby / quick games (RPS, Hangman)",
+      "duration_seconds": 45,
+      "instrumental": true,
+      "loop": true,
+      "prompt": "Funky retro multiplayer lobby groove: rubbery synth slap bass, chunky square-wave chords, crisp 80s drum machine with handclaps, bright synth brass hits, 118 BPM, confident, social and a little swaggering; steady groove throughout so it loops seamlessly, instrumental.",
+      "session_id": "EsiqoNf3cXryITozFLb2",
+      "status": "generated"
+    },
+    {
+      "id": "splat-standoff",
+      "use": "Splat Standoff (paintball-genre duel)",
+      "duration_seconds": 45,
+      "instrumental": true,
+      "loop": true,
+      "prompt": "Playful standoff music: plucky pizzicato strings and bouncy square-wave leads over a ticking hi-hat and tom groove, short synth brass stabs, 128 BPM, mischievous and suspenseful but fun, minor-to-major turns; steady energy throughout so it loops seamlessly, instrumental.",
+      "status": "generated",
+      "session_id": "XPKHdLGMuzPkW48hD6Pp"
+    },
+    {
+      "id": "beak-brawl",
+      "use": "Beak Brawl (1v1 fighter)",
+      "duration_seconds": 45,
+      "instrumental": true,
+      "loop": true,
+      "prompt": "High-energy retro arcade battle music: aggressive sawtooth lead, fast pulse-bass arpeggios, heavy chiptune drums with snare rolls, power-chord synth stabs, 150 BPM, intense and heroic; constant drive from start to finish so it loops seamlessly, instrumental.",
+      "session_id": "F0kfBBFb6p2MXhgLZz2O",
+      "status": "generated"
+    },
+    {
+      "id": "featherstorm",
+      "use": "Featherstorm (raycaster FPS)",
+      "duration_seconds": 60,
+      "instrumental": true,
+      "loop": true,
+      "prompt": "Dark driving industrial chiptune: distorted square-wave bass riff, clanking metallic percussion, eerie minor-key synth lead, pulsing low drones, 132 BPM, menacing and propulsive action energy without horror; steady intensity throughout so it loops seamlessly, instrumental.",
+      "status": "generated",
+      "session_id": "bAJKGZQNC3e66aI9gSHZ"
+    },
+    {
+      "id": "puddleton-caper",
+      "use": "Puddleton Caper (open-city caper)",
+      "duration_seconds": 60,
+      "instrumental": true,
+      "loop": true,
+      "prompt": "Sneaky retro funk caper groove: wah-wah synth guitar, walking bass line, tight breakbeat drums, sly muted brass stabs, Rhodes chords, 104 BPM, playful, cool and mischievous; steady groove throughout so it loops seamlessly, instrumental.",
+      "status": "generated",
+      "session_id": "sejfG0UuRNM0MFqwsycD"
+    },
+    {
+      "id": "victory",
+      "use": "win stinger",
+      "duration_seconds": 10,
+      "instrumental": true,
+      "loop": false,
+      "prompt": "Short triumphant chiptune victory fanfare: bright square-wave brass-like melody rising to a sparkling final major chord with a cymbal swell, celebratory and punchy, ends cleanly, instrumental.",
+      "status": "generated",
+      "session_id": "bWPtK6RlAu2Ci0el6oFv"
+    },
+    {
+      "id": "defeat",
+      "use": "lose stinger",
+      "duration_seconds": 10,
+      "instrumental": true,
+      "loop": false,
+      "prompt": "Short comic chiptune defeat jingle: descending wobbly square-wave melody with a trombone-like wah-wah slide, minor key, gentle and funny rather than sad, ends cleanly on a soft low note, instrumental.",
+      "session_id": "Au369oiHAFxdJKwAMPRc",
+      "status": "generated"
+    },
+    {
+      "id": "level-up",
+      "use": "duck level-up jingle",
+      "duration_seconds": 10,
+      "instrumental": true,
+      "loop": false,
+      "prompt": "Short sparkly chiptune level-up jingle: quick ascending square-wave arpeggio, twinkling glockenspiel and bells, bright major chord finish with a shimmer, joyful and rewarding, ends cleanly, instrumental.",
+      "status": "generated",
+      "session_id": "9gC5ZFXgSMrJqdD6iw7b"
+    }
+  ],
+  "credits_spent_total": 6750
+}

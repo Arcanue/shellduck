@@ -1,0 +1,18 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the sequencer > is sample-exact (golden hashes of the first seconds of every mood, and one at the engine rate) 1`] = `
+{
+  "action": "96000:7ea9fb94",
+  "arcade": "96000:30ebdc31",
+  "defeat": "96000:79f070cf",
+  "hub": "96000:00a78a5e",
+  "levelup": "96000:27104312",
+  "lobby": "96000:8dee8218",
+  "party": "96000:19f4d18c",
+  "pause": "96000:cfff95c1",
+  "puzzle": "96000:a58a5f67",
+  "victory": "96000:d8ba5b98",
+}
+`;
+
+exports[`the sequencer > is sample-exact (golden hashes of the first seconds of every mood, and one at the engine rate) 2`] = `"192000:49c02287"`;

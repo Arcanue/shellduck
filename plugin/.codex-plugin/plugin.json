@@ -1,0 +1,14 @@
+{
+  "name": "ducky",
+  "version": "0.3.0-alpha.0",
+  "description": "Ducky Games. In Codex, type !ducky to open the hub; install ducky-codex@ducky-games for session status.",
+  "keywords": ["games", "arcade", "terminal", "ducky"],
+  "hooks": {},
+  "interface": {
+    "displayName": "Ducky Games",
+    "shortDescription": "Terminal games and a session hub; type !ducky to open it",
+    "developerName": "Ducky Games",
+    "category": "entertainment",
+    "brandColor": "#F6C744"
+  }
+}

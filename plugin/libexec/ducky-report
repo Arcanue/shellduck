@@ -1,0 +1,215 @@
+#!/bin/sh
+# Ducky Games hook writer: `ducky-report <agent> <event>`, with the hook's JSON on stdin.
+#
+# Writes one event file to the Ducky inbox (<home>/inbox/<epoch-s>-<pid>-<agent>-<event>.evt; the
+# format is in src/hub/contracts/inbox.ts) for the hub to fold into its session list, then exits 0.
+# It prints {} (nothing for `permission`, so it never makes an allow/deny decision). It never blocks
+# the agent and never fails it: an error only means "no status", stderr stays empty and the exit
+# code is always 0. It uses no JSON parser, no network and no terminal control. A run takes about
+# 7-15 ms on a laptop, most of it starting the shell.
+#
+# Of the hook's JSON it keeps only what the hub reads (inbox.ts hookEventState): session_id, cwd,
+# tool_name (permission), notification_type and message (notify), each only as a top-level key.
+# The prompt, the tool input and output and the assistant's last message never reach the disk. With
+# more than 1000 events waiting (no hub has run for a long while) it writes nothing more.
+#
+# The rules are the same in all three writers (this file, ducky-report.mjs and `ducky report`):
+# - nothing at all for DUCKY_INTERNAL / CLAUDE_GAME_INTERNAL, an unknown agent or event, a Claude
+#   session its mod reports (DUCKY_CLAUDE_MOD = CLAUDE_PID), or no file-safe session id (the
+#   payload's top-level session_id, else CLAUDE_CODE_SESSION_ID / CODEX_THREAD_ID);
+# - permission sets the marker pending/<agent>-<id>; tool is written only while a marker exists and
+#   consumes it; notify leaves it alone; every other event clears it;
+# - headers: agent, event, ppid (CLAUDE_PID for Claude, else the parent), ts (epoch ms), session,
+#   cwd and the whitelisted terminal variables.
+# Where this one differs: it writes ts= only when `date` has nanoseconds (%N; the hub then orders
+# by the file's mtime), and it leaves out a payload field that holds a JSON escape (a message keeps
+# the text before it) or that a nested object or array comes before (the cwd= header stands in for
+# the cwd; the session id then comes from the environment).
+#
+# The same file ships in the Claude plugin (plugin/libexec) and in the Codex hooks plugin
+# (plugin-codex/bin). tests/plugin/hook-writer.test.ts checks that the copies are identical.
+
+umask 077
+# Nothing on stderr, ever: a hook's stderr can reach the agent's screen.
+exec 2>/dev/null
+
+agent=${1:-}
+event=${2:-}
+
+# Windows (Git Bash): there the home is %LOCALAPPDATA%\ducky, and only the Node writer resolves it.
+case ${OS:-} in
+  Windows_NT)
+    if command -v node >/dev/null 2>&1; then exec node "${0%[\\/]*}/ducky-report.mjs" "$@"; fi
+    [ "$event" = permission ] || printf '{}\n'
+    [ -t 0 ] || cat >/dev/null 2>&1
+    exit 0 ;;
+esac
+
+[ "$event" = permission ] || printf '{}\n'
+
+# Every early exit still reads stdin to the end, so the agent never writes into a closed pipe.
+finish() {
+  [ -t 0 ] || cat >/dev/null 2>&1
+  exit 0
+}
+
+# Agent processes Ducky starts itself (AI opponents) never report (sessions.ts isInternalAgentEnv:
+# DUCKY_INTERNAL, or CLAUDE_GAME_INTERNAL from the legacy classic games).
+case ${DUCKY_INTERNAL:-} in '' | 0) ;; *) finish ;; esac
+case ${CLAUDE_GAME_INTERNAL:-} in '' | 0) ;; *) finish ;; esac
+
+case $agent in claude | codex) ;; *) finish ;; esac
+# Bytes of stdin read per event to find those fields (inbox.ts INBOX_PAYLOAD_LIMITS); never written.
+case $event in
+  prompt | tool) limit=2048 ;;
+  stop | interrupt | end) limit=4096 ;;
+  start | notify | error) limit=8192 ;;
+  permission) limit=16384 ;;
+  *) finish ;;
+esac
+
+# Claude: the Ducky mod reports this session itself. It sets DUCKY_CLAUDE_MOD to its CLAUDE_PID.
+if [ "$agent" = claude ] && [ -n "${DUCKY_CLAUDE_MOD:-}" ] && [ "$DUCKY_CLAUDE_MOD" = "${CLAUDE_PID:-}" ]; then
+  finish
+fi
+
+# The canonical home resolution (src/hub/contracts/home.ts DUCKY_HOME_SH), pasted unchanged.
+case "${DUCKY_HOME:-}" in
+  /*) ducky_home=$DUCKY_HOME ;;
+  *) case "$(uname -s)" in
+       Darwin) ducky_home=${HOME%/}/.ducky ;;
+       *) case "${XDG_STATE_HOME:-}" in /*) ducky_home=$XDG_STATE_HOME ;; *) ducky_home=${HOME%/}/.local/state ;; esac
+          while [ "${ducky_home%/}" != "$ducky_home" ] && [ "$ducky_home" != / ]; do ducky_home=${ducky_home%/}; done
+          ducky_home=${ducky_home%/}/ducky ;;
+     esac ;;
+esac
+while [ "${ducky_home%/}" != "$ducky_home" ] && [ "$ducky_home" != / ]; do ducky_home=${ducky_home%/}; done
+case $ducky_home in /?*) ;; *) finish ;; esac
+
+# The hook's JSON, cut to the event's limit and only ever searched. The rest is drained unread.
+body=
+if [ ! -t 0 ]; then
+  body=$(head -c "$limit" 2>/dev/null)
+  cat >/dev/null 2>&1
+fi
+
+nl='
+'
+
+# json_str <key>: sets v to the first "<key>":"<value>" in the body, up to its first quote, when
+# that value ends before the body does and the key is a top-level one: nothing but the body's own
+# opening brace may open an object or array before it (a tool_input's "cwd" is not the session's).
+# Empty when absent, nested, or holding a control character.
+json_str() {
+  v=
+  case $body in
+    *"\"$1\":\""*) pre=${body%%"\"$1\":\""*}; v=${body#*"\"$1\":\""} ;;
+    *"\"$1\": \""*) pre=${body%%"\"$1\": \""*}; v=${body#*"\"$1\": \""} ;;
+    *) return 0 ;;
+  esac
+  case ${pre#*\{} in *[\{\[]*) v=; return 0 ;; esac
+  case $v in *'"'*) v=${v%%'"'*} ;; *) v= ;; esac
+  case $v in *[[:cntrl:]]*) v= ;; esac
+}
+
+# safe_id: keeps v only when it is a file-safe session id (sessions.ts isSafeSessionId).
+safe_id() {
+  case $v in '' | [!A-Za-z0-9]* | *[!A-Za-z0-9._-]* | *..*) v= ;; esac
+  [ ${#v} -le 128 ] || v=
+}
+
+# The session id: the payload's top-level session_id, else the one the agent's environment names.
+json_str session_id
+safe_id
+if [ -z "$v" ]; then
+  case $agent in claude) v=${CLAUDE_CODE_SESSION_ID:-} ;; codex) v=${CODEX_THREAD_ID:-} ;; esac
+  safe_id
+fi
+sid=$v
+# Without an id the hub could not key the event: write nothing.
+[ -n "$sid" ] || exit 0
+
+# Permission markers. A tool event matters only after a permission request, because then it means
+# the person said yes and the session is working again. Without a marker it writes nothing.
+# (`true`, not `:`: a failed redirection on a special built-in would end the shell with an error.)
+pending=$ducky_home/pending
+mark=$pending/$agent-$sid
+case $event in
+  permission)
+    [ -d "$pending" ] || mkdir -p "$pending" 2>/dev/null
+    true >"$mark" ;;
+  tool)
+    [ -e "$mark" ] || exit 0
+    rm -f "$mark" 2>/dev/null ;;
+  notify) ;;
+  *)
+    if [ -e "$mark" ]; then rm -f "$mark" 2>/dev/null; fi ;;
+esac
+
+# The fields the hub reads, as a small JSON object. A value with a backslash (an escape) is left
+# out (a cwd or tool name cut short would be wrong); a message keeps the text before it.
+json=
+add() {
+  if [ -n "$2" ]; then json="$json${json:+,}\"$1\":\"$2\""; fi
+}
+add session_id "$sid"
+json_str cwd
+case $v in *'\'*) v= ;; esac
+[ ${#v} -le 1024 ] || v=
+add cwd "$v"
+case $event in
+  permission)
+    json_str tool_name
+    case $v in *[!A-Za-z0-9_.:@/-]*) v= ;; esac
+    [ ${#v} -le 128 ] || v=
+    add tool_name "$v" ;;
+  notify)
+    json_str notification_type
+    case $v in *[!a-z_]*) v= ;; esac
+    [ ${#v} -le 64 ] || v=
+    add notification_type "$v"
+    json_str message
+    v=${v%%'\'*}
+    [ ${#v} -le 512 ] || v=
+    add message "$v" ;;
+esac
+
+# Claude's own pid when the hook knows it (the parent may be a wrapper shell), else the parent.
+ppid=$PPID
+if [ "$agent" = claude ]; then
+  case ${CLAUDE_PID:-} in '' | *[!0-9]*) ;; *) [ ${#CLAUDE_PID} -le 10 ] && [ "$CLAUDE_PID" -gt 0 ] && ppid=$CLAUDE_PID ;; esac
+fi
+
+inbox=$ducky_home/inbox
+[ -d "$inbox" ] || mkdir -p "$inbox" 2>/dev/null || exit 0
+# No hub has emptied the inbox for a long while: stop adding to it (inbox.ts INBOX_LIMITS.writerMaxFiles).
+set -- "$inbox"/*.evt
+[ "$#" -le 1000 ] || exit 0
+# Epoch seconds, and milliseconds where `date` has %N (GNU, busybox, recent macOS).
+now=$(date +%s.%N 2>/dev/null) || exit 0
+frac=${now#*.}
+now=${now%%.*}
+case $now in '' | *[!0-9]*) exit 0 ;; esac
+case $frac in [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ts=$now${frac%??????} ;; *) ts= ;; esac
+name=$now-$$-$agent-$event.evt
+tmp=$inbox/.$name.$$.0.tmp
+
+{
+  printf 'agent=%s\nevent=%s\nppid=%s\n' "$agent" "$event" "$ppid"
+  [ -z "$ts" ] || printf 'ts=%s\n' "$ts"
+  printf 'session=%s\n' "$sid"
+  case $PWD in *"$nl"*) ;; *) printf 'cwd=%s\n' "$PWD" ;; esac
+  # Only these terminal variables (sessions.ts TERMINAL_ENV_KEYS), never the rest of the environment.
+  for k in TERM TERM_PROGRAM TERM_PROGRAM_VERSION LC_TERMINAL __CFBundleIdentifier GHOSTTY_SURFACE_ID \
+    ITERM_SESSION_ID TERM_SESSION_ID KITTY_WINDOW_ID KITTY_LISTEN_ON KITTY_PID WEZTERM_PANE \
+    WEZTERM_UNIX_SOCKET ALACRITTY_WINDOW_ID ALACRITTY_SOCKET KONSOLE_DBUS_SERVICE KONSOLE_DBUS_WINDOW \
+    KONSOLE_DBUS_SESSION GNOME_TERMINAL_SCREEN WINDOWID WT_SESSION WARP_FOCUS_URL TERMINAL_EMULATOR \
+    TMUX TMUX_PANE SSH_CONNECTION \
+    HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY DISPLAY; do
+    eval "v=\${$k-}"
+    case $v in '' | *"$nl"*) ;; *) printf '%s=%s\n' "$k" "$v" ;; esac
+  done
+  printf '%s\n' --
+  printf '%s\n' "{$json}"
+} >"$tmp" && mv -f "$tmp" "$inbox/$name" || rm -f "$tmp"
+exit 0

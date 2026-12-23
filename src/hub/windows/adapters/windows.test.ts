@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import { fakeContext, openSpec, selfTarget, target } from '../testing/harness.js';
+import { cmdArgProblems } from '../../contracts/index.js';
+import { APP_ACTIVATE_SCRIPT, conhostArgv, createAppActivateAdapter, createConhostAdapter, createWindowsTerminalAdapter, WT_WINDOW_ENV, wtOpenArgs, wtTabArgs } from './windows.js';
+
+const WT = 'C:\\Users\\u\\AppData\\Local\\Microsoft\\WindowsApps\\wt.exe';
+const CMD = 'C:\\Windows\\System32\\cmd.exe';
+const winSpec = (more = {}) =>
+  openSpec(
+    { WT_SESSION: '0b7c6b2e-1111-2222-3333-444455556666' },
+    { argv: ['C:\\Program Files\\nodejs\\node.exe', 'C:\\ducky\\dist\\main.js', 'hub'], cwd: 'C:\\Users\\u', env: { PATH: 'C:\\Windows', DUCKY_HUB: '1' }, ...more },
+  );
+
+describe('windows terminal adapter', () => {
+  it('opens the hub tab in the named window with every ; escaped', async () => {
+    const { ctx, runner } = fakeContext([{ match: [WT, '…'] }], { platform: 'win32', programs: { wt: WT } });
+    expect((await createWindowsTerminalAdapter().openWindow!(winSpec({ title: 'Ducky; Games' }), ctx)).ok).toBe(true);
+    const call = runner.calls.find((c) => c.kind === 'detached')!;
+    // No cmd.exe found: the tab runs the launcher directly.
+    expect(call.argv).toEqual([WT, '-w', 'ducky-games', 'new-tab', '--title', 'Ducky\\; Games', '--suppressApplicationTitle', '-d', 'C:\\Users\\u', 'C:\\Program Files\\nodejs\\node.exe', 'C:\\ducky\\dist\\main.js', 'hub']);
+    // The hub learns it lives in the named window through its environment.
+    expect(call.options).toMatchObject({ cleanEnv: true, env: { [WT_WINDOW_ENV]: 'ducky-games', DUCKY_HUB: '1' } });
+    expect(wtOpenArgs(winSpec({ argv: ['a;b'] })).at(-1)).toBe('a\\;b');
+  });
+
+  // SE-11: wt may start the tab in a window that is already running, with that window's environment;
+  // the tab's own command line sets what self-registration reads.
+  it('sets DUCKY_HUB and DUCKY_WT_WINDOW inside the tab command line', async () => {
+    const { ctx, runner } = fakeContext([{ match: [WT, '…'] }], { platform: 'win32', programs: { wt: WT, cmd: CMD } });
+    expect((await createWindowsTerminalAdapter().openWindow!(winSpec({ title: 'Ducky; Games' }), ctx)).ok).toBe(true);
+    const call = runner.calls.find((c) => c.kind === 'detached')!;
+    expect(call.argv).toEqual([
+      WT,
+      '-w',
+      'ducky-games',
+      'new-tab',
+      '--title',
+      'Ducky\\; Games',
+      '--suppressApplicationTitle',
+      '-d',
+      'C:\\Users\\u',
+      CMD,
+      '/d',
+      '/c',
+      'set',
+      '"DUCKY_HUB=1"',
+      '&&',
+      'set',
+      '"DUCKY_WT_WINDOW=ducky-games"',
+      '&&',
+      'C:\\Program Files\\nodejs\\node.exe',
+      'C:\\ducky\\dist\\main.js',
+      'hub',
+    ]);
+    // Every launcher argument is one cmd.exe leaves alone; every ; is escaped for wt.
+    for (const a of winSpec().argv) expect(cmdArgProblems(a)).toBeUndefined();
+    expect(call.options).toMatchObject({ env: { [WT_WINDOW_ENV]: 'ducky-games', DUCKY_HUB: '1' } });
+    expect((wtTabArgs(winSpec({ argv: ['C:\\a;b\\node.exe', 'hub'] }), CMD) as string[]).slice(-2)).toEqual(['C:\\a\\;b\\node.exe', 'hub']);
+  });
+
+  it('runs the launcher directly when cmd.exe would mangle an argument', async () => {
+    expect(wtTabArgs(winSpec({ argv: ['C:\\100%\\node.exe', 'hub'] }), CMD)).toContain('% or !');
+    expect(wtTabArgs(winSpec({ argv: ['C:\\A&B\\node.exe', 'hub'] }), CMD)).toContain('operator');
+    const { ctx, runner } = fakeContext([{ match: [WT, '…'] }], { platform: 'win32', programs: { wt: WT, cmd: CMD } });
+    const r = await createWindowsTerminalAdapter().openWindow!(winSpec({ argv: ['C:\\A&B\\node.exe', 'hub'] }), ctx);
+    expect(r).toMatchObject({ ok: true, detail: expect.stringContaining('could not set its variables') });
+    expect(runner.calls.find((c) => c.kind === 'detached')!.argv.slice(-2)).toEqual(['C:\\A&B\\node.exe', 'hub']);
+  });
+
+  // SE-02: with wt.exe found (the app execution alias), opening goes through `wt -w ducky-games`.
+  it('opens through wt when which finds it', async () => {
+    const { ctx, runner } = fakeContext([{ match: [WT, '…'] }], { platform: 'win32', programs: { wt: WT, cmd: CMD } });
+    const adapter = createWindowsTerminalAdapter();
+    expect(await adapter.detect(ctx)).toEqual({ available: true });
+    expect(await adapter.defaultOpen!.usable(ctx)).toBe(true);
+    await adapter.openWindow!(winSpec(), ctx);
+    expect(runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 4)).toEqual([WT, '-w', 'ducky-games', 'new-tab']);
+  });
+
+  it('summons the named window to raise the hub, only when the hub lives there', async () => {
+    const { ctx, runner } = fakeContext([{ match: [WT, '-w', 'ducky-games', 'focus-tab', '-t', '0'] }], { platform: 'win32', programs: { wt: WT } });
+    const self = selfTarget({ WT_SESSION: 'x' }, { target: { kind: 'wt', id: 'ducky-games', precision: 'window' } });
+    expect(await createWindowsTerminalAdapter().focusSelf!(self, ctx)).toMatchObject({ ok: true, precision: 'window' });
+    expect((await createWindowsTerminalAdapter().focusSelf!(selfTarget({ WT_SESSION: 'x' }), ctx)).ok).toBe(false);
+    expect(runner.commands()).toHaveLength(1);
+  });
+
+  it('is unavailable without wt.exe', async () => {
+    const { ctx } = fakeContext([], { platform: 'win32' });
+    expect((await createWindowsTerminalAdapter().detect(ctx)).available).toBe(false);
+    expect((await createWindowsTerminalAdapter().openWindow!(winSpec(), ctx)).ok).toBe(false);
+  });
+});
+
+describe('conhost adapter', () => {
+  it('starts a console window titled Ducky Games through cmd start', async () => {
+    const { ctx, runner } = fakeContext([{ match: ['C:\\Windows\\System32\\cmd.exe', '…'] }], { platform: 'win32', programs: { cmd: 'C:\\Windows\\System32\\cmd.exe' } });
+    expect((await createConhostAdapter().openWindow!(winSpec(), ctx)).ok).toBe(true);
+    expect(runner.calls.find((c) => c.kind === 'detached')!.argv).toEqual([
+      'C:\\Windows\\System32\\cmd.exe',
+      '/d',
+      '/s',
+      '/c',
+      'start',
+      'Ducky Games',
+      'C:\\Program Files\\nodejs\\node.exe',
+      'C:\\ducky\\dist\\main.js',
+      'hub',
+    ]);
+  });
+
+  it('refuses arguments cmd.exe would expand', () => {
+    expect(conhostArgv('cmd.exe', winSpec({ argv: ['C:\\100%\\node.exe'] }))).toContain('% or !');
+    expect(conhostArgv('cmd.exe', winSpec({ argv: ['a&b'] }))).toContain('operator');
+    // A title without spaces would be read as the program: it is left empty instead.
+    expect((conhostArgv('cmd.exe', winSpec({ title: 'Ducky' })) as string[])[5]).toBe('');
+  });
+});
+
+describe('win-activate adapter', () => {
+  const PS = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+
+  it('activates by title with a constant script and the title in the environment', async () => {
+    const { ctx, runner } = fakeContext([{ match: [PS, '…'], result: { stdout: 'ok\r\n' } }], { platform: 'win32', programs: { powershell: PS } });
+    const r = await createAppActivateAdapter().focusTarget!(target({ WT_SESSION: 'x' }, { title: "api'; Remove-Item -Recurse C:\\" }), ctx);
+    expect(r).toMatchObject({ ok: true, precision: 'window' });
+    const call = runner.calls.find((c) => c.argv[0] === PS)!;
+    expect(call.argv.at(-1)).toBe(APP_ACTIVATE_SCRIPT);
+    expect(call.argv.join(' ')).not.toContain('Remove-Item');
+    expect(call.options).toMatchObject({ cleanEnv: true, env: { DUCKY_ARG_TITLE: "api'; Remove-Item -Recurse C:\\" } });
+  });
+
+  it('skips short titles and reports a missing window', async () => {
+    const { ctx } = fakeContext([{ match: [PS, '…'], result: { stdout: 'missing\r\n' } }], { platform: 'win32', programs: { powershell: PS } });
+    expect((await createAppActivateAdapter().focusTarget!(target({}, { title: 'ab' }), ctx)).detail).toBe('the session has no usable title');
+    expect((await createAppActivateAdapter().focusSelf!(selfTarget({}), ctx)).detail).toBe('no window with that title');
+  });
+});

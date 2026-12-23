@@ -1,0 +1,94 @@
+/**
+ * Rock Paper Scissors' golden replays: bots against bots on fixed seeds (attract mode, so matches follow
+ * one another on their own), with the state hash pinned every 10 simulated seconds. Same scheme and
+ * reasons as cloud-hopper/golden.ts: a rules change that alters a recorded match without bumping
+ * `RPS_SIM_ABI`, or a runtime that computes differently, shows up here. Re-pin deliberately with
+ * `printGolden()`.
+ */
+
+import type { BotLevel, SeatInfo } from '../../engine/contracts/index.js';
+import { runSimulation } from '../../engine/game/sim.js';
+import { rps } from './engine.js';
+import { RPS_SIM_ABI } from './meta.js';
+
+/** One pinned replay. */
+export interface GoldenRun {
+  readonly name: string;
+  readonly seed: number;
+  /** Levels of seat 0 (left) and seat 1 (right). */
+  readonly levels: readonly [BotLevel, BotLevel];
+  /** Steps to run (at 30 Hz). */
+  readonly steps: number;
+  /** The sim ABI the hashes were recorded with. */
+  readonly simAbi: string;
+  /** `stateHash` after every CHECKPOINT_STEPS steps, in order. */
+  readonly hashes: readonly number[];
+}
+
+/** Steps between two pinned hashes: 10 simulated seconds at 30 Hz. */
+export const CHECKPOINT_STEPS = 300;
+
+/** Steps per checkpoint at 30 Hz: 10 simulated seconds. */
+const HZ = 30;
+
+/** The pinned runs: the Markov reader against itself, and mixed levels with wins both ways. */
+export const RPS_GOLDEN: readonly GoldenRun[] = Object.freeze([
+  {
+    name: 'hard vs hard, 60 s',
+    seed: 0x77,
+    levels: ['hard', 'hard'],
+    steps: 1800,
+    simAbi: 'rps/1',
+    hashes: [2505452596, 1189168671, 844467699, 405455057, 1353935494, 1550399809],
+  },
+  {
+    name: 'easy vs normal, 60 s',
+    seed: 0x51,
+    levels: ['easy', 'normal'],
+    steps: 1800,
+    simAbi: 'rps/1',
+    hashes: [174511285, 3184996030, 3245675904, 3410010836, 2941457565, 2655644537],
+  },
+]);
+
+/** Replays `run` and returns its hash after every checkpoint. */
+export function replayGolden(run: GoldenRun): number[] {
+  const seats: readonly SeatInfo[] = [
+    { kind: 'bot', name: 'Left', level: run.levels[0] },
+    { kind: 'bot', name: 'Right', level: run.levels[1] },
+  ];
+  const r = runSimulation({ game: rps, seed: run.seed, steps: run.steps, opts: { seats, mode: 'attract' }, hashEvery: CHECKPOINT_STEPS });
+  return r.hashes.map((h) => h.hash);
+}
+
+/** Where a replay left its pins. */
+export interface GoldenMismatch {
+  readonly name: string;
+  /** Seconds into the run of the first differing checkpoint, or -1 for an ABI mismatch. */
+  readonly atSeconds: number;
+  readonly expected: number | string;
+  readonly actual: number | string;
+}
+
+/** Every pinned run that no longer replays to its hashes (empty when all hold). */
+export function checkGolden(runs: readonly GoldenRun[] = RPS_GOLDEN): GoldenMismatch[] {
+  const out: GoldenMismatch[] = [];
+  for (const run of runs) {
+    if (run.simAbi !== RPS_SIM_ABI) {
+      out.push({ name: run.name, atSeconds: -1, expected: run.simAbi, actual: RPS_SIM_ABI });
+      continue;
+    }
+    const actual = replayGolden(run);
+    const i = actual.findIndex((h, k) => h !== run.hashes[k]);
+    if (i >= 0 || actual.length !== run.hashes.length) {
+      const k = i >= 0 ? i : Math.min(actual.length, run.hashes.length);
+      out.push({ name: run.name, atSeconds: ((k + 1) * CHECKPOINT_STEPS) / HZ, expected: run.hashes[k] ?? 'none', actual: actual[k] ?? 'none' });
+    }
+  }
+  return out;
+}
+
+/** The current hashes of every pinned run, one line each (for re-pinning). */
+export function printGolden(runs: readonly GoldenRun[] = RPS_GOLDEN): string[] {
+  return runs.map((run) => `${run.name}: [${replayGolden(run).join(', ')}]`);
+}

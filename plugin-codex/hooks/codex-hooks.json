@@ -1,0 +1,95 @@
+{
+  "description": "Ducky Games: report session status to the Ducky hub (writes one small file per event; never blocks or decides anything).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/bin/ducky-report\" codex start",
+            "commandWindows": "\"%PLUGIN_ROOT%\\bin\\ducky-report.cmd\" codex start",
+            "timeout": 5,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/bin/ducky-report\" codex prompt",
+            "commandWindows": "\"%PLUGIN_ROOT%\\bin\\ducky-report.cmd\" codex prompt",
+            "timeout": 5,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/bin/ducky-report\" codex permission",
+            "commandWindows": "\"%PLUGIN_ROOT%\\bin\\ducky-report.cmd\" codex permission",
+            "timeout": 5,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/bin/ducky-report\" codex tool",
+            "commandWindows": "\"%PLUGIN_ROOT%\\bin\\ducky-report.cmd\" codex tool",
+            "timeout": 5,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/bin/ducky-report\" codex stop",
+            "commandWindows": "\"%PLUGIN_ROOT%\\bin\\ducky-report.cmd\" codex stop",
+            "timeout": 5,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/bin/ducky-report\" codex interrupt",
+            "commandWindows": "\"%PLUGIN_ROOT%\\bin\\ducky-report.cmd\" codex interrupt",
+            "timeout": 2,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/bin/ducky-report\" codex end",
+            "commandWindows": "\"%PLUGIN_ROOT%\\bin\\ducky-report.cmd\" codex end",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

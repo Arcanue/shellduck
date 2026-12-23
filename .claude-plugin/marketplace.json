@@ -1,0 +1,28 @@
+{
+  "name": "ducky-games",
+  "owner": {
+    "name": "cyvenus"
+  },
+  "metadata": {
+    "description": "Ducky Games: terminal games and a hub that shows which Claude Code and Codex sessions are working, done or waiting for you.",
+    "version": "0.3.0-alpha.0"
+  },
+  "plugins": [
+    {
+      "name": "ducky",
+      "source": "./plugin",
+      "description": "Claude Code: /play (or /ducky) opens the Ducky Games hub without using tokens, and the hub shows this session's status. In Codex this plugin only documents !ducky; install ducky-codex for status.",
+      "version": "0.3.0-alpha.0",
+      "category": "entertainment",
+      "keywords": ["games", "arcade", "terminal", "ducky", "status"]
+    },
+    {
+      "name": "ducky-codex",
+      "source": "./plugin-codex",
+      "description": "Codex only: tiny hooks that tell the Ducky Games hub when a Codex session works, finishes or waits for you. Claude Code users need only ducky.",
+      "version": "0.3.0-alpha.0",
+      "category": "entertainment",
+      "keywords": ["ducky", "codex", "status", "hooks"]
+    }
+  ]
+}

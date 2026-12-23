@@ -1,0 +1,155 @@
+# Typecheck, test and build on every supported OS and Node line (DECISIONS.md D2: Node >= 22.12 is
+# the runtime, so the exact floor 22.12.0 is tested, not only the newest 22.x; Bun gets a smoke test).
+# No publishing and no secrets: this workflow only reads the repo.
+#
+# Not run here: `npm run test:plugin` (it needs the `claude` CLI: `claude plugin test` and
+# `claude plugin validate`); run it locally before a release (CONTRIBUTING.md). Its first step,
+# the mod bundle check, does run here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      # Report every cell: a Windows-only failure must not hide a macOS one.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        # '22.12.0' is the engines floor itself (package.json `>=22.12`); a bare `22` would resolve
+        # to the newest 22.x and never test it.
+        node: ['22.12.0', '24', '26']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      # --ignore-scripts: no dependency may run install scripts (DECISIONS.md engineering rules).
+      - run: npm ci --ignore-scripts
+      # Root and engine tsconfigs, plus the plugin projects (`-p plugin`, `-p tests/plugin`).
+      - run: npm run typecheck
+      # Every test runs from source (the pty tests start `node --import tsx src/main.ts`), so none
+      # depends on dist/ and none is skipped because the build comes later. On Windows this is also
+      # the only run of the win32-only suites (named-pipe IPC, ducky-hub.cmd under cmd.exe, the hook
+      # .cmd writer, the console code page): there is no pty there, so the pty tests skip.
+      - run: npm test
+      - run: npm run build
+      # plugin/game/*.mjs and plugin/hooks/register.js are committed (a marketplace install copies
+      # plugin/ as is), so a stale bundle would ship. The build above rewrote plugin/game; the mod
+      # bundle is checked against its sources.
+      - name: Committed bundles match the sources
+        shell: bash
+        run: |
+          node plugin/scripts/build-mod.mjs --check
+          git diff --exit-code --stat -- plugin/game plugin/hooks/register.js
+      - name: Smoke-test the built binaries
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          test "$(node dist/main.js --version)" = "$version"
+          node dist/main.js list > /dev/null
+          # The plugin bundles a marketplace install runs: ducky (hub, open, status) and the classic games.
+          test "$(node plugin/game/ducky.mjs --version)" = "$version"
+          node plugin/game/ducky.mjs list > /dev/null
+          node plugin/game/cli.mjs list > /dev/null
+      # The built bundles in a real pseudo-terminal (scripts/harness: Python 3 stdlib, a temp
+      # DUCKY_HOME, DUCKY_NO_WINDOWS): the tests above run from source, so this is what proves the
+      # shipped files start, draw, play, quit and put the terminal back. POSIX only (no pty on Windows).
+      - name: Smoke-test the built hub and `ducky play` (pty harness)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          if ! command -v python3 > /dev/null; then
+            echo "::error::python3 is missing, so the pty harness cannot run"
+            exit 1
+          fi
+          scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
+            --out "$RUNNER_TEMP/harness" --name node-hub --timeout 60 --expect "DUCKY GAMES" \
+            --keys "waitfor Games 20s; wait 1s; mark hub; key q; expect-exit 8s" --at mark:hub \
+            --ducky hub
+          scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
+            --out "$RUNNER_TEMP/harness" --name node-play --timeout 60 --expect "GET READY" \
+            --keys "waitfor READY 20s; wait 500ms; mark ready; key space; wait 500ms; key ctrl+c; expect-exit 8s" --at mark:ready \
+            --ducky "play cloud-hopper --seed 7"
+          scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
+            --out "$RUNNER_TEMP/harness" --name plugin-hub --timeout 60 --expect "DUCKY GAMES" \
+            --keys "waitfor Games 20s; wait 1s; mark hub; key q; expect-exit 8s" --at mark:hub \
+            -- node plugin/game/ducky.mjs hub
+      # The hub's endpoint (a Unix socket, or a named pipe on Windows) from a temp home, with the fake
+      # window runner (DUCKY_NO_WINDOWS: nothing opens, focuses or queries a window). `status` finds
+      # no hub; `open` from Codex has no terminal to run one in, so it fails with its fixed message
+      # (exit 1) or, where a window runner succeeds, reports what it opened (exit 0).
+      - name: Smoke-test status and open (socket / named pipe, no windows)
+        shell: bash
+        env:
+          DUCKY_NO_WINDOWS: '1'
+        run: |
+          export DUCKY_HOME="$RUNNER_TEMP/ducky-home"
+          status="$(node dist/main.js status --json)"
+          STATUS_JSON="$status" node -e '
+            const s = JSON.parse(process.env.STATUS_JSON);
+            if (s.hub?.running !== false) throw new Error(`status: expected no hub, got ${process.env.STATUS_JSON}`);
+            if (!Array.isArray(s.sessions?.list)) throw new Error("status: no sessions list");
+            console.log("status --json ok:", process.env.STATUS_JSON);'
+          code=0
+          out="$(node dist/main.js open --json --from codex < /dev/null)" || code=$?
+          echo "open --json --from codex: exit $code: $out"
+          OPEN_JSON="$out" OPEN_CODE="$code" node -e '
+            const code = Number(process.env.OPEN_CODE);
+            const r = JSON.parse(process.env.OPEN_JSON);
+            if (code === 1 && r.outcome === "failed" && r.exitCode === 1 && /ducky doctor/.test(r.message)) process.exit(0);
+            if (code === 0 && r.outcome !== "failed") process.exit(0);
+            throw new Error(`open: unexpected exit ${code} with ${process.env.OPEN_JSON}`);'
+
+  bun-smoke:
+    name: bun smoke (ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: oven-sh/setup-bun@v2
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Run the built binaries under Bun
+        run: |
+          bun dist/main.js --version
+          bun dist/main.js list > /dev/null
+          bun plugin/game/ducky.mjs --version
+          bun plugin/game/cli.mjs list > /dev/null
+      # Every simulation must compute bit for bit what it computes under Node: the same pinned replay
+      # hashes vitest checks (src/games/*/golden.ts: Cloud Hopper, Snake, Tic-Tac-Toe), now under
+      # JavaScriptCore.
+      - name: Golden replays of every engine game under Bun
+        run: bun scripts/harness/sim-golden.ts
+      # The built hub under Bun in the pty harness (scripts/harness: Python 3 stdlib, temp DUCKY_HOME,
+      # DUCKY_NO_WINDOWS): open the hub, select the next game and play it, back out, quit with q,
+      # and check the terminal was restored.
+      - name: Hub smoke under Bun (pty harness)
+        run: |
+          if ! command -v python3 > /dev/null; then
+            echo "::notice::python3 is missing, so the pty harness is unavailable: hub smoke skipped"
+            exit 0
+          fi
+          scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
+            --out "$RUNNER_TEMP/harness" --name bun-hub --timeout 60 \
+            --keys "waitfor Games 20s; wait 1s; key down; wait 500ms; key enter; wait 2s; key esc; wait 800ms; key q; wait 800ms; key q; wait 500ms; key q; expect-exit 8s" \
+            -- bun dist/main.js hub

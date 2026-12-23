@@ -1,0 +1,75 @@
+{
+  "name": "ducky-games",
+  "version": "0.3.0-alpha.0",
+  "description": "Ducky Games: a terminal game hub for Claude Code and Codex",
+  "type": "module",
+  "bin": {
+    "ducky": "dist/main.js",
+    "ducky-games": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    ".claude-plugin",
+    "plugin/.claude-plugin/plugin.json",
+    "plugin/.claude-plugin/icon.png",
+    "plugin/.codex-plugin",
+    "plugin/hooks",
+    "plugin/libexec",
+    "plugin/game",
+    "plugin/README.md",
+    "plugin/THIRD-PARTY-LICENSES.md",
+    "plugin-codex",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.engine.json && tsc --noEmit -p plugin && tsc --noEmit -p tests/plugin",
+    "test": "vitest run",
+    "bench": "tsx src/main.ts doctor --bench",
+    "bench:present": "tsx src/engine/render/present-bench-main.ts",
+    "harness": "scripts/harness/run.sh",
+    "start": "node dist/main.js",
+    "test:plugin": "node plugin/scripts/build-mod.mjs --check && claude plugin test plugin && claude plugin validate . && claude plugin validate plugin",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "arcade",
+    "chess",
+    "claude",
+    "claude-code",
+    "claude-code-plugin",
+    "codex",
+    "ducky",
+    "games",
+    "ink",
+    "snake",
+    "sudoku",
+    "terminal",
+    "tui"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "ink": "^6.8.0",
+    "react": "^19.3.1",
+    "react-reconciler": "^0.34.0",
+    "string-width": "^9.0.0",
+    "yoga-layout": "3.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-reconciler": "^0.34.1",
+    "@xterm/headless": "^6.0.0",
+    "tsdown": "^0.23.10",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "author": "cyvenus"
+}

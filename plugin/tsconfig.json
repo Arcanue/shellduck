@@ -1,0 +1,10 @@
+{
+  // Type-checks the Claude mod's source (plugin/src) under the repo's strict engine settings, with
+  // no Node or DOM types: the mod runs inside Claude Code with neither. `npx tsc -p plugin`.
+  "extends": "../tsconfig.engine.json",
+  "compilerOptions": {
+    "types": [],
+    "lib": ["ES2023"]
+  },
+  "include": ["src"]
+}

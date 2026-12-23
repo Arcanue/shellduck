@@ -1,0 +1,28 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`chrome story layout > matches the 80×24 snapshot 1`] = `
+" Ducky Games  1 Games   2 Sessions   3 Friends   4 My Duck   5 Tr   1 needs you
+ Sessions                   All 12   Arcade 5   Board 2   Puzzle 4   Party 1  ▶
+ ▌◆ api-server
+  ~ web-client             ╭────────────────╮       ┃
+  ✓ docs                   │ Cloud Hopper   │       ┃
+  · infra                  │ Arcade · 1P    │       ┃
+  ✗ etl-jobs               ╰────────────────╯       ┃
+                           ╭────────────────╮       ┃
+                           │ Snake          │       ┃
+                           │ Arcade · 1-4P  │       ┃
+                           ╰────────────────╯       ┃        Cloud Hopper
+                           ╭────────────────╮       │
+                           │ Tic-Tac-Toe    │       │
+                           │ Board · 2P     │       │
+                           ╰────────────────╯       │
+                           ╭────────────────╮       │
+                           │ Chess          │       │
+                           │ Board · 2P     │       │
+                           ╰────────────────╯       │
+                           ╭────────────────╮       │
+                           │ Pond Pong      │       │  Cloud Hopper
+                           │ Arcade · 2P    │       │
+                           ╰────────────────╯       │   Play   Options
+  Enter  Play   Esc  Back   Ctrl+K  Commands   ?  Help"
+`;

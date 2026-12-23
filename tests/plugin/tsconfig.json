@@ -1,0 +1,11 @@
+{
+  // Type-checks the plugins' vitest suite (Node types) under the repo's strict engine settings:
+  // `npx tsc -p tests/plugin` (part of `npm run typecheck`). The mod source has its own config
+  // (plugin/tsconfig.json, no Node); the kit tests in plugin/tests run inside Claude Code.
+  "extends": "../../tsconfig.engine.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["."]
+}

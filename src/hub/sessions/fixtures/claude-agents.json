@@ -1,0 +1,67 @@
+[
+  {
+    "id": "bg1a2b3c",
+    "cwd": "/home/tester/projects/api-server",
+    "kind": "background",
+    "startedAt": 1766000000000,
+    "sessionId": "0b8f6a52-1c3d-4e5f-8a9b-0c1d2e3f4a5b",
+    "name": "Refactor the request router into smaller modules",
+    "state": "blocked"
+  },
+  {
+    "id": "4d5e6f7g",
+    "cwd": "/home/tester/projects/web-app",
+    "kind": "background",
+    "startedAt": 1766000100000,
+    "sessionId": "1c9e7b63-2d4e-4f60-9bac-1d2e3f4a5b6c",
+    "name": "Write release notes",
+    "state": "working"
+  },
+  {
+    "id": "8h9i0j1k",
+    "cwd": "/home/tester/projects/web-app",
+    "kind": "background",
+    "startedAt": 1766000200000,
+    "sessionId": "2dae8c74-3e5f-4071-acbd-2e3f4a5b6c7d",
+    "name": "Bump dependencies",
+    "state": "done"
+  },
+  {
+    "pid": 41001,
+    "cwd": "/home/tester/projects/ducky",
+    "kind": "interactive",
+    "startedAt": 1766000300000,
+    "sessionId": "3ebf9d85-4f60-4182-bdce-3f4a5b6c7d8e",
+    "name": "Session sidebar",
+    "status": "busy"
+  },
+  {
+    "pid": 41002,
+    "cwd": "/home/tester/projects/notes",
+    "kind": "interactive",
+    "startedAt": 1766000400000,
+    "sessionId": "4fc0ae96-5071-4293-8edf-4a5b6c7d8e9f",
+    "name": "Tidy the notes folder",
+    "status": "idle"
+  },
+  {
+    "pid": 41003,
+    "cwd": "/home/tester/projects/api-server",
+    "kind": "interactive",
+    "startedAt": 1766000500000,
+    "sessionId": "50d1bfa7-6182-43a4-9fe0-5b6c7d8e9fa0",
+    "name": "Fix the flaky test",
+    "status": "waiting",
+    "waitingFor": "permission prompt"
+  },
+  {
+    "pid": 41004,
+    "cwd": "/home/tester/projects/web-app",
+    "kind": "interactive",
+    "startedAt": 1766000600000,
+    "sessionId": "61e2c0b8-7293-44b5-a0f1-6c7d8e9fa0b1",
+    "name": "Pick a colour scheme",
+    "status": "waiting",
+    "waitingFor": "input needed"
+  }
+]

@@ -1,0 +1,16 @@
+node_modules
+dist
+*.log
+
+# Music pack audio is separately licensed (see assets/music/LICENSE.md); only the manifest is tracked
+assets/music/raw/
+assets/music/loops/
+
+# Local vitest reporter output
+.vitest/
+
+# Type stubs Claude Code writes beside a mod it loads from a folder (plugin/ in development)
+plugin/.claude-plugin/types/
+
+# Local git worktrees for parallel work streams (one branch each; merged into main by the lead)
+.worktrees/

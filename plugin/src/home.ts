@@ -1,0 +1,66 @@
+/**
+ * Where the mod finds the Ducky home, resolved as every other Ducky writer does
+ * (src/hub/contracts/home.ts `resolveDuckyHome`), from the session's own environment.
+ */
+
+import type { ModIo } from './api.js';
+import { isAbsolutePath, joinPath, resolveDuckyHome } from './contracts.js';
+
+/** The paths the mod uses. */
+export interface ModHome {
+  /** `darwin`, `linux` or `win32`. */
+  readonly platform: string;
+  readonly home: string;
+  /** `<home>/sessions`: SessionRecords. */
+  readonly sessions: string;
+  /** `<home>/run/raise`: raise requests from the hub. */
+  readonly raise: string;
+}
+
+/** Claude Code's platform word as a Node `process.platform`. */
+export function nodePlatform(platform: string | undefined): string | undefined {
+  switch (platform) {
+    case 'macos':
+      return 'darwin';
+    case 'windows':
+      return 'win32';
+    case 'linux':
+    case 'wsl':
+      return 'linux';
+    default:
+      return undefined;
+  }
+}
+
+/** The variables home resolution reads (each read by a literal name, as `$.env.get` requires). */
+export interface HomeVars {
+  readonly DUCKY_HOME?: string | undefined;
+  readonly HOME?: string | undefined;
+  readonly USERPROFILE?: string | undefined;
+  readonly LOCALAPPDATA?: string | undefined;
+  readonly XDG_STATE_HOME?: string | undefined;
+}
+
+/** The home for `platform` and `vars`, or undefined when no absolute home can be found. */
+export function modHomeFor(platform: string, vars: HomeVars): ModHome | undefined {
+  const user = platform === 'win32' ? (vars.USERPROFILE ?? vars.HOME) : vars.HOME;
+  const override = vars.DUCKY_HOME !== undefined && isAbsolutePath(vars.DUCKY_HOME, platform);
+  if (!override && (user === undefined || !isAbsolutePath(user, platform))) return undefined;
+  const env: Record<string, string | undefined> = { DUCKY_HOME: vars.DUCKY_HOME, LOCALAPPDATA: vars.LOCALAPPDATA, XDG_STATE_HOME: vars.XDG_STATE_HOME };
+  const home = resolveDuckyHome({ env, platform, homedir: user ?? '/' }).path;
+  return { platform, home, sessions: joinPath(platform, home, 'sessions'), raise: joinPath(platform, home, 'run', 'raise') };
+}
+
+/** Resolves the home from the session; undefined on an unknown platform or without a home folder. */
+export async function resolveModHome(io: ModIo): Promise<ModHome | undefined> {
+  const info = await io.info().catch(() => undefined);
+  const platform = nodePlatform(info?.platform);
+  if (platform === undefined) return undefined;
+  const vars = await io.homeVars().catch(() => undefined);
+  return vars !== undefined ? modHomeFor(platform, vars) : undefined;
+}
+
+/** `<dir>/<name>` with the platform's separator. */
+export function inDir(home: ModHome, dir: string, name: string): string {
+  return joinPath(home.platform, dir, name);
+}

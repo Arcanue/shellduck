@@ -1,0 +1,14 @@
+{
+  "name": "ducky",
+  "version": "0.3.0-alpha.0",
+  "description": "Ducky Games for Claude Code: /play opens the Ducky Games hub in its own window without using tokens, and the hub shows which sessions are working, done or waiting for you.",
+  "author": {
+    "name": "cyvenus"
+  },
+  "license": "MIT",
+  "keywords": ["games", "arcade", "terminal", "ducky", "status", "break"],
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": []
+  }
+}
