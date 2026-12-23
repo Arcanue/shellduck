@@ -28,7 +28,8 @@ describe.skipIf(!ptySupported())('legacy Ink app under the harness', () => {
       timeoutMs: 30_000,
     });
     try {
-      const first = await app.waitForText('STATS', { timeoutMs: 10_000 });
+      // The whole first screen: a slow machine can deliver it in pieces, the bottom border last.
+      const first = await app.waitFor((s) => s.contains('STATS') && s.contains('steer'), { timeoutMs: 10_000, what: 'the first screen' });
       expect(first.buffer).toBe('alternate');
       // The hint bar along the bottom border.
       const hint = first.find('steer');
