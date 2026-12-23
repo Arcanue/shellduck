@@ -566,8 +566,8 @@ Outside the engine, the engine is imported only through `src/engine/index.ts`, a
   are written to run on every platform; on Windows only the tests of things that do not exist there
   are skipped (file modes, symbolic links, a file in the socket's place, POSIX signals: each file's
   header lists them), and the `.cmd` launcher has its own win32-only suite (`under cmd.exe` in
-  `src/hub/home/launcher.test.ts`, RT-04). The suites have run on one Windows 11 machine
-  (Windows Terminal 1.25); CI has not run this tree on Windows.
+  `src/hub/home/launcher.test.ts`, RT-04). The suites have run on a Windows 11
+  machine (Windows Terminal 1.25), and CI runs the unit tests on Windows on every push.
 - **UI**: `src/tui` renders into an offscreen Surface (`toText()` golden tests); the shell is tested
   with fake `HubServices`.
 - **Harness**: whole-hub scenarios through `scripts/harness/run.sh` (pty, impersonated terminals,
