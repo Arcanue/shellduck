@@ -2,6 +2,13 @@
 
 ## 0.3.0-alpha.0 (unreleased): Shellduck
 
+### Windows (2026-12-23)
+- **Shellduck plays on Windows 11.** The hub opens in a Windows Terminal window of its own, sized to your
+  screen, and a jump goes to the exact tab a session runs in. Games run at a steady pace with full pictures
+  (Windows Terminal 1.25 or later), alerts show as Windows notifications, and Claude Code and Codex are
+  found when npm installed them.
+- `ducky setup ... --add-to-path` works on Windows, and `ducky doctor` describes the terminal there.
+
 ### A new name (2026-12-23)
 - **Ducky Games is now Shellduck.** A shell is what a terminal runs, the shelduck is a real duck, and yours
   hatches from an egg. Your duck, saves, coins, friends and the `ducky` command stay as they are; `shellduck`

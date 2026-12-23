@@ -10,7 +10,7 @@ where you left it when you come back.
 
 ![Home: a row of game shelves over a pond](docs/images/home.png)
 
-Status: **0.3.0 alpha**, on macOS. See [Platforms](#platforms) for the rest.
+Status: **0.3.0 alpha**, on macOS and Windows 11. See [Platforms](#platforms) for the rest.
 
 ## Install
 
