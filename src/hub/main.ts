@@ -68,7 +68,7 @@ import { createHubProviders, openUsageStore, usageFilePath, type UsageStore } fr
 import { createHubRegistries } from './registries.js';
 import { importLegacyHome, legacyHomeOf, openAchievementsStore, openDuckStore, type LegacyImportResult, type StoreFile } from './store/index.js';
 import { attachSessionCommands, createAlertDispatcher, createSessionRegistry, type HubSessionRegistry } from './sessions/index.js';
-import { createNodeRunner, createWindowChain, createWinNotifier, hubTerminalFacts, pruneRaiseRequests, rememberScreen, resolveSelfTarget } from './windows/index.js';
+import { createLinuxNotifier, createNodeRunner, createWindowChain, createWinNotifier, hubTerminalFacts, pruneRaiseRequests, rememberScreen, resolveSelfTarget } from './windows/index.js';
 
 /** What tests may replace. */
 export interface HubMainOptions {
@@ -352,6 +352,14 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
   const selfTarget: Promise<SelfTarget> = resolveSelfTarget({ pid: process.pid, env: ctx.env, ctx: chain.context, cwd: ctx.cwd }).catch((error: unknown) => {
     log.warn(`could not resolve the hub's own window: ${error instanceof Error ? error.message : String(error)}`);
     return envSelf;
+  });
+  // On Linux the process tree may name the terminal where the variables do not (windows/self.ts).
+  let hubTerminal = terminalNameOf(envSelf);
+  void selfTarget.then((self) => {
+    const named = terminalNameOf(self);
+    if (named === undefined || named === hubTerminal) return;
+    hubTerminal = named;
+    log.info('hub window', { terminal: named });
   });
 
   const cleanups: (() => void)[] = [];
@@ -646,7 +654,11 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
       }),
     );
     let focused: boolean | undefined;
-    const desktop = platform === 'win32' ? createWinNotifier(chain.context) : undefined;
+    // Over SSH the notification would come up on the wrong computer: the bell reaches the right one.
+    const desktop =
+      platform === 'win32' ? createWinNotifier(chain.context)
+      : platform === 'linux' && !d.caps().env.isSsh ? createLinuxNotifier(chain.context, () => audio.bell())
+      : undefined;
     const alerts = createAlertDispatcher({
       ...(desktop !== undefined ? { desktop } : {}),
       registry: sessionRegistry,
@@ -726,7 +738,9 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
       catalog,
       sessions: sessionRegistry,
       focusSelf: async () => chain.focusSelf(await selfTarget),
-      ...(terminalNameOf(envSelf) !== undefined ? { terminal: terminalNameOf(envSelf)! } : {}),
+      get terminal() {
+        return hubTerminal;
+      },
       requestExit: (reason) => requestExit(reason),
       log: logLine,
     });

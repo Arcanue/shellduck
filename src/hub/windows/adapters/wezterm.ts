@@ -15,6 +15,7 @@
 import { HUB_APP_ID, isSafeTtyPath, terminalEnvArg, type AdapterContext, type FocusResult, type FocusTarget, type TerminalEnv } from '../../contracts/index.js';
 import { identifyTerminal } from '../identify.js';
 import { envPrefixedArgv, findProgram, spawnWindow } from '../launch.js';
+import { LINUX_WINDOW_CELLS } from '../linux-open.js';
 import { hubWindowSize, macDefaultUsable, openMacApp } from '../mac-open.js';
 import { failed, type ChainTarget, type DuckyWindowAdapter } from '../types.js';
 import { isObject, parseJson, str } from './compositor-common.js';
@@ -103,7 +104,7 @@ export function createWeztermAdapter(): DuckyWindowAdapter {
     focusSelf: (self, ctx) => focus(self, ctx),
     async openWindow(spec, ctx) {
       const wezterm = await program(ctx);
-      const size = ctx.platform === 'darwin' ? await hubWindowSize(ctx) : undefined;
+      const size = ctx.platform === 'darwin' ? await hubWindowSize(ctx) : ctx.platform === 'win32' ? undefined : LINUX_WINDOW_CELLS;
       const config = size !== undefined ? ['--config', `initial_cols=${size.columns}`, '--config', `initial_rows=${size.rows}`] : [];
       if (wezterm === undefined) return ctx.platform === 'darwin' ? openMacApp(ctx, 'wezterm', [...config, 'start', '--cwd', spec.cwd, '--', ...envPrefixedArgv(spec)], spec) : { ok: false, detail: 'WezTerm is not installed' };
       if (ctx.platform !== 'win32' && identifyTerminal(spec.invoking) === 'wezterm') {
@@ -111,7 +112,7 @@ export function createWeztermAdapter(): DuckyWindowAdapter {
         if (r.code === 0 && !r.timedOut) return { ok: true, detail: 'new WezTerm window (wezterm cli)' };
       }
       if (ctx.platform === 'darwin') return openMacApp(ctx, 'wezterm', [...config, 'start', '--cwd', spec.cwd, '--', ...envPrefixedArgv(spec)], spec, wezterm);
-      return spawnWindow(ctx, [wezterm, 'start', '--class', spec.appId || HUB_APP_ID, '--cwd', spec.cwd, '--', ...spec.argv], spec, 'new WezTerm process');
+      return spawnWindow(ctx, [wezterm, ...config, 'start', '--class', spec.appId || HUB_APP_ID, '--cwd', spec.cwd, '--', ...spec.argv], spec, 'new WezTerm process');
     },
   };
 }

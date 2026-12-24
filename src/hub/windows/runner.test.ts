@@ -128,6 +128,16 @@ describe('createNodeRunner: spawnDetached', () => {
     expect(text).toBe('1:-');
   });
 
+  it('says so when the child ends with an error while it is watched', async () => {
+    const runner = createNodeRunner();
+    expect(await runner.spawnDetached(node('process.exit(2)'), { watchMs: 10_000 })).toEqual({ ok: false, error: 'exited', detail: 'exit code 2' });
+    // One that ends well handed the window to a running copy.
+    expect(await runner.spawnDetached(node('process.exit(0)'), { watchMs: 10_000 })).toMatchObject({ ok: true });
+    // One still running by then started, and nobody waits for it without the option.
+    expect(await runner.spawnDetached(node('setTimeout(() => process.exit(3), 1500)'), { watchMs: 50 })).toMatchObject({ ok: true });
+    expect(await runner.spawnDetached(node('process.exit(2)'))).toMatchObject({ ok: true });
+  });
+
   it('reports a missing program', async () => {
     expect(await createNodeRunner().spawnDetached(['/definitely/not/here/ducky-nope'])).toMatchObject({ ok: false, error: 'not-found' });
   });

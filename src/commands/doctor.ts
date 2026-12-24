@@ -59,6 +59,14 @@ export interface DoctorDeps {
   readonly env?: Readonly<Record<string, string | undefined>>;
 }
 
+/** The lines about this terminal, on the platforms whose terminals are known. */
+async function summaryDeps(): Promise<Pick<DoctorDeps, 'summary'>> {
+  if (process.platform === 'darwin' || process.platform === 'win32') return { summary: await import('../hub/windows/doctor.js') };
+  if (process.platform !== 'linux') return {};
+  const [doctor, windows, { runnerForEnv }] = await Promise.all([import('../hub/windows/doctor.js'), import('../hub/windows/index.js'), import('../hub/fake-runner.js')]);
+  return { summary: await doctor.linuxSummary({ env: process.env, runner: runnerForEnv(process.env, () => windows.createNodeRunner()), pid: process.pid }) };
+}
+
 /** Production dependencies, loaded lazily. */
 export async function defaultDoctorDeps(version: string): Promise<DoctorDeps> {
   const [engine, catalog, report] = await Promise.all([import('../engine/index.js'), import('../games/catalog.js'), import('../engine/app/doctor.js')]);
@@ -75,7 +83,7 @@ export async function defaultDoctorDeps(version: string): Promise<DoctorDeps> {
     hub: () => collectHubDoctor({ env: process.env, platform: process.platform, version }),
     providers: () => collectProvidersSection({ env: process.env, platform: process.platform, version }),
     audio: (options) => collectAudioSection({ env: process.env, platform: process.platform, tone: options.tone, ...(process.stdout.isTTY ? { bell: () => void process.stdout.write('\x07') } : {}) }),
-    ...(process.platform === 'darwin' || process.platform === 'win32' ? { summary: await import('../hub/windows/doctor.js') } : {}),
+    ...(await summaryDeps()),
     network: async () => (await import('../hub/net/doctor-collect.js')).collectLanDoctor({ env: process.env, platform: process.platform }),
   };
 }

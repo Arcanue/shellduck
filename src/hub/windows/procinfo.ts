@@ -109,12 +109,78 @@ export const EMULATOR_PROCESSES: Readonly<Record<string, TerminalId>> = Object.f
   rio: 'rio',
 });
 
+/** A Linux app whose windows hold terminals, by its process name. */
+interface LinuxApp {
+  readonly terminal: TerminalId;
+  /** Names one app of a family (which editor, which IDE), with the ids `MAC_APPS` lists. */
+  readonly bundleId?: string;
+}
+
+/**
+ * More names on Linux, where `comm` is the executable's name cut to 15 characters. The terminals' were
+ * read from the real programs (docs/architecture/hub.md §13); the editors' are the names of the
+ * executables in their Linux packages. Kept apart from EMULATOR_PROCESSES so that a short name
+ * such as `st` means nothing on macOS.
+ */
+export const LINUX_PROCESSES: Readonly<Record<string, LinuxApp>> = Object.freeze({
+  // Ptyxis starts its shells through an agent; from a Flatpak that agent has no terminal above it.
+  'ptyxis-agent': { terminal: 'ptyxis' },
+  kgx: { terminal: 'gnome-console' },
+  'xfce4-terminal': { terminal: 'xfce4-terminal' },
+  'mate-terminal': { terminal: 'mate-terminal' },
+  tilix: { terminal: 'tilix' },
+  terminator: { terminal: 'terminator' },
+  lxterminal: { terminal: 'lxterminal' },
+  qterminal: { terminal: 'qterminal' },
+  terminology: { terminal: 'terminology' },
+  'cosmic-term': { terminal: 'cosmic-term' },
+  contour: { terminal: 'contour' },
+  'deepin-terminal': { terminal: 'deepin-terminal' },
+  sakura: { terminal: 'sakura' },
+  guake: { terminal: 'guake' },
+  yakuake: { terminal: 'yakuake' },
+  urxvt: { terminal: 'urxvt' },
+  urxvtd: { terminal: 'urxvt' },
+  st: { terminal: 'st' },
+  // Debian's name for st.
+  stterm: { terminal: 'st' },
+  warp: { terminal: 'warp' },
+  'warp-terminal': { terminal: 'warp' },
+  tabby: { terminal: 'tabby' },
+  hyper: { terminal: 'hyper' },
+  code: { terminal: 'vscode' },
+  'code-oss': { terminal: 'vscode' },
+  'code-insiders': { terminal: 'vscode', bundleId: 'com.microsoft.VSCodeInsiders' },
+  codium: { terminal: 'vscode', bundleId: 'com.vscodium' },
+  positron: { terminal: 'vscode', bundleId: 'co.posit.positron' },
+  kiro: { terminal: 'vscode', bundleId: 'dev.kiro.desktop' },
+  antigravity: { terminal: 'vscode', bundleId: 'com.google.antigravity' },
+  cursor: { terminal: 'cursor' },
+  windsurf: { terminal: 'windsurf' },
+  // Windsurf since it was renamed (its app id is still com.exafunction.windsurf).
+  'devin-desktop': { terminal: 'windsurf' },
+  'zed-editor': { terminal: 'zed' },
+  idea: { terminal: 'jetbrains', bundleId: 'com.jetbrains.intellij' },
+  pycharm: { terminal: 'jetbrains', bundleId: 'com.jetbrains.pycharm' },
+  webstorm: { terminal: 'jetbrains', bundleId: 'com.jetbrains.WebStorm' },
+  goland: { terminal: 'jetbrains', bundleId: 'com.jetbrains.goland' },
+  clion: { terminal: 'jetbrains', bundleId: 'com.jetbrains.CLion' },
+  phpstorm: { terminal: 'jetbrains', bundleId: 'com.jetbrains.PhpStorm' },
+  rubymine: { terminal: 'jetbrains', bundleId: 'com.jetbrains.rubymine' },
+  rustrover: { terminal: 'jetbrains', bundleId: 'com.jetbrains.rustrover' },
+});
+
 /** The emulator found above a process. */
 export interface EmulatorProcess {
   readonly pid: number;
   readonly terminal: TerminalId;
-  /** macOS: the app it runs from, when the path names one (which editor, which IDE). */
+  /** The app it runs from, when the path (macOS) or the name (Linux) tells: which editor, which IDE. */
   readonly bundleId?: string;
+}
+
+/** True where terminals are told apart by their process name (Linux and the BSDs). */
+export function namesTerminalsByProcess(platform: string): boolean {
+  return platform !== 'darwin' && platform !== 'win32';
 }
 
 function base(comm: string): string {
@@ -134,11 +200,29 @@ function windowOwner(table: ReadonlyMap<number, ProcRow>, row: ProcRow, bundleId
   return owner;
 }
 
+/** The Linux app `row` belongs to, and the topmost process of it: an Electron editor's windows belong to that one. */
+function linuxApp(table: ReadonlyMap<number, ProcRow>, row: ProcRow): EmulatorProcess | undefined {
+  const name = base(row.comm);
+  if (!Object.hasOwn(LINUX_PROCESSES, name)) return undefined;
+  const app = LINUX_PROCESSES[name]!;
+  let owner = row;
+  for (let steps = 0; steps < 16; steps++) {
+    const parent = table.get(owner.ppid);
+    if (parent === undefined || parent.pid === owner.pid) break;
+    const above = base(parent.comm);
+    if (above !== name && !(name === 'ptyxis-agent' && above === 'ptyxis')) break;
+    owner = parent;
+  }
+  return { pid: owner.pid, terminal: app.terminal, ...(app.bundleId !== undefined ? { bundleId: app.bundleId } : {}) };
+}
+
 /**
  * Walks up from `pid` to the first known emulator. Stops at a tmux ancestor (the server is a daemon:
- * the emulator is found from the tmux client instead), at pid 1, or after 64 steps.
+ * the emulator is found from the tmux client instead), at pid 1, or after 64 steps. `platform` adds
+ * the Linux names; without it (and on macOS) only EMULATOR_PROCESSES and the `.app` paths count.
  */
-export function findEmulator(table: ReadonlyMap<number, ProcRow>, pid: number): EmulatorProcess | undefined {
+export function findEmulator(table: ReadonlyMap<number, ProcRow>, pid: number, platform = 'darwin'): EmulatorProcess | undefined {
+  const byName = namesTerminalsByProcess(platform);
   let current = table.get(pid);
   for (let steps = 0; current !== undefined && steps < 64; steps++) {
     const name = base(current.comm);
@@ -151,7 +235,10 @@ export function findEmulator(table: ReadonlyMap<number, ProcRow>, pid: number): 
     if (app !== undefined) return { pid: windowOwner(table, current, app.bundleId).pid, terminal: app.terminal, bundleId: app.bundleId };
     // With session restoration on, iTerm2's shells belong to a server that outlives the app.
     if (name.startsWith('itermserver')) return { pid: current.pid, terminal: 'iterm2' };
-    const terminal = EMULATOR_PROCESSES[name];
+    const linux = byName ? linuxApp(table, current) : undefined;
+    if (linux !== undefined) return linux;
+    // `terminal` and `iterm2` are macOS apps; a Linux program may well be called "terminal".
+    const terminal = byName && (name === 'terminal' || name === 'iterm2') ? undefined : EMULATOR_PROCESSES[name];
     if (terminal !== undefined) return { pid: current.pid, terminal };
     if (current.ppid <= 1 || current.ppid === current.pid) return undefined;
     current = table.get(current.ppid);
@@ -159,8 +246,30 @@ export function findEmulator(table: ReadonlyMap<number, ProcRow>, pid: number): 
   return undefined;
 }
 
+const MULTIPLEXER = /^(?:tmux|screen|zellij)/;
+/** Where a login begins: nothing above these owns a window. */
+const SESSION_ROOT = /^(?:sshd|systemd|init$)/;
+const MAX_ANCESTORS = 12;
+
+/**
+ * The processes above `pid`, nearest first, for a terminal `findEmulator` does not know: whichever owns a
+ * window is the terminal. Empty when the walk meets a multiplexer's server, whose windows are elsewhere.
+ */
+export function ancestorsOf(table: ReadonlyMap<number, ProcRow>, pid: number): number[] {
+  const out: number[] = [];
+  let current = table.get(table.get(pid)?.ppid ?? 0);
+  while (current !== undefined && current.pid > 1 && out.length < MAX_ANCESTORS && !out.includes(current.pid)) {
+    const name = base(current.comm);
+    if (MULTIPLEXER.test(name)) return [];
+    if (SESSION_ROOT.test(name)) break;
+    out.push(current.pid);
+    current = table.get(current.ppid);
+  }
+  return out;
+}
+
 /** The emulator above `pid`, through one `ps` snapshot. */
 export async function emulatorOf(ctx: Pick<AdapterContext, 'runner' | 'platform'>, pid: number): Promise<EmulatorProcess | undefined> {
   const table = await processTable(ctx);
-  return table === undefined ? undefined : findEmulator(table, pid);
+  return table === undefined ? undefined : findEmulator(table, pid, ctx.platform);
 }

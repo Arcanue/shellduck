@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { printableOpenResult, runOpen, type OpenCommandDeps } from '../../commands/open.js';
+import { invokingPids, printableOpenResult, runOpen, type OpenCommandDeps } from '../../commands/open.js';
 import { runStatus } from '../../commands/status.js';
 import type { CommandContext } from '../../commands/io.js';
 import { OPEN_NO_TERMINAL_MESSAGE, type OpenArgs, type OpenResult } from '../contracts/open.js';
@@ -147,6 +147,14 @@ describe('runOpen', () => {
     expect(printableOpenResult(r, args({ from: 'claude', json: true }))).not.toHaveProperty('directions');
     expect(printableOpenResult(r, args({ from: 'codex', json: true }))).not.toHaveProperty('directions');
     expect(printableOpenResult(r, args({ json: true }))).toHaveProperty('directions');
+  });
+});
+
+describe('invokingPids', () => {
+  it('looks above this process first, then above the Claude Code session that /play detached it from', () => {
+    expect(invokingPids({}, 900)).toEqual([900]);
+    expect(invokingPids({ CLAUDE_PID: '41' }, 900)).toEqual([900, 41]);
+    for (const bad of ['', '1', '0', '-4', '4 1', '99999999999']) expect(invokingPids({ CLAUDE_PID: bad }, 900)).toEqual([900]);
   });
 });
 

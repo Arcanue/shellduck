@@ -1,22 +1,25 @@
 /**
  * Terminals that can open the hub window but have no focus API of their own (research 07 §3.1 and
- * §6.2): Alacritty (`alacritty msg create-window`, else a new process), Rio on macOS, foot (`footclient` when a
+ * §6.2): Alacritty (`alacritty msg create-window`, else a new process), Rio, foot (`footclient` when a
  * server runs, else `foot`), GNOME Terminal, Ptyxis, xterm, and the Linux defaults
  * `xdg-terminal-exec --app-id=dev.ducky.hub --title="Shellduck"` (Omarchy's own launcher path),
- * `$TERMINAL` and `x-terminal-emulator`. Their windows are raised by the compositor layer. Konsole
- * also selects a session over D-Bus (an in-window step; KWin raises the window).
+ * `$TERMINAL` and `x-terminal-emulator`. The other Linux terminals are rows of linux-openers.ts. Their
+ * windows are raised by the compositor layer. Konsole also selects a session over D-Bus (an in-window
+ * step; KWin raises the window).
  */
 
 import { HUB_APP_ID, terminalEnvArg, type AdapterContext, type FocusResult, type OpenWindowResult, type OpenWindowSpec } from '../../contracts/index.js';
 import { identifyTerminal, type TerminalId } from '../identify.js';
 import { detachedOptions, envPrefixedArgv, findProgram, spawnWindow } from '../launch.js';
+import { LINUX_WINDOW_CELLS, LINUX_WINDOW_GEOMETRY, oneCommand } from '../linux-open.js';
 import { hubWindowSize, macDefaultUsable, openMacApp } from '../mac-open.js';
 import { failed, type DuckyWindowAdapter } from '../types.js';
 
-const LINUX = ['linux', 'freebsd', 'openbsd', 'netbsd'];
+/** Linux and the BSDs. */
+export const LINUX = ['linux', 'freebsd', 'openbsd', 'netbsd'];
 
 /** A terminal that only opens windows. */
-interface OpenerSpec {
+export interface OpenerSpec {
   readonly id: string;
   readonly label: string;
   readonly order: number;
@@ -30,7 +33,8 @@ interface OpenerSpec {
   open(program: string, spec: OpenWindowSpec, ctx: AdapterContext): Promise<OpenWindowResult>;
 }
 
-function opener(o: OpenerSpec): DuckyWindowAdapter {
+/** The adapter for a terminal that only opens windows. */
+export function opener(o: OpenerSpec): DuckyWindowAdapter {
   const find = (ctx: AdapterContext) => findProgram(ctx, o.programs(ctx));
   return {
     id: o.id,
@@ -72,7 +76,7 @@ export function createAlacrittyAdapter(): DuckyWindowAdapter {
     async open(program, spec, ctx) {
       const socket = terminalEnvArg(spec.invoking, 'ALACRITTY_SOCKET');
       // `-o` works for both (`alacritty msg create-window --option`: alacritty.org/config-alacritty.html).
-      const cells = ctx.platform === 'darwin' ? await hubWindowSize(ctx) : undefined;
+      const cells = ctx.platform === 'darwin' ? await hubWindowSize(ctx) : ctx.platform === 'win32' ? undefined : LINUX_WINDOW_CELLS;
       const size = cells !== undefined ? ['-o', `window.dimensions.columns=${cells.columns}`, '-o', `window.dimensions.lines=${cells.rows}`] : [];
       if (ctx.platform !== 'win32' && (socket !== undefined || identifyTerminal(spec.invoking) === 'alacritty')) {
         const r = await ctx.runner.run(
@@ -82,14 +86,14 @@ export function createAlacrittyAdapter(): DuckyWindowAdapter {
         if (r.code === 0 && !r.timedOut) return { ok: true, detail: 'new window in the running Alacritty' };
       }
       if (ctx.platform === 'darwin') return openMacApp(ctx, 'alacritty', ['--title', spec.title, '--working-directory', spec.cwd, ...size, '-e', ...envPrefixedArgv(spec)], spec, program);
-      return spawnWindow(ctx, [program, '--title', spec.title, '--class', appId(spec), '--working-directory', spec.cwd, '-e', ...spec.argv], spec, 'new Alacritty process');
+      return spawnWindow(ctx, [program, '--title', spec.title, '--class', appId(spec), '--working-directory', spec.cwd, ...size, '-e', ...spec.argv], spec, 'new Alacritty process');
     },
   });
 }
 
 /**
- * Rio on macOS. It has no IPC and its window size is a setting in pixels, so the hub gets a copy of
- * its own at the user's size. Only `--working-dir` and `-e` are passed: `--title` changed its name
+ * Rio. It has no IPC and its window size is a setting in pixels, so the hub gets a copy (on Linux a
+ * process) of its own at the user's size. Only `--working-dir` and `-e` are passed: `--title` changed its name
  * between releases (raphamorim/rio CHANGELOG.md), and the hub sets its title itself.
  */
 export function createRioAdapter(): DuckyWindowAdapter {
@@ -97,11 +101,14 @@ export function createRioAdapter(): DuckyWindowAdapter {
     id: 'rio',
     label: 'Rio',
     order: 72,
-    platforms: ['darwin'],
+    platforms: ['darwin', ...LINUX],
     terminal: 'rio',
     defaultOrder: 65,
-    programs: () => ['rio', '/Applications/rio.app/Contents/MacOS/rio', '/Applications/Rio.app/Contents/MacOS/rio'],
-    open: (program, spec, ctx) => openMacApp(ctx, 'rio', ['--working-dir', spec.cwd, '-e', ...envPrefixedArgv(spec)], spec, program),
+    programs: (ctx) => ['rio', ...(ctx.platform === 'darwin' ? ['/Applications/rio.app/Contents/MacOS/rio', '/Applications/Rio.app/Contents/MacOS/rio'] : [])],
+    open: (program, spec, ctx) =>
+      ctx.platform === 'darwin'
+        ? openMacApp(ctx, 'rio', ['--working-dir', spec.cwd, '-e', ...envPrefixedArgv(spec)], spec, program)
+        : spawnWindow(ctx, [program, '--working-dir', spec.cwd, '-e', ...spec.argv], spec, 'new Rio process'),
   });
 }
 
@@ -116,15 +123,16 @@ export function createFootAdapter(): DuckyWindowAdapter {
     defaultOrder: 55,
     programs: () => ['foot'],
     async open(program, spec, ctx) {
+      const size = ['--window-size-chars', LINUX_WINDOW_GEOMETRY];
       const client = await ctx.runner.which('footclient');
       if (client !== undefined) {
-        const r = await ctx.runner.run([client, '--no-wait', '--client-environment', '--title', spec.title, '--app-id', appId(spec), '--working-directory', spec.cwd, ...spec.argv], {
+        const r = await ctx.runner.run([client, '--no-wait', '--client-environment', '--title', spec.title, '--app-id', appId(spec), '--working-directory', spec.cwd, ...size, ...spec.argv], {
           timeoutMs: 3_000,
           ...detachedOptions(spec, ctx.platform),
         });
         if (r.code === 0 && !r.timedOut) return { ok: true, detail: 'new foot window (footclient)' };
       }
-      return spawnWindow(ctx, [program, '--title', spec.title, '--app-id', appId(spec), '--working-directory', spec.cwd, ...spec.argv], spec, 'new foot process');
+      return spawnWindow(ctx, [program, '--title', spec.title, '--app-id', appId(spec), '--working-directory', spec.cwd, ...size, ...spec.argv], spec, 'new foot process');
     },
   });
 }
@@ -139,7 +147,7 @@ export function createGnomeTerminalAdapter(): DuckyWindowAdapter {
     terminal: 'gnome-terminal',
     defaultOrder: 70,
     programs: () => ['gnome-terminal'],
-    open: (program, spec, ctx) => spawnWindow(ctx, [program, '--window', `--working-directory=${spec.cwd}`, '--', ...spec.argv], spec, 'new GNOME Terminal window'),
+    open: (program, spec, ctx) => spawnWindow(ctx, [program, '--window', `--working-directory=${spec.cwd}`, `--geometry=${LINUX_WINDOW_GEOMETRY}`, '--', ...spec.argv], spec, 'new GNOME Terminal window'),
   });
 }
 
@@ -164,9 +172,10 @@ export function createXtermAdapter(): DuckyWindowAdapter {
     label: 'xterm',
     order: 90,
     platforms: LINUX,
+    terminal: 'xterm',
     defaultOrder: 90,
     programs: () => ['xterm'],
-    open: (program, spec, ctx) => spawnWindow(ctx, [program, '-T', spec.title, '-class', appId(spec), '-e', ...spec.argv], spec, 'new xterm'),
+    open: (program, spec, ctx) => spawnWindow(ctx, [program, '-T', spec.title, '-class', appId(spec), '-geometry', LINUX_WINDOW_GEOMETRY, '-e', ...spec.argv], spec, 'new xterm'),
   });
 }
 
@@ -183,20 +192,21 @@ export function createXdgTerminalExecAdapter(): DuckyWindowAdapter {
   });
 }
 
-/** How each known terminal takes a command (legacy KNOWN_TERMINALS). */
+/** How each terminal takes a command, when it is not `-e` and the command's words. */
 const EXEC_FLAGS: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  ghostty: ['-e'],
   kitty: [],
   foot: [],
-  alacritty: ['-e'],
+  footclient: [],
+  'xdg-terminal-exec': [],
   wezterm: ['start', '--'],
   'gnome-terminal': ['--'],
-  konsole: ['-e'],
+  kgx: ['--'],
+  ptyxis: ['--'],
+  'cosmic-term': ['--'],
+  contour: ['terminal', '--'],
   'xfce4-terminal': ['-x'],
-  tilix: ['-e'],
-  xterm: ['-e'],
-  urxvt: ['-e'],
-  st: ['-e'],
+  'mate-terminal': ['-x'],
+  terminator: ['-x'],
 });
 
 /** The argv for `$TERMINAL` (split on whitespace, never through a shell) running `command`. */
@@ -205,6 +215,7 @@ export function terminalVarArgv(value: string, command: readonly string[]): stri
   if (words.length === 0) return undefined;
   if (words.length > 1) return [...words, ...command];
   const name = words[0]!.replace(/^.*\//, '');
+  if (name === 'terminology') return [words[0]!, '-e', oneCommand(command)];
   return [words[0]!, ...(EXEC_FLAGS[name] ?? ['-e']), ...command];
 }
 
@@ -253,7 +264,7 @@ export function createKonsoleAdapter(): DuckyWindowAdapter {
     terminal: 'konsole',
     defaultOrder: 65,
     programs: () => ['konsole'],
-    open: (program, spec, ctx) => spawnWindow(ctx, [program, '--workdir', spec.cwd, '-p', `tabtitle=${spec.title}`, '-e', ...spec.argv], spec, 'new Konsole window'),
+    open: (program, spec, ctx) => spawnWindow(ctx, [program, '--workdir', spec.cwd, '-p', `tabtitle=${spec.title}`, '-p', `TerminalColumns=${LINUX_WINDOW_CELLS.columns}`, '-p', `TerminalRows=${LINUX_WINDOW_CELLS.rows}`, '-e', ...spec.argv], spec, 'new Konsole window'),
   });
   const select = async (env: Parameters<typeof terminalEnvArg>[0], ctx: AdapterContext): Promise<FocusResult> => {
     const service = terminalEnvArg(env, 'KONSOLE_DBUS_SERVICE');

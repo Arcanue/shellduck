@@ -3,7 +3,8 @@
  * when `/play` arrives (IPC `focus`), and what goes into `run/hub.json` (`HubInfo.terminal`).
  *
  * - tty: `ps -o tty= -p <hub pid>` (a hub in a terminal always has one);
- * - the terminal's whitelisted variables (`pickTerminalEnv`) and, on Linux, the emulator pid;
+ * - the terminal's whitelisted variables (`pickTerminalEnv`) and, on Linux, the emulator above the
+ *   hub: its pid, and its name when the variables do not say it;
  * - Ghostty ≥ 1.4 on macOS: the AppleScript id of the hub's own terminal, asked of Ghostty by the
  *   hub itself (Ghostty → Ghostty: never a prompt), so a later focus does not depend on a `whose` scan;
  * - Windows Terminal: the named window, when the wt adapter opened it (`DUCKY_WT_WINDOW`).
@@ -22,8 +23,9 @@ import {
 import { runAppleScript, versionAtLeast } from './applescript.js';
 import { GHOSTTY_ID_SCRIPT, GHOSTTY_MAC_MIN_VERSION, isGhosttyTerminalId } from './adapters/ghostty-mac.js';
 import { WT_WINDOW_ENV } from './adapters/windows.js';
-import { bundleIdFor, identifyTerminal, TERMINALS } from './identify.js';
-import { emulatorOf, ttyOfPid } from './procinfo.js';
+import { bundleIdFor, envOnTerminal, identifyTerminal, TERMINALS } from './identify.js';
+import { ancestorsOf, findEmulator, processTable, ttyOfPid } from './procinfo.js';
+import type { ChainTarget } from './types.js';
 
 /** What `resolveSelfTarget` needs. */
 export interface SelfTargetOptions {
@@ -40,9 +42,9 @@ export interface SelfTargetOptions {
 }
 
 /** Builds the hub's SelfTarget. Never throws; unknown facts are left out. */
-export async function resolveSelfTarget(o: SelfTargetOptions): Promise<SelfTarget> {
+export async function resolveSelfTarget(o: SelfTargetOptions): Promise<SelfTarget & ChainTarget> {
   const { ctx } = o;
-  const env = pickTerminalEnv(o.env);
+  let env = pickTerminalEnv(o.env);
   let tty = o.tty !== undefined && isSafeTtyPath(o.tty) ? o.tty : undefined;
   if (tty === undefined) {
     try {
@@ -53,9 +55,14 @@ export async function resolveSelfTarget(o: SelfTargetOptions): Promise<SelfTarge
     }
   }
   let emulatorPid: number | undefined;
+  let ancestorPids: readonly number[] = [];
   if (ctx.platform !== 'darwin' && ctx.platform !== 'win32' && env.TMUX === undefined) {
     try {
-      emulatorPid = (await emulatorOf(ctx, o.pid))?.pid;
+      const table = await processTable(ctx);
+      const emulator = table === undefined ? undefined : findEmulator(table, o.pid, ctx.platform);
+      emulatorPid = emulator?.pid;
+      if (table !== undefined && emulator === undefined) ancestorPids = ancestorsOf(table, o.pid);
+      if (emulator !== undefined) env = envOnTerminal(env, emulator.terminal, emulator.bundleId);
     } catch {
       emulatorPid = undefined;
     }
@@ -80,6 +87,7 @@ export async function resolveSelfTarget(o: SelfTargetOptions): Promise<SelfTarge
     ...(o.cwd !== undefined ? { cwd: o.cwd } : {}),
     ...(tty !== undefined ? { tty } : {}),
     ...(emulatorPid !== undefined ? { emulatorPid } : {}),
+    ...(ancestorPids.length > 0 ? { ancestorPids } : {}),
     ...(target !== undefined ? { target } : {}),
   };
 }

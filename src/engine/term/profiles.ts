@@ -176,6 +176,21 @@ const SPECS: readonly ProfileSpec[] = [
     },
   },
   {
+    // Built on Alacritty's library: the same DA1 and DA2, and it sets ALACRITTY_WINDOW_ID, always to 0.
+    // It has no kitty keyboard, and draws blocks from the font instead of by itself.
+    id: 'cosmic-term',
+    claim: { env: (env) => env['ALACRITTY_WINDOW_ID'] === '0' && !isSet(env, 'ALACRITTY_SOCKET') },
+    quirks: {
+      ...gpu(),
+      dcsSafe: false,
+      apcSafe: false,
+      notifications: ['bel'],
+      hyperlinks: true,
+      underline: UNDERLINE_FULL,
+      expect: { kittyKeyboard: false, sync: true },
+    },
+  },
+  {
     id: 'alacritty',
     claim: {
       term: /^alacritty(-direct)?$/,
@@ -414,7 +429,9 @@ const SPECS: readonly ProfileSpec[] = [
       dcsSafe: true,
       apcSafe: false,
       budget: 'noSync',
-      notifications: ['osc777', 'bel'],
+      // Only Fedora's own VTE shows OSC 777; the rest drop it without a word (0.80 and 0.84, asked one by
+      // one). As BEL the hub shows the notification itself (hub/windows/linux-notify.ts).
+      notifications: ['bel'],
       hyperlinks: true,
       underline: UNDERLINE_FULL,
       expect: { kittyKeyboard: false, sync: false },
@@ -443,10 +460,41 @@ const SPECS: readonly ProfileSpec[] = [
     },
   },
   {
+    id: 'contour',
+    claim: { xtversion: /^contour\b/i, term: /^contour/, termProgram: ['contour'] },
+    quirks: {
+      ...gpu(),
+      dcsSafe: true,
+      apcSafe: false,
+      builtinGlyphs: { braille: true, sextants: true, octants: false },
+      notifications: ALL_NOTIFICATIONS,
+      expect: { kittyKeyboard: true, sync: true },
+    },
+  },
+  {
+    id: 'terminology',
+    claim: { xtversion: /^terminology\b/i, termProgram: ['terminology'] },
+    quirks: { gpuTerminal: false, dcsSafe: false, apcSafe: false, budget: 'noSync', notifications: ['bel'], expect: { kittyKeyboard: false, sync: false } },
+  },
+  {
+    // urxvt and st set no COLORTERM that says so, but paint 24-bit colour exactly (9.31 and 0.9.2).
+    id: 'urxvt',
+    claim: { term: /^rxvt-unicode/ },
+    quirks: { gpuTerminal: false, truecolor: true, dcsSafe: false, apcSafe: false, budget: 'noSync', notifications: ['bel'], expect: { kittyKeyboard: false, sync: false } },
+  },
+  {
+    id: 'st',
+    claim: { term: /^st(-|$)/ },
+    quirks: { gpuTerminal: false, truecolor: true, dcsSafe: false, apcSafe: false, budget: 'noSync', notifications: ['bel'], expect: { kittyKeyboard: false, sync: false } },
+  },
+  {
     id: 'xterm',
     claim: { xtversion: /^xterm\(/i, envVars: ['XTERM_VERSION'], envVersion: ['XTERM_VERSION'] },
     quirks: {
       gpuTerminal: false,
+      // TERM=xterm reads as 16 colours, and only some builds answer the RGB query (414 does, Debian's 398
+      // does not); both paint 24-bit colour, which xterm has had since before it answered XTVERSION.
+      truecolor: true,
       dcsSafe: true,
       apcSafe: false,
       budget: 'noSync',

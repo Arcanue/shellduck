@@ -10,6 +10,7 @@
 import { HUB_APP_ID, terminalEnvArg, type AdapterContext, type FocusResult, type FocusTarget, type PermissionHint } from '../../contracts/index.js';
 import { identifyTerminal } from '../identify.js';
 import { argvEnvPairs, envPrefixedArgv, findProgram, spawnWindow } from '../launch.js';
+import { LINUX_WINDOW_CELLS } from '../linux-open.js';
 import { hubWindowSize, macDefaultUsable, openMacApp } from '../mac-open.js';
 import { failed, type ChainTarget, type DuckyWindowAdapter } from '../types.js';
 
@@ -103,7 +104,8 @@ export function createKittyAdapter(): DuckyWindowAdapter {
         return openMacApp(ctx, 'kitty', ['--title', spec.title, '--directory', spec.cwd, ...size, ...envPrefixedArgv(spec)], spec, kitty);
       }
       if (kitty === undefined) return { ok: false, detail: 'kitty is not installed' };
-      return spawnWindow(ctx, [kitty, '--title', spec.title, '--class', spec.appId || HUB_APP_ID, '--directory', spec.cwd, ...spec.argv], spec, 'new kitty process');
+      const cells = ctx.platform === 'win32' ? [] : ['-o', 'remember_window_size=no', '-o', `initial_window_width=${LINUX_WINDOW_CELLS.columns}c`, '-o', `initial_window_height=${LINUX_WINDOW_CELLS.rows}c`];
+      return spawnWindow(ctx, [kitty, '--title', spec.title, '--class', spec.appId || HUB_APP_ID, '--directory', spec.cwd, ...cells, ...spec.argv], spec, 'new kitty process');
     },
   };
 }

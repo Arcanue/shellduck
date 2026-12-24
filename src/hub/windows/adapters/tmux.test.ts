@@ -28,6 +28,15 @@ describe('tmux adapter', () => {
     expect(next.target).toBeUndefined();
   });
 
+  it('hands on the processes above the client when no list knows its terminal', async () => {
+    const clients = tmuxClients([['/dev/pts/7', 120, '$3', 1700000300, 'xterm-256color', '']]);
+    const table: RunnerFixture = { match: ['ps', '-A', '-o', 'pid=,ppid=,comm='], result: { stdout: '1 0 systemd\n100 1 cool-retro-term\n110 100 bash\n120 110 tmux: client\n' } };
+    const { ctx } = fakeContext([display, tmux(['list-clients', '-F', TMUX_CLIENT_FORMAT], { stdout: clients }), tmux(['…'], {}), table], { platform: 'linux' });
+    const next = (await createTmuxAdapter().focusTarget!(target(ENV, { ancestorPids: [99] }), ctx)).next as ChainTarget;
+    expect(next.emulatorPid).toBeUndefined();
+    expect(next.ancestorPids).toEqual([110, 100]);
+  });
+
   it('switches the most recently active client when none shows the session', async () => {
     const clients = tmuxClients([
       ['/dev/ttys003', 901, '$1', 1700000100, 'xterm-256color', 'iTerm2 3.6.1'],

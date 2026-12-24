@@ -79,6 +79,8 @@ describe('cleanEnvFor', () => {
   });
 
   it('keeps the X cookie path, so X11 tools and new windows can reach the display under GDM', () => {
+    // kdotool does not run without the first.
+    expect(cleanEnvFor({ KDE_SESSION_VERSION: '6', KDE_FULL_SESSION: 'true', KDE_X: '1' }, 'linux')).toEqual({ KDE_SESSION_VERSION: '6', KDE_FULL_SESSION: 'true' });
     expect(cleanEnvFor({ DISPLAY: ':0', XAUTHORITY: '/run/user/1000/gdm/Xauthority', PATH: '/bin' }, 'linux')).toEqual({ DISPLAY: ':0', XAUTHORITY: '/run/user/1000/gdm/Xauthority', PATH: '/bin' });
   });
 

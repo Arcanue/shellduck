@@ -4,9 +4,14 @@
  * Rule: trust the innermost signal. Inside tmux, `TERM_PROGRAM` is `tmux` and the other variables were
  * inherited from whatever started the tmux server, so they may describe a different terminal; the tmux
  * adapter replaces them with what tmux knows about its client before the terminal layer runs.
+ *
+ * On Linux many terminals set no variable of their own (xterm, QTerminal, every VTE one), one sets
+ * another's (COSMIC Terminal: ALACRITTY_WINDOW_ID), and a terminal's own `TERM` is often changed in its
+ * config (Omarchy gives foot `term=xterm-256color`). There the process above the shell decides
+ * (procinfo.ts), and `envOnTerminal` writes its answer into the environment the adapters read.
  */
 
-import type { TerminalEnv } from '../contracts/index.js';
+import type { TerminalEnv, TerminalEnvKey } from '../contracts/index.js';
 
 /** The terminals the built-in adapters know. */
 export type TerminalId =
@@ -20,6 +25,22 @@ export type TerminalId =
   | 'konsole'
   | 'gnome-terminal'
   | 'ptyxis'
+  | 'gnome-console'
+  | 'xfce4-terminal'
+  | 'mate-terminal'
+  | 'tilix'
+  | 'terminator'
+  | 'lxterminal'
+  | 'qterminal'
+  | 'terminology'
+  | 'cosmic-term'
+  | 'contour'
+  | 'deepin-terminal'
+  | 'sakura'
+  | 'guake'
+  | 'yakuake'
+  | 'urxvt'
+  | 'st'
   | 'xterm'
   | 'wt'
   | 'vscode'
@@ -58,11 +79,27 @@ export const TERMINALS: Readonly<Record<TerminalId, TerminalInfo>> = Object.free
   konsole: { id: 'konsole', name: 'Konsole', appClass: 'org.kde.konsole' },
   'gnome-terminal': { id: 'gnome-terminal', name: 'GNOME Terminal', appClass: 'org.gnome.Terminal' },
   ptyxis: { id: 'ptyxis', name: 'Ptyxis', appClass: 'org.gnome.Ptyxis' },
+  'gnome-console': { id: 'gnome-console', name: 'GNOME Console', appClass: 'org.gnome.Console' },
+  'xfce4-terminal': { id: 'xfce4-terminal', name: 'Xfce Terminal', appClass: 'xfce4-terminal' },
+  'mate-terminal': { id: 'mate-terminal', name: 'MATE Terminal', appClass: 'mate-terminal' },
+  tilix: { id: 'tilix', name: 'Tilix', appClass: 'tilix' },
+  terminator: { id: 'terminator', name: 'Terminator', appClass: 'terminator' },
+  lxterminal: { id: 'lxterminal', name: 'LXTerminal', appClass: 'lxterminal' },
+  qterminal: { id: 'qterminal', name: 'QTerminal', appClass: 'qterminal' },
+  terminology: { id: 'terminology', name: 'Terminology', appClass: 'terminology' },
+  'cosmic-term': { id: 'cosmic-term', name: 'COSMIC Terminal', appClass: 'com.system76.CosmicTerm' },
+  contour: { id: 'contour', name: 'Contour', appClass: 'org.contourterminal.Contour' },
+  'deepin-terminal': { id: 'deepin-terminal', name: 'Deepin Terminal', appClass: 'deepin-terminal' },
+  sakura: { id: 'sakura', name: 'Sakura', appClass: 'sakura' },
+  guake: { id: 'guake', name: 'Guake', appClass: 'guake' },
+  yakuake: { id: 'yakuake', name: 'Yakuake', appClass: 'org.kde.yakuake' },
+  urxvt: { id: 'urxvt', name: 'urxvt', appClass: 'URxvt' },
+  st: { id: 'st', name: 'st', appClass: 'st-256color' },
   xterm: { id: 'xterm', name: 'xterm', appClass: 'XTerm' },
   wt: { id: 'wt', name: 'Windows Terminal' },
   vscode: { id: 'vscode', name: 'VS Code', bundleId: 'com.microsoft.VSCode', macProcess: 'Code' },
   warp: { id: 'warp', name: 'Warp', bundleId: 'dev.warp.Warp-Stable', macProcess: 'stable' },
-  rio: { id: 'rio', name: 'Rio', bundleId: 'com.raphaelamorim.rio', macProcess: 'rio' },
+  rio: { id: 'rio', name: 'Rio', bundleId: 'com.raphaelamorim.rio', macProcess: 'rio', appClass: 'rio' },
   tabby: { id: 'tabby', name: 'Tabby', bundleId: 'org.tabby', macProcess: 'Tabby' },
   hyper: { id: 'hyper', name: 'Hyper', bundleId: 'co.zeit.hyper', macProcess: 'Hyper' },
   cmux: { id: 'cmux', name: 'cmux', bundleId: 'com.cmuxterm.app', macProcess: 'cmux' },
@@ -164,6 +201,28 @@ const BY_TERM_PROGRAM: Readonly<Record<string, TerminalId>> = Object.freeze({
   Tabby: 'tabby',
   Hyper: 'hyper',
   zed: 'zed',
+  // Linux terminals that name themselves.
+  contour: 'contour',
+  guake: 'guake',
+  kgx: 'gnome-console',
+  terminology: 'terminology',
+  // Linux terminals that do not: `envOnTerminal` writes these after the process tree named them.
+  'cosmic-term': 'cosmic-term',
+  'deepin-terminal': 'deepin-terminal',
+  'gnome-terminal': 'gnome-terminal',
+  konsole: 'konsole',
+  lxterminal: 'lxterminal',
+  'mate-terminal': 'mate-terminal',
+  ptyxis: 'ptyxis',
+  qterminal: 'qterminal',
+  sakura: 'sakura',
+  st: 'st',
+  terminator: 'terminator',
+  tilix: 'tilix',
+  urxvt: 'urxvt',
+  'xfce4-terminal': 'xfce4-terminal',
+  xterm: 'xterm',
+  yakuake: 'yakuake',
 });
 
 const BY_TERM: Readonly<Record<string, TerminalId>> = Object.freeze({
@@ -176,6 +235,11 @@ const BY_TERM: Readonly<Record<string, TerminalId>> = Object.freeze({
   wezterm: 'wezterm',
   rio: 'rio',
   'xterm-rio': 'rio',
+  contour: 'contour',
+  'rxvt-unicode': 'urxvt',
+  'rxvt-unicode-256color': 'urxvt',
+  st: 'st',
+  'st-256color': 'st',
 });
 
 /** A whitelisted environment or a whole one (only terminal keys are read). */
@@ -218,6 +282,8 @@ export function identifyTerminal(env: EnvLike): TerminalId | undefined {
   if (get(env, 'WT_SESSION') !== undefined) return 'wt';
   if (get(env, 'KITTY_WINDOW_ID') !== undefined) return 'kitty';
   if (get(env, 'WEZTERM_PANE') !== undefined) return 'wezterm';
+  // COSMIC Terminal is built on Alacritty's library and always calls its window 0.
+  if (get(env, 'ALACRITTY_WINDOW_ID') === '0' && get(env, 'ALACRITTY_SOCKET') === undefined) return 'cosmic-term';
   if (get(env, 'ALACRITTY_WINDOW_ID') !== undefined || get(env, 'ALACRITTY_SOCKET') !== undefined) return 'alacritty';
   if (get(env, 'KONSOLE_DBUS_SESSION') !== undefined) return 'konsole';
   if (get(env, 'GNOME_TERMINAL_SCREEN') !== undefined) return 'gnome-terminal';
@@ -299,6 +365,59 @@ export function envForTerminal(id: TerminalId, bundleId?: string): Record<string
   return { ...terminalVariables(id), ...(app !== undefined ? { __CFBundleIdentifier: app } : {}) };
 }
 
+/**
+ * Variables that name a terminal or one of its windows. `TERM` is not here: `xterm-256color` says
+ * nothing about which terminal it is, and only another terminal's own name has to go.
+ */
+const IDENTITY_KEYS: readonly TerminalEnvKey[] = Object.freeze([
+  'TERM_PROGRAM',
+  'TERM_PROGRAM_VERSION',
+  'LC_TERMINAL',
+  '__CFBundleIdentifier',
+  'GHOSTTY_SURFACE_ID',
+  'ITERM_SESSION_ID',
+  'TERM_SESSION_ID',
+  'KITTY_WINDOW_ID',
+  'KITTY_LISTEN_ON',
+  'KITTY_PID',
+  'WEZTERM_PANE',
+  'WEZTERM_UNIX_SOCKET',
+  'ALACRITTY_WINDOW_ID',
+  'ALACRITTY_SOCKET',
+  'KONSOLE_DBUS_SERVICE',
+  'KONSOLE_DBUS_WINDOW',
+  'KONSOLE_DBUS_SESSION',
+  'GNOME_TERMINAL_SCREEN',
+  'WT_SESSION',
+  'WARP_FOCUS_URL',
+  'TERMINAL_EMULATOR',
+]);
+
+/** The variables each terminal sets itself, so they stay when the process tree names that terminal. */
+const OWN_KEYS: Readonly<Partial<Record<TerminalId, RegExp>>> = Object.freeze({
+  ghostty: /^GHOSTTY_/,
+  kitty: /^KITTY_/,
+  wezterm: /^WEZTERM_/,
+  alacritty: /^ALACRITTY_/,
+  konsole: /^KONSOLE_/,
+  yakuake: /^KONSOLE_/,
+  'gnome-terminal': /^GNOME_TERMINAL_/,
+  warp: /^WARP_/,
+});
+
+/**
+ * `env` as it reads for a process that runs in the terminal `id`, which the process tree found above
+ * it (Linux). Unchanged when the variables already say so; otherwise what other terminals left behind
+ * goes (their window ids would send a jump to the wrong window) and `identifyTerminal` answers `id`.
+ */
+export function envOnTerminal(env: TerminalEnv, id: TerminalId, bundleId?: string): TerminalEnv {
+  if (identifyTerminal(env) === id && (bundleId === undefined || env.__CFBundleIdentifier === bundleId)) return env;
+  const out: Partial<Record<TerminalEnvKey, string>> = { ...env };
+  for (const key of IDENTITY_KEYS) if (OWN_KEYS[id]?.test(key) !== true) delete out[key];
+  if (out.TERM !== undefined && BY_TERM[out.TERM] !== undefined && BY_TERM[out.TERM] !== id) delete out.TERM;
+  return { ...out, ...envForTerminal(id, bundleId) };
+}
+
 /** Terminals only their app's bundle id tells from a relative. */
 const ENV_BY_APP: ReadonlySet<TerminalId> = new Set<TerminalId>(['cursor', 'windsurf', 'cmux']);
 
@@ -336,7 +455,11 @@ function terminalVariables(id: TerminalId): Record<string, string> {
       return { TERM_PROGRAM: 'zed' };
     case 'jetbrains':
       return { TERMINAL_EMULATOR: 'JetBrains-JediTerm' };
-    default:
+    case 'gnome-console':
+      return { TERM_PROGRAM: 'kgx' };
+    case 'wt':
       return {};
+    default:
+      return { TERM_PROGRAM: id };
   }
 }

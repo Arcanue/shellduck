@@ -49,7 +49,16 @@ export async function loadWindowOpener(host: CommandHost): Promise<HubWindowOpen
   const runner = runnerForEnv(host.env, () => createNodeRunner({ platform: host.platform }));
   const uid = currentUid();
   const { screen } = duckyPaths(homeEnvOf({ env: host.env, platform: host.platform, ...(uid !== undefined ? { uid } : {}) }));
-  return createWindowChain({ platform: host.platform, env: host.env, runner, now: Date.now, builtins: { screenFile: screen } });
+  return createWindowChain({ platform: host.platform, env: host.env, runner, now: Date.now, builtins: { screenFile: screen }, invokingPids: invokingPids(host.env, process.pid) });
+}
+
+/**
+ * Processes in the terminal this command was asked from. `/play` starts it detached from Claude Code
+ * (plugin/libexec/detach.mjs), so nothing is above it; `CLAUDE_PID` then names the session's process.
+ */
+export function invokingPids(env: Readonly<Record<string, string | undefined>>, pid: number): number[] {
+  const claude = /^\d{1,10}$/.test(env.CLAUDE_PID ?? '') ? Number(env.CLAUDE_PID) : 0;
+  return [pid, ...(claude > 1 ? [claude] : [])];
 }
 
 const realSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));

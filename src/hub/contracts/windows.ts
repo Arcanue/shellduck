@@ -260,6 +260,8 @@ export interface OpenWindowResult {
   readonly ok: boolean;
   readonly detail?: string;
   readonly permission?: PermissionHint;
+  /** The terminal started and ended with an error at once, so that a window may have been seen. */
+  readonly exited?: boolean;
 }
 
 /** What 'auto' opening needs to use an adapter when `ducky open` ran in some other terminal. */

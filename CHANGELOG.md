@@ -2,6 +2,22 @@
 
 ## 0.3.0-alpha.0 (unreleased): Shellduck
 
+### Linux (2026-12-24)
+- **Shellduck plays in the terminals of Linux.** `/play` opens the hub in a window of the terminal you typed it in, a
+  second `/play` brings it back to the front, and a jump raises the window the session runs in: foot, kitty,
+  Ghostty, Alacritty, Konsole, WezTerm, Rio, Contour, GNOME Terminal and Console, the terminals of Xfce,
+  MATE, LXDE, LXQt, COSMIC and Deepin, Tilix, Terminator, Terminology, xterm, urxvt and st. Settings › Window lists
+  the ones you have.
+- Shellduck knows the terminal by the program itself, also when it says nothing of its own or `$TERM` was changed.
+- xterm, urxvt and st show full pictures in 24-bit colour; xterm could be held at 16 colours before.
+- Alerts can show as desktop notifications in every terminal (through `notify-send` where the terminal has none).
+- `ducky doctor` describes the terminal on Linux too, and says what to install when a desktop cannot raise windows.
+- Jumps work on KDE Plasma with `kdotool`; before, `kdotool` never got what it needs to start.
+- Jumps work in VS Code, Cursor, Windsurf (Devin), Tabby, Hyper and other Electron apps on X11, and in terminals Shellduck has never heard of.
+- When a terminal cannot start, the hub opens in the next one instead of giving up. Warp as the default terminal no longer
+  stops `/play`.
+- A jump on X11 no longer says it worked when the window stayed hidden.
+
 ### Windows (2026-12-23)
 - **Shellduck plays on Windows 11.** The hub opens in a Windows Terminal window of its own, sized to your
   screen, and a jump goes to the exact tab a session runs in. Games run at a steady pace with full pictures

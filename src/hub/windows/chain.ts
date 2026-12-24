@@ -12,6 +12,8 @@
  *   it is lowered to what the raise reached, so the ◉ ◎ ○ △ marker never overclaims.
  * - **Lazy facts.** The agent's tty (when the record lacks one) and, on Linux, the emulator pid are
  *   resolved through `ps` right before the run (research 07 §2.1).
+ * - **On Linux the process tree names the terminal**, for a jump and for a new hub window: many
+ *   terminals there set no variable of their own (identify.ts).
  * - **One at a time.** Runs are serialized, so a double click never races two osascript calls.
  * - Nothing throws: adapter errors and timeouts become failed attempts.
  */
@@ -46,15 +48,17 @@ import {
 import type { Registry } from '../../engine/contracts/index.js';
 import { createRegistry } from '../../engine/util/index.js';
 import { registerBuiltinWindowAdapters, type BuiltinAdapterOptions } from './builtins.js';
-import { detachedOptions } from './launch.js';
-import { appUnknown, envForTerminal, identifyTerminal } from './identify.js';
-import { emulatorOf, ttyOfPid } from './procinfo.js';
+import { windowOptions } from './launch.js';
+import { appUnknown, envForTerminal, envOnTerminal, identifyTerminal } from './identify.js';
+import { ancestorsOf, findEmulator, namesTerminalsByProcess, processTable, ttyOfPid } from './procinfo.js';
 import { adapterEnv, adapterFacts, errorText, failed, type ChainTarget } from './types.js';
 
 /** How long one adapter's `detect` may take. */
 export const DETECT_TIMEOUT_MS = 3_000;
 /** How long one adapter's `openWindow` may take. */
 export const OPEN_ATTEMPT_TIMEOUT_MS = 8_000;
+/** Terminals that may start and end with an error before opening stops: then the hub is at fault, not they. */
+export const MAX_EXITED_WINDOWS = 3;
 /** Longest directions text kept. */
 const DIRECTIONS_MAX = 240;
 
@@ -72,6 +76,12 @@ export interface WindowChainOptions {
   readonly adapters?: Registry<WindowAdapter>;
   /** Built-in adapters to register (ids already present are left alone); `false` registers none. */
   readonly builtins?: BuiltinAdapterOptions | false;
+  /**
+   * Linux: processes that run in the terminal a new hub window was asked from, best first (`ducky
+   * open` itself, then the agent whose `/play` started it). The first one with a terminal above it
+   * says which terminal that is. Without any, `OpenWindowSpec.invoking` decides alone.
+   */
+  readonly invokingPids?: readonly number[];
   /** Total time for one jump or self-focus (default FOCUS_CHAIN_BUDGET_MS). */
   readonly budgetMs?: number;
   /** Monotonic ms for durations and the budget (default `performance.now`). */
@@ -234,10 +244,13 @@ export function createWindowChain(options: WindowChainOptions): DuckyWindowChain
     const unnamed = out.env.TMUX === undefined && (identifyTerminal(out.env) === undefined || (platform === 'darwin' && appUnknown(out.env)));
     const wantsPid = out.emulatorPid === undefined && platform !== 'darwin' && out.env.TMUX === undefined;
     if (unnamed || wantsPid) {
-      const emulator = await emulatorOf(runCtx, target.agentPid);
+      const table = await processTable(runCtx);
+      const emulator = table === undefined ? undefined : findEmulator(table, target.agentPid, platform);
+      if (table !== undefined && emulator === undefined && wantsPid) out = { ...out, ancestorPids: ancestorsOf(table, target.agentPid) };
       if (emulator !== undefined) {
         if (wantsPid) out = { ...out, emulatorPid: emulator.pid };
-        if (unnamed) out = { ...out, env: { ...out.env, ...envForTerminal(emulator.terminal, emulator.bundleId) } };
+        if (namesTerminalsByProcess(platform) && out.env.TMUX === undefined) out = { ...out, env: envOnTerminal(out.env, emulator.terminal, emulator.bundleId) };
+        else if (unnamed) out = { ...out, env: { ...out.env, ...envForTerminal(emulator.terminal, emulator.bundleId) } };
       }
     }
     return out;
@@ -358,7 +371,24 @@ export function createWindowChain(options: WindowChainOptions): DuckyWindowChain
     }
   };
 
-  const openWindow = async (spec: OpenWindowSpec, setting: HubTerminalSetting): Promise<OpenWindowResult & { readonly adapter?: string }> => {
+  /**
+   * Linux: `spec` with the terminal the process tree finds above whoever asked for the window. Inside
+   * tmux the tree ends at its server, so the variables tmux was started with stay.
+   */
+  const fromInvokingTerminal = async (spec: OpenWindowSpec): Promise<OpenWindowSpec> => {
+    const pids = options.invokingPids ?? [];
+    if (!namesTerminalsByProcess(platform) || pids.length === 0 || spec.invoking.TMUX !== undefined || spec.invoking.SSH_CONNECTION !== undefined) return spec;
+    const table = await processTable(ctx);
+    if (table === undefined) return spec;
+    for (const pid of pids) {
+      const emulator = findEmulator(table, pid, platform);
+      if (emulator !== undefined) return { ...spec, invoking: envOnTerminal(spec.invoking, emulator.terminal, emulator.bundleId) };
+    }
+    return spec;
+  };
+
+  const openWindow = async (asked: OpenWindowSpec, setting: HubTerminalSetting): Promise<OpenWindowResult & { readonly adapter?: string }> => {
+    const spec = await fromInvokingTerminal(asked);
     const notes: string[] = [];
     let permission: PermissionHint | undefined;
     const tried = new Set<string>();
@@ -372,7 +402,7 @@ export function createWindowChain(options: WindowChainOptions): DuckyWindowChain
       const argv = expandTerminalArgv(setting.argv, spec.argv);
       if (argv === undefined) notes.push('argv: the hub.terminal template is empty');
       else {
-        const r = await ctx.runner.spawnDetached(argv, detachedOptions(spec, ctx.platform));
+        const r = await ctx.runner.spawnDetached(argv, windowOptions(spec, ctx.platform));
         if (r.ok) return { ok: true, adapter: 'argv', detail: `started ${argv[0]}` };
         notes.push(`argv: ${argv[0]} ${r.error}`);
       }
@@ -406,12 +436,14 @@ export function createWindowChain(options: WindowChainOptions): DuckyWindowChain
       }
     }
     candidates.push(...installed);
+    let exited = 0;
     for (const adapter of candidates) {
       if (tried.has(adapter.id)) continue;
       tried.add(adapter.id);
       const r = await openWith(adapter, spec);
       if (r.ok) return done(adapter.id, r);
       note(adapter.id, r);
+      if (r.exited === true && ++exited >= MAX_EXITED_WINDOWS) break;
     }
     return { ok: false, detail: notes.length > 0 ? cleanUntrustedText(notes.join('; '), 400) : 'no terminal could open a window', ...(permission !== undefined ? { permission } : {}) };
   };

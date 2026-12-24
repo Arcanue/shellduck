@@ -144,6 +144,39 @@ Good to know:
 - **Sessions started before an update** keep the variables their hook wrote then. A Warp session needs a
   new report before a jump finds its tab; until then the jump raises Warp.
 
+## Terminals on Linux
+
+Nothing here is required either, and `ducky doctor terminal` shows which line applies to you.
+
+| Where | Worth having | Why |
+|---|---|---|
+| Hyprland, Sway, niri | nothing | their own commands raise the right window |
+| X11 (Xfce, MATE, LXQt, Cinnamon, i3, …) | `xdotool` (or `wmctrl`) | raising windows: the hub's on a second `/play`, a session's on a jump |
+| KDE Plasma on Wayland | `kdotool` | the same |
+| GNOME on Wayland | the *Window Calls* extension | the same |
+| Any desktop | `notify-send` (package `libnotify` or `libnotify-bin`) | desktop notices for the terminals that show none of their own; without it the bell rings |
+| kitty | `allow_remote_control socket-only` and `listen_on unix:/tmp/kitty` in `kitty.conf` | jumps reach the exact split and tab |
+| WezTerm | `config.enable_kitty_keyboard = true` | key releases |
+| A terminal without key releases | in Shellduck: Settings › Window | open the hub in foot, kitty, Ghostty or Alacritty: holding a key then works exactly |
+
+Good to know:
+
+- **Which terminal it is.** Many Linux terminals say nothing about themselves, and some repeat what another one
+  said (COSMIC Terminal sets Alacritty's variable). So Shellduck goes by the program your shell runs in,
+  not by `$TERM`: changing `$TERM` in the terminal's settings does not matter.
+- **Which terminal the hub opens in.** The one `/play` was typed in. If that one cannot open a window (an
+  editor, Guake, Yakuake), your default one (`xdg-terminal-exec`, `$TERMINAL`), then any that is installed. One
+  that ends with an error at once (Warp runs no command for others) is passed over. Settings › Window picks one
+  yourself.
+- **Window size.** The hub asks for 120×36 cells. GNOME Console, Contour, Rio, COSMIC Terminal and Deepin
+  Terminal have no way to ask and open at their own size, Konsole before version 26 and QTerminal come close, and
+  a tiling desktop decides by itself.
+- **Several windows of one terminal.** Where one process owns them all (foot's server, GNOME Terminal, WezTerm),
+  a jump finds the right one by its title. When two look the same, Shellduck says so instead of guessing.
+- **Drop-down terminals** (Guake, Yakuake, Tilda). A jump raises the window while it is shown. When it is hidden,
+  Shellduck says which terminal the session is in, and you show it with its key.
+- **tmux** works as on macOS: the jump selects the pane, then raises the terminal it is shown in.
+
 ## Updating and removing
 
 ```sh
@@ -184,6 +217,11 @@ real `~/.claude`, `~/.codex` and `~/.ducky`:
   installed and enabled in Claude Code, `ducky-codex` installed in Codex.
 - `ducky open` from a Claude Code session opened the hub as a new window of the running Ghostty in
   under a second; a second `ducky open` (and `--from claude`, as `/play` sends) focused it.
+
+And on a real Linux desktop (2026-12-24, Hyprland 0.57.2, foot 1.28.0, Node 26.13.1), with a temporary Shellduck
+home: `ducky open` from a Claude Code session opened the hub as its own foot window, a second one focused it from
+another window, a jump went back to the session's window, and the detached way `/play` uses found the same
+foot. The other terminals of the README's table went through the same steps in containers.
 
 Still to be tried by hand in a real session: typing `/play` in Claude Code, the `/hooks` trust step
 and the hook events inside Codex, and `!ducky` from Codex.

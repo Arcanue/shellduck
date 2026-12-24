@@ -338,10 +338,12 @@ Contracts: `app.ts`, `keymap.ts`, `settings.ts`, `catalog.ts`.
   (`HUB_ACTIONS.helpAnywhere`, in `PLAY_SAFE_ACTIONS`): it opens help over a running game (which
   pauses behind it) and never resumes one.
 - **Toasts**: top right, 4 s, at most 3; needs-you toasts stay while the user plays (setting).
-- **Alerts beyond the toast** (DEC-9): Shellduck sends no OS notification itself. At the *loud* level the
-  hub rings its own terminal: with "desktop notification when the hub is in the background" on and
-  the window unfocused it writes the best notification sequence the terminal supports (OSC 99, then
-  777, then 9), else BEL; while a classic game owns the terminal, BEL only (`src/hub/sessions/alerts.ts`).
+- **Alerts beyond the toast** (DEC-9): at the *loud* level the hub rings its own terminal: with "desktop
+  notification when the hub is in the background" on and the window unfocused it writes the best
+  notification sequence the terminal supports (OSC 99, then 777, then 9), else BEL; while a classic
+  game owns the terminal, BEL only (`src/hub/sessions/alerts.ts`). Where the terminal shows none, the
+  system does: PowerShell on Windows (`windows/win-notify.ts`), `notify-send` on Linux
+  (`windows/linux-notify.ts`; not over SSH, and BEL when it fails).
 - **Jump keys** (DEC-2): `J` in the hub and in the pause menu; while a game runs, the play-safe `F3`
   (`HUB_ACTIONS.jumpAnywhere`) pauses the game first and then jumps to the session that needs the
   player most, or toasts "No session needs you right now."; the play hint row shows `F3 Jump` only
@@ -602,7 +604,7 @@ Outside the engine, the engine is imported only through `src/engine/index.ts`, a
 | Home | `~/.ducky` | `$XDG_STATE_HOME/ducky` | `%LOCALAPPDATA%\ducky` |
 | Endpoint | `run/hub.sock` (≤ 103 B) | `$XDG_RUNTIME_DIR/ducky/hub.sock` (≤ 107 B) | `\\.\pipe\shellduck-<hex8>` |
 | Launcher | `bin/ducky-hub` (sh) | `bin/ducky-hub` (sh) | `bin\ducky-hub.cmd` |
-| Open hub window | Ghostty/iTerm2/Terminal.app AppleScript, kitty, WezTerm, Alacritty, Rio, Warp (tab config), `open -n -b`; editors, Tabby and Hyper: another terminal | `ghostty +new-window`, kitty, WezTerm, Alacritty, foot, Konsole, GNOME Terminal/Ptyxis, xterm, xdg-terminal-exec | `wt -w shellduck --size <cols>,<rows> new-tab` (160x48, or what fits the screen), else conhost |
+| Open hub window | Ghostty/iTerm2/Terminal.app AppleScript, kitty, WezTerm, Alacritty, Rio, Warp (tab config), `open -n -b`; editors, Tabby and Hyper: another terminal | `ghostty +new-window`, kitty, WezTerm, Alacritty, foot, Konsole, GNOME Terminal/Ptyxis, xterm, xdg-terminal-exec, and one row each for the terminals that can only open a window (`adapters/linux-openers.ts`) | `wt -w shellduck --size <cols>,<rows> new-tab` (160x48, or what fits the screen), else conhost |
 | Raise hub | AppleScript self-focus, iTerm2 StealFocus, `open -b` | Ghostty D-Bus `present-surface`, compositor by app id/title | `wt -w shellduck focus-tab` |
 | Focus a session | tmux, Ghostty/iTerm2/Terminal.app by tty, kitty, Warp by its session link, WezTerm pane + app, else the app (the copy the session runs in) | tmux, kitty, WezTerm, Konsole D-Bus, Hyprland/sway/niri, X11 wmctrl, GNOME extension, KDE kdotool | the window the agent's process runs in and, in Windows Terminal, its tab by title (UI Automation; the window alone when two tabs share a title); editors: the app; tmux (WSL) |
 | Codex hooks | sh shim | sh shim | `bin\ducky-report.cmd` → `ducky-report.mjs` (Node, `"async": true`, stdin capped by time and size) |
@@ -611,6 +613,42 @@ Outside the engine, the engine is imported only through `src/engine/index.ts`, a
 | Endpoint safety | 0700 dir + 0600 socket + token | same (`privateDirProblems` on the `/tmp` fallback) | first-instance pipe + per-start token |
 | Claude status | mod (in-process) | mod | mod |
 | Permissions | Automation prompt only when the sender is a different app | none (compositor may downgrade to "urgent") | none |
+
+**Which terminal it is, on Linux.** The variables say too little there: Xfce Terminal, QTerminal and
+others set nothing, COSMIC Terminal sets `ALACRITTY_WINDOW_ID`, and one terminal started from another
+inherits its variables. So on Linux the process tree decides (`procinfo.ts` `LINUX_PROCESSES`, by `ps -o
+comm=`, at most 15 characters), and `envOnTerminal` corrects the variables before an adapter reads them:
+for the hub's own window (`self.ts`), a jump (`chain.ts` `enrich`) and the terminal a new hub window opens in
+(`invokingPids`: `ducky open` itself, then `CLAUDE_PID`, because `/play` detaches it). Inside tmux and over
+SSH the tree leads elsewhere, so the variables decide.
+
+A terminal no list names still gets its jump: `ancestorsOf` gives the processes above the session, nearest first,
+and the first that owns a window is the terminal (`ownerPids`, `chooseSessionWindow`). A terminal that is known but
+whose process owns no window is looked for by its app id.
+
+**What only the real programs told.** `kdotool` refuses to run without `KDE_SESSION_VERSION` (now in `cleanEnvFor`),
+and its `search --pid` lists every window unless `--all` is given. An Electron app owns a hidden 200x200 X11 window
+besides its real one: `xdotool get_desktop_for_window` fails for it and prints 0, while for a window on every desktop
+it fails and prints -1. `xdotool windowactivate` succeeds for a window that stays hidden, so a jump looks at
+`getactivewindow` afterwards. `xdg-terminal-exec` picks Warp when it is the first one installed, and Warp exits with an
+error when it gets a command: on Linux `spawnWindow` watches a new terminal for 600 ms (`watchMs`) and the next one is
+tried, at most three in a row (`MAX_EXITED_WINDOWS`), because after that it is the hub that does not start.
+
+**How the Linux rows were checked.** Process names, app ids, titles, `$TERM` and the replies to the probe were
+recorded from the real programs, and each opener's command line was run: 20 terminals of Arch Linux (December
+2026) and 15 of Debian 13, in containers under X11 with openbox, and under headless Sway where the terminal runs
+on Wayland. Each went through the whole way: open the hub from it, cover it, `ducky open` again, jump to the session.
+`terminals-linux.test.ts` and the personas in `engine/term/testkit.ts` hold what they said.
+
+A second round (2026-12-24) added the desktops and the programs that cannot open a window themselves. KDE Plasma (KWin
+6.8.4 with `kdotool` 0.3.0), GNOME Shell 51.2 (with Window Calls) and niri 26.04 ran without a screen. On each: foot,
+Alacritty, kitty, Konsole, GNOME Terminal, GNOME Console, Ptyxis, Sakura, elementary Terminal, cool-retro-term. VS Code,
+Code - OSS, VSCodium, Cursor, Devin and Tabby ran on X11 and all three, Hyper on X11, KDE and GNOME, Yakuake on KDE,
+Guake, Zutty and xterm on X11 and through Xwayland, Tilda, Zed, Warp, Wave, Black Box, Termit, pterm and xiterm+thai on
+X11. Not covered: JetBrains IDEs (their first start asks a person to accept an agreement), Ghostty and the editors as
+Wayland programs on KDE (they draw nothing there without a graphics card, with or without Shellduck; the editors were
+run through Xwayland instead), what the games look like in Hyper, and anything a person has to see or feel, such as
+sound and how a held key plays.
 
 ## 14. Ownership for the Phase 1 parallel build
 
