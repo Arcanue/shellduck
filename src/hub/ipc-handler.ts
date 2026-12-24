@@ -34,8 +34,8 @@ export interface IpcHandlerDeps {
   readonly sessions: Pick<SessionRegistry, 'list' | 'counts' | 'markSeen' | 'refresh' | 'get'>;
   /** Raises the hub's own window. */
   readonly focusSelf: () => Promise<JumpResult>;
-  /** The terminal app the hub runs in ("ghostty"), for `status`. */
-  readonly terminal?: string;
+  /** The terminal app the hub runs in ("ghostty"), for `status`; read on every request. */
+  readonly terminal?: string | undefined;
   /**
    * The hub should end: 'restart' exits with HUB_RESTART_EXIT_CODE. Called from the op itself, before
    * its reply is written: the hub starts closing at once (new requests are answered

@@ -3,6 +3,7 @@ import { KITTY_FLAGS_GAME, KITTY_FLAGS_TEXT, Seq, TEARDOWN_SEQUENCE, type Decode
 import { createMemoryCapsCache, type CapsCache } from './cache.js';
 import { KITTY_DELETE_IMAGES } from './modes.js';
 import { CELL_SIZE_QUERY, identifyBatch, kittyConfirmBatch } from './probe.js';
+import { BUILTIN_TERMINAL_PROFILES } from './profiles.js';
 import { CLOSE_WAIT_MS, EXIT_ANSWER_MS, EXIT_DRAIN_MS, SUSPEND_WAIT_MS, openTerminal, type DuckyTerminalSession, type OpenTerminalOptions } from './session.js';
 import { FakeWriter, PERSONAS, createRig, settle, type PersonaId, type TerminalPersona, type TestRig } from './testkit.js';
 
@@ -54,6 +55,13 @@ describe('openTerminal against recorded terminals', () => {
     iterm2: { tier: 'A', name: 'iterm2' },
     appleTerminal: { tier: 'B', name: 'apple-terminal' },
     alacritty: { tier: 'A', name: 'alacritty' },
+    cosmicTerm: { tier: 'B', name: 'cosmic-term' },
+    contour: { tier: 'A', name: 'contour' },
+    terminology: { tier: 'B', name: 'terminology' },
+    urxvt: { tier: 'B', name: 'urxvt' },
+    st: { tier: 'B', name: 'st' },
+    xterm: { tier: 'B', name: 'xterm' },
+    qterminal: { tier: 'B', name: 'unknown' },
     wezterm: { tier: 'B', name: 'wezterm' },
     weztermKitty: { tier: 'A', name: 'wezterm' },
     foot: { tier: 'A', name: 'foot' },
@@ -134,9 +142,11 @@ describe('the probe', () => {
   });
 
   it('sends DCS only to terminals known to be DCS-safe, and only when truecolor is in doubt', async () => {
-    // xterm is DCS-safe and its profile does not promise truecolor: XTGETTCAP RGB settles it.
+    // A DCS-safe terminal whose profile does not promise truecolor: XTGETTCAP RGB settles it. (The built-in
+    // xterm profile was one until its colours were measured, so this is a copy of it without the promise.)
+    const profiles = BUILTIN_TERMINAL_PROFILES.map((p) => (p.id === 'xterm' ? { ...p, quirks: { ...p.quirks, truecolor: false } } : p));
     const xterm: TerminalPersona = { name: 'XTerm(390)', env: { TERM: 'xterm-256color', XTERM_VERSION: 'XTerm(390)' }, da1: '?64;1;2;6;9;15;16;17;18;21;22;28', xtversion: 'XTerm(390)', tcapRgb: true };
-    const x = await openOn(xterm);
+    const x = await openOn(xterm, { session: { profiles } });
     expect(x.io.output).toContain('\x1bP+q524742\x1b\\');
     expect(x.session.caps.colorDepth).toBe('truecolor');
     x.session.restore();

@@ -13,6 +13,7 @@
 
 import type { AdapterContext, DetachedOptions, OpenWindowResult, OpenWindowSpec } from '../contracts/index.js';
 import { DUCKY_HUB_ENV, scrubHubEnv } from '../contracts/index.js';
+import { namesTerminalsByProcess } from './procinfo.js';
 
 /** Variables passed in argv to a hub window opened over IPC (no secrets; see the file comment). */
 export const ARGV_ENV_KEYS: readonly string[] = Object.freeze([
@@ -58,10 +59,22 @@ export function detachedOptions(spec: Pick<OpenWindowSpec, 'env' | 'cwd'>, platf
   return { cleanEnv: true, env: { ...scrubHubEnv(spec.env, platform), ...extra }, cwd: spec.cwd };
 }
 
+/**
+ * How long a new terminal on Linux is watched for an error. One that cannot run says so at once: foot
+ * without Wayland in 30 ms, Warp (which `xdg-terminal-exec` may choose, though it runs no command) in 60.
+ */
+export const WINDOW_WATCH_MS = 600;
+
+/** `detachedOptions`, and on Linux a look at whether the terminal really stays: the next one is tried when not. */
+export function windowOptions(spec: Pick<OpenWindowSpec, 'env' | 'cwd'>, platform: string): DetachedOptions {
+  const options = detachedOptions(spec, platform);
+  return namesTerminalsByProcess(platform) ? { ...options, watchMs: WINDOW_WATCH_MS } : options;
+}
+
 /** Starts `argv` detached with the hub window environment. */
 export async function spawnWindow(ctx: AdapterContext, argv: readonly string[], spec: OpenWindowSpec, what: string): Promise<OpenWindowResult> {
-  const r = await ctx.runner.spawnDetached(argv, detachedOptions(spec, ctx.platform));
-  return r.ok ? { ok: true, detail: what } : { ok: false, detail: `${what}: ${r.error}` };
+  const r = await ctx.runner.spawnDetached(argv, windowOptions(spec, ctx.platform));
+  return r.ok ? { ok: true, detail: what } : { ok: false, detail: `${what}: ${r.error}${r.detail !== undefined && r.error === 'exited' ? ` (${r.detail})` : ''}`, ...(r.error === 'exited' ? { exited: true } : {}) };
 }
 
 /** The first of `candidates` that `which` finds (names on PATH or absolute paths). */

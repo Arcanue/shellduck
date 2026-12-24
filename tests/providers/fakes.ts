@@ -123,7 +123,10 @@ export function installFakeAi(root: string, which: { readonly claude?: boolean; 
   };
   if (which.claude !== false) install('claude');
   if (which.codex !== false) install('codex');
-  const path = `${bin}${delimiter}${SYSTEM_PATH}`;
+  // A CLI a test leaves out must not be found after all: Linux packages put the real ones in /usr/bin.
+  const left = (['claude', 'codex'] as const).filter((name) => which[name] === false);
+  const system = SYSTEM_PATH.split(delimiter).filter((d) => !left.some((name) => existsSync(join(d, name))));
+  const path = [bin, ...system].join(delimiter);
   const logFile = join(dir, 'log.ndjson');
   const log = (): FakeLogEntry[] =>
     existsSync(logFile)

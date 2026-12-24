@@ -38,6 +38,13 @@ describe('resolveIdentity with the recorded personas', () => {
     iterm2: 'iterm2',
     appleTerminal: 'apple-terminal',
     alacritty: 'alacritty',
+    cosmicTerm: 'cosmic-term',
+    contour: 'contour',
+    terminology: 'terminology',
+    urxvt: 'urxvt',
+    st: 'st',
+    xterm: 'xterm',
+    qterminal: 'unknown',
     wezterm: 'wezterm',
     weztermKitty: 'wezterm',
     foot: 'foot',
@@ -76,6 +83,14 @@ describe('matching precedence', () => {
   it('lets a specific TERM beat a leaked TERM_PROGRAM', () => {
     // kitty launched from iTerm2: TERM_PROGRAM=iTerm.app leaks, TERM=xterm-kitty does not.
     expect(nameOf({}, { TERM: 'xterm-kitty', TERM_PROGRAM: 'iTerm.app' })).toBe('kitty');
+  });
+
+  it('tells COSMIC Terminal from Alacritty, whose variable it sets', () => {
+    const cosmic = { TERM: 'xterm-256color', ALACRITTY_WINDOW_ID: '0' };
+    expect(nameOf({ da1: [6], da2: [0, 2600, 1] }, cosmic)).toBe('cosmic-term');
+    // Alacritty with TERM changed in its config (Omarchy's), and one started from COSMIC Terminal.
+    expect(nameOf({ da1: [6], da2: [0, 2600, 1] }, { ...cosmic, ALACRITTY_WINDOW_ID: '94', ALACRITTY_SOCKET: '/run/a.sock' })).toBe('alacritty');
+    expect(nameOf({}, { ...cosmic, TERM: 'xterm-kitty' })).toBe('kitty');
   });
 
   it('lets TERM_PROGRAM beat weaker markers', () => {

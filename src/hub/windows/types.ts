@@ -16,8 +16,22 @@ import {
 
 export type { DefaultOpener, FocusTargetExtras } from '../contracts/index.js';
 
-/** A FocusTarget (its extras are in the contract now). */
-export type ChainTarget = FocusTarget;
+/** What the process tree says about a terminal no list here knows (Linux; chain.ts, self.ts). */
+export interface UnknownTerminal {
+  /**
+   * The processes above the session or the hub, nearest first, when none of them is a terminal known by
+   * name. The nearest one that owns a window is the terminal: a jump works in one nobody has heard of.
+   */
+  readonly ancestorPids?: readonly number[];
+}
+
+/** A FocusTarget (its extras are in the contract now), with what this folder adds to it. */
+export type ChainTarget = FocusTarget & UnknownTerminal;
+
+/** The processes that may own the window of `target`, best first: its terminal, else its ancestors. */
+export function ownerPids(target: FocusTarget): readonly number[] {
+  return target.emulatorPid !== undefined ? [target.emulatorPid] : ((target as ChainTarget).ancestorPids ?? []);
+}
 
 /** The extras of a target (empty when it has none). */
 export function extrasOf(target: FocusTarget): FocusTargetExtras {
@@ -46,7 +60,6 @@ export const ADAPTER_ENV_KEYS: readonly string[] = Object.freeze([
     'TERMINAL',
     'XDG_SESSION_DESKTOP',
     'DESKTOP_SESSION',
-    'KDE_FULL_SESSION',
     'WSL_DISTRO_NAME',
     'DUCKY_HOME',
     'DUCKY_HUB',

@@ -58,6 +58,13 @@ describe('deriveCaps: tiers', () => {
     expect(derive({ TERM: 'xterm' }, facts({ kittyFlags: undefined, kittyHonoured: undefined })).tier).toBe('C');
   });
 
+  it('gives xterm, urxvt and st the 24-bit colour they paint, whatever TERM says', () => {
+    const plain = { kittyFlags: undefined, kittyHonoured: undefined } as const;
+    expect(derive({ TERM: 'xterm', XTERM_VERSION: 'XTerm(398)' }, facts(plain))).toMatchObject({ colorDepth: 'truecolor', tier: 'B' });
+    expect(derive({ TERM: 'rxvt-unicode-256color' }, facts(plain)).colorDepth).toBe('truecolor');
+    expect(derive({ TERM: 'st-256color' }, facts(plain)).colorDepth).toBe('truecolor');
+  });
+
   it('is Tier D without a TTY, without an answer, or with TERM=dumb', () => {
     expect(derive(GHOSTTY, facts(), { isTTY: false }).tier).toBe('D');
     expect(derive(GHOSTTY, facts({ answered: false })).tier).toBe('D');

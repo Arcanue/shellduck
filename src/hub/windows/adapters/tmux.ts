@@ -12,7 +12,7 @@
 
 import { isSafeArgValue, isSafeTtyPath, terminalEnvArg, type AdapterContext, type FocusResult, type FocusTarget } from '../../contracts/index.js';
 import { envForTerminal, identifyTmuxClient, type TerminalId } from '../identify.js';
-import { emulatorOf } from '../procinfo.js';
+import { ancestorsOf, findEmulator, processTable } from '../procinfo.js';
 import { failed, type ChainTarget, type DuckyWindowAdapter } from '../types.js';
 
 const TMUX_TIMEOUT_MS = 2_000;
@@ -76,19 +76,23 @@ export function createTmuxAdapter(): DuckyWindowAdapter {
     if (r.code !== 0) return failed(`tmux could not select ${pane}`);
 
     const terminal: TerminalId | undefined = identifyTmuxClient(client.termname, client.termtype);
-    const emulator = ctx.platform === 'win32' ? undefined : await emulatorOf(ctx, client.pid);
+    const table = await processTable(ctx);
+    const emulator = table === undefined ? undefined : findEmulator(table, client.pid, ctx.platform);
+    const named = terminal ?? emulator?.terminal;
     // Keep the display variables; drop the stale window ids inherited through the tmux server.
     const env = {
       ...(target.env.DISPLAY !== undefined ? { DISPLAY: target.env.DISPLAY } : {}),
       ...(target.env.WAYLAND_DISPLAY !== undefined ? { WAYLAND_DISPLAY: target.env.WAYLAND_DISPLAY } : {}),
       ...(target.env.HYPRLAND_INSTANCE_SIGNATURE !== undefined ? { HYPRLAND_INSTANCE_SIGNATURE: target.env.HYPRLAND_INSTANCE_SIGNATURE } : {}),
       ...(client.termname !== '' ? { TERM: client.termname } : {}),
-      ...envForTerminal(terminal ?? emulator?.terminal ?? 'xterm', terminal === undefined || terminal === emulator?.terminal ? emulator?.bundleId : undefined),
+      ...(named !== undefined ? envForTerminal(named, terminal === undefined || terminal === emulator?.terminal ? emulator?.bundleId : undefined) : {}),
     };
     const next: { -readonly [K in keyof ChainTarget]: ChainTarget[K] } = { ...(target as ChainTarget), tty: client.tty, env };
     delete next.emulatorPid;
     delete next.target;
+    delete next.ancestorPids;
     if (emulator !== undefined) next.emulatorPid = emulator.pid;
+    else if (table !== undefined && ctx.platform !== 'darwin') next.ancestorPids = ancestorsOf(table, client.pid);
     return {
       ok: true,
       precision: 'exact',

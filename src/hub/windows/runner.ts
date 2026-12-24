@@ -299,7 +299,17 @@ export function createNodeRunner(options: NodeRunnerOptions = {}): CommandRunner
       child.once('error', (error) => resolve({ ok: false, error: spawnErrorOf(error), detail: error.message }));
       child.once('spawn', () => {
         child.unref();
-        resolve(child.pid !== undefined ? { ok: true, pid: child.pid } : { ok: true });
+        const started = (): void => resolve(child.pid !== undefined ? { ok: true, pid: child.pid } : { ok: true });
+        if (opts.watchMs === undefined || opts.watchMs <= 0) {
+          started();
+          return;
+        }
+        const timer = setTimeout(started, opts.watchMs);
+        child.once('exit', (code, signal) => {
+          clearTimeout(timer);
+          if (code === 0) started();
+          else resolve({ ok: false, error: 'exited', detail: signal !== null ? `ended by ${signal}` : `exit code ${code}` });
+        });
       });
     });
   };

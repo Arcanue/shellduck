@@ -25,6 +25,7 @@ import {
   createXTerminalEmulatorAdapter,
   createXtermAdapter,
 } from './adapters/openers.js';
+import { createLinuxOpenerAdapters } from './adapters/linux-openers.js';
 import { createGnomeShellAdapter, createKdeAdapter, createX11Adapter } from './adapters/desktops.js';
 import { createSessionRaiseAdapter, type SessionRaiseOptions } from './adapters/session.js';
 import { createNiriAdapter, createSwayAdapter } from './adapters/sway-niri.js';
@@ -60,6 +61,7 @@ export function builtinWindowAdapters(platform: string, options: BuiltinAdapterO
     createFootAdapter(),
     createGnomeTerminalAdapter(),
     createPtyxisAdapter(),
+    ...createLinuxOpenerAdapters(),
     createXtermAdapter(),
     createXdgTerminalExecAdapter(),
     createEnvTerminalAdapter(),

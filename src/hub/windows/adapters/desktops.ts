@@ -11,11 +11,16 @@
 
 import { escapeRegex, HUB_APP_ID, terminalEnvArg, type AdapterContext, type FocusResult, type FocusTarget, type SelfTarget } from '../../contracts/index.js';
 import { identifyTerminal, TERMINALS } from '../identify.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, ownerPids, type DuckyWindowAdapter } from '../types.js';
 import { chooseSelfWindow, chooseSessionWindow, int, isObject, parseJson, str, type CompositorWindow } from './compositor-common.js';
 
 const TIMEOUT_MS = 2_000;
 const MAX_PROBES = 8;
+/** How long a window manager may take to say which window is active now. */
+const LOOK_AGAIN_MS = 60;
+const LOOKS = 6;
+/** Smaller than this in either direction, an X11 window is a toolkit's helper. */
+const MIN_WINDOW_PX = 50;
 
 const ok = (kind: string, id: string, why: string): FocusResult => ({
   ok: true,
@@ -34,8 +39,9 @@ export function isKwinId(id: string): boolean {
 /** The KDE (kdotool) adapter. */
 export function createKdeAdapter(): DuckyWindowAdapter {
   const kdotool = (ctx: AdapterContext, args: readonly string[]) => ctx.runner.run(['kdotool', ...args], { timeoutMs: TIMEOUT_MS, cleanEnv: true });
-  const search = async (ctx: AdapterContext, flag: '--class' | '--name', value: string): Promise<string[]> => {
-    const r = await kdotool(ctx, ['search', flag, value]);
+  const search = async (ctx: AdapterContext, flag: '--class' | '--name' | '--pid', value: string): Promise<string[]> => {
+    // A pid counts only with --all: without it, kdotool also matches the empty pattern, so every window.
+    const r = await kdotool(ctx, flag === '--pid' ? ['search', '--all', '--pid', value] : ['search', flag, value]);
     return r.code === 0 ? r.stdout.split('\n').map((l) => l.trim()).filter(isKwinId).slice(0, MAX_PROBES) : [];
   };
   const describe = async (ctx: AdapterContext, ids: readonly string[]): Promise<CompositorWindow[]> => {
@@ -48,6 +54,14 @@ export function createKdeAdapter(): DuckyWindowAdapter {
     return out;
   };
   const activate = async (ctx: AdapterContext, id: string) => (await kdotool(ctx, ['windowactivate', id])).code === 0;
+  /** The windows of the first process that owns any. */
+  const ofOwners = async (ctx: AdapterContext, target: FocusTarget): Promise<CompositorWindow[]> => {
+    for (const pid of ownerPids(target)) {
+      const windows = (await describe(ctx, await search(ctx, '--pid', String(pid)))).filter((w) => w.pid === pid);
+      if (windows.length > 0) return windows;
+    }
+    return [];
+  };
 
   return {
     id: 'kde',
@@ -64,15 +78,18 @@ export function createKdeAdapter(): DuckyWindowAdapter {
     async focusTarget(target: FocusTarget, ctx) {
       const terminal = identifyTerminal(target.env);
       const cls = terminal !== undefined ? TERMINALS[terminal].appClass : undefined;
-      if (cls === undefined) return failed('unknown terminal window class');
-      const windows = await describe(ctx, await search(ctx, '--class', cls));
+      const own = await ofOwners(ctx, target);
+      if (own.length === 0 && cls === undefined) return failed('no window belongs to the terminal process');
+      // Windows found by class alone carry it, so that they count as the terminal's.
+      const windows = own.length > 0 ? own : (await describe(ctx, await search(ctx, '--class', cls!))).map((w) => ({ ...w, appIds: [cls!] }));
       const choice = chooseSessionWindow(windows, target, 'kde');
       if (choice.window === undefined) return failed(choice.why);
       return (await activate(ctx, choice.window.id)) ? ok('kde', choice.window.id, choice.why) : failed('kdotool windowactivate failed');
     },
     async focusSelf(self: SelfTarget, ctx) {
       const ids = [...(await search(ctx, '--class', self.appId)), ...(await search(ctx, '--name', `^${escapeRegex(self.windowTitle)}$`))];
-      const id = ids[0];
+      // Konsole's titles end in its own name: "Shellduck — Konsole".
+      const id = ids[0] ?? chooseSelfWindow(await ofOwners(ctx, self), self)?.id;
       if (id === undefined) return failed('no window titled "Shellduck"');
       return (await activate(ctx, id)) ? ok('kde', id, 'the hub window') : failed('kdotool windowactivate failed');
     },
@@ -161,6 +178,64 @@ export function createX11Adapter(): DuckyWindowAdapter {
     if (t.wmctrl !== undefined) return (await run(ctx, ['wmctrl', '-i', '-a', `0x${Number(id).toString(16)}`])).code === 0;
     return false;
   };
+  /**
+   * `ids` without the windows no terminal can be in. A GTK program owns a hidden 10x10 window besides
+   * its real ones, with the same pid: GNOME Terminal with one window looked like it had two. An Electron
+   * one (VS Code, Cursor, Hyper) owns a hidden 200x200 window: no window manager ever put that on a
+   * desktop. Going by these (and not `--onlyvisible`) keeps a minimized window.
+   */
+  const realWindows = async (ctx: AdapterContext, list: readonly string[]): Promise<string[]> => {
+    if (list.length < 2) return [...list];
+    const out: string[] = [];
+    for (const id of list) {
+      const size = /WIDTH=(\d+)\s+HEIGHT=(\d+)/.exec((await run(ctx, ['xdotool', 'getwindowgeometry', '--shell', id])).stdout);
+      if (size === null || (Number(size[1]) >= MIN_WINDOW_PX && Number(size[2]) >= MIN_WINDOW_PX)) out.push(id);
+    }
+    if (out.length < 2) return out;
+    const managed: string[] = [];
+    for (const id of out) {
+      // Without a desktop it fails and prints 0; on every desktop at once it fails too, and prints -1.
+      const desktop = await run(ctx, ['xdotool', 'get_desktop_for_window', id]);
+      if (desktop.code === 0 || desktop.stdout.trim() === '-1') managed.push(id);
+    }
+    // A window manager without desktops says it of none.
+    return managed.length > 0 ? managed : out;
+  };
+  /** The windows of one process, with their titles. */
+  const ofProcess = async (ctx: AdapterContext, pid: number): Promise<CompositorWindow[]> => {
+    const windows: CompositorWindow[] = [];
+    for (const id of await realWindows(ctx, ids((await run(ctx, ['xdotool', 'search', '--pid', String(pid)])).stdout))) {
+      windows.push({ id, pid, appIds: [], titles: [(await run(ctx, ['xdotool', 'getwindowname', id])).stdout.trim()] });
+    }
+    return windows;
+  };
+  /** The windows of the first process that owns any. */
+  const ofOwners = async (ctx: AdapterContext, target: FocusTarget): Promise<CompositorWindow[]> => {
+    for (const pid of ownerPids(target)) {
+      const windows = await ofProcess(ctx, pid);
+      if (windows.length > 0) return windows;
+    }
+    return [];
+  };
+  /**
+   * Activates a session's window and looks whether it came to the front. xdotool says it worked in any
+   * case: for a drop-down terminal that is hidden (Guake), and for a `WINDOWID` that is a widget inside
+   * the real window (PuTTY's pterm).
+   */
+  const activateAndLook = async (ctx: AdapterContext, id: string, t: { xdotool: string | undefined; wmctrl: string | undefined }): Promise<boolean> => {
+    if (!(await activate(ctx, id, t))) return false;
+    if (t.xdotool === undefined) return true;
+    for (let look = 0; look < LOOKS; look++) {
+      const active = await run(ctx, ['xdotool', 'getactivewindow']);
+      // A window manager that does not tell which window is active: take xdotool's word.
+      if (active.code !== 0 && look === LOOKS - 1) return true;
+      if (active.stdout.trim() === id) return true;
+      await new Promise((resolve) => setTimeout(resolve, LOOK_AGAIN_MS));
+    }
+    return false;
+  };
+  /** The hub's window in a terminal that adds its name to the title (COSMIC Terminal, Contour). */
+  const ownWindow = async (ctx: AdapterContext, self: SelfTarget): Promise<string | undefined> => chooseSelfWindow(await ofOwners(ctx, self), self)?.id;
   const ids = (stdout: string): string[] => stdout.split('\n').map((l) => l.trim()).filter((l) => /^\d{1,20}$/.test(l)).slice(0, MAX_PROBES);
 
   return {
@@ -180,24 +255,23 @@ export function createX11Adapter(): DuckyWindowAdapter {
       const t = await tools(ctx);
       const known = terminalEnvArg(target.env, 'WINDOWID') ?? terminalEnvArg(target.env, 'ALACRITTY_WINDOW_ID');
       if (known !== undefined) {
-        // The variable can be inherited from another terminal: check it belongs to the emulator.
-        let belongs = target.emulatorPid === undefined || t.xdotool === undefined;
-        if (!belongs) belongs = Number((await run(ctx, ['xdotool', 'getwindowpid', known])).stdout.trim()) === target.emulatorPid;
-        if (belongs && (await activate(ctx, known, t))) return ok('x11', known, 'the window id the terminal exported');
+        // The variable can be inherited from another terminal: check it belongs to this one.
+        const owners = ownerPids(target);
+        const pid = t.xdotool === undefined ? 0 : Number((await run(ctx, ['xdotool', 'getwindowpid', known])).stdout.trim()) || 0;
+        const its = t.xdotool === undefined || pid === 0 || owners.length === 0 || owners.includes(pid);
+        if (its && (await activateAndLook(ctx, known, t))) return ok('x11', known, 'the window id the terminal exported');
       }
-      if (t.xdotool === undefined || target.emulatorPid === undefined) return failed('no X11 window id for this session');
-      const found = ids((await run(ctx, ['xdotool', 'search', '--pid', String(target.emulatorPid)])).stdout);
-      const windows: CompositorWindow[] = [];
-      for (const id of found) windows.push({ id, pid: target.emulatorPid, appIds: [], titles: [(await run(ctx, ['xdotool', 'getwindowname', id])).stdout.trim()] });
-      const choice = chooseSessionWindow(windows, target, 'x11');
+      if (t.xdotool === undefined || ownerPids(target).length === 0) return failed('no X11 window id for this session');
+      const choice = chooseSessionWindow(await ofOwners(ctx, target), target, 'x11');
       if (choice.window === undefined) return failed(choice.why);
-      return (await activate(ctx, choice.window.id, t)) ? ok('x11', choice.window.id, choice.why) : failed('could not activate the X11 window');
+      return (await activateAndLook(ctx, choice.window.id, t)) ? ok('x11', choice.window.id, choice.why) : failed('the X11 window did not come to the front');
     },
     async focusSelf(self, ctx) {
       const t = await tools(ctx);
       if (t.xdotool !== undefined) {
-        const found = [...ids((await run(ctx, ['xdotool', 'search', '--class', self.appId || HUB_APP_ID])).stdout), ...ids((await run(ctx, ['xdotool', 'search', '--name', `^${escapeRegex(self.windowTitle)}$`])).stdout)];
-        if (found[0] !== undefined && (await activate(ctx, found[0], t))) return ok('x11', found[0], 'the hub window');
+        const named = [...ids((await run(ctx, ['xdotool', 'search', '--class', self.appId || HUB_APP_ID])).stdout), ...ids((await run(ctx, ['xdotool', 'search', '--name', `^${escapeRegex(self.windowTitle)}$`])).stdout)];
+        const found = (await realWindows(ctx, [...new Set(named)]))[0] ?? (await ownWindow(ctx, self));
+        if (found !== undefined && (await activate(ctx, found, t))) return ok('x11', found, 'the hub window');
         return failed('no window titled "Shellduck"');
       }
       if (t.wmctrl !== undefined && (await run(ctx, ['wmctrl', '-F', '-a', self.windowTitle])).code === 0) return { ok: true, precision: 'window', detail: 'focused the hub window (wmctrl)' };

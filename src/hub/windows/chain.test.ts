@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AdapterLayer, FocusResult, FocusTarget, OpenWindowResult, WindowAdapter } from '../contracts/index.js';
-import { createWindowChain, preferInLayer, settleInWindowSteps, withTimeout, type WindowChainOptions } from './chain.js';
+import { createWindowChain, MAX_EXITED_WINDOWS, preferInLayer, settleInWindowSteps, withTimeout, type WindowChainOptions } from './chain.js';
 import { createFakeRunner, NOW, openSpec, selfTarget, target, type FakeRunner, type RunnerFixture } from './testing/harness.js';
 import { identifyTerminal } from './identify.js';
 import type { DuckyWindowAdapter } from './types.js';
@@ -340,6 +340,19 @@ describe('window chain: openWindow', () => {
     const r = await c.openWindow(openSpec({ TERM: 'xterm-kitty' }), { kind: 'auto' });
     expect(seen).toEqual(['invoking', 'd-early', 'd-late']);
     expect(r).toMatchObject({ ok: true, adapter: 'd-late' });
+  });
+
+  it('tries the next terminal after one that ended at once, but not without end', async () => {
+    const seen: string[] = [];
+    const byOrder = (order: number) => ({ defaultOpen: { order, usable: async () => true } });
+    const gone: OpenWindowResult = { ok: false, detail: 'exited (exit code 2)', exited: true };
+    expect(await chain([opener('warp', gone, byOrder(1), seen), opener('kitty', { ok: true }, byOrder(2), seen)]).c.openWindow(openSpec(), { kind: 'auto' })).toMatchObject({ ok: true, adapter: 'kitty' });
+    expect(seen).toEqual(['warp', 'kitty']);
+    // When all of them end, it is the hub that does not start.
+    seen.length = 0;
+    const many = Array.from({ length: 6 }, (_, i) => opener(`t${i}`, gone, byOrder(i), seen));
+    expect((await chain(many).c.openWindow(openSpec(), { kind: 'auto' })).ok).toBe(false);
+    expect(seen).toHaveLength(MAX_EXITED_WINDOWS);
   });
 
   it('explains every failure when nothing opens', async () => {

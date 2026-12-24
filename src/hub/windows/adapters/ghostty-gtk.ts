@@ -13,6 +13,7 @@
 import { HUB_APP_ID, terminalEnvArg, type AdapterContext, type FocusResult, type FocusTarget } from '../../contracts/index.js';
 import { identifyTerminal } from '../identify.js';
 import { envPrefixedArgv, spawnWindow } from '../launch.js';
+import { LINUX_WINDOW_CELLS } from '../linux-open.js';
 import { failed, type ChainTarget, type DuckyWindowAdapter } from '../types.js';
 
 const BUS = 'com.mitchellh.ghostty';
@@ -69,7 +70,7 @@ export function createGhosttyGtkAdapter(): DuckyWindowAdapter {
         cleanEnv: true,
       });
       if (viaDbus.code === 0 && !viaDbus.timedOut) return { ok: true, detail: 'new window in the running Ghostty' };
-      return spawnWindow(ctx, [ghostty, `--class=${spec.appId || HUB_APP_ID}`, `--title=${spec.title}`, `--working-directory=${spec.cwd}`, '-e', ...spec.argv], spec, 'new Ghostty process');
+      return spawnWindow(ctx, [ghostty, `--class=${spec.appId || HUB_APP_ID}`, `--title=${spec.title}`, `--working-directory=${spec.cwd}`, `--window-width=${LINUX_WINDOW_CELLS.columns}`, `--window-height=${LINUX_WINDOW_CELLS.rows}`, '-e', ...spec.argv], spec, 'new Ghostty process');
     },
   };
 }

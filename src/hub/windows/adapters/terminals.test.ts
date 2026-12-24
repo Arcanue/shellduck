@@ -15,6 +15,7 @@ import {
   terminalVarArgv,
 } from './openers.js';
 import { createWeztermAdapter, parseWeztermList } from './wezterm.js';
+import { oneCommand } from '../linux-open.js';
 
 const KITTY = { TERM: 'xterm-kitty', KITTY_WINDOW_ID: '3', KITTY_LISTEN_ON: 'unix:/tmp/kitty-4000', KITTY_PID: '4000' };
 
@@ -90,15 +91,15 @@ describe('wezterm adapter', () => {
   });
 
   it('spawns a window in the running GUI when invoked from WezTerm, else starts one', async () => {
-    const inside = fakeContext([{ match: ['/usr/bin/wezterm', 'cli', '--no-auto-start', 'spawn', '…'] }], { platform: 'linux', programs: { wezterm: '/usr/bin/wezterm' } });
+    const inside = fakeContext([{ match: ['/usr/bin/wezterm', '--config', 'initial_cols=120', '--config', 'initial_rows=36', 'cli', '--no-auto-start', 'spawn', '…'] }], { platform: 'linux', programs: { wezterm: '/usr/bin/wezterm' } });
     expect((await createWeztermAdapter().openWindow!(openSpec({ TERM_PROGRAM: 'WezTerm' }), inside.ctx)).detail).toContain('wezterm cli');
     // Into the window's own GUI, and never into a server without windows (the hub ran there unseen).
-    const own = fakeContext([{ match: ['/usr/bin/wezterm', 'cli', '--no-auto-start', 'spawn', '…'] }], { platform: 'linux', programs: { wezterm: '/usr/bin/wezterm' } });
+    const own = fakeContext([{ match: ['/usr/bin/wezterm', '--config', 'initial_cols=120', '--config', 'initial_rows=36', 'cli', '--no-auto-start', 'spawn', '…'] }], { platform: 'linux', programs: { wezterm: '/usr/bin/wezterm' } });
     await createWeztermAdapter().openWindow!(openSpec({ TERM_PROGRAM: 'WezTerm', WEZTERM_UNIX_SOCKET: '/run/user/1/wezterm/gui-sock-7' }), own.ctx);
     expect((own.runner.calls.find((c) => c.argv.includes('spawn'))!.options as { env: Record<string, string> }).env).toEqual({ WEZTERM_UNIX_SOCKET: '/run/user/1/wezterm/gui-sock-7' });
-    const outside = fakeContext([{ match: ['/usr/bin/wezterm', 'start', '…'] }], { platform: 'linux', programs: { wezterm: '/usr/bin/wezterm' } });
+    const outside = fakeContext([{ match: ['/usr/bin/wezterm', '--config', 'initial_cols=120', '--config', 'initial_rows=36', 'start', '…'] }], { platform: 'linux', programs: { wezterm: '/usr/bin/wezterm' } });
     expect((await createWeztermAdapter().openWindow!(openSpec(), outside.ctx)).ok).toBe(true);
-    expect(outside.runner.calls.find((c) => c.kind === 'detached')!.argv).toEqual(['/usr/bin/wezterm', 'start', '--class', 'dev.ducky.hub', '--cwd', '/home/u', '--', '/usr/local/bin/node', '/opt/ducky/dist/main.js', 'hub']);
+    expect(outside.runner.calls.find((c) => c.kind === 'detached')!.argv).toEqual(['/usr/bin/wezterm', '--config', 'initial_cols=120', '--config', 'initial_rows=36', 'start', '--class', 'dev.ducky.hub', '--cwd', '/home/u', '--', '/usr/local/bin/node', '/opt/ducky/dist/main.js', 'hub']);
   });
 });
 
@@ -181,10 +182,10 @@ describe('openers', () => {
   it('gnome-terminal and xterm build their own argv shapes', async () => {
     const g = fakeContext([{ match: ['/usr/bin/gnome-terminal', '…'] }], { platform: 'linux', programs });
     await createGnomeTerminalAdapter().openWindow!(openSpec(), g.ctx);
-    expect(g.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 4)).toEqual(['/usr/bin/gnome-terminal', '--window', '--working-directory=/home/u', '--']);
+    expect(g.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 5)).toEqual(['/usr/bin/gnome-terminal', '--window', '--working-directory=/home/u', '--geometry=120x36', '--']);
     const x = fakeContext([{ match: ['/usr/bin/xterm', '…'] }], { platform: 'linux', programs });
     await createXtermAdapter().openWindow!(openSpec(), x.ctx);
-    expect(x.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 6)).toEqual(['/usr/bin/xterm', '-T', 'Shellduck', '-class', 'dev.ducky.hub', '-e']);
+    expect(x.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 8)).toEqual(['/usr/bin/xterm', '-T', 'Shellduck', '-class', 'dev.ducky.hub', '-geometry', '120x36', '-e']);
   });
 
   it('$TERMINAL is split on whitespace and given the right exec flag', async () => {
@@ -192,6 +193,10 @@ describe('openers', () => {
     expect(terminalVarArgv('/usr/bin/alacritty', ['a'])).toEqual(['/usr/bin/alacritty', '-e', 'a']);
     expect(terminalVarArgv('wezterm', ['a'])).toEqual(['wezterm', 'start', '--', 'a']);
     expect(terminalVarArgv('uxterm -e', ['a'])).toEqual(['uxterm', '-e', 'a']);
+    // Omarchy's $TERMINAL is xdg-terminal-exec, which takes the command as it is.
+    expect(terminalVarArgv('xdg-terminal-exec', ['a'])).toEqual(['xdg-terminal-exec', 'a']);
+    expect(terminalVarArgv('/usr/bin/contour', ['a'])).toEqual(['/usr/bin/contour', 'terminal', '--', 'a']);
+    expect(terminalVarArgv('terminology', ['a b', "it's"])).toEqual(['terminology', '-e', oneCommand(['a b', "it's"])]);
     expect(terminalVarArgv('  ', ['a'])).toBeUndefined();
     const { ctx, runner } = fakeContext([{ match: ['st', '…'] }], { platform: 'linux', programs: { st: '/usr/bin/st' }, env: { TERMINAL: 'st' } });
     expect((await createEnvTerminalAdapter().openWindow!(openSpec(), ctx)).ok).toBe(true);

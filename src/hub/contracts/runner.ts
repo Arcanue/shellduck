@@ -46,7 +46,8 @@ export interface RunOptions {
 }
 
 /** Why a command could not run at all. */
-export type SpawnError = 'not-found' | 'permission' | 'spawn-failed' | 'bad-argv';
+/** `exited`: it started, and ended with an error while `DetachedOptions.watchMs` was running. */
+export type SpawnError = 'not-found' | 'permission' | 'spawn-failed' | 'bad-argv' | 'exited';
 
 /** How a command ended. Never thrown: every outcome is a value. */
 export interface CommandResult {
@@ -69,6 +70,11 @@ export interface DetachedOptions {
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly cleanEnv?: boolean;
   readonly cwd?: string;
+  /**
+   * Wait this long before answering, and answer `exited` when the child ends with an error meanwhile. A
+   * child that ends well, or is still running by then, started. Unset: answer as soon as it runs.
+   */
+  readonly watchMs?: number;
 }
 
 /** The outcome of starting a detached child. */
@@ -169,6 +175,10 @@ export const CLEAN_ENV_KEYS: Readonly<Record<'posix' | 'win32', readonly string[
     'HYPRLAND_INSTANCE_SIGNATURE',
     'SWAYSOCK',
     'NIRI_SOCKET',
+    // kdotool refuses to run ("Unsupported KDE version") when it cannot read a 6 here, and Qt programs
+    // (a new Konsole window) take their looks from Plasma only when they see its session.
+    'KDE_SESSION_VERSION',
+    'KDE_FULL_SESSION',
   ]),
   win32: Object.freeze([
     'PATH',
