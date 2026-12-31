@@ -10,6 +10,7 @@
 
 import type { AchievementSpec } from '../engine/contracts/index.js';
 import { ACHIEVEMENTS as BEAK_BRAWL } from './beak-brawl/achievements.js';
+import { ACHIEVEMENTS as BEAMCATCHER } from './beamcatcher/achievements.js';
 import { ACHIEVEMENTS as BLOCK_DROP } from './block-drop/achievements.js';
 import { ACHIEVEMENTS as BREAD_LOBBERS } from './bread-lobbers/achievements.js';
 import { ACHIEVEMENTS as BUG_SWEEPER } from './bug-sweeper/achievements.js';
@@ -35,6 +36,7 @@ import { ACHIEVEMENTS as WAKE_RIDERS } from './wake-riders/achievements.js';
 /** The sets, by game id. */
 export const GAME_ACHIEVEMENTS: Readonly<Record<string, readonly AchievementSpec[]>> = Object.freeze({
   'beak-brawl': BEAK_BRAWL,
+  beamcatcher: BEAMCATCHER,
   'block-drop': BLOCK_DROP,
   'bread-lobbers': BREAD_LOBBERS,
   'bug-sweeper': BUG_SWEEPER,

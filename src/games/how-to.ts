@@ -31,4 +31,5 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = Object.freeze({
   'quack-bluff': { goal: 'Bid on the hidden dice, or call the bluff.', keys: [['↑↓', 'How many'], ['←→', 'Which face'], ['Enter', 'Bid'], ['B', 'Call Bluff!'], ['E', 'Spot on']] },
   'pond-push': { goal: 'Be the last with a duck on the ice.', keys: [['Tab', 'Next duck'], ['←→', 'Turn'], ['↑↓', 'Push'], ['Enter', 'Lock in']] },
   'splash-arena': { goal: 'Be the last dry duck.', keys: [[ARROWS, 'Swim'], ['Space', 'Drop a Splash Seed'], ['E', 'Kick it']] },
+  beamcatcher: { goal: 'Catch their beams, then throw them back.', keys: [['←→', 'Fly'], ['Space', 'Shield, catch beams'], ['F', 'Blast it all back'], ['C', 'Other controls']] },
 });

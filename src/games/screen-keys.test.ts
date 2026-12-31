@@ -20,6 +20,7 @@ import { HUB_GAMES } from './catalog.js';
 /** Each game that opens on such a screen: its chips there. */
 const FIRST_SCREEN: Readonly<Record<string, readonly string[]>> = {
   'beak-brawl': ['Enter Select', 'WASD Choose'],
+  beamcatcher: ['Space Start'],
   'block-drop': ['Enter Start'],
   'bread-lobbers': ['Space Start', '↑↓ Row', '←→ Change'],
   'bug-sweeper': ['Space Start', '←↑↓→ Choose'],

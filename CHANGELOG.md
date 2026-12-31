@@ -2,6 +2,13 @@
 
 ## 0.3.0-alpha.0 (unreleased): Shellduck
 
+### A new game: Beamcatcher (2026-12-24)
+- **Catch their beams, throw them back.** Magpie airships have come for the moon, and one duck in a tin
+  rocket is in the way. The gun fires by itself; `Space` raises a shield that catches beams and charges a
+  blast, `F` throws all of it back at once. A catch at the last moment counts double and slows time.
+- Three chapters with a flagship each, an upgrade to pick after every wave, and an endless Long Night
+  after that. It plays in every terminal, also in plain characters, from 40×16 up.
+
 ### Windows (2026-12-23)
 - **Shellduck plays on Windows 11.** The hub opens in a Windows Terminal window of its own, sized to your
   screen, and a jump goes to the exact tab a session runs in. Games run at a steady pace with full pictures

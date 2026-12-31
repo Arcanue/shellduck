@@ -10,7 +10,7 @@ import { ENGINE_GAMES } from './catalog.js';
 import { GAMES, MENU_GAMES, PORTED_IDS } from './index.js';
 
 /** Engine games with no Ink version: each stream that adds one lists it here. */
-const ENGINE_ONLY: ReadonlySet<string> = new Set(['bread-lobbers', 'puddleton-caper', 'quack-bluff', 'pond-push', 'splash-arena']);
+const ENGINE_ONLY: ReadonlySet<string> = new Set(['bread-lobbers', 'puddleton-caper', 'quack-bluff', 'pond-push', 'splash-arena', 'beamcatcher']);
 
 const text = (g: (typeof GAMES)[number]) => `${g.title}\n${g.tagline}\n${g.description}\n${g.controls}`;
 

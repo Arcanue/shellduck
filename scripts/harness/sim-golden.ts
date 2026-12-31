@@ -1,5 +1,5 @@
 /**
- * Checks the golden replays of every engine game (src/games/{cloud-hopper,puddleton-caper,snake,tic-tac-toe}/golden.ts)
+ * Checks the golden replays of every engine game (src/games/{beamcatcher,cloud-hopper,puddleton-caper,snake,tic-tac-toe}/golden.ts)
  * under whatever runtime runs this file. vitest checks the same pins under Node (V8); CI also runs
  * this file under Bun (JavaScriptCore) to prove each simulation computes bit for bit the same there.
  *
@@ -10,6 +10,7 @@
  * A new engine game with golden replays adds its module to GOLDEN_SETS below (CONTRIBUTING.md).
  */
 
+import * as beamcatcher from '../../src/games/beamcatcher/golden.js';
 import * as cloudHopper from '../../src/games/cloud-hopper/golden.js';
 import * as puddletonCaper from '../../src/games/puddleton-caper/golden.js';
 import * as snake from '../../src/games/snake/golden.js';
@@ -30,6 +31,7 @@ interface GoldenSet {
 }
 
 const GOLDEN_SETS: readonly GoldenSet[] = [
+  { game: 'beamcatcher', runs: beamcatcher.BEAMCATCHER_GOLDEN, check: () => beamcatcher.checkGolden(), print: () => beamcatcher.printGolden() },
   {
     game: 'cloud-hopper',
     runs: cloudHopper.CLOUD_HOPPER_GOLDEN,
