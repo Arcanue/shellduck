@@ -396,7 +396,7 @@ describe.skipIf(process.platform === 'win32')('runHubMain, composed', () => {
     const first = games.session();
     bus.command({ type: 'game.pause', reason: 'menu' });
     await hub.shows(/PAUSED · Snake/);
-    // To the hub through search, then the game's own page: the Arcade shelf, fourth down.
+    // To the hub through search, then the game's own page: the Arcade shelf (A–Z), fifth down.
     hub.key('ctrl+k');
     await hub.shows(SEARCH);
     hub.type('settings');
@@ -407,7 +407,7 @@ describe.skipIf(process.platform === 'win32')('runHubMain, composed', () => {
     await sleep(500);
     hub.key('enter');
     await sleep(900);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       hub.type('\x1b[B');
       await sleep(80);
     }

@@ -11,6 +11,7 @@
 
 import type { AnyGameModule, GameCatalogEntry } from '../engine/contracts/index.js';
 import { classicHubEntry, engineHubEntry, type EngineEntryExtras, type HubGameEntry } from '../hub/contracts/catalog.js';
+import { BEAMCATCHER_META } from './beamcatcher/meta.js';
 import { BLOCK_DROP_META } from './block-drop/meta.js';
 import { LOB_META } from './bread-lobbers/meta.js';
 import { SWEEP_META } from './bug-sweeper/meta.js';
@@ -59,6 +60,7 @@ export const ENGINE_GAMES: readonly GameCatalogEntry[] = Object.freeze([
   Object.freeze({ meta: POND_PUSH_META, load: () => import('./pond-push/engine.js').then((m) => m.default), loadNet: () => import('./pond-push/module-net.js').then((m) => m.POND_NET) }),
   Object.freeze({ meta: SPLASH_META, load: () => import('./splash-arena/engine.js').then((m) => m.default) }),
   Object.freeze({ meta: BEAK_BRAWL_META, load: () => import('./beak-brawl/engine.js').then((m) => m.default) }),
+  Object.freeze({ meta: BEAMCATCHER_META, load: () => import('./beamcatcher/engine.js').then((m) => m.default) }),
 ]);
 
 /** The catalog entry for `id`, if it is an engine game. */
@@ -136,6 +138,7 @@ export const HUB_GAMES: readonly HubGameEntry[] = Object.freeze([
   game('quack-bluff', { controls: 'Up/Down quantity · Left/Right face · Enter bid · B call Bluff · E spot on · or click', vsProviders: AI_SEATS_LIVE }),
   game('pond-push', { controls: 'Tab or 1-4 pick a duck · Left/Right turn · Up/Down push · Enter lock in · or drag from a duck', vsProviders: AI_SEATS_LIVE }),
   game('splash-arena', { controls: 'Arrows, WASD or hjkl swim · Space drops a Splash Seed · E kick · X stop · T controls · P pause' }),
+  game('beamcatcher', { controls: 'Left/Right or A/D fly · Space shield · F or Enter blast · 1-3 cards · C switches controls · P pause · R restart · or drag, right click shields', schemes: ['hold', 'latch'] }),
 ]);
 
 /**
