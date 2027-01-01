@@ -166,18 +166,18 @@ describe('applescript', () => {
 
 describe('launch helpers', () => {
   it('puts only argv-safe variables in argv, never secrets', () => {
-    const spec = openSpec({}, { env: { PATH: '/bin', DUCKY_HOME: '/h', ANTHROPIC_API_KEY: 'sk', LANG: 'en_US.UTF-8', TMPDIR: 'a\nb' } });
-    expect(argvEnvPairs(spec)).toEqual(['PATH=/bin', 'LANG=en_US.UTF-8', 'DUCKY_HOME=/h', 'DUCKY_HUB=1']);
+    const spec = openSpec({}, { env: { PATH: '/bin', SUDOCADE_HOME: '/h', ANTHROPIC_API_KEY: 'sk', LANG: 'en_US.UTF-8', TMPDIR: 'a\nb' } });
+    expect(argvEnvPairs(spec)).toEqual(['PATH=/bin', 'LANG=en_US.UTF-8', 'SUDOCADE_HOME=/h', 'SUDOCADE_HUB=1']);
     expect(envPrefixedArgv(spec).slice(0, 1)).toEqual(['/usr/bin/env']);
   });
 
   // SE-03 / DEC-24: a window started as our child (spawn-detached) gets the spec env scrubbed again,
   // so an agent session's variables never reach it even when a caller built the spec by hand.
   it('scrubs agent-session variables from a spawn-detached window', async () => {
-    const leaked = { CLAUDE_CODE_MESSAGING_TOKEN: 'tok', CLAUDE_PLUGIN_ROOT: '/p', CLAUDE_PROJECT_DIR: '/w', DUCKY_CLAUDE_MOD: 'm', CODEX_THREAD_ID: 't', CODEX_HOME: '/h/.codex', CLAUDECODE: '1' };
-    const spec = openSpec({}, { env: { PATH: '/bin', DUCKY_HOME: '/h', DUCKY_HUB: '1', ...leaked } });
-    expect(detachedOptions(spec, 'linux')).toEqual({ cleanEnv: true, cwd: '/home/u', env: { PATH: '/bin', DUCKY_HOME: '/h', DUCKY_HUB: '1', CODEX_HOME: '/h/.codex' } });
-    expect(detachedOptions(spec, 'win32', { DUCKY_WT_WINDOW: 'shellduck' }).env).toEqual({ PATH: '/bin', DUCKY_HOME: '/h', DUCKY_HUB: '1', CODEX_HOME: '/h/.codex', DUCKY_WT_WINDOW: 'shellduck' });
+    const leaked = { CLAUDE_CODE_MESSAGING_TOKEN: 'tok', CLAUDE_PLUGIN_ROOT: '/p', CLAUDE_PROJECT_DIR: '/w', SUDOCADE_CLAUDE_MOD: 'm', CODEX_THREAD_ID: 't', CODEX_HOME: '/h/.codex', CLAUDECODE: '1' };
+    const spec = openSpec({}, { env: { PATH: '/bin', SUDOCADE_HOME: '/h', SUDOCADE_HUB: '1', ...leaked } });
+    expect(detachedOptions(spec, 'linux')).toEqual({ cleanEnv: true, cwd: '/home/u', env: { PATH: '/bin', SUDOCADE_HOME: '/h', SUDOCADE_HUB: '1', CODEX_HOME: '/h/.codex' } });
+    expect(detachedOptions(spec, 'win32', { SUDOCADE_WT_WINDOW: 'sudocade' }).env).toEqual({ PATH: '/bin', SUDOCADE_HOME: '/h', SUDOCADE_HUB: '1', CODEX_HOME: '/h/.codex', SUDOCADE_WT_WINDOW: 'sudocade' });
     const { ctx, runner } = fakeContext([{ match: ['/usr/bin/foot', '…'] }], { programs: { foot: '/usr/bin/foot' } });
     await spawnWindow(ctx, ['/usr/bin/foot', ...spec.argv], spec, 'foot');
     const env = (runner.calls.find((c) => c.kind === 'detached')!.options as { env: Record<string, string> }).env;

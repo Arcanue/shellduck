@@ -1,5 +1,5 @@
 /**
- * The standalone runner behind `ducky play <game>` and `ducky doctor --bench`: one engine game in
+ * The standalone runner behind `sudocade play <game>` and `sudocade doctor --bench`: one engine game in
  * the real terminal, with every layer wired the way the hub (Phase 1) will wire them.
  *
  *   openTerminal (probe → caps → tier) → enter()            term/
@@ -45,7 +45,7 @@ import { GAME_HOST_KEYMAP, connectFenceAcks, hostActionFor, startGameSession, ty
 import { bindControls, createActionTracker, createClickSynthesizer, createControls, createHeldKeys } from '../input/index.js';
 import { createQualityLadder, defaultLadderRungs, frameClock, frameTarget } from '../loop/index.js';
 import { createCellPresenter, createGlyphMeasure, createQuantizer, createSurface, fitPicture, type CellFrameStats, type CellPresenter, type CellPresenterTotals } from '../render/index.js';
-import { openTerminal, type CapsCache, type DuckyTerminalSession, type ExitSignal, type ProcessLike } from '../term/index.js';
+import { openTerminal, type CapsCache, type SudocadeTerminalSession, type ExitSignal, type ProcessLike } from '../term/index.js';
 import { inputCapsOf, measureUnicodeOf, surfaceCapsOf, wantsLook } from './caps.js';
 import { playLayout, type PlayLayout, type SidebarSetting } from './layout.js';
 import { drawHintBar, playHints } from './hints.js';
@@ -110,14 +110,14 @@ export interface PlayGameOptions {
   readonly sink?: (bytes: Uint8Array) => void;
   /** Engine clock for the loop and the terminal session (default `frameClock()`). */
   readonly clock?: Clock;
-  /** Probe cache (default `$DUCKY_HOME/terminals.json`; null disables it). */
+  /** Probe cache (default `$SUDOCADE_HOME/terminals.json`; null disables it). */
   readonly cache?: CapsCache | null;
   /** Exit and signal hooks (default: the real process; null installs none, for tests). */
   readonly process?: ProcessLike | null;
   /** Input decoder (default: the engine's). */
   readonly decoder?: InputDecoder;
   /**
-   * Bots fly every seat and sound is off (attract mode), for `ducky doctor --bench` and soak runs.
+   * Bots fly every seat and sound is off (attract mode), for `sudocade doctor --bench` and soak runs.
    * Keys still quit.
    */
   readonly attract?: boolean;
@@ -141,7 +141,7 @@ export interface PlayGameOptions {
 
 /** What a running game exposes to tests and the bench. */
 export interface PlayHandle {
-  readonly term: DuckyTerminalSession;
+  readonly term: SudocadeTerminalSession;
   readonly session: GameSession;
   readonly presenter: CellPresenter;
   /** The current root surface (replaced when Unicode width findings change). */
@@ -234,7 +234,7 @@ export async function playGame(options: PlayGameOptions): Promise<PlayOutcome> {
 
   const term = await openTerminal(io, {
     clock,
-    title: `${meta.title} · Shellduck`,
+    title: `${meta.title} · Sudocade`,
     ...(options.mouse === false ? { mouse: 'off' as const } : look ? { mouse: 'motion' as const, pixelMouse: true } : {}),
     ...(options.cache !== undefined ? { cache: options.cache } : {}),
     ...(options.process !== undefined ? { process: options.process } : {}),
@@ -264,7 +264,7 @@ export async function playGame(options: PlayGameOptions): Promise<PlayOutcome> {
   if (tooWeak()) {
     term.restore();
     const need = meta.needsReleaseEvents ? 'key release events (kitty keyboard protocol)' : `tier ${meta.minTier}`;
-    return { exitCode: 1, refused: 'tier', caps: term.caps, message: `${meta.title} needs ${need}; this terminal (${term.caps.terminal.name}) is tier ${term.caps.tier}. Run \`ducky doctor\` for details.` };
+    return { exitCode: 1, refused: 'tier', caps: term.caps, message: `${meta.title} needs ${need}; this terminal (${term.caps.terminal.name}) is tier ${term.caps.tier}. Run \`sudocade doctor\` for details.` };
   }
 
   let presenter: CellPresenter | undefined;

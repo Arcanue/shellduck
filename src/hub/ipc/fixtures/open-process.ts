@@ -1,10 +1,10 @@
 /**
- * A stand-in `ducky open` for the race tests (run with `node --import tsx`): the real open flow
+ * A stand-in `sudocade open` for the race tests (run with `node --import tsx`): the real open flow
  * (claim, probe, request) whose "window" is a detached hub-process.ts started in the background.
  * Prints the OpenResult as JSON on stdout. Every window it opens appends "window <pid>" to
  * FIXTURE_LOG.
  *
- * Environment: DUCKY_HOME, FIXTURE_LOG, FIXTURE_VERSION (both for this client and the hub it starts).
+ * Environment: SUDOCADE_HOME, FIXTURE_LOG, FIXTURE_VERSION (both for this client and the hub it starts).
  */
 
 import { spawn } from 'node:child_process';
@@ -14,8 +14,8 @@ import { claimLaunch, currentUid, ensureHome, pathsFor, releaseLaunch } from '..
 import { runOpenFlow } from '../open-flow.js';
 
 const env = process.env;
-const home = env.DUCKY_HOME;
-if (home === undefined) throw new Error('DUCKY_HOME is required');
+const home = env.SUDOCADE_HOME;
+if (home === undefined) throw new Error('SUDOCADE_HOME is required');
 const uid = currentUid();
 const paths = pathsFor({ env, platform: process.platform, homedir: home });
 const owner = { platform: process.platform, ...(uid !== undefined ? { uid } : {}) };

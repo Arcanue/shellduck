@@ -1,6 +1,6 @@
 // The Beak Brawl unit and table tests, run per gate criterion with a count of tests each.
 //
-//   npx tsx scripts/gate/fighter-units.mts   -> $DUCKY_GATE_OUT/fighter-units.json
+//   npx tsx scripts/gate/fighter-units.mts   -> $SUDOCADE_GATE_OUT/fighter-units.json
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,7 +18,7 @@ const GROUPS: Record<string, string[]> = {
 };
 const results: any[] = [];
 for (const [name, files] of Object.entries(GROUPS)) {
-  const dir = mkdtempSync(join(tmpdir(), 'ducky-fighter-units-'));
+  const dir = mkdtempSync(join(tmpdir(), 'sudocade-fighter-units-'));
   const json = join(dir, 'r.json');
   const r = spawnSync('npx', ['vitest', 'run', ...files, '--maxWorkers=2', '--reporter=json', `--outputFile=${json}`], { cwd: REPO, encoding: 'utf8' });
   let total = 0;

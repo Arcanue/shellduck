@@ -42,7 +42,7 @@ import { CUES, CUE_KIT_FALLBACK, drainPond, initPondMatch, pondIdle, pondXp, typ
 import { drawPondTitleCard, renderPond } from './surface-render.js';
 import { pondTalk } from './talk.js';
 
-/** The keys of the setup card, for the key bar of `ducky pond-push`. */
+/** The keys of the setup card, for the key bar of `sudocade pond-push`. */
 const SETUP_KEYS: readonly ScreenKey[] = [
   { action: ACTION_LOCK, label: 'Start' },
   { action: ACTION_UP, label: 'Row' },

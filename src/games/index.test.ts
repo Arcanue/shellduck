@@ -1,4 +1,4 @@
-// The legacy game list (src/games/index.ts): what the classic games menu and `ducky play` show.
+// The legacy game list (src/games/index.ts): what the classic games menu and `sudocade play` show.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +19,7 @@ describe('legacy GAMES text', () => {
     for (const g of GAMES) expect(BORROWED_NAME_PATTERN.exec(text(g))?.[0], g.id).toBeUndefined();
   });
 
-  it('uses Shellduck wording for the renamed lines', () => {
+  it('uses Sudocade wording for the renamed lines', () => {
     const byId = (id: string) => GAMES.find((g) => g.id === id)!;
     expect(byId('four-in-a-row').tagline).toContain('line up four');
     expect(byId('merge-up').tagline).toContain('climb the tile ladder');
@@ -30,7 +30,7 @@ describe('legacy GAMES text', () => {
     for (const g of MENU_GAMES) expect(text(g), g.id).not.toMatch(/claude/i);
   });
 
-  // The games the menu hides are still reachable (`ducky classic tic-tac-toe`, an old hook): the
+  // The games the menu hides are still reachable (`sudocade classic tic-tac-toe`, an old hook): the
   // old Tic-Tac-Toe said 'Claude' in its description and on screen whoever the opponent was.
   it('names Claude in no legacy game text at all, the ported ones included (CL-02)', () => {
     for (const g of GAMES) expect(text(g), g.id).not.toMatch(/claude/i);
@@ -193,7 +193,7 @@ describe('the classic games menu (DEC-16)', () => {
     expect(MENU_GAMES).toEqual([]);
   });
 
-  it('keeps every legacy game reachable by id (the hub\'s `ducky classic` and old hooks use them)', () => {
+  it('keeps every legacy game reachable by id (the hub\'s `sudocade classic` and old hooks use them)', () => {
     // The 0.2 Ink games. This set never grows: every new game is written for the engine only and has no
     // Ink version, so a stream that adds a game does not edit this test (CR-09).
     const LEGACY_IDS = ['snake', 'token-muncher', 'byte-runner', 'block-drop', 'cloud-hopper', 'chess', 'four-in-a-row', 'tic-tac-toe', 'sudoku', 'merge-up', 'bug-sweeper', 'rps', 'hangman'];

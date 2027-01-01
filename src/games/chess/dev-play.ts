@@ -4,7 +4,7 @@
  *   node --import tsx src/games/chess/dev-play.ts [--seed N] [--level easy|normal|hard] [--attract] [--sidebar]
  *
  * `playGame` (engine/app/play.ts) seats the players itself (`defaultSeats`: you and a bot), and the
- * match drives the bot seat through the module's own `bot`, exactly as `ducky play chess` and the
+ * match drives the bot seat through the module's own `bot`, exactly as `sudocade play chess` and the
  * hub do. `--level` is the bot's strength until you pick another on the setup screen (default
  * 'normal'). Never run it on a terminal you are using for something else (the harness gives it its
  * own pty).

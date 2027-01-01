@@ -278,7 +278,7 @@ export function deriveCaps(input: DeriveInput): TerminalCaps {
 }
 
 /**
- * Facts an environment-only estimate may assume for a recognised terminal (`ducky doctor --json`,
+ * Facts an environment-only estimate may assume for a recognised terminal (`sudocade doctor --json`,
  * cached-less CI dry runs): the kitty protocol and sync where the profile says the terminal has them.
  * Never used to decide what to send.
  */

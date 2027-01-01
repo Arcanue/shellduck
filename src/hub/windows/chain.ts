@@ -62,7 +62,7 @@ const DIRECTIONS_MAX = 240;
 export interface WindowChainOptions {
   /** `process.platform`. */
   readonly platform: string;
-  /** The hub's (or `ducky open`'s) environment; adapters see only the whitelisted part. */
+  /** The hub's (or `sudocade open`'s) environment; adapters see only the whitelisted part. */
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly runner: CommandRunner;
   /** Epoch ms. */
@@ -79,11 +79,11 @@ export interface WindowChainOptions {
 }
 
 /**
- * The chain plus what Settings and `ducky doctor windows` use. (What a jump can be expected to reach
+ * The chain plus what Settings and `sudocade doctor windows` use. (What a jump can be expected to reach
  * before trying it has one predictor, sessions/precision.ts `expectedPrecision`; the adapters'
  * `promises` / `raises` are facts for listings.)
  */
-export interface DuckyWindowChain extends WindowChain {
+export interface SudocadeWindowChain extends WindowChain {
   /** The context adapters run with (whitelisted env, runner, clock). */
   readonly context: AdapterContext;
 }
@@ -155,7 +155,7 @@ export function settleInWindowSteps(steps: Step[]): void {
 }
 
 /** Creates the window service. */
-export function createWindowChain(options: WindowChainOptions): DuckyWindowChain {
+export function createWindowChain(options: WindowChainOptions): SudocadeWindowChain {
   const platform = options.platform;
   const clock = options.clock ?? (() => performance.now());
   const budgetMs = options.budgetMs ?? FOCUS_CHAIN_BUDGET_MS;

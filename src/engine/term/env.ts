@@ -125,8 +125,8 @@ export function fingerprintEnvironment(io: Pick<TermIO, 'env' | 'isTTY' | 'platf
     isScreen: mux.includes('screen'),
     isSsh: set(env, 'SSH_CONNECTION') || set(env, 'SSH_TTY') || set(env, 'SSH_CLIENT'),
     // mosh sets no variable of its own and answers DA1 like a terminal, so it cannot be detected;
-    // DUCKY_MOSH=1 is the escape hatch (report 02 §2.4 treats mosh as Tier C).
-    isMosh: truthy(env['DUCKY_MOSH']),
+    // SUDOCADE_MOSH=1 is the escape hatch (report 02 §2.4 treats mosh as Tier C).
+    isMosh: truthy(env['SUDOCADE_MOSH']),
     // Native Windows always runs behind the console host; WSL inside Windows Terminal goes through
     // ConPTY too (wsl.exe is a console client).
     isConpty: platform === 'win32' || (isWsl && set(env, 'WT_SESSION')),
@@ -183,11 +183,11 @@ const TIERS: readonly Tier[] = ['A', 'B', 'C', 'D'];
 
 /**
  * Overrides from the environment (report 02 recommendation 12):
- * - `DUCKY_TIER=A|B|C|D` caps the tier.
+ * - `SUDOCADE_TIER=A|B|C|D` caps the tier.
  * - `NO_COLOR` (any non-empty value, no-color.org) forces monochrome.
  * - `FORCE_COLOR` (the supports-color convention, which takes precedence over NO_COLOR): `0`/`false`
  *   mono, `1`/`true`/empty 16 colours, `2` 256 colours, `3` truecolor.
- * - `DUCKY_FULL_REPAINT=1|0` forces full repaints or cell diffs.
+ * - `SUDOCADE_FULL_REPAINT=1|0` forces full repaints or cell diffs.
  */
 export function overridesFromEnv(env: Env): CapsOverrides {
   let colorDepth: ColorDepth | undefined;
@@ -200,9 +200,9 @@ export function overridesFromEnv(env: Env): CapsOverrides {
     else if (v === '2') colorDepth = '256';
     else if (v === '3') colorDepth = 'truecolor';
   }
-  const tierValue = env['DUCKY_TIER']?.trim().toUpperCase();
+  const tierValue = env['SUDOCADE_TIER']?.trim().toUpperCase();
   const tier = TIERS.find((t) => t === tierValue);
-  const repaintValue = env['DUCKY_FULL_REPAINT'];
+  const repaintValue = env['SUDOCADE_FULL_REPAINT'];
   const repaint = repaintValue === undefined || repaintValue.trim() === '' ? undefined : truthy(repaintValue) ? 'full' : 'diff';
   return {
     ...(tier !== undefined ? { tier } : {}),

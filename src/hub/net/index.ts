@@ -1,13 +1,13 @@
 /**
  * LAN play in the hub: the service the Multiplayer section talks to, the LAN games, and the lines
- * `ducky doctor` prints about the network. See service.ts for the rules it keeps.
+ * `sudocade doctor` prints about the network. See service.ts for the rules it keeps.
  */
 
 import { lookup } from 'node:dns/promises';
 import { networkInterfaces } from 'node:os';
 
 import { systemClock } from '../../engine/loop/index.js';
-import { DuckyDiscovery, openMdnsSocket, planInterfaces } from '../../net/discovery/index.js';
+import { SudocadeDiscovery, openMdnsSocket, planInterfaces } from '../../net/discovery/index.js';
 import { impairSocket, parseNetSimSpec, type LinkConditions } from '../../net/sim/index.js';
 import { openUdpSocket } from '../../net/transport/index.js';
 import { LAN_PROTOCOL, createLanService, type HubLanService, type LanDiscovery, type LanServiceOptions } from './service.js';
@@ -20,16 +20,16 @@ export { lanNoticeListener, type LanAwayTarget } from './hub-notices.js';
 
 /**
  * Switches for LAN play from the environment:
- * - `DUCKY_LAN_BIND`: the IP to listen on (default every IPv4 interface; `127.0.0.1` keeps it on this computer).
- * - `DUCKY_LAN_DISCOVERY=off`: no multicast DNS; friends connect by address.
- * - `DUCKY_LAN_NETSIM=<spec>`: NetSim bad weather on what this hub sends (`parseNetSimSpec`, e.g.
+ * - `SUDOCADE_LAN_BIND`: the IP to listen on (default every IPv4 interface; `127.0.0.1` keeps it on this computer).
+ * - `SUDOCADE_LAN_DISCOVERY=off`: no multicast DNS; friends connect by address.
+ * - `SUDOCADE_LAN_NETSIM=<spec>`: NetSim bad weather on what this hub sends (`parseNetSimSpec`, e.g.
  *   `awdl,latency=150,loss=10%`), for gate runs of two hubs on 127.0.0.1. A spec that does not parse
  *   is ignored.
  */
 export function lanEnvironment(env: Readonly<Record<string, string | undefined>>): { readonly bindHost?: string; readonly discovery: boolean; readonly netsim?: { readonly conditions: LinkConditions; readonly seed?: number } } {
-  const bind = env['DUCKY_LAN_BIND']?.trim();
-  const off = (env['DUCKY_LAN_DISCOVERY'] ?? '').trim().toLowerCase();
-  const sim = env['DUCKY_LAN_NETSIM']?.trim();
+  const bind = env['SUDOCADE_LAN_BIND']?.trim();
+  const off = (env['SUDOCADE_LAN_DISCOVERY'] ?? '').trim().toLowerCase();
+  const sim = env['SUDOCADE_LAN_NETSIM']?.trim();
   const parsed = sim === undefined || sim === '' ? undefined : parseNetSimSpec(sim);
   return {
     ...(bind !== undefined && /^[0-9a-fA-F.:]{2,45}$/.test(bind) ? { bindHost: bind } : {}),
@@ -55,7 +55,7 @@ export function systemLan(env: Readonly<Record<string, string | undefined>>, pla
       ? {
           openDiscovery: async (): Promise<LanDiscovery> => {
             const opened = await openMdnsSocket();
-            return new DuckyDiscovery({ socket: opened.socket, protocol: LAN_PROTOCOL });
+            return new SudocadeDiscovery({ socket: opened.socket, protocol: LAN_PROTOCOL });
           },
         }
       : {}),
@@ -67,12 +67,12 @@ export function systemLan(env: Readonly<Record<string, string | undefined>>, pla
   };
 }
 
-/** The words for an active `DUCKY_LAN_NETSIM` switch, or undefined when none is in effect. */
+/** The words for an active `SUDOCADE_LAN_NETSIM` switch, or undefined when none is in effect. */
 export function netsimNote(env: Readonly<Record<string, string | undefined>>): string | undefined {
   if (lanEnvironment(env).netsim === undefined) return undefined;
-  const spec = env['DUCKY_LAN_NETSIM']!.trim();
+  const spec = env['SUDOCADE_LAN_NETSIM']!.trim();
   const shown = /^[A-Za-z0-9,=%./ -]{1,80}$/.test(spec) ? ` (${spec})` : '';
-  return `Test network conditions are on${shown}: DUCKY_LAN_NETSIM delays and drops what this computer sends on purpose. Unset it for normal play.`;
+  return `Test network conditions are on${shown}: SUDOCADE_LAN_NETSIM delays and drops what this computer sends on purpose. Unset it for normal play.`;
 }
 
 /** The LAN service on the real network. */

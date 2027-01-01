@@ -1,6 +1,6 @@
 /**
  * Test doubles shared by every hub builder: a scripted CommandRunner (no process is ever started),
- * so window adapters, the `claude agents` source and `ducky open` are tested against recorded
+ * so window adapters, the `claude agents` source and `sudocade open` are tested against recorded
  * fixtures (research 07: "adapters are tested through an injected command runner").
  *
  * Fixture matching: the first fixture whose `match` accepts the argv answers; a fixture with

@@ -10,7 +10,7 @@ import { ptySupported } from './paths.js';
 import { formatRunSummary, runScenario, safeName } from './run.js';
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/probe-app.mjs', import.meta.url));
-const dir = mkdtempSync(join(tmpdir(), 'ducky-run-test-'));
+const dir = mkdtempSync(join(tmpdir(), 'sudocade-run-test-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 afterEach(() => vi.unstubAllEnvs());
 
@@ -48,14 +48,14 @@ describe.skipIf(!ptySupported())('runScenario', () => {
     expect(r.stats.exit).toEqual({ code: 0, signal: null });
     expect(r.stats.cpu?.totalS).toBeGreaterThan(0);
     expect(r.stats.frames).toBe(1);
-    // Isolation: a throwaway home (Shellduck and classic) that is gone afterwards, and no desktop windows.
+    // Isolation: a throwaway home (Sudocade and classic) that is gone afterwards, and no desktop windows.
     // CLAUDE_GAME_NO_LAUNCH is no longer set: nothing has read it since src/core/launcher.ts went.
     const env = (JSON.parse(readFileSync(log, 'utf8').split('\n')[0]!) as { env: Record<string, string | null> }).env;
-    expect(env['DUCKY_NO_WINDOWS']).toBe('1');
+    expect(env['SUDOCADE_NO_WINDOWS']).toBe('1');
     expect(env['CLAUDE_GAME_NO_LAUNCH']).toBeNull();
-    expect(env['DUCKY_HOME']).toMatch(/ducky-harness-home-/);
-    expect(env['CLAUDE_GAME_HOME']).toBe(env['DUCKY_HOME']);
-    expect(existsSync(env['DUCKY_HOME']!)).toBe(false);
+    expect(env['SUDOCADE_HOME']).toMatch(/sudocade-harness-home-/);
+    expect(env['CLAUDE_GAME_HOME']).toBe(env['SUDOCADE_HOME']);
+    expect(existsSync(env['SUDOCADE_HOME']!)).toBe(false);
     const summary = formatRunSummary(r);
     expect(summary).toContain('HELLO');
     expect(summary).toMatch(/restore +ok/);

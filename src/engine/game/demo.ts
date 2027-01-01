@@ -706,7 +706,7 @@ export interface HeadlessDemoResult {
 
 /**
  * Plays a demo run synchronously into `view`, timing every frame: the budget test a game's own
- * suite can run in CI ("our demo stays under 2 ms"), and the source of `ducky doctor --bench` preview
+ * suite can run in CI ("our demo stays under 2 ms"), and the source of `sudocade doctor --bench` preview
  * numbers. Static demos have no frames.
  */
 export function runDemoHeadless(game: AnyGameModule, view: Surface, options: HeadlessDemoOptions): HeadlessDemoResult {

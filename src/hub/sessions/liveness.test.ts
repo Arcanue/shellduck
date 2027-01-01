@@ -121,9 +121,9 @@ describe('Windows probe', () => {
     const call = runner.calls[0]!;
     expect(call.argv).toContain('-EncodedCommand');
     expect(call.argv.at(-1)).toBe(encodePowerShell(WINDOWS_PROBE_SCRIPT));
-    expect(call.options).toMatchObject({ cleanEnv: true, env: { DUCKY_ARG_PIDS: '501,502' } });
+    expect(call.options).toMatchObject({ cleanEnv: true, env: { SUDOCADE_ARG_PIDS: '501,502' } });
     // The script never splices a value into itself.
-    expect(WINDOWS_PROBE_SCRIPT).toContain('$env:DUCKY_ARG_PIDS');
+    expect(WINDOWS_PROBE_SCRIPT).toContain('$env:SUDOCADE_ARG_PIDS');
   });
 
   it('asks PowerShell again only for a new pid or after a while, and sees an exit at once', async () => {

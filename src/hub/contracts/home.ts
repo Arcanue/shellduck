@@ -1,14 +1,14 @@
 /**
- * DUCKY_HOME: where every Shellduck file lives, and the rules for writing there (synthesis §3.2,
+ * SUDOCADE_HOME: where every Sudocade file lives, and the rules for writing there (synthesis §3.2,
  * research 07 §7.1, DECISIONS.md O6 and the engineering rules).
  *
  * | Platform | Default home                                   | Hub endpoint                                   |
  * |----------|------------------------------------------------|------------------------------------------------|
- * | macOS    | `~/.ducky`                                     | `<home>/run/hub.sock` (≤ 103 bytes)            |
- * | Linux    | `${XDG_STATE_HOME:-~/.local/state}/ducky`      | `$XDG_RUNTIME_DIR/ducky/hub.sock` (≤ 107 bytes)|
- * | Windows  | `%LOCALAPPDATA%\ducky`                         | `\\.\pipe\shellduck-<hash>`                  |
+ * | macOS    | `~/.sudocade`                                     | `<home>/run/hub.sock` (≤ 103 bytes)            |
+ * | Linux    | `${XDG_STATE_HOME:-~/.local/state}/sudocade`      | `$XDG_RUNTIME_DIR/sudocade/hub.sock` (≤ 107 bytes)|
+ * | Windows  | `%LOCALAPPDATA%\sudocade`                         | `\\.\pipe\sudocade-<hash>`                  |
  *
- * `DUCKY_HOME` (absolute) overrides the home everywhere, and then the endpoint always lives under
+ * `SUDOCADE_HOME` (absolute) overrides the home everywhere, and then the endpoint always lives under
  * `<home>/run`, so a test with a temporary home can never reach the owner's real hub. Every
  * directory is created with mode 0700 and every file with 0600: the hub token in `run/hub.json` is
  * the only authentication the socket has (Node exposes no peer credentials).
@@ -21,11 +21,16 @@ import { hash32 } from '../../engine/contracts/index.js';
 import { cleanUntrustedText } from './text.js';
 
 /** Environment variable that moves the whole tree (tests, portable installs). Must be absolute. */
-export const DUCKY_HOME_ENV = 'DUCKY_HOME';
+export const SUDOCADE_HOME_ENV = 'SUDOCADE_HOME';
+/**
+ * The same variable under the name this app had until 2027 (DECISIONS D7). It still counts when
+ * SUDOCADE_HOME is not set, so files kept in a folder of the player's own choice are found.
+ */
+export const OLD_HOME_ENV = 'DUCKY_HOME';
 
-/** Directory mode for every Shellduck directory. */
+/** Directory mode for every Sudocade directory. */
 export const DIR_MODE = 0o700;
-/** File mode for every Shellduck file (state, tokens, logs). */
+/** File mode for every Sudocade file (state, tokens, logs). */
 export const FILE_MODE = 0o600;
 /** Mode of the launcher script in `bin/`. */
 export const EXEC_MODE = 0o700;
@@ -57,7 +62,7 @@ export type HomeSource = 'env' | 'default';
 export interface ResolvedHome {
   readonly path: string;
   readonly source: HomeSource;
-  /** Set when `DUCKY_HOME` was present but ignored (relative or empty), as one readable line. */
+  /** Set when `SUDOCADE_HOME` was present but ignored (relative or empty), as one readable line. */
   readonly warning?: string;
 }
 
@@ -69,7 +74,7 @@ export type HubEndpoint =
   | { readonly kind: 'pipe'; readonly path: string };
 
 /** Every path under the home. Directories end without a separator. */
-export interface DuckyPaths {
+export interface SudocadePaths {
   readonly home: string;
   readonly homeSource: HomeSource;
   /** Runtime files: the socket (macOS), `hub.json`, the launch lock. */
@@ -77,7 +82,7 @@ export interface DuckyPaths {
   readonly endpoint: HubEndpoint;
   /** `run/hub.json`: pid, version, protocol, token, the hub's own terminal (ipc.ts `HubInfo`). */
   readonly hubInfo: string;
-  /** `run/launch-hub.lock`: taken by `ducky open` while it opens a window (LaunchClaim). */
+  /** `run/launch-hub.lock`: taken by `sudocade open` while it opens a window (LaunchClaim). */
   readonly launchLock: string;
   /** `run/raise/`: raise requests the hub leaves for an agent's own integration (raise.ts). */
   readonly raise: string;
@@ -105,7 +110,7 @@ export interface DuckyPaths {
   readonly ai: string;
   /** `bin/`: the launcher script. */
   readonly bin: string;
-  /** `bin/ducky-hub` (POSIX sh) or `bin/ducky-hub.cmd` (Windows): what a new hub window runs. */
+  /** `bin/sudocade-hub` (POSIX sh) or `bin/sudocade-hub.cmd` (Windows): what a new hub window runs. */
   readonly launcher: string;
   /** `log/`: rotating logs, never holding tokens or hook payloads (LOG_POLICY). */
   readonly log: string;
@@ -114,7 +119,7 @@ export interface DuckyPaths {
 }
 
 /** Directories the home builder creates (mode DIR_MODE) before anything is written. */
-export const HOME_DIRS: readonly (keyof DuckyPaths)[] = Object.freeze([
+export const HOME_DIRS: readonly (keyof SudocadePaths)[] = Object.freeze([
   'home',
   'run',
   'raise',
@@ -186,32 +191,39 @@ export function hex8(text: string): string {
 }
 
 /**
- * Resolves the home directory: `DUCKY_HOME` when absolute, else the platform default. A relative or
- * empty `DUCKY_HOME` (a script's unset variable) is ignored with a `warning` the commands print.
+ * Resolves the home directory: `SUDOCADE_HOME` when absolute, else the platform default. A relative or
+ * empty `SUDOCADE_HOME` (a script's unset variable) is ignored with a `warning` the commands print.
+ * The old DUCKY_HOME stands in for a SUDOCADE_HOME that is not set or empty.
  */
-export function resolveDuckyHome(h: HomeEnv): ResolvedHome {
-  const override = h.env[DUCKY_HOME_ENV];
+export function resolveSudocadeHome(h: HomeEnv): ResolvedHome {
+  const name = (h.env[SUDOCADE_HOME_ENV] ?? '') === '' && h.env[OLD_HOME_ENV] !== undefined ? OLD_HOME_ENV : SUDOCADE_HOME_ENV;
+  const override = h.env[name];
   let warning: string | undefined;
   if (override !== undefined) {
     if (override !== '' && isAbsolutePath(override, h.platform)) return { path: joinPath(h.platform, override), source: 'env' };
-    warning = override === '' ? `${DUCKY_HOME_ENV} is set but empty; using the default home` : `${DUCKY_HOME_ENV} must be an absolute path; ignoring "${override}"`;
+    warning = override === '' ? `${name} is set but empty; using the default home` : `${name} must be an absolute path; ignoring "${override}"`;
   }
-  const path = defaultHome(h);
+  const path = defaultHome(h, 'sudocade');
   return warning === undefined ? { path, source: 'default' } : { path, source: 'default', warning };
 }
 
-function defaultHome(h: HomeEnv): string {
+/** Where the default home was under the old name: read once, to bring a player's files (home/import-old.ts). */
+export function oldDefaultHome(h: HomeEnv): string {
+  return defaultHome(h, 'ducky');
+}
+
+function defaultHome(h: HomeEnv, name: string): string {
   const p = h.platform;
-  if (p === 'darwin') return joinPath(p, h.homedir, '.ducky');
+  if (p === 'darwin') return joinPath(p, h.homedir, `.${name}`);
   if (p === 'win32') {
     const local = h.env.LOCALAPPDATA;
     const base = local !== undefined && isAbsolutePath(local, p) ? local : joinPath(p, h.homedir, 'AppData', 'Local');
-    return joinPath(p, base, 'ducky');
+    return joinPath(p, base, name);
   }
   // Linux and every other Unix: XDG state (the spec says relative values must be ignored).
   const state = h.env.XDG_STATE_HOME;
   const base = state !== undefined && isAbsolutePath(state, p) ? state : joinPath(p, h.homedir, '.local', 'state');
-  return joinPath(p, base, 'ducky');
+  return joinPath(p, base, name);
 }
 
 /** The socket length limit for `platform`. */
@@ -222,9 +234,9 @@ export function socketPathLimit(platform: string): number {
 /**
  * The hub endpoint for a home.
  * - Windows: a named pipe whose name hashes the user and the home, so a test home gets its own pipe.
- * - Linux with the default home: `$XDG_RUNTIME_DIR/ducky/hub.sock` (tmpfs, cleared at logout).
+ * - Linux with the default home: `$XDG_RUNTIME_DIR/sudocade/hub.sock` (tmpfs, cleared at logout).
  * - Otherwise: `<home>/run/hub.sock`.
- * - When that path is over the `sun_path` limit: `/tmp/ducky-<uid>/<hash of home>.sock`. `/tmp`, not
+ * - When that path is over the `sun_path` limit: `/tmp/sudocade-<uid>/<hash of home>.sock`. `/tmp`, not
  *   `$TMPDIR`, because sandboxes rewrite `$TMPDIR` and the hook writers and the hub must agree. The
  *   hub creates that directory 0700 and both sides refuse it unless it is owned by the user and not
  *   group- or world-accessible (`privateDirProblems` on an `lstat`, which also refuses a symlink).
@@ -240,20 +252,20 @@ export function hubEndpoint(h: HomeEnv, home: ResolvedHome): HubEndpoint {
   const p = h.platform;
   if (p === 'win32') {
     const who = (h.username ?? h.env.USERNAME ?? 'user').toLowerCase();
-    return { kind: 'pipe', path: `\\\\.\\pipe\\shellduck-${hex8(`${who}|${home.path.toLowerCase()}`)}` };
+    return { kind: 'pipe', path: `\\\\.\\pipe\\sudocade-${hex8(`${who}|${home.path.toLowerCase()}`)}` };
   }
   const runtime = h.env.XDG_RUNTIME_DIR;
   const dir =
-    p === 'linux' && home.source === 'default' && runtime !== undefined && isAbsolutePath(runtime, p) ? joinPath(p, runtime, 'ducky') : joinPath(p, home.path, 'run');
+    p === 'linux' && home.source === 'default' && runtime !== undefined && isAbsolutePath(runtime, p) ? joinPath(p, runtime, 'sudocade') : joinPath(p, home.path, 'run');
   const path = joinPath(p, dir, 'hub.sock');
   if (utf8Length(path) <= socketPathLimit(p)) return { kind: 'unix', path, dir, fallback: false };
-  const shortDir = `/tmp/ducky-${h.uid ?? hex8(h.homedir)}`;
+  const shortDir = `/tmp/sudocade-${h.uid ?? hex8(h.homedir)}`;
   return { kind: 'unix', path: `${shortDir}/${hex8(home.path)}.sock`, dir: shortDir, fallback: true };
 }
 
-/** Every Shellduck path for this process. */
-export function duckyPaths(h: HomeEnv): DuckyPaths {
-  const resolved = resolveDuckyHome(h);
+/** Every Sudocade path for this process. */
+export function sudocadePaths(h: HomeEnv): SudocadePaths {
+  const resolved = resolveSudocadeHome(h);
   const p = h.platform;
   const home = resolved.path;
   const at = (...parts: string[]): string => joinPath(p, home, ...parts);
@@ -277,7 +289,7 @@ export function duckyPaths(h: HomeEnv): DuckyPaths {
     terminals: at('terminals.json'),
     ai: at('ai'),
     bin: at('bin'),
-    launcher: at('bin', p === 'win32' ? 'ducky-hub.cmd' : 'ducky-hub'),
+    launcher: at('bin', p === 'win32' ? 'sudocade-hub.cmd' : 'sudocade-hub'),
     log: at('log'),
     hubLog: at('log', 'hub.log'),
   });
@@ -285,22 +297,22 @@ export function duckyPaths(h: HomeEnv): DuckyPaths {
 
 /**
  * The home resolution in POSIX sh, for hook shims and launchers that cannot run Node. It sets
- * `ducky_home` exactly as `resolveDuckyHome` would on macOS, Linux and other Unixes (an absolute
- * DUCKY_HOME, else `~/.ducky` on Darwin, else XDG state; relative values ignored; trailing slashes
+ * `sudocade_home` exactly as `resolveSudocadeHome` would on macOS, Linux and other Unixes (an absolute
+ * SUDOCADE_HOME or the old DUCKY_HOME, else `~/.sudocade` on Darwin, else XDG state; relative values ignored; trailing slashes
  * dropped). Hook writers paste it verbatim (or source a file holding it) instead of writing their
- * own, and test it against `resolveDuckyHome`. One `uname` call (~1 ms); no other process.
+ * own, and test it against `resolveSudocadeHome`. One `uname` call (~1 ms); no other process.
  */
-export const DUCKY_HOME_SH = [
-  'case "${DUCKY_HOME:-}" in',
-  '  /*) ducky_home=$DUCKY_HOME ;;',
+export const SUDOCADE_HOME_SH = [
+  'case "${SUDOCADE_HOME:-${DUCKY_HOME:-}}" in',
+  '  /*) sudocade_home=${SUDOCADE_HOME:-$DUCKY_HOME} ;;',
   '  *) case "$(uname -s)" in',
-  '       Darwin) ducky_home=${HOME%/}/.ducky ;;',
-  '       *) case "${XDG_STATE_HOME:-}" in /*) ducky_home=$XDG_STATE_HOME ;; *) ducky_home=${HOME%/}/.local/state ;; esac',
-  '          while [ "${ducky_home%/}" != "$ducky_home" ] && [ "$ducky_home" != / ]; do ducky_home=${ducky_home%/}; done',
-  '          ducky_home=${ducky_home%/}/ducky ;;',
+  '       Darwin) sudocade_home=${HOME%/}/.sudocade ;;',
+  '       *) case "${XDG_STATE_HOME:-}" in /*) sudocade_home=$XDG_STATE_HOME ;; *) sudocade_home=${HOME%/}/.local/state ;; esac',
+  '          while [ "${sudocade_home%/}" != "$sudocade_home" ] && [ "$sudocade_home" != / ]; do sudocade_home=${sudocade_home%/}; done',
+  '          sudocade_home=${sudocade_home%/}/sudocade ;;',
   '     esac ;;',
   'esac',
-  'while [ "${ducky_home%/}" != "$ducky_home" ] && [ "$ducky_home" != / ]; do ducky_home=${ducky_home%/}; done',
+  'while [ "${sudocade_home%/}" != "$sudocade_home" ] && [ "$sudocade_home" != / ]; do sudocade_home=${sudocade_home%/}; done',
 ].join('\n');
 
 /** What `lstat` says about a directory that must be private (fields of `fs.Stats`). */
@@ -315,7 +327,7 @@ export interface PrivateDirStat {
 
 /**
  * Problems with a directory that must belong to this user alone: the home, `run/`, the Linux
- * `$XDG_RUNTIME_DIR/ducky` and above all the `/tmp/ducky-<uid>` socket fallback, which another user
+ * `$XDG_RUNTIME_DIR/sudocade` and above all the `/tmp/sudocade-<uid>` socket fallback, which another user
  * could create first. Check it with `lstat` before binding or connecting; any problem means "do not
  * use it" (the client reports `denied`). Empty when fine. On Windows only the kind is checked
  * (`%LOCALAPPDATA%` is already per-user by ACL).
@@ -350,7 +362,7 @@ export interface AtomicWriteOptions {
 }
 
 /**
- * The atomic writer (implemented in `src/hub/home`). The contract every writer of Shellduck state keeps,
+ * The atomic writer (implemented in `src/hub/home`). The contract every writer of Sudocade state keeps,
  * the sh hook included:
  * 1. Write the whole content to `atomicTempPath(target, pid, nonce)`, a dot file **in the same
  *    directory** (rename is atomic only within one filesystem), created with O_EXCL and `mode`.
@@ -380,11 +392,11 @@ export function atomicTempPath(target: string, pid: number, nonce: string): stri
 
 /** How long a launch claim protects a window that is still opening (research 07 §6.1). */
 export const LAUNCH_CLAIM_GRACE_MS = 15_000;
-/** The same on Windows, where a busy machine can take 15 s to start a hub: longer than `ducky open` waits there. */
+/** The same on Windows, where a busy machine can take 15 s to start a hub: longer than `sudocade open` waits there. */
 export const WIN_LAUNCH_CLAIM_GRACE_MS = 30_000;
 
 /**
- * The content of `run/launch-hub.lock`, created with O_EXCL by the `ducky open` that won the right to
+ * The content of `run/launch-hub.lock`, created with O_EXCL by the `sudocade open` that won the right to
  * open a window. Anyone who finds a claim younger than the grace period waits for the socket instead
  * of opening a second window; an older claim (or one whose pid is gone) is stale and may be replaced.
  * The hub removes the claim once its socket is bound.

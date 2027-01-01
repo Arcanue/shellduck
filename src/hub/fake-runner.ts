@@ -1,9 +1,9 @@
 /**
- * A CommandRunner that never touches another program's window: what the hub and `ducky open` use in
- * the pty harness, in CI and in any run that sets `DUCKY_NO_WINDOWS=1` or `DUCKY_FAKE_RUNNER=<file>`.
+ * A CommandRunner that never touches another program's window: what the hub and `sudocade open` use in
+ * the pty harness, in CI and in any run that sets `SUDOCADE_NO_WINDOWS=1` or `SUDOCADE_FAKE_RUNNER=<file>`.
  *
  * Every command is answered "failed" (exit 1) without running, and recorded, one JSON line per
- * command, in the file `DUCKY_FAKE_RUNNER` names (or nowhere). The only exception is `ps`, which is
+ * command, in the file `SUDOCADE_FAKE_RUNNER` names (or nowhere). The only exception is `ps`, which is
  * read-only and which liveness and self-registration need: it runs for real when a real runner is
  * given. So a jump in a test runs the whole window chain (adapters see their tools "on PATH") and
  * ends in written directions, and the recording shows exactly what the chain would have run.
@@ -33,7 +33,7 @@ export interface FakeWindowRunnerOptions {
   readonly now?: () => number;
 }
 
-const FAILED = 'ducky: fake runner (no real windows in this run)';
+const FAILED = 'sudocade: fake runner (no real windows in this run)';
 
 function baseName(program: string): string {
   const parts = program.split(/[\\/]/);
@@ -73,21 +73,21 @@ export function createFakeWindowRunner(options: FakeWindowRunnerOptions = {}): C
 }
 
 /**
- * Whether this environment asks for the fake runner: `DUCKY_FAKE_RUNNER` or `DUCKY_NO_WINDOWS=1` in
+ * Whether this environment asks for the fake runner: `SUDOCADE_FAKE_RUNNER` or `SUDOCADE_NO_WINDOWS=1` in
  * `env`, and always under vitest (`VITEST` in `env` or in this process), so no test can open, focus
  * or query a real window through the default wiring (tests that need a runner inject their own).
  */
 export function wantsFakeRunner(env: Readonly<Record<string, string | undefined>>, processEnv: Readonly<Record<string, string | undefined>> = process.env): boolean {
-  return (env.DUCKY_FAKE_RUNNER !== undefined && env.DUCKY_FAKE_RUNNER !== '') || env.DUCKY_NO_WINDOWS === '1' || env.VITEST !== undefined || processEnv.VITEST !== undefined;
+  return (env.SUDOCADE_FAKE_RUNNER !== undefined && env.SUDOCADE_FAKE_RUNNER !== '') || env.SUDOCADE_NO_WINDOWS === '1' || env.VITEST !== undefined || processEnv.VITEST !== undefined;
 }
 
 /**
- * The runner for this environment: the fake one (recording to `DUCKY_FAKE_RUNNER` when it names a
+ * The runner for this environment: the fake one (recording to `SUDOCADE_FAKE_RUNNER` when it names a
  * file) when `wantsFakeRunner`, else `real()`.
  */
 export function runnerForEnv(env: Readonly<Record<string, string | undefined>>, real: () => CommandRunner): CommandRunner {
   if (!wantsFakeRunner(env)) return real();
-  const file = env.DUCKY_FAKE_RUNNER;
+  const file = env.SUDOCADE_FAKE_RUNNER;
   return createFakeWindowRunner({
     real: real(),
     ...(file !== undefined && file !== '' ? { record: (entry: FakeRunnerEntry) => appendFileSync(file, `${JSON.stringify(entry)}\n`, { mode: 0o600 }) } : {}),

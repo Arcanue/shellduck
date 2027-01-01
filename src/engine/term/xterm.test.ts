@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { TEARDOWN_SEQUENCE, type DecodedEvent, type Size, type TermIO } from '../contracts/index.js';
 import { createMemoryCapsCache } from './cache.js';
 import { enterPrefix, transition, MODES_OFF } from './modes.js';
-import { openTerminal, type DuckyTerminalSession } from './session.js';
+import { openTerminal, type SudocadeTerminalSession } from './session.js';
 import { FakeProcess } from './testkit.js';
 
 type HeadlessTerminal = InstanceType<typeof xterm.Terminal>;
@@ -69,12 +69,12 @@ class XtermIO implements TermIO {
 
 const VSCODE_ENV = { TERM: 'xterm-256color', TERM_PROGRAM: 'vscode', COLORTERM: 'truecolor' };
 
-const sessions: DuckyTerminalSession[] = [];
+const sessions: SudocadeTerminalSession[] = [];
 afterEach(() => {
   for (const s of sessions.splice(0)) s.restore();
 });
 
-async function openXterm(): Promise<{ io: XtermIO; session: DuckyTerminalSession }> {
+async function openXterm(): Promise<{ io: XtermIO; session: SudocadeTerminalSession }> {
   const io = new XtermIO(VSCODE_ENV);
   const session = await openTerminal(io, { cache: createMemoryCapsCache(), process: new FakeProcess('darwin'), timeoutMs: 2000 });
   sessions.push(session);

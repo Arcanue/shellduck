@@ -5,7 +5,7 @@
 //   - Token Muncher: no ghost names from the old arcade game;
 //   - no game text (catalog, meta, engine sources) carries a famous trademark.
 // Static (reads sources, imports the catalog); the owner-facing record of each decision is in the unit result files.
-//   npx tsx scripts/gate/ports-g4.mts  -> $DUCKY_GATE_OUT/ports-g4.json ; exit 1 on a failed check
+//   npx tsx scripts/gate/ports-g4.mts  -> $SUDOCADE_GATE_OUT/ports-g4.json ; exit 1 on a failed check
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { HUB_GAMES } from '../../src/games/catalog.js';

@@ -11,7 +11,7 @@ import { achievementsFilePath, openAchievementsStore, readAchievementsFile } fro
 
 let store: string;
 beforeEach(() => {
-  store = mkdtempSync(join(tmpdir(), 'ducky-achievements-'));
+  store = mkdtempSync(join(tmpdir(), 'sudocade-achievements-'));
 });
 afterEach(() => rmSync(store, { recursive: true, force: true }));
 const open = () => openAchievementsStore({ paths: { store, home: store }, writer: createAtomicWriter(), now: () => 1_000, debounceMs: 5 });

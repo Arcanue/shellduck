@@ -5,7 +5,7 @@
  *
  * `playGame` (engine/app/play.ts) seats the players itself (`defaultSeats`: you in seat 0, bots after
  * you, as many seats as the game's minimum), and the match drives the bot seats through the module's
- * own `bot`, exactly as `ducky play pond-push` and the hub do. `--players` raises that minimum on a
+ * own `bot`, exactly as `sudocade play pond-push` and the hub do. `--players` raises that minimum on a
  * copy of the module, so a three- or four-player match against bots can be played before the Options
  * screen offers a seat count. `--plan-seconds` shortens planning (5–30 s) the same way, for tests.
  * Never run it on a terminal you are using for something else (the harness gives it its own pty).

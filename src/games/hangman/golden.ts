@@ -40,7 +40,7 @@ export const CHECKPOINT_STEPS = 300;
 
 const HZ = 30;
 
-/** The view the scripted hand clicks in: an 80×24 terminal's game area under `ducky play`. */
+/** The view the scripted hand clicks in: an 80×24 terminal's game area under `sudocade play`. */
 const VIEW = { w: 77, h: 23 } as const;
 
 const at = (frame: number, input: HmInput): DemoInput<HmInput> => ({ frame, player: 0, input });

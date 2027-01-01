@@ -10,7 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 /**
  * The `pid command` lines of running processes whose command line names one of `dirs` (a program
- * run as `<dir>/fake-ducky`, or given a path under it). Empty on Windows and when `ps` fails.
+ * run as `<dir>/fake-sudocade`, or given a path under it). Empty on Windows and when `ps` fails.
  */
 export function processesUnder(dirs: readonly string[]): string[] {
   if (process.platform === 'win32' || dirs.length === 0) return [];

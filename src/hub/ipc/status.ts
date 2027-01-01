@@ -1,5 +1,5 @@
 /**
- * `ducky status`: the hub's state and every agent session, from the hub when one answers, else
+ * `sudocade status`: the hub's state and every agent session, from the hub when one answers, else
  * straight from the files (the sessions module's read-only `readSessionSnapshot`: it folds the inbox
  * in memory and writes nothing). The result is the contract's `StatusReport` either way, so
  * `--json` has one shape.
@@ -9,7 +9,7 @@
  */
 
 import { pickGlyph, type GlyphTier } from '../../engine/contracts/index.js';
-import type { DuckyPaths } from '../contracts/home.js';
+import type { SudocadePaths } from '../contracts/home.js';
 import { capSessionSummaries, toSessionSummary, type StatusReport } from '../contracts/ipc.js';
 import type { ReadSessionSnapshot } from '../contracts/session-registry.js';
 import { countSessions, SESSION_STATE_GLYPHS, SESSION_STATE_LABELS, SESSION_STATES, type SessionCounts, type SessionState } from '../contracts/sessions.js';
@@ -19,7 +19,7 @@ import { callHub } from './client.js';
 
 /** What collecting the status needs. */
 export interface StatusDeps {
-  readonly paths: DuckyPaths;
+  readonly paths: SudocadePaths;
   readonly owner: DirOwner;
   /** Epoch ms. */
   now(): number;
@@ -36,7 +36,7 @@ export interface StatusOutcome {
   readonly source: 'hub' | 'files' | 'none';
   /** One line each, safe to print ("The hub is not answering."). */
   readonly notes: readonly string[];
-  /** Something holds the endpoint but did not answer, or it is not ours: `ducky status` exits 1. */
+  /** Something holds the endpoint but did not answer, or it is not ours: `sudocade status` exits 1. */
   readonly problem: boolean;
 }
 
@@ -56,10 +56,10 @@ export async function collectStatus(deps: StatusDeps): Promise<StatusOutcome> {
   let problem = false;
   if (call.kind === 'unreachable') {
     if (call.reason === 'timeout') {
-      notes.push('The hub is not answering. Close its window, or run `ducky doctor`.');
+      notes.push('The hub is not answering. Close its window, or run `sudocade doctor`.');
       problem = true;
     } else if (call.reason === 'denied') {
-      notes.push('The hub socket belongs to someone else (permission denied). Run `ducky doctor`.');
+      notes.push('The hub socket belongs to someone else (permission denied). Run `sudocade doctor`.');
       problem = true;
     }
   } else {
@@ -125,7 +125,7 @@ export function formatStatus(outcome: StatusOutcome, options: { readonly now: nu
     const where = hub.terminal !== undefined ? ` ${dot} ${cleanUntrustedText(hub.terminal, 32)}` : '';
     lines.push(`Hub       running ${dot} pid ${hub.pid} ${dot} ${cleanUntrustedText(hub.version, 32)}${where} ${dot} ${game}`);
   } else {
-    lines.push('Hub       not running (`ducky` opens it)');
+    lines.push('Hub       not running (`sudocade` opens it)');
   }
   const counts = report.sessions.counts;
   if (outcome.source === 'none') {

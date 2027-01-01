@@ -1,4 +1,4 @@
-# The Shellduck hub
+# The Sudocade hub
 
 Phase 1 turns the engine from Phase 0 into the product: one hub window that lists the games, shows
 every Claude Code and Codex session with its state, plays one game at a time beside a sessions
@@ -13,14 +13,14 @@ working papers that are not part of this repository.
 
 Goals:
 
-- `ducky` (or `/play` in Claude Code, `!ducky` in Codex) opens the hub, or brings the running one
+- `sudocade` (or `/play` in Claude Code, `!sudocade` in Codex) opens the hub, or brings the running one
   to the front, in well under a second. There is at most one hub per user.
 - Sessions from Claude Code and Codex appear within ~2 s of a state change, with the six states of
   §5 and the waiting reason ("permission to use Bash").
 - From the hub, `J` (or a click) focuses the session's terminal as precisely as the terminal allows,
   and says how precise it was (◉ exact · ◎ tab · ○ window · △ app only), or gives directions.
 - Every game runs inside the hub. Engine games share the window with the sidebar; a classic
-  entry (a child process, `DUCKY_CLASSIC_IDS`) takes the whole window.
+  entry (a child process, `SUDOCADE_CLASSIC_IDS`) takes the whole window.
 - macOS, Linux and Windows; the terminals of the synthesis §5 matrix; no tmux required (tmux is
   used when present).
 
@@ -32,9 +32,9 @@ with the legacy tmux split).
 ```text
  Claude Code session                Codex session                    Any shell
  ───────────────────                ─────────────                    ─────────
- Shellduck mod (in-process)             hooks (sh, ~5 ms)                `ducky`
+ Sudocade mod (in-process)             hooks (sh, ~5 ms)                `sudocade`
    │ writes sessions/claude-*.json    │ writes inbox/*.evt             │
-   │ `/play` → ducky open             │ `!ducky` → ducky open          │
+   │ `/play` → sudocade open             │ `!sudocade` → sudocade open          │
    ▼                                  ▼                                ▼
  ┌──────────────────────────── <home> (0700) ──────────────────────────────┐
  │ sessions/  inbox/  run/hub.sock|pipe  run/hub.json  config.json  log/   │
@@ -42,7 +42,7 @@ with the legacy tmux split).
    ▲ watch + rescan 2 s         ▲ NDJSON over the endpoint (focus/open/status)
    │                            │
  ┌─┴────────────────────────────┴───────────────────────────────────────────┐
- │ Hub process: `ducky hub` in its own terminal window                       │
+ │ Hub process: `sudocade hub` in its own terminal window                       │
  │  main thread: services (sessions, IPC server, windows) + shell (React UI) │
  │  engine game host (sim + render) · output writer worker (engine.md §4)    │
  └──────────────────────────────────────────────────────────────────────────┘
@@ -51,23 +51,23 @@ with the legacy tmux split).
  tmux · osascript · kitten @ · wezterm cli · gdbus · hyprctl/swaymsg/niri · wt · open -b
 ```
 
-- **Hub** (`ducky hub`): the only long-lived process. It binds the endpoint (the bind is the
+- **Hub** (`sudocade hub`): the only long-lived process. It binds the endpoint (the bind is the
   singleton lock), writes `run/hub.json`, runs the session registry, the IPC server and the UI.
-- **`ducky open`** (short-lived client): connect → focus, else launch a window and wait, else run
+- **`sudocade open`** (short-lived client): connect → focus, else launch a window and wait, else run
   the hub inline (§7).
 - **Writers** never read what they write back and never wait: the Claude mod writes records
   in-process; Codex hooks and Claude's fallback hooks write inbox events. On macOS and Linux the
-  Codex hooks run the sh shim (`sh <plugin>/bin/ducky-report`); on Windows they run
-  `<plugin>\bin\ducky-report.cmd`, which starts the Node writer `ducky-report.mjs` beside it.
-  `ducky report` is the CLI's own Node writer, for hooks that cannot run either. Every writer stays silent when
-  `DUCKY_INTERNAL` (or the legacy classic games' `CLAUDE_GAME_INTERNAL`) is set: Shellduck's own
+  Codex hooks run the sh shim (`sh <plugin>/bin/sudocade-report`); on Windows they run
+  `<plugin>\bin\sudocade-report.cmd`, which starts the Node writer `sudocade-report.mjs` beside it.
+  `sudocade report` is the CLI's own Node writer, for hooks that cannot run either. Every writer stays silent when
+  `SUDOCADE_INTERNAL` (or the legacy classic games' `CLAUDE_GAME_INTERNAL`) is set: Sudocade's own
   AI-opponent processes, `isInternalAgentEnv`, which both markers set. Writers that
-  cannot run Node resolve the home with the canonical sh snippet `DUCKY_HOME_SH` (home.ts, tested
-  against `resolveDuckyHome`), never their own variant.
+  cannot run Node resolve the home with the canonical sh snippet `SUDOCADE_HOME_SH` (home.ts, tested
+  against `resolveSudocadeHome`), never their own variant.
 - **The mod's mailbox.** The mod has no sockets, so the hub talks to it through files only: it
   reads the mod's record, and on a jump it may leave a raise request in `run/raise/` that the mod
   polls (§6).
-- **Children**: a classic game runs as `ducky classic <id>` on the hub's TTY while the hub's
+- **Children**: a classic game runs as `sudocade classic <id>` on the hub's TTY while the hub's
   terminal session is suspended (§9.4). Window adapters run short commands through the
   CommandRunner (argv arrays, timeouts, never a shell string).
 
@@ -98,30 +98,31 @@ would hold the process for good. On Windows, and where `process.execve` is missi
 
 ## 3. Files (`<home>`)
 
-`<home>` is `~/.ducky` on macOS, `${XDG_STATE_HOME:-~/.local/state}/ducky` on Linux,
-`%LOCALAPPDATA%\ducky` on Windows, or an absolute `DUCKY_HOME` (tests always set one). Directories
-are 0700, files 0600, the launcher 0700. Contract: `home.ts` (`duckyPaths`, `HOME_DIRS`).
+`<home>` is `~/.sudocade` on macOS, `${XDG_STATE_HOME:-~/.local/state}/sudocade` on Linux,
+`%LOCALAPPDATA%\sudocade` on Windows, or an absolute `SUDOCADE_HOME` (tests always set one; its name from
+before, `DUCKY_HOME`, counts when that is not set). Directories are 0700, files 0600, the launcher 0700. Contract: `home.ts` (`sudocadePaths`, `HOME_DIRS`).
 
 | Path | Writer | Reader | Contract |
 | --- | --- | --- | --- |
-| `run/hub.sock` (Unix) / `\\.\pipe\shellduck-<hex8>` (Windows) | hub (bind) | clients | `hubEndpoint`; Linux prefers `$XDG_RUNTIME_DIR/ducky/hub.sock`; over 103/107 bytes → `/tmp/ducky-<uid>/<hex8>.sock` |
+| `run/hub.sock` (Unix) / `\\.\pipe\sudocade-<hex8>` (Windows) | hub (bind) | clients | `hubEndpoint`; Linux prefers `$XDG_RUNTIME_DIR/sudocade/hub.sock`; over 103/107 bytes → `/tmp/sudocade-<uid>/<hex8>.sock` |
 | `run/hub.json` | hub (atomic, after bind; removed on exit) | clients | ipc.ts `HubInfo` (a fresh token per start, versions, the hub's terminal from its environment; no tty) |
-| `run/launch-hub.lock` | `ducky open` (O_EXCL) | `ducky open` | home.ts `LaunchClaim`, stale after 15 s (Windows 30 s) or a dead pid |
-| `sessions/<agent>-<id>.json` | mod (source 'mod'); hub for hook and reconciled records, and over a mod's record in two cases (DEC-10, §5) | hub, `ducky status`, `ducky report` (exists check) | sessions.ts `SessionRecord` |
-| `inbox/<epoch-s>-<pid>-<agent>-<event>.evt` | sh hook shim, `ducky-report.cmd` → `ducky-report.mjs` (Windows), `ducky report` | hub (folds, then deletes; `INBOX_LIMITS`) | inbox.ts (headers + `minimalHookPayload`: only the fields the hub reads) |
+| `run/launch-hub.lock` | `sudocade open` (O_EXCL) | `sudocade open` | home.ts `LaunchClaim`, stale after 15 s (Windows 30 s) or a dead pid |
+| `sessions/<agent>-<id>.json` | mod (source 'mod'); hub for hook and reconciled records, and over a mod's record in two cases (DEC-10, §5) | hub, `sudocade status`, `sudocade report` (exists check) | sessions.ts `SessionRecord` |
+| `inbox/<epoch-s>-<pid>-<agent>-<event>.evt` | sh hook shim, `sudocade-report.cmd` → `sudocade-report.mjs` (Windows), `sudocade report` | hub (folds, then deletes; `INBOX_LIMITS`) | inbox.ts (headers + `minimalHookPayload`: only the fields the hub reads) |
 | `pending/` | hook shim | hook shim | permission markers (sessions builder) |
 | `run/raise/<agent>-<id>.json` | hub (on a jump only) | that session's mod (polls 1 s, deletes, posts `$.ui.notify`) | raise.ts `RaiseRequest`, stale after 15 s |
-| `config.json` | hub (`src/hub/home` settings store: debounced, atomic) | hub, `ducky open` (`hub.terminal`) | settings.ts `HubSettings` v1 |
+| `config.json` | hub (`src/hub/home` settings store: debounced, atomic) | hub, `sudocade open` (`hub.terminal`) | settings.ts `HubSettings` v1 |
 | `store/`, `saves/<game>.json` | hub | hub | profile, stats, Continue shelf |
 | `store/duck.json` | hub | hub | `src/hub/duck/model.ts` `DuckFile` v1: name, breed, XP, `coins`, `cosmetics { owned, equipped }` (`ui.md`, Shop) |
-| `bin/ducky-hub` (`.cmd` on Windows) | `ducky setup`, `ducky open` (refresh, and before an upgrade restart) | new hub windows | launcher: re-runs itself (the file as it is now) while the hub exits 75 (restart) |
-| `log/hub.log` (+ `.1`…`.3`) | hub | humans, `ducky doctor` | home.ts `LOG_POLICY`, `redact` (no tokens, no payloads) |
+| `bin/sudocade-hub` (`.cmd` on Windows) | `sudocade setup`, `sudocade open` (refresh, and before an upgrade restart) | new hub windows | launcher: re-runs itself (the file as it is now) while the hub exits 75 (restart) |
+| `imported.json`, `.import/` | `importOldHome` (the first `sudocade`, `hub`, `open`, `setup`, `play`) | the same | `src/hub/home/import-old.ts`: the home from before the rename (`ducky`) is copied once, through `.import/`, before anything creates this one; it is only read. Not copied: `run/`, `sessions/`, `inbox/`, `pending/`, `bin/`, `log/`. With a home set by hand nothing is copied |
+| `log/hub.log` (+ `.1`…`.3`) | hub | humans, `sudocade doctor` | home.ts `LOG_POLICY`, `redact` (no tokens, no payloads) |
 
 Atomic writes: temp file `.<name>.<pid>.<nonce>.tmp` in the same directory, write, fsync (hooks may
 skip it), chmod, rename over the target (`AtomicWriter`, `atomicTempPath`). Readers ignore names
 matching `TEMP_FILE_PATTERN` and anything they cannot parse.
 
-Private directories: the home, `run/`, `$XDG_RUNTIME_DIR/ducky` and the `/tmp/ducky-<uid>` socket
+Private directories: the home, `run/`, `$XDG_RUNTIME_DIR/sudocade` and the `/tmp/sudocade-<uid>` socket
 fallback are checked with `lstat` + `privateDirProblems` (owned by this uid, no group/other bits,
 not a symlink) before the hub binds or a client connects. A failed check means "do not use it": the
 client reports `denied`, the hub refuses to start and says why. On Windows `%LOCALAPPDATA%` is
@@ -136,14 +137,14 @@ NDJSON over the endpoint; one request per connection is the common case. Every r
 | Op | Fields | Result | Used by |
 | --- | --- | --- | --- |
 | `hello` (frozen) | `client`, `version` | `HelloResult` (hubVersion, protocol, pid, upgrade) | doctor, tests |
-| `focus` | `from`, `session?`, `game?` | `FocusReply` (precision, game slot, directions) | `ducky open` |
-| `open` | `game`, `from`, `session?` | `FocusReply` (`started`, `replaced`) | `ducky open --game` |
+| `focus` | `from`, `session?`, `game?` | `FocusReply` (precision, game slot, directions) | `sudocade open` |
+| `open` | `game`, `from`, `session?` | `FocusReply` (`started`, `replaced`) | `sudocade open --game` |
 | `pause` | `reason?` | `{ game }` | tests, future clients |
-| `status` | | `StatusReport` | `ducky status` |
+| `status` | | `StatusReport` | `sudocade status` |
 | `subscribe` | `topics` (sessions, game, hub) | `{ topics }`, then `HubEvent` lines | future: status bars |
 | `sessions-changed` | `agent?`, `session?` | `{}` | reserved: nothing sends it in Phase 1 (DEC-8); the hub relies on fs.watch and the 2 s rescan |
-| `restart` (frozen) | `reason`, `clientVersion?` | `{ restarting, saved }` | `ducky open` after an upgrade |
-| `quit` (frozen) | `force?` | `{ quitting }` | tests, a future `ducky quit` |
+| `restart` (frozen) | `reason`, `clientVersion?` | `{ restarting, saved }` | `sudocade open` after an upgrade |
+| `quit` (frozen) | `force?` | `{ quitting }` | tests, a future `sudocade quit` |
 
 Errors: `bad-request`, `too-large`, `unauthorized`, `version-mismatch`, `unknown-op`,
 `unknown-game`, `busy`, `shutting-down`, `internal`. Messages are safe to print.
@@ -170,11 +171,11 @@ Versioning: `v` is the protocol major. A hub refuses other majors with `version-
 for the frozen ops, so any client can always say hello, restart or quit an old hub. A client newer
 than the hub (semver, `compareVersions`) asks an idle hub to `restart`: the client first rewrites
 the launcher for itself (`installHubLauncher`), the hub saves and exits 75, the launcher re-executes
-its own (rewritten) file, so the new `ducky hub` runs in the same window, and the client focuses
+its own (rewritten) file, so the new `sudocade hub` runs in the same window, and the client focuses
 it. A shutting-down or vanishing hub is waited for once, up to one deadline. A hub with a
 live game answers `busy` and keeps running; the client says the update waits. The launcher restarts
 at most `LAUNCHER_RESTART_LIMIT` (3 in 60 s) times, counted across its re-executions
-(`DUCKY_HUB_RESTARTS`, digits only, unset before the hub runs), then prints why and stops.
+(`SUDOCADE_HUB_RESTARTS`, digits only, unset before the hub runs), then prints why and stops.
 
 `focus` shows a live or paused game as it is, still paused (O3), and marks the asking session seen.
 
@@ -189,7 +190,7 @@ idle > gone**. `done` shows as `idle` once seen or after 15 min. Waiting states 
 **Gone** (DEC-1): a session whose agent exited (an `end` event, or a dead `agentPid`) stays listed
 for `SESSION_TIMING.goneHideMs` (10 min), dimmed, ranked last and labelled `gone`. It is never a `J`
 target and is not counted in "needs you" or "working". After that it is hidden and its file is
-deleted. The Sessions screen, the play sidebar and `ducky status` all follow this rule.
+deleted. The Sessions screen, the play sidebar and `sudocade status` all follow this rule.
 
 Sources (plug-ins, `SessionSource`):
 
@@ -225,9 +226,9 @@ reach the disk. A field a shim cannot copy exactly (an escape in it) is left out
 logged. `INBOX_LIMITS` bounds the directory (512 files per scan, junk deleted after a minute,
 everything after a day), and writers add nothing while `writerMaxFiles` (1000) events wait (no hub
 emptying it). Overlapping refreshes of a source are coalesced (`serializeRuns`), so an event is
-folded once. `ducky report` stops reading stdin after 1.5 s.
+folded once. `sudocade report` stops reading stdin after 1.5 s.
 
-`ducky status` without a hub uses the sessions module's `readSessionSnapshot` (`ReadSessionSnapshot`):
+`sudocade status` without a hub uses the sessions module's `readSessionSnapshot` (`ReadSessionSnapshot`):
 read-only, it folds the inbox in memory and writes nothing. The registry is built from
 `SessionRegistryDeps` (paths, runner, writer, a `Registry<SessionSource>`, the window chain's
 `focus`).
@@ -266,10 +267,10 @@ GNOME Window Calls, kdotool)  →  app activation (open -b, AppActivate)  →  a
   through `terminalEnvArg` (known formats such as `%12` for `TMUX_PANE`, else no leading `-`, no
   controls), ttys through `isSafeTtyPath`, titles used in compositor selectors through `escapeRegex`.
   AppleScript gets values only through `on run argv`; PowerShell scripts are constants and get values
-  through environment variables (`$env:DUCKY_ARG_…`); arguments after `wt` go through `escapeWtArgs`
+  through environment variables (`$env:SUDOCADE_ARG_…`); arguments after `wt` go through `escapeWtArgs`
   (wt splits at `;` in any shell). A value that fails a check is skipped, never passed.
 - **The service.** `src/hub/windows` implements `WindowChain`: `adapters` (a `Registry<WindowAdapter>`),
-  `detectAll`, `focus` (jumps), `focusSelf` (IPC `focus`), `openWindow` (`ducky open`, honouring
+  `detectAll`, `focus` (jumps), `focusSelf` (IPC `focus`), `openWindow` (`sudocade open`, honouring
   `hub.terminal`). Every method resolves, never rejects.
 - **The session layer** (Claude only today): the adapter writes `run/raise/<agent>-<id>.json`
   (raise.ts) and reports `notified: true`; the mod polls its own file every second, deletes it and
@@ -277,10 +278,10 @@ GNOME Window Calls, kdotool)  →  app activation (open -b, AppActivate)  →  a
   kitty with no permission prompt. The shell then says "Claude posted a notification in its tab".
 - **A new hub window's environment** comes from `hubWindowEnv`: it removes the asking agent's
   variables (`CLAUDECODE`, `CODEX_THREAD_ID`, …) and the invoking window's identity (`TMUX`,
-  `KITTY_WINDOW_ID`, …; `HUB_ENV_SCRUB`) and adds `DUCKY_HUB=1`, so the hub never mistakes itself
+  `KITTY_WINDOW_ID`, …; `HUB_ENV_SCRUB`) and adds `SUDOCADE_HUB=1`, so the hub never mistakes itself
   for the session that ran `/play`.
 
-## 7. `ducky open`
+## 7. `sudocade open`
 
 Contract: `open.ts` (pure state machine `openTransition`; the ipc builder writes the driver).
 
@@ -311,13 +312,13 @@ with `--json`. Exit codes: 0 on success, 1 on failure, 2 on bad arguments, the i
 code after running inline.
 
 "Run inline" needs a terminal. `OpenContext.interactive` (stdin and stdout are TTYs) is required:
-Codex's `!ducky` captures output without a TTY and the Claude mod starts `ducky open` detached with
+Codex's `!sudocade` captures output without a TTY and the Claude mod starts `sudocade open` detached with
 no stdio, so for them every "run here" branch ends instead with `OPEN_NO_TERMINAL_MESSAGE` (exit 1),
 releasing the launch claim first. Over SSH (`isRemoteSession`; Linux with a forwarded display
 excepted) no window can reach the user, so after a failed connect the hub runs here at once.
 
 Zero-token rule: `/play` is a mod command (`immediate`, returns `{}`), so it never makes a model
-request; `!ducky` adds only its own output (a few tokens) to the next turn. So `ducky open` prints
+request; `!sudocade` adds only its own output (a few tokens) to the next turn. So `sudocade open` prints
 one short line, and for agent callers that line is fixed wording: it never quotes window titles,
 session titles or directions, which could carry injected text into the model's context.
 
@@ -332,13 +333,13 @@ Contracts: `app.ts`, `keymap.ts`, `settings.ts`, `catalog.ts`.
   `['game', id, 'opponent' | 'trophies' | 'help']`. The router keeps a bounded back stack; Esc at Home
   asks to quit. `state.leftOn` remembers which button a screen was left by, so Esc lights it again.
 - **First run**: `intro` in the hub's options shows the splash, then the egg sequence while there is no
-  duck (`screens/onboarding.ts`). `DUCKY_INTRO=0` skips both.
+  duck (`screens/onboarding.ts`). `SUDOCADE_INTRO=0` skips both.
 - **Overlays**: help (`?`/F1), search (`/` or Ctrl+K), confirm dialogs. The pause menu is not an
   overlay of the shell: the engine game host draws it inside the game viewport. F1 is hub-global
   (`HUB_ACTIONS.helpAnywhere`, in `PLAY_SAFE_ACTIONS`): it opens help over a running game (which
   pauses behind it) and never resumes one.
 - **Toasts**: top right, 4 s, at most 3; needs-you toasts stay while the user plays (setting).
-- **Alerts beyond the toast** (DEC-9): Shellduck sends no OS notification itself. At the *loud* level the
+- **Alerts beyond the toast** (DEC-9): Sudocade sends no OS notification itself. At the *loud* level the
   hub rings its own terminal: with "desktop notification when the hub is in the background" on and
   the window unfocused it writes the best notification sequence the terminal supports (OSC 99, then
   777, then 9), else BEL; while a classic game owns the terminal, BEL only (`src/hub/sessions/alerts.ts`).
@@ -401,9 +402,9 @@ Contracts: `app.ts`, `keymap.ts`, `settings.ts`, `catalog.ts`.
   90 s / 5 min: the idle attract reel of synthesis §4.4, DEC-19). Parsing never throws, keeps
   unknown keys, migrates 0.2 configs, and never rewrites a file from a newer build.
 - **Terminals it refuses** (DEC-22): on a passive terminal (`TERM=dumb` and the other Tier D
-  consoles) `ducky hub` and `ducky open --here` print one plain line and exit 1 without writing a
+  consoles) `sudocade hub` and `sudocade open --here` print one plain line and exit 1 without writing a
   single escape sequence.
-- **Composition root** (`src/hub/main.ts`, `ducky hub`): home and log → the IPC server, bound
+- **Composition root** (`src/hub/main.ts`, `sudocade hub`): home and log → the IPC server, bound
   first, before anything touches the terminal (the bind is the singleton check: a second hub asks
   the first to focus and exits) → registries and the window chain; the hub's own window target
   (`resolveSelfTarget`) resolves in the background and `focusSelf` waits for it → settings, library
@@ -432,9 +433,9 @@ painting into the engine's Surface. No Ink, no DOM.
 
 ### 9.1 Host elements
 
-`ducky-box` (flex container, border, title, bg fill, overlay layer, scrim, focus scope),
-`ducky-text` (text runs, nested spans, wrap/truncate), `ducky-surface` (a reserved slot),
-`ducky-scroll` (controlled vertical scroll), `ducky-input` (one-line text field). `src/tui` wraps
+`sudocade-box` (flex container, border, title, bg fill, overlay layer, scrim, focus scope),
+`sudocade-text` (text runs, nested spans, wrap/truncate), `sudocade-surface` (a reserved slot),
+`sudocade-scroll` (controlled vertical scroll), `sudocade-input` (one-line text field). `src/tui` wraps
 them as typed components. Colours are theme token paths (`'text.primary'`, `'players.0'`) resolved
 at paint time (`resolveColorRef`), so a theme switch is one repaint.
 
@@ -497,7 +498,7 @@ frame:  UiRoot.paint(root)      chrome, lists, sidebar; slot interiors untouched
 
 ### 9.4 Classic games
 
-A classic game is `ducky classic <id>` run as a child on the hub's TTY. The host pauses the UI,
+A classic game is `sudocade classic <id>` run as a child on the hub's TTY. The host pauses the UI,
 calls `TerminalSession.suspend()` (restores the terminal), spawns the child with inherited stdio,
 waits for it to exit, then `resume()`s and repaints. The sidebar and IPC keep running in the
 background (a `focus` request during a classic game still raises the window). The preview of a
@@ -511,9 +512,9 @@ is met only for engine games, and why porting (Snake and Tic-Tac-Toe in Phase 1,
 (a pty child rendered into the slot); it is not planned.
 
 With the ports stream every built-in game runs on the engine, so the hub lists no classic game by
-default. `DUCKY_CLASSIC_IDS=<id,id,...>` (read once at start, `hubBuiltins()` in
+default. `SUDOCADE_CLASSIC_IDS=<id,id,...>` (read once at start, `hubBuiltins()` in
 `src/games/catalog.ts`) lists those built-in games as classic entries again (their old Ink version
-through `ducky classic <id>`): how the classic hand-over is still tested (hub harness tests,
+through `sudocade classic <id>`): how the classic hand-over is still tested (hub harness tests,
 `scripts/gate/c3-classic.mts`, `c6-classic.mts`) and how a port can be compared with its original.
 It is a test and comparison switch: nothing sets it in an install. Unset, the catalog is exactly
 `HUB_GAMES`.
@@ -522,16 +523,16 @@ It is a test and comparison switch: nothing sets it in an install. Unset, the ca
 
 | Command | Route | Owner file | Notes |
 | --- | --- | --- | --- |
-| `ducky`, `ducky --here` … | `open` | `src/commands/open.ts` | bare `ducky` = `/play` |
-| `ducky open [game] [--game] [--from] [--session] [--here] [--json]` | `open` | `src/commands/open.ts` | §7 |
-| `ducky hub [--game] [--section] [--from] [--session] [--window]` | `hub` | `src/commands/hub.ts` | what the launcher runs; `--window` only marks a hub that `ducky open` started in its own window (DEC-20) |
-| `ducky status [--json]` | `status` | `src/commands/status.ts` | works without a hub (reads files) |
-| `ducky report <agent> <event>` | `report` | `src/commands/report.ts` | hook fallback; always exits 0, prints `{}` |
-| `ducky setup claude|codex` | `setup` | `src/commands/setup.ts` | other `setup` forms stay legacy until removed |
-| `ducky classic <id>` | `classic` | `src/commands/classic.ts` | internal |
-| `ducky play <engine game>`, `doctor`, `term-reset` | unchanged | | Phase 0 |
-| `ducky <command> --help`, `ducky help <command>` | `help` (`topic`) | `src/commands/dispatch.ts` `commandHelp` | every command above, and the legacy CLI's `settings`, `config`, `uninstall` and `desktop` (also for `launcher` and `plugin`): a request for help never reaches the legacy CLI, where `uninstall --help` would uninstall |
-| `ducky <game> --help`, `ducky play <game> --help` | `help` (`game`) | `src/commands/dispatch.ts` `gameHelp` | that game's own usage: the options of an engine game, one line for a classic game |
+| `sudocade`, `sudocade --here` … | `open` | `src/commands/open.ts` | bare `sudocade` = `/play` |
+| `sudocade open [game] [--game] [--from] [--session] [--here] [--json]` | `open` | `src/commands/open.ts` | §7 |
+| `sudocade hub [--game] [--section] [--from] [--session] [--window]` | `hub` | `src/commands/hub.ts` | what the launcher runs; `--window` only marks a hub that `sudocade open` started in its own window (DEC-20) |
+| `sudocade status [--json]` | `status` | `src/commands/status.ts` | works without a hub (reads files) |
+| `sudocade report <agent> <event>` | `report` | `src/commands/report.ts` | hook fallback; always exits 0, prints `{}` |
+| `sudocade setup claude|codex` | `setup` | `src/commands/setup.ts` | other `setup` forms stay legacy until removed |
+| `sudocade classic <id>` | `classic` | `src/commands/classic.ts` | internal |
+| `sudocade play <engine game>`, `doctor`, `term-reset` | unchanged | | Phase 0 |
+| `sudocade <command> --help`, `sudocade help <command>` | `help` (`topic`) | `src/commands/dispatch.ts` `commandHelp` | every command above, and the legacy CLI's `settings`, `config`, `uninstall` and `desktop` (also for `launcher` and `plugin`): a request for help never reaches the legacy CLI, where `uninstall --help` would uninstall |
+| `sudocade <game> --help`, `sudocade play <game> --help` | `help` (`game`) | `src/commands/dispatch.ts` `gameHelp` | that game's own usage: the options of an engine game, one line for a classic game |
 
 Each command module exports `run<Name>(args, ctx: CommandContext): Promise<number>`; dispatch
 imports a module only when its command runs. Every command in the table is implemented. Every other
@@ -550,15 +551,15 @@ Outside the engine, the engine is imported only through `src/engine/index.ts`, a
 | `src/hub/app` (shell) | itself, `src/tui/index.ts`, `src/tui/pixel/index.ts`, hub contracts, engine entry points, `src/games/catalog.ts`; `react` |
 | `src/hub/{ipc,home,windows,sessions}` | each other, hub contracts, engine entry points; Node built-ins |
 | `src/hub/main.ts`, `src/hub/*.ts`, `src/hub/classic` | anything above (integration) |
-| `src/commands/{open,status,report,setup,classic}.ts` | hub contracts, `src/hub/{ipc,home,windows,sessions}` entry points (`index.ts`), engine entry points; loaded lazily by dispatch, so `ducky open` never loads the engine's render or input layers |
+| `src/commands/{open,status,report,setup,classic}.ts` | hub contracts, `src/hub/{ipc,home,windows,sessions}` entry points (`index.ts`), engine entry points; loaded lazily by dispatch, so `sudocade open` never loads the engine's render or input layers |
 | `plugin/**` (the Claude mod) | nothing at run time: the mod has no Node, so the plugins builder bundles the pure contracts it needs (`sessions.ts`, `raise.ts`, `text.ts`, `home.ts` path rules) into the mod file at build time |
 
 ## 12. Testing
 
 - **Contracts**: pure unit tests beside each file (`src/hub/contracts/*.test.ts`).
-- **Temp home**: every test that touches files sets `DUCKY_HOME` to a fresh temp directory (and
-  `HOME` when a code path reads it); nothing touches the real `~/.ducky`, `~/.claude` or `~/.codex`.
-- **Fake runner**: adapters, `claude agents` reconciliation and `ducky open` run against
+- **Temp home**: every test that touches files sets `SUDOCADE_HOME` to a fresh temp directory (and
+  `HOME` when a code path reads it); nothing touches the real `~/.sudocade`, `~/.claude` or `~/.codex`.
+- **Fake runner**: adapters, `claude agents` reconciliation and `sudocade open` run against
   `createFakeRunner` fixtures recorded from real tools (stdout of `osascript`, `hyprctl -j clients`,
   `kitten @ ls`, `claude agents --json`). No test opens, focuses or moves a real window.
 - **IPC**: the real endpoint in a temp home (a Unix socket on macOS and Linux, the named pipe on
@@ -584,28 +585,28 @@ Outside the engine, the engine is imported only through `src/engine/index.ts`, a
   `src/hub/hub.harness.test.ts` (boot on four profiles and three sizes, all sections by key and
   click, preview paused when unfocused, settings kept across restarts) and
   `src/hub/hub-play.harness.test.ts` (three engine games, pause menu, F2, Exit game, sessions
-  changing while playing, a sidebar click that pauses and jumps, classic hand-over, `ducky open`
-  finding the one hub). Helpers are in `src/hub/testing/hub-harness.ts`; set `DUCKY_SHOTS=<dir>` to
+  changing while playing, a sidebar click that pauses and jumps, classic hand-over, `sudocade open`
+  finding the one hub). Helpers are in `src/hub/testing/hub-harness.ts`; set `SUDOCADE_SHOTS=<dir>` to
   keep a PNG of every checkpoint.
 - **No real windows, ever**: the hub picks the fake runner (`src/hub/fake-runner.ts`) whenever
-  `DUCKY_NO_WINDOWS=1`, `DUCKY_FAKE_RUNNER=<file>` (records every command as NDJSON) or `VITEST`
+  `SUDOCADE_NO_WINDOWS=1`, `SUDOCADE_FAKE_RUNNER=<file>` (records every command as NDJSON) or `VITEST`
   is set. Only `ps` passes through to the real runner.
-- **Classic hand-over with no classic game left**: tests and gates set `DUCKY_CLASSIC_IDS` (section
+- **Classic hand-over with no classic game left**: tests and gates set `SUDOCADE_CLASSIC_IDS` (section
   9.4) to list ported games as classic entries.
-- **sh parity**: `home.test.ts` runs `DUCKY_HOME_SH` in the real `/bin/sh` and compares it with
-  `resolveDuckyHome` (skipped on Windows); hook shims embed that snippet unchanged.
+- **sh parity**: `home.test.ts` runs `SUDOCADE_HOME_SH` in the real `/bin/sh` and compares it with
+  `resolveSudocadeHome` (skipped on Windows); hook shims embed that snippet unchanged.
 
 ## 13. Cross-platform matrix
 
 | Concern | macOS | Linux | Windows |
 | --- | --- | --- | --- |
-| Home | `~/.ducky` | `$XDG_STATE_HOME/ducky` | `%LOCALAPPDATA%\ducky` |
-| Endpoint | `run/hub.sock` (≤ 103 B) | `$XDG_RUNTIME_DIR/ducky/hub.sock` (≤ 107 B) | `\\.\pipe\shellduck-<hex8>` |
-| Launcher | `bin/ducky-hub` (sh) | `bin/ducky-hub` (sh) | `bin\ducky-hub.cmd` |
-| Open hub window | Ghostty/iTerm2/Terminal.app AppleScript, kitty, WezTerm, Alacritty, Rio, Warp (tab config), `open -n -b`; editors, Tabby and Hyper: another terminal | `ghostty +new-window`, kitty, WezTerm, Alacritty, foot, Konsole, GNOME Terminal/Ptyxis, xterm, xdg-terminal-exec | `wt -w shellduck --size <cols>,<rows> new-tab` (160x48, or what fits the screen), else conhost |
-| Raise hub | AppleScript self-focus, iTerm2 StealFocus, `open -b` | Ghostty D-Bus `present-surface`, compositor by app id/title | `wt -w shellduck focus-tab` |
+| Home | `~/.sudocade` | `$XDG_STATE_HOME/sudocade` | `%LOCALAPPDATA%\sudocade` |
+| Endpoint | `run/hub.sock` (≤ 103 B) | `$XDG_RUNTIME_DIR/sudocade/hub.sock` (≤ 107 B) | `\\.\pipe\sudocade-<hex8>` |
+| Launcher | `bin/sudocade-hub` (sh) | `bin/sudocade-hub` (sh) | `bin\sudocade-hub.cmd` |
+| Open hub window | Ghostty/iTerm2/Terminal.app AppleScript, kitty, WezTerm, Alacritty, Rio, Warp (tab config), `open -n -b`; editors, Tabby and Hyper: another terminal | `ghostty +new-window`, kitty, WezTerm, Alacritty, foot, Konsole, GNOME Terminal/Ptyxis, xterm, xdg-terminal-exec | `wt -w sudocade --size <cols>,<rows> new-tab` (160x48, or what fits the screen), else conhost |
+| Raise hub | AppleScript self-focus, iTerm2 StealFocus, `open -b` | Ghostty D-Bus `present-surface`, compositor by app id/title | `wt -w sudocade focus-tab` |
 | Focus a session | tmux, Ghostty/iTerm2/Terminal.app by tty, kitty, Warp by its session link, WezTerm pane + app, else the app (the copy the session runs in) | tmux, kitty, WezTerm, Konsole D-Bus, Hyprland/sway/niri, X11 wmctrl, GNOME extension, KDE kdotool | the window the agent's process runs in and, in Windows Terminal, its tab by title (UI Automation; the window alone when two tabs share a title); editors: the app; tmux (WSL) |
-| Codex hooks | sh shim | sh shim | `bin\ducky-report.cmd` → `ducky-report.mjs` (Node, `"async": true`, stdin capped by time and size) |
+| Codex hooks | sh shim | sh shim | `bin\sudocade-report.cmd` → `sudocade-report.mjs` (Node, `"async": true`, stdin capped by time and size) |
 | Running other programs | argv only | argv only | argv only; `.cmd`/`.bat` never as `argv[0]` (`validateArgv(argv, 'win32')`); through `cmd.exe` only with `cmdArgProblems`-clean arguments; `wt` arguments through `escapeWtArgs`; PowerShell values in env vars |
 | Clean child env (`cleanEnvFor`) | PATH, HOME, locale, TMPDIR | + D-Bus, DISPLAY/XAUTHORITY/WAYLAND, compositor sockets | PATH, PATHEXT, SystemRoot, ComSpec, profile dirs, TEMP |
 | Endpoint safety | 0700 dir + 0600 socket + token | same (`privateDirProblems` on the `/tmp` fallback) | first-instance pipe + per-start token |
@@ -630,13 +631,13 @@ Pieces that cross builders, and who builds them (so nobody waits and nobody doub
 
 | Piece | Builder | Where | Used by |
 | --- | --- | --- | --- |
-| Real `CommandRunner` (argv, timeouts, `validateArgv(argv, platform)`, `cleanEnvFor`) | windows | `src/hub/windows/runner.ts` | sessions, ipc (`ducky open`) |
+| Real `CommandRunner` (argv, timeouts, `validateArgv(argv, platform)`, `cleanEnvFor`) | windows | `src/hub/windows/runner.ts` | sessions, ipc (`sudocade open`) |
 | `WindowChain` + every adapter, including the session-layer adapter that writes raise requests | windows | `src/hub/windows/**` | sessions (jump), integrate (self-focus), ipc (open window) |
 | `AtomicWriter`, launch claim, private-dir checks, log writer (`redact`, `redactText`, rotation) | ipc | `src/hub/home/**` | everyone who writes under the home |
-| Settings file store + one-shot settings reader | ipc | `src/hub/home/**` | shell (interface only), `ducky open` |
-| Launchers (`bin/ducky-hub`, `bin\ducky-hub.cmd` via `quoteCmdArg`, `LAUNCHER_RESTART_LIMIT`) | ipc | `scripts/launcher/**`, written by `src/hub/home` | new hub windows |
-| `SessionRegistry`, built-in sources, liveness, `readSessionSnapshot` | sessions | `src/hub/sessions/**` | integrate, `ducky status` |
-| sh hook shim (embeds `DUCKY_HOME_SH`, writes `minimalHookPayload`'s fields and `session=`/`cwd=`), the mod (records, `/play`, raise-request watcher) | plugins | `plugin/**`, `plugin-codex/**` | Codex, Claude |
+| Settings file store + one-shot settings reader | ipc | `src/hub/home/**` | shell (interface only), `sudocade open` |
+| Launchers (`bin/sudocade-hub`, `bin\sudocade-hub.cmd` via `quoteCmdArg`, `LAUNCHER_RESTART_LIMIT`) | ipc | `scripts/launcher/**`, written by `src/hub/home` | new hub windows |
+| `SessionRegistry`, built-in sources, liveness, `readSessionSnapshot` | sessions | `src/hub/sessions/**` | integrate, `sudocade status` |
+| sh hook shim (embeds `SUDOCADE_HOME_SH`, writes `minimalHookPayload`'s fields and `session=`/`cwd=`), the mod (records, `/play`, raise-request watcher) | plugins | `plugin/**`, `plugin-codex/**` | Codex, Claude |
 | Themes beyond `duck` (O10: claude-ember, codex, gameboy, r36s-dark, high-contrast) | tui | `src/tui/themes/**`, exported from `src/tui/index.ts` | integrate registers them in `HubRegistries.themes` |
 | Hub pause menu (`createHubPauseOverlay(bus)`, rows from `pauseRows`) | shell | `src/hub/app/**` | integrate (passes it to `startGameSession`) |
 | `HubServices` wiring, `GameLibrary` over `store/` + `saves/`, `HubRegistries`, `HubCatalog.unavailable`, input routing with `routeHubInput`, frame order with `paintOverlays`, the hub's own terminal facts for `HubInfo` / `SelfTarget`, classic hand-over | integrate | `src/hub/main.ts`, `src/hub/*.ts` | — |
@@ -649,17 +650,17 @@ change you want.
 
 | File | What |
 | --- | --- |
-| `home.ts` | home resolution (and `DUCKY_HOME_SH`), endpoint rules, path layout (`run/raise`), modes, `privateDirProblems`, atomic write contract, launch claim, log policy, `redact` / `redactText` |
+| `home.ts` | home resolution (and `SUDOCADE_HOME_SH`), endpoint rules, path layout (`run/raise`), modes, `privateDirProblems`, atomic write contract, launch claim, log policy, `redact` / `redactText` |
 | `runner.ts` | `CommandRunner` (argv + timeout, detached spawn, which), result helpers, Windows batch rules (`isWindowsBatch`, `cmdArgProblems`, `quoteCmdArg`), `cleanEnvFor` |
 | `windows.ts` | precision, `WindowAdapter`, targets, chain order and stop rules, `JumpResult`, `WindowChain`, `hub.terminal` setting, `hubWindowEnv`, `escapeWtArgs` |
 | `raise.ts` | raise requests: the hub → mod "post a notification from your own tab" file |
-| `sessions.ts` | `SessionRecord` v1, states and priority, env whitelist, merge rules, validation, display helpers, `terminalEnvArg`, `isSafeTtyPath`, `DUCKY_INTERNAL` |
+| `sessions.ts` | `SessionRecord` v1, states and priority, env whitelist, merge rules, validation, display helpers, `terminalEnvArg`, `isSafeTtyPath`, `SUDOCADE_INTERNAL` |
 | `text.ts` | `cleanUntrustedText`, `isSafeArgValue`, `escapeRegex` |
 | `inbox.ts` | inbox file names and format, headers, payload limits, loose recovery, `inboxEventSeq` / `foldSeq`, hook events → states |
 | `session-registry.ts` | `SessionSource` plug-ins, `SessionRegistry`, `SessionRegistryDeps`, `ReadSessionSnapshot` |
 | `ipc.ts` | protocol v1: requests, results, errors, events, `HubInfo`, limits, `toSessionSummary` / `capSessionSummaries`; re-exports `ipc-wire.ts` |
 | `ipc-wire.ts` | line cap, NDJSON line splitting, package version comparison |
-| `open.ts` | `ducky open` arguments, source inference, `isRemoteSession`, the state machine (interactive / remote) |
+| `open.ts` | `sudocade open` arguments, source inference, `isRemoteSession`, the state machine (interactive / remote) |
 | `app.ts` | sections, router, overlays, toasts, game slot, sidebar, breakpoints, commands/notices, pause menu, `GameLibrary`, `HubServices`, `HubRegistries` |
 | `bus.ts` | `createHubBus` |
 | `keymap.ts` | hub-global keymap (F2, Ctrl+K), play-safe actions, `routeHubInput` |
@@ -684,14 +685,14 @@ Every builder checks its part against this list (synthesis §3.12, DECISIONS.md 
 - **Untrusted text.** Session titles, `waitingFor`, cwd, window titles and hook payload strings are
   cleaned with `cleanUntrustedText` (controls, bidi overrides, invisible and tag characters) before
   they are stored, printed or logged; the engine Surface drops controls and bidi overrides again when
-  painting. Agent callers of `ducky open` never see untrusted text.
+  painting. Agent callers of `sudocade open` never see untrusted text.
 - **Untrusted values to programs.** argv only; `terminalEnvArg`, `isSafeTtyPath`, `escapeRegex`;
   AppleScript `on run argv`; PowerShell values in env vars; `escapeWtArgs`; no batch files as
   programs on Windows; `cmdArgProblems` for anything that must pass through cmd.exe.
 - **Sizes.** Hook stdin read up to `INBOX_PAYLOAD_LIMITS`, bodies reduced to the fields the hub reads (`minimalHookPayload`), at most 256 KiB read per event
-  file, `INBOX_LIMITS` on the directory, `REPORT_STDIN_TIMEOUT_MS` on `ducky report`, IPC lines 64
+  file, `INBOX_LIMITS` on the directory, `REPORT_STDIN_TIMEOUT_MS` on `sudocade report`, IPC lines 64
   KiB, session lists capped to one line.
 - **Focus.** Only a user action in the hub (or `/play`) moves focus. Raise requests are written only
   on a jump and carry no command. Hooks never run AppleScript, terminal control or audio.
-- **Zero tokens.** `/play` is an immediate mod command (no model request); `!ducky` adds one short,
+- **Zero tokens.** `/play` is an immediate mod command (no model request); `!sudocade` adds one short,
   fixed line to Codex's next turn; tests and CI never call a model (D9).

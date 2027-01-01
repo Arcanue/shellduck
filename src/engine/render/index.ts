@@ -15,7 +15,7 @@
  * - `glyph-*.ts`, `pixel-*.ts`       block glyph tables, plots and blits in every pixel mode
  * - `present-*.ts`                   the CellPresenter: encoder, SGR, cursor moves, fences, sinks
  * - `writer-*.ts`                    the writer worker (shared-memory and transfer transports)
- * - `bench/render-bench.ts`, `present-bench.ts`  the numbers behind `ducky doctor --bench`
+ * - `bench/render-bench.ts`, `present-bench.ts`  the numbers behind `sudocade doctor --bench`
  *
  * Imports only `contracts/` and `util/` (engine.md §2).
  */

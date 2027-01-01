@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { LanSnapshot } from '../contracts/index.js';
-import type { DiscoveryStatus, DuckyJoiner, DuckyPeer } from '../../net/discovery/index.js';
+import type { DiscoveryStatus, SudocadeJoiner, SudocadePeer } from '../../net/discovery/index.js';
 import { NIM, type NimState } from '../../net/session/testkit.js';
 import type { TurnGame } from '../../net/session/index.js';
 import { LAN_PROTOCOL, isLocalIPv4, type LanDiscovery } from './service.js';
@@ -90,7 +90,7 @@ describe('LAN play off', () => {
     const s = snap(a);
     expect(s.state).toBe('on');
     expect(s.port).not.toBe(47777);
-    expect(s.problem).toMatch(/Port 47777 is in use by another program, so this time Shellduck listens on \d+/);
+    expect(s.problem).toMatch(/Port 47777 is in use by another program, so this time Sudocade listens on \d+/);
   });
 });
 
@@ -188,7 +188,7 @@ describe('pairing with a code', () => {
       ['8.8.8.8:47777', /8\.8\.8\.8 is not on your own network/],
       ['[fe80::1]:47777', /IPv6 addresses are not supported yet/],
       ['example.com:47777', /"example\.com" is not a name on this network/],
-      ['ducky-pc.local:47777', /"ducky-pc\.local" could not be found on this network/],
+      ['sudocade-pc.local:47777', /"sudocade-pc\.local" could not be found on this network/],
     ];
     for (const [address, words] of cases) {
       b.service.pairWith(address, 'ABC-DEF');
@@ -427,7 +427,7 @@ describe('a table over LAN', () => {
     expect(a.service.report().online).toBe(0);
   });
 
-  it('ends the match when a player quits Shellduck or turns LAN play off', async () => {
+  it('ends the match when a player quits Sudocade or turns LAN play off', async () => {
     world = lanWorld();
     const a = world.hub('Ada');
     const b = world.hub('Bo');
@@ -450,7 +450,7 @@ describe('a table over LAN', () => {
     await closing;
     expect(snap(d).table).toBeUndefined();
     // First "Cy closed the table.", then the reason behind it, which is what stays on screen.
-    expect(snap(d).notice?.text).toBe('Cy closed Shellduck or turned Friends off.');
+    expect(snap(d).notice?.text).toBe('Cy closed Sudocade or turned Friends off.');
     expect(snap(d).friends[0]!.online).toBe(false);
     await w2.dispose();
   });
@@ -575,21 +575,21 @@ describe('a table over LAN', () => {
 
 describe('discovery', () => {
   function fakeDiscovery(): LanDiscovery & {
-    found(peers: DuckyPeer[]): void;
+    found(peers: SudocadePeer[]): void;
     announced: { port: number; displayName: string }[];
     closed: boolean;
     setStatus(s: DiscoveryStatus): void;
-    joiner(j: DuckyJoiner): void;
+    joiner(j: SudocadeJoiner): void;
     joins: { to: string; port: number }[];
     withdrawn: number;
     /** Where a join intent goes (the host's discovery hears it as a joiner). */
     onJoinIntent: ((to: string, port: number) => void) | undefined;
   } {
-    let peers: DuckyPeer[] = [];
+    let peers: SudocadePeer[] = [];
     let status: DiscoveryStatus = { state: 'active' };
-    const peerHandlers = new Set<(p: readonly DuckyPeer[]) => void>();
+    const peerHandlers = new Set<(p: readonly SudocadePeer[]) => void>();
     const statusHandlers = new Set<(s: DiscoveryStatus) => void>();
-    const joinerHandlers = new Set<(j: DuckyJoiner) => void>();
+    const joinerHandlers = new Set<(j: SudocadeJoiner) => void>();
     const self = {
       announced: [] as { port: number; displayName: string }[],
       closed: false,
@@ -612,10 +612,10 @@ describe('discovery', () => {
       browse: () => undefined,
       refresh: () => undefined,
       peers: () => peers,
-      onPeers: (h: (p: readonly DuckyPeer[]) => void) => (peerHandlers.add(h), () => void peerHandlers.delete(h)),
-      onJoiner: (h: (j: DuckyJoiner) => void) => (joinerHandlers.add(h), () => void joinerHandlers.delete(h)),
+      onPeers: (h: (p: readonly SudocadePeer[]) => void) => (peerHandlers.add(h), () => void peerHandlers.delete(h)),
+      onJoiner: (h: (j: SudocadeJoiner) => void) => (joinerHandlers.add(h), () => void joinerHandlers.delete(h)),
       close: () => void (self.closed = true),
-      found(next: DuckyPeer[]) {
+      found(next: SudocadePeer[]) {
         peers = next;
         for (const h of peerHandlers) h(peers);
       },
@@ -623,13 +623,13 @@ describe('discovery', () => {
         status = s;
         for (const h of statusHandlers) h(s);
       },
-      joiner(j: DuckyJoiner) {
+      joiner(j: SudocadeJoiner) {
         for (const h of joinerHandlers) h(j);
       },
     };
     return self;
   }
-  const peerOf = (hub: TestHub, id: string, over: Partial<DuckyPeer> = {}): DuckyPeer => ({ instance: id, id, displayName: hub.name, protocol: LAN_PROTOCOL, port: 47777, host: `${id}.local`, addresses: [hub.host], ...over });
+  const peerOf = (hub: TestHub, id: string, over: Partial<SudocadePeer> = {}): SudocadePeer => ({ instance: id, id, displayName: hub.name, protocol: LAN_PROTOCOL, port: 47777, host: `${id}.local`, addresses: [hub.host], ...over });
 
   it('announces only a name and a port, lists who is nearby, and connects friends by itself', async () => {
     world = lanWorld();

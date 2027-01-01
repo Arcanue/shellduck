@@ -1,20 +1,20 @@
 // Gate criterion 4 (jump): a click in the sessions column -> the game pauses -> window chain -> the Ghostty adapter's
 // argv carries the session's tty, inside the real runHubMain with a scripted command runner
 // (hub-scripted.mts: answers `pgrep ghostty`, `ps`, `plutil` and the Ghostty focus AppleScript as if
-// Ghostty 1.4 ran; nothing is executed, no window moves). Then `ducky open` (as /play would) comes
+// Ghostty 1.4 ran; nothing is executed, no window moves). Then `sudocade open` (as /play would) comes
 // back to the same paused game.
 //
-//   npx tsx scripts/gate/c4-jump.mts     -> $DUCKY_GATE_OUT/c4-jump.json
+//   npx tsx scripts/gate/c4-jump.mts     -> $SUDOCADE_GATE_OUT/c4-jump.json
 import { mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
-import { waitForHome, playGame, settled, spawnPty, makeHome, dump, sleep, cleanup, restoreCheck, echoCheck, hubLog, duckyOpen, writeResult, GATE_DIR, GATE_ENV, REPO } from './lib.mts';
+import { waitForHome, playGame, settled, spawnPty, makeHome, dump, sleep, cleanup, restoreCheck, echoCheck, hubLog, sudocadeOpen, writeResult, GATE_DIR, GATE_ENV, REPO } from './lib.mts';
 const h = makeHome('c4j');
 const runs = join(h.dir, 'gate-runs.ndjson');
 writeFileSync(runs, '');
 const now = Date.now();
-mkdirSync(join(h.ducky, 'sessions'), { recursive: true, mode: 0o700 });
+mkdirSync(join(h.sudocade, 'sessions'), { recursive: true, mode: 0o700 });
 const rec = (id: string, state: string, cwd: string, tty: string, extra: object = {}) => {
-  const p = join(h.ducky, 'sessions', `claude-${id}.json`);
+  const p = join(h.sudocade, 'sessions', `claude-${id}.json`);
   writeFileSync(p + '.tmp', JSON.stringify({ v: 1, agent: 'claude', id, seq: now, state, since: now - 60_000, cwd, tty, env: { TERM_PROGRAM: 'ghostty', TERM_PROGRAM_VERSION: '1.4.0' }, source: 'mod', ...extra }));
   renameSync(p + '.tmp', p);
 };
@@ -23,8 +23,8 @@ rec('web', 'working', '/work/web-app', '/dev/ttys043');
 const env: Record<string, string> = { ...GATE_ENV, ...h.env, GATE_RUNS: runs };
 // hub-scripted.mts injects its own runner (it never starts a program except read-only `ps`), so the
 // fake-runner switches are not needed there.
-delete env.DUCKY_NO_WINDOWS;
-delete env.DUCKY_FAKE_RUNNER;
+delete env.SUDOCADE_NO_WINDOWS;
+delete env.SUDOCADE_FAKE_RUNNER;
 const app = await spawnPty([process.execPath, '--import', 'tsx', join(GATE_DIR, 'hub-scripted.mts')], { cols: 120, rows: 40, profile: 'ghostty', env, cwd: REPO, timeoutMs: 120_000 });
 const out: any = {};
 try {
@@ -55,7 +55,7 @@ try {
   await app.key('2'); // (keys still go to the pty; the menu stays open over the paused game)
   await sleep(300);
   writeFileSync(runs, '');
-  const op = await duckyOpen(h, ['--json', '--from', 'claude', '--session', 'web'], { GATE_RUNS: runs });
+  const op = await sudocadeOpen(h, ['--json', '--from', 'claude', '--session', 'web'], { GATE_RUNS: runs });
   out.reopen = op.out.trim();
   const again = await app.waitForText('PAUSED · Cloud Hopper', { timeoutMs: 5000 });
   out.reopenPaused = again.contains('Resume');
@@ -63,7 +63,7 @@ try {
   await dump(app, 'c4j-reopen', true);
   await app.focus(true);
   await app.key('ctrl+c');
-  await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 }).catch(() => undefined);
+  await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 }).catch(() => undefined);
   await app.key('ctrl+c');
   const exit = await app.waitForExit({ timeoutMs: 10_000 });
   out.exit = { code: exit.code, restore: restoreCheck(app).ok, echo: echoCheck(app) ?? null };

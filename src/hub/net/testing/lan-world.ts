@@ -1,6 +1,6 @@
 /**
  * Test world for the LAN service: hubs on a simulated network with a manual clock, each with its
- * own temporary Shellduck home on disk (identity and friends are real files; no real socket is opened).
+ * own temporary Sudocade home on disk (identity and friends are real files; no real socket is opened).
  *
  * The network and the timers are exact; only the file writes are real, so a test lets both run with
  * `world.run(ms)` / `world.until(done)`, which move simulated time and let pending file work finish.
@@ -138,7 +138,7 @@ export function lanWorld(options: { readonly seed?: number; readonly conditions?
   const clock = manualClock(10_000);
   const network = createSimNetwork({ clock, seed: options.seed ?? 1, ...(options.conditions !== undefined ? { conditions: options.conditions } : {}) });
   const hubs: TestHub[] = [];
-  const root = mkdtempSync(join(tmpdir(), 'ducky-lan-test-'));
+  const root = mkdtempSync(join(tmpdir(), 'sudocade-lan-test-'));
   let epoch = 1_800_000_000_000;
   const sleeping = new Set<TestHub>();
 

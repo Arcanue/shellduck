@@ -5,7 +5,7 @@
  *
  * `playGame` (engine/app/play.ts) seats the players itself (`defaultSeats`: you on the left, a bot
  * on the right), and the match drives the bot seat through the module's own `bot`, exactly as
- * `ducky play rps` and the hub do. `--level` picks how well that bot plays: it is passed to `playGame`
+ * `sudocade play rps` and the hub do. `--level` picks how well that bot plays: it is passed to `playGame`
  * as `botLevel`, which seats the bot at that level (default 'normal').
  * Never run it on a terminal you are using for something else (the harness gives it its own pty).
  */

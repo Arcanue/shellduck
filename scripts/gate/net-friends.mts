@@ -10,7 +10,7 @@ import { readTtt, type TttScreen } from '../../src/hub/net/testing/ttt-screen.ts
 import { sleep, type PtySession, type ScreenSnapshot } from './lib.mts';
 
 /** Loopback only, no multicast, and Home at once (no splash, no egg). */
-export const LAN_ENV: Readonly<Record<string, string>> = { DUCKY_LAN_BIND: '127.0.0.1', DUCKY_LAN_DISCOVERY: 'off', DUCKY_INTRO: '0' };
+export const LAN_ENV: Readonly<Record<string, string>> = { SUDOCADE_LAN_BIND: '127.0.0.1', SUDOCADE_LAN_DISCOVERY: 'off', SUDOCADE_INTRO: '0' };
 
 /** Longer than the ripple between two pages (`TRANSITION_MS`), on a busy machine too. */
 const RIPPLE_MS = 1000;
@@ -156,7 +156,7 @@ export async function rematch(a: PtySession, b: PtySession, timeoutMs = 60_000):
 /** Ctrl+C twice, or once and the button when a match would be given up. */
 export async function quitHub(app: PtySession, timeoutMs = 30_000): Promise<void> {
   await app.key('ctrl+c');
-  await app.waitForText('Quit Shellduck?', { timeoutMs: 10_000 });
+  await app.waitForText('Quit Sudocade?', { timeoutMs: 10_000 });
   await app.key('ctrl+c');
   await app.waitForExit({ timeoutMs });
 }

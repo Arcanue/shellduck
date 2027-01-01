@@ -1,5 +1,5 @@
 /**
- * The Providers section of `ducky doctor`: whether Claude and Codex could be an opponent on this
+ * The Providers section of `sudocade doctor`: whether Claude and Codex could be an opponent on this
  * machine. It runs each CLI's own version and sign-in commands (the same probe the Providers screen
  * runs), never a model request, and reads no credential file. The built-in bot is always ready.
  */
@@ -51,7 +51,7 @@ export async function collectProvidersDoctor(options: CliProviderOptions, provid
 
 const STATE_TEXT: Readonly<Record<ProviderState, string>> = { ready: 'ready', 'not-installed': 'not installed', 'not-signed-in': 'not signed in', error: 'problem' };
 
-/** The report as the lines `ducky doctor` prints. */
+/** The report as the lines `sudocade doctor` prints. */
 export function formatProvidersDoctor(report: ProvidersDoctorReport): string[] {
   const lines = ['Providers'];
   for (const p of report.providers) {

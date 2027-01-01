@@ -172,7 +172,7 @@ export const BEAK_BRAWL_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_POINT, label: 'Click', description: 'Click a menu item, a fighter or a stage to choose it', group: 'nav' as const, priority: 30, hint: false }),
     Object.freeze({ id: ACTION_PAUSE, label: 'Pause', description: 'Pause or resume the fight', group: 'context' as const, priority: 20 }),
     Object.freeze({ id: ACTION_HELP, label: 'Controls', description: 'Show the controls for this terminal', group: 'help' as const, priority: 10 }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
     ...ACTION_TACTICS.map((action, i) =>
       Object.freeze({ id: action, label: `Pick ${i + 1}`, description: `Tactics: lock in move ${i + 1}`, group: 'context' as const, priority: 40 + i, hint: false }),
     ),

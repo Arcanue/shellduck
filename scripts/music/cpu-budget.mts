@@ -3,12 +3,12 @@
 // over a window (macOS; its share of a core is written down too, but the same work reads three times as
 // high on a slow core: src/engine/testing/work-counters.ts), with
 // the hub in the harness pty and a throwaway home. No sound is made: the hub's player is the
-// recording sink (DUCKY_FAKE_AUDIO), and the stream engine feeds a fake player that plays nothing.
+// recording sink (SUDOCADE_FAKE_AUDIO), and the stream engine feeds a fake player that plays nothing.
 //
-//   DUCKY_GATE_SOURCE=1 npx tsx scripts/music/cpu-budget.mts [WxH]      (default 120x40; AUDIO_WINDOW_MS=10000)
-//     -> $DUCKY_GATE_OUT/audio-cpu-<WxH>.json   (without DUCKY_GATE_SOURCE it measures dist: build first)
+//   SUDOCADE_GATE_SOURCE=1 npx tsx scripts/music/cpu-budget.mts [WxH]      (default 120x40; AUDIO_WINDOW_MS=10000)
+//     -> $SUDOCADE_GATE_OUT/audio-cpu-<WxH>.json   (without SUDOCADE_GATE_SOURCE it measures dist: build first)
 //
-// Part 1, the hub, twice: sound off (DUCKY_AUDIO=off) and sound on (music looping, a cue for every
+// Part 1, the hub, twice: sound off (SUDOCADE_AUDIO=off) and sound on (music looping, a cue for every
 // key). Phases: a screen nobody touches (Sessions), a shelf with the Snake demo (engine.md §8, "Hub
 // idle with a preview"), and moving through that shelf four times a second. The sink the hub uses on
 // macOS takes clips and loops, as the recording sink does, so this is that path's cost in the hub.
@@ -27,7 +27,7 @@ import { createAudioPort } from '../../src/audio/port.ts';
 import type { BuiltinSinkProvider } from '../../src/audio/providers.ts';
 import { fakePcmSpec, readPcmLog } from '../../src/audio/testing/fakes.ts';
 import { readWorkCounters, workBetween } from '../../src/engine/testing/work-counters.ts';
-import { DUCKY, GATE_ENV, quitHub, showInShelf, waitForHome, cleanup, hubPid, log, makeHome, sleep, spawnPty, writeResult } from '../gate/lib.mts';
+import { SUDOCADE, GATE_ENV, quitHub, showInShelf, waitForHome, cleanup, hubPid, log, makeHome, sleep, spawnPty, writeResult } from '../gate/lib.mts';
 
 const WINDOW = Number(process.env.AUDIO_WINDOW_MS ?? 10_000);
 const [cols, rows] = (process.argv[2] ?? '120x40').split('x').map(Number) as [number, number];
@@ -62,9 +62,9 @@ async function costOf(pid: number, during: () => Promise<unknown>): Promise<Cost
 async function hub(sound: boolean): Promise<Phases> {
   const h = makeHome(sound ? 'audio-on' : 'audio-off');
   const record = join(h.dir, 'audio.ndjson');
-  writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: 1, audio: { musicSource: 'procedural' } }));
-  const env = { ...GATE_ENV, ...h.env, ...(sound ? { DUCKY_FAKE_AUDIO: record } : { DUCKY_AUDIO: 'off' }) };
-  const app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile: 'ghostty', env, timeoutMs: 600_000 });
+  writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: 1, audio: { musicSource: 'procedural' } }));
+  const env = { ...GATE_ENV, ...h.env, ...(sound ? { SUDOCADE_FAKE_AUDIO: record } : { SUDOCADE_AUDIO: 'off' }) };
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile: 'ghostty', env, timeoutMs: 600_000 });
   try {
     await waitForHome(app);
     // Let the start settle: every cue is prepared and the music loop rendered before anything is measured.
@@ -99,7 +99,7 @@ async function hub(sound: boolean): Promise<Phases> {
 }
 
 async function stream(): Promise<{ cost: Cost | null; secondsOfAudio: number }> {
-  const dir = mkdtempSync(join(tmpdir(), 'ducky-audio-cpu-'));
+  const dir = mkdtempSync(join(tmpdir(), 'sudocade-audio-cpu-'));
   const pcm = join(dir, 'pcm.json');
   const provider: BuiltinSinkProvider = { id: 'fake-pcm', priority: 100, probe: async () => ({ ok: true }), open: () => Promise.reject(new Error('unused')), spec: () => fakePcmSpec(pcm) };
   const port = createAudioPort({ providers: [provider], environment: { env: {}, platform: process.platform, isTTY: true }, settings: { master: 0.8, music: 0.5, effects: 0.7, muted: false, musicSource: 'procedural', quietUnfocused: true, duckOnAlert: true } });

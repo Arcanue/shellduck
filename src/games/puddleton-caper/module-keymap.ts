@@ -64,7 +64,7 @@ export const CAPER_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_PAUSE, label: 'Pause', description: 'Pause or go on', group: 'context' as const, priority: 20, hint: false }),
     Object.freeze({ id: ACTION_CONTROLS, label: 'Controls', description: 'Switch between Hold and Cruise', group: 'context' as const, priority: 30, hint: false }),
     Object.freeze({ id: ACTION_BACK, label: 'Back', description: 'Close the map, the jobs or the market', group: 'back' as const, priority: 20, hint: false }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     // Arrows, and WASD by position (AZERTY and Dvorak keep the shape).

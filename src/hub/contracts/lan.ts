@@ -40,7 +40,7 @@ export interface LanFriendView {
   readonly record?: { readonly wins: number; readonly losses: number; readonly draws: number };
 }
 
-/** A Shellduck found on the network (it announces a name, a port and a version; never who it is). */
+/** A Sudocade found on the network (it announces a name, a port and a version; never who it is). */
 export interface LanNearbyView {
   readonly id: string;
   readonly name: string;
@@ -175,7 +175,7 @@ export interface LanSnapshot {
   /** Their ids, while it is on: a game's own page asks. */
   readonly playable?: readonly string[];
   /**
-   * Set when a test switch (`DUCKY_LAN_NETSIM`) makes this computer's network worse on purpose
+   * Set when a test switch (`SUDOCADE_LAN_NETSIM`) makes this computer's network worse on purpose
    * (delay, loss): a line that says so, so nobody blames their Wi-Fi.
    */
   readonly testConditions?: string;

@@ -30,7 +30,7 @@ describe('the hub catalog', () => {
     expect(unavailableReason(snake, testCaps(), true)).toBeUndefined();
     expect(unavailableReason(chess, testCaps(), false)).toBeUndefined();
     expect(unavailableReason(oldGame, testCaps(), true)).toBeUndefined();
-    expect(unavailableReason(oldGame, testCaps(), false)).toContain('not installed next to this ducky');
+    expect(unavailableReason(oldGame, testCaps(), false)).toContain('not installed next to this sudocade');
     const weak = { ...testCaps(), tier: 'D' as const };
     expect(unavailableReason(findHubGame('cloud-hopper')!, weak, true)).toMatch(/needs a tier C terminal/);
     const catalog = createHubCatalog({ builtins: [...HUB_GAMES, oldGame], caps: () => testCaps(), classicAvailable: false });

@@ -6,7 +6,7 @@
 
 import { homedir, userInfo } from 'node:os';
 import { cleanUntrustedText } from '../contracts/text.js';
-import { duckyPaths, resolveDuckyHome, type DuckyPaths, type HomeEnv } from '../contracts/home.js';
+import { sudocadePaths, resolveSudocadeHome, type SudocadePaths, type HomeEnv } from '../contracts/home.js';
 
 /** What resolving the home needs; `homedir`, `uid` and `username` default to the real process. */
 export interface HomeHost {
@@ -52,19 +52,19 @@ export function homeEnvOf(host: HomeHost): HomeEnv {
   };
 }
 
-/** Every Shellduck path for `host` (contracts/home.ts `duckyPaths`). */
-export function pathsFor(host: HomeHost): DuckyPaths {
-  return duckyPaths(homeEnvOf(host));
+/** Every Sudocade path for `host` (contracts/home.ts `sudocadePaths`). */
+export function pathsFor(host: HomeHost): SudocadePaths {
+  return sudocadePaths(homeEnvOf(host));
 }
 
 /**
- * The one line to print when DUCKY_HOME was set but ignored (relative or empty: the default home is
- * used instead, contracts/home.ts `resolveDuckyHome`), or undefined. `ducky open`, `ducky status`
- * and `ducky hub` print it once to stderr, and the hub logs it, so a script that meant another home
+ * The one line to print when SUDOCADE_HOME was set but ignored (relative or empty: the default home is
+ * used instead, contracts/home.ts `resolveSudocadeHome`), or undefined. `sudocade open`, `sudocade status`
+ * and `sudocade hub` print it once to stderr, and the hub logs it, so a script that meant another home
  * is told instead of silently using the real one. The value is cleaned (it is the user's own, but
  * may hold control characters).
  */
 export function homeWarningOf(home: HomeEnv): string | undefined {
-  const warning = resolveDuckyHome(home).warning;
-  return warning === undefined ? undefined : `Shellduck: ${cleanUntrustedText(warning, 300)}`;
+  const warning = resolveSudocadeHome(home).warning;
+  return warning === undefined ? undefined : `Sudocade: ${cleanUntrustedText(warning, 300)}`;
 }

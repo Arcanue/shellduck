@@ -1,4 +1,4 @@
-// AI opponents in the real hub (`ducky hub` from source in the harness pty, windows faked): whole
+// AI opponents in the real hub (`sudocade hub` from source in the harness pty, windows faked): whole
 // Tic-Tac-Toe rounds against the FAKE claude and the FAKE codex (tests/providers), every way a move
 // can fail ending in a visible toast with the match going on, the Rivals pages showing what
 // the CLIs really say at 80x24, 120x40 and 200x60, the choices and the usage kept across a restart,
@@ -13,9 +13,9 @@ import { REPO_ROOT, ptySupported } from '../../engine/testing/paths.js';
 import type { PtySession } from '../../engine/testing/pty.js';
 import type { ScreenSnapshot } from '../../engine/testing/screen.js';
 import { installFakeAi, type FakeAi, type FakeLogEntry, type FakeScript } from '../../../tests/providers/fakes.js';
-import { codexHookEvent, expectCleanExit, makeHubHome, quitHub, says, settled, shot, startDucky, words, type HubHome } from '../testing/hub-harness.js';
+import { codexHookEvent, expectCleanExit, makeHubHome, quitHub, says, settled, shot, startSudocade, words, type HubHome } from '../testing/hub-harness.js';
 
-const HOOK_WRITER = join(REPO_ROOT, 'plugin-codex', 'bin', 'ducky-report');
+const HOOK_WRITER = join(REPO_ROOT, 'plugin-codex', 'bin', 'sudocade-report');
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 let homes: HubHome[] = [];
@@ -42,7 +42,7 @@ function setup(scripts: { readonly claude?: FakeScript; readonly codex?: FakeScr
   fake.script(scripts);
   return { h, fake };
 }
-const hub = (h: HubHome, fake: FakeAi, cols = 120, rows = 40, env: Readonly<Record<string, string>> = {}): Promise<PtySession> => startDucky(h, ['hub'], { cols, rows, env: { ...fake.env, DUCKY_INTRO: '0', ...env } });
+const hub = (h: HubHome, fake: FakeAi, cols = 120, rows = 40, env: Readonly<Record<string, string>> = {}): Promise<PtySession> => startSudocade(h, ['hub'], { cols, rows, env: { ...fake.env, SUDOCADE_INTRO: '0', ...env } });
 
 /** The words in the column where the toasts are (the right 48 columns; over a game they have no frame), wrapped lines joined. */
 function boxes(s: ScreenSnapshot): string[] {
@@ -182,9 +182,9 @@ function expectAnswersAreCandidates(log: readonly FakeLogEntry[], cli: 'claude' 
 }
 
 function usageOf(h: HubHome): Record<string, { matches: number; moves: number; fallbacks: number; tokens: number; costUsd: number }> {
-  return (JSON.parse(readFileSync(join(h.ducky, 'store', 'providers.json'), 'utf8')) as { usage: Record<string, { matches: number; moves: number; fallbacks: number; tokens: number; costUsd: number }> }).usage;
+  return (JSON.parse(readFileSync(join(h.sudocade, 'store', 'providers.json'), 'utf8')) as { usage: Record<string, { matches: number; moves: number; fallbacks: number; tokens: number; costUsd: number }> }).usage;
 }
-const sessionFiles = (h: HubHome): string[] => ['sessions', 'inbox'].flatMap((d) => (existsSync(join(h.ducky, d)) ? readdirSync(join(h.ducky, d)).filter((f) => /\.(json|evt)$/.test(f)) : []));
+const sessionFiles = (h: HubHome): string[] => ['sessions', 'inbox'].flatMap((d) => (existsSync(join(h.sudocade, d)) ? readdirSync(join(h.sudocade, d)).filter((f) => /\.(json|evt)$/.test(f)) : []));
 
 describe.skipIf(!ptySupported())('AI opponents in the hub (fake claude and codex on PATH)', () => {
   it('plays a whole Tic-Tac-Toe round against Claude chosen on the Opponent page: one warm process, never a session, usage kept', async () => {
@@ -230,13 +230,13 @@ describe.skipIf(!ptySupported())('AI opponents in the hub (fake claude and codex
       // One warm process for the match, started with the marker, in the hub's own empty directory.
       const starts = of(log, 'claude', 'start');
       expect(starts.length).toBe(1);
-      expect(starts[0]!.env).toMatchObject({ DUCKY_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
+      expect(starts[0]!.env).toMatchObject({ SUDOCADE_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
       // It has the player's own CLI settings (a secret is reported as "(set)" only), and nothing of
       // an agent session: not what this test put into the hub's environment, and not what the hub
       // inherited when this test itself runs inside one.
       expect(starts[0]!.env).toMatchObject({ CLAUDE_CODE_USE_BEDROCK: '1', CODEX_API_KEY: '(set)' });
-      for (const name of [...Object.keys(OUTER), 'CLAUDECODE', 'CLAUDE_PID', 'CLAUDE_PROJECT_DIR', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_PLUGIN_ROOT', 'DUCKY_CLAUDE_MOD', 'CODEX_THREAD_ID']) expect(starts[0]!.env![name], name).toBeUndefined();
-      expect(realpathSync(starts[0]!.cwd!)).toBe(realpathSync(join(h.ducky, 'ai')));
+      for (const name of [...Object.keys(OUTER), 'CLAUDECODE', 'CLAUDE_PID', 'CLAUDE_PROJECT_DIR', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_PLUGIN_ROOT', 'SUDOCADE_CLAUDE_MOD', 'CODEX_THREAD_ID']) expect(starts[0]!.env![name], name).toBeUndefined();
+      expect(realpathSync(starts[0]!.cwd!)).toBe(realpathSync(join(h.sudocade, 'ai')));
       expect(starts[0]!.argv).toEqual(expect.arrayContaining(['-p', '--model', 'haiku', '--json-schema', '--no-session-persistence']));
       expect(fake.alive('claude')).toEqual(starts.map((e) => e.pid));
       // The prompt is the public state and the candidates, nothing else.
@@ -357,8 +357,8 @@ describe.skipIf(!ptySupported())('AI opponents in the hub (fake claude and codex
       const starts = of(log, 'codex', 'start');
       expect(starts.length).toBe(1);
       expect(starts[0]!.argv).toEqual(['app-server']);
-      expect(starts[0]!.env).toMatchObject({ DUCKY_INTERNAL: '1' });
-      expect(realpathSync(starts[0]!.cwd!)).toBe(realpathSync(join(h.ducky, 'ai')));
+      expect(starts[0]!.env).toMatchObject({ SUDOCADE_INTERNAL: '1' });
+      expect(realpathSync(starts[0]!.cwd!)).toBe(realpathSync(join(h.sudocade, 'ai')));
       // One thread for the match, on the picked model, read-only and never asking for approval.
       const threads = of(log, 'codex', 'thread');
       expect(threads.length).toBe(1);
@@ -621,13 +621,13 @@ describe.skipIf(!ptySupported())('AI opponents in the hub (fake claude and codex
 
   // Every other harness test of the hub runs on a machine that may have the real CLIs. A hub in a
   // test run (windows faked) must not start them: only a run that brought its own, and says so with
-  // DUCKY_FAKE_AI_DIR (`fake.env`), has opponents that are CLIs.
+  // SUDOCADE_FAKE_AI_DIR (`fake.env`), has opponents that are CLIs.
   it('in a test run that brought no CLIs of its own, starts none of those on PATH and says so', async () => {
     const { h, fake } = setup({ claude: { version: '2.1.353', signedIn: true }, codex: { version: '0.150.0', signedIn: true } });
     // The fakes stand in for a machine's real CLIs: on PATH, but the run does not say they are its own.
     // (Without the variable they log to $HOME/fake-ai, which is `fake.dir`.)
     expect(fake.dir).toBe(join(h.dir, 'fake-ai'));
-    const app = await startDucky(h, ['hub'], { cols: 120, rows: 40, env: { PATH: fake.path, DUCKY_INTRO: '0' } });
+    const app = await startSudocade(h, ['hub'], { cols: 120, rows: 40, env: { PATH: fake.path, SUDOCADE_INTRO: '0' } });
     try {
       await app.waitForText('Next tab', { timeoutMs: 30_000 });
       // Both have a problem, in words.

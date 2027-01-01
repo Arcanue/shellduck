@@ -4,7 +4,7 @@
  *   node --import tsx src/games/four-in-a-row/dev-play.ts [--seed N] [--level easy|normal|hard] [--attract] [--sidebar]
  *
  * `playGame` (engine/app/play.ts) seats the players itself (`defaultSeats`: you as cream, a bot as
- * plum), and the match drives the bot seat through the module's own `bot`, exactly as `ducky play
+ * plum), and the match drives the bot seat through the module's own `bot`, exactly as `sudocade play
  * four-in-a-row` and the hub do. `--level` picks how well that bot plays (default 'normal').
  * Never run it on a terminal you are using for something else (the harness gives it its own pty).
  */

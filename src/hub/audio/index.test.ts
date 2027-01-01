@@ -307,7 +307,7 @@ describe('the sink registry', () => {
     const s = setup();
     const bells: string[] = [];
     // Bell only: every sink is probed and none is opened, so nothing can sound.
-    const audio = createHubAudio({ env: { DUCKY_AUDIO: 'bell' }, platform: 'linux', isTTY: true, sinks, settings: s.settings, bus: s.bus, shelfOf: () => undefined, writeRaw: (b) => void bells.push(b), log: () => {} });
+    const audio = createHubAudio({ env: { SUDOCADE_AUDIO: 'bell' }, platform: 'linux', isTTY: true, sinks, settings: s.settings, bus: s.bus, shelfOf: () => undefined, writeRaw: (b) => void bells.push(b), log: () => {} });
     try {
       expect(sinks.list().map((p) => p.id)).toEqual(['plugin.speaker', 'ffplay', 'jxa', 'pw-cat', 'pacat', 'pwsh', 'mpv', 'aplay', 'afplay', 'bell']);
       expect(sinks.get('ffplay')).toBe(ownFfplay);
@@ -322,7 +322,7 @@ describe('the sink registry', () => {
       await audio.dispose();
     }
     // A second hub in the same process (the tests) finds them there and does not register twice.
-    const again = createHubAudio({ env: { DUCKY_AUDIO: 'off' }, platform: 'linux', isTTY: true, sinks, settings: s.settings, bus: s.bus, shelfOf: () => undefined, writeRaw: () => {}, log: () => {} });
+    const again = createHubAudio({ env: { SUDOCADE_AUDIO: 'off' }, platform: 'linux', isTTY: true, sinks, settings: s.settings, bus: s.bus, shelfOf: () => undefined, writeRaw: () => {}, log: () => {} });
     expect(sinks.list()).toHaveLength(10);
     await again.dispose();
   });

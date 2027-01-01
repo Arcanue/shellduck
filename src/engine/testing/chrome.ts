@@ -64,7 +64,7 @@ export function htmlSizeHint(html: string): { width: number; height: number } | 
 export async function htmlToPng(htmlPath: string, pngPath: string, opts: ShotOptions): Promise<ShotResult> {
   const chrome = opts.chrome ?? findChrome();
   if (!chrome) return { ok: false, reason: 'no Chrome or Chromium found (set CHROME=/path/to/chrome)' };
-  const profile = await mkdtemp(join(tmpdir(), 'ducky-shot-'));
+  const profile = await mkdtemp(join(tmpdir(), 'sudocade-shot-'));
   const out = resolve(pngPath);
   const args = [
     '--headless=new',

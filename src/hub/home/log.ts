@@ -38,7 +38,7 @@ export interface HubLog {
 
 /** Options of `createLogWriter`. */
 export interface LogWriterOptions {
-  /** `DuckyPaths.hubLog`; its directory must exist (ensureHome). */
+  /** `SudocadePaths.hubLog`; its directory must exist (ensureHome). */
   readonly path: string;
   readonly maxBytes?: number;
   readonly keep?: number;

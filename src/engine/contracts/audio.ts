@@ -85,7 +85,7 @@ export interface CueOptions {
   readonly fallback?: KitCueId | HubCueId;
 }
 
-/** What the audio engine is doing, for Settings › Sound and `ducky doctor audio`. */
+/** What the audio engine is doing, for Settings › Sound and `sudocade doctor audio`. */
 export interface AudioStatus {
   /** A sink is running and accepting cues. */
   readonly available: boolean;
@@ -193,7 +193,7 @@ export type AudioSink = PcmStreamSink | ClipSink | BellSink;
 /** What a sink provider's probe found. Never plays a sound. */
 export interface AudioSinkProbe {
   readonly ok: boolean;
-  /** Why not, for `ducky doctor audio` ("pw-cat not found on PATH"). */
+  /** Why not, for `sudocade doctor audio` ("pw-cat not found on PATH"). */
   readonly reason?: string;
   /** Expected trigger-to-sound latency when known. */
   readonly latencyMs?: number;

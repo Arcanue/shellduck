@@ -1,5 +1,5 @@
 /**
- * The match-setup card of a local match against bots (what the hub and `ducky play` start, through
+ * The match-setup card of a local match against bots (what the hub and `sudocade play` start, through
  * `GameModule.init`): before the first plan the player picks how many players share the floe (the
  * host's seats plus house players the step plays itself), how well the bots play, and the planning
  * time. Keys: ↑/↓ (or Tab) pick a row, ←/→ change it, Enter starts; the mouse clicks a choice, one of

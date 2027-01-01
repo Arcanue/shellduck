@@ -94,7 +94,7 @@ export function writeAllSync(fd: number, bytes: Uint8Array): void {
 
 /**
  * The same-thread sink (`writer: 'inline'`): every frame and raw write goes out synchronously on the
- * calling thread. For tests, `ducky doctor --bench` baselines and runtimes where workers misbehave.
+ * calling thread. For tests, `sudocade doctor --bench` baselines and runtimes where workers misbehave.
  * Nothing is ever in flight, so nothing can be reclaimed and there is never a backlog.
  */
 export class InlineSink implements FrameSink {

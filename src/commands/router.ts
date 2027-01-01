@@ -1,79 +1,79 @@
 /**
- * Top-level command routing for the `ducky` binary.
+ * Top-level command routing for the `sudocade` binary.
  *
  * Two apps ship together until every classic game is ported: commands the new engine and hub own
- * (`ducky`, `open`, `hub`, `status`, `achievements`, `report`, `setup claude|codex`, `list`, `random`, `play <engine
+ * (`sudocade`, `open`, `hub`, `status`, `achievements`, `report`, `setup claude|codex`, `list`, `random`, `play <engine
  * game>`, `<engine game>`, `doctor`, `term-reset`, `help`, `--version`, and `<command> --help`) are
- * handled here, and everything else (`ducky chess`, `ducky play`, `ducky settings`, `ducky config`,
+ * handled here, and everything else (`sudocade chess`, `sudocade play`, `sudocade settings`, `sudocade config`,
  * old hooks and their flags) goes to the legacy Ink CLI (src/cli.tsx) unchanged. Pure: no I/O (the
  * random pick takes its numbers from the context), so every route is unit-tested.
  */
 
-import { HUB_ACHIEVEMENTS_ID } from '../hub/contracts/achievements.js';
+import { HUB_ACHIEVEMENTS_WORD } from '../hub/contracts/achievements.js';
 import { SECTION_IDS, type SectionId } from '../hub/contracts/app.js';
 import type { OpenSource } from '../hub/contracts/ipc.js';
 import { parseOpenArgs, type OpenArgs } from '../hub/contracts/open.js';
 import { isSafeSessionId } from '../hub/contracts/sessions.js';
 
-/** Options for `ducky doctor`. */
+/** Options for `sudocade doctor`. */
 export interface DoctorArgs {
   /** Machine-readable output. */
   readonly json: boolean;
   /** Run the render/encode benchmark as well. */
   readonly bench: boolean;
-  /** Optional section to report on alone (`ducky doctor audio`). */
+  /** Optional section to report on alone (`sudocade doctor audio`). */
   readonly topic?: string;
 }
 
-/** Options for `ducky hub` (what a hub window runs; also usable by hand to run the hub inline). */
+/** Options for `sudocade hub` (what a hub window runs; also usable by hand to run the hub inline). */
 export interface HubArgs {
   /** Start or resume this game once the hub is up. */
   readonly game?: string;
   /** Open on this section. */
   readonly section?: SectionId;
-  /** Who launched it (passed through by `ducky open`). */
+  /** Who launched it (passed through by `sudocade open`). */
   readonly from?: OpenSource;
-  /** The agent session that asked (passed through by `ducky open`). */
+  /** The agent session that asked (passed through by `sudocade open`). */
   readonly session?: string;
   /**
-   * Marks a hub started by `ducky open` in its own window (`--window`, DEC-20). Accepted and passed
-   * through; the window's own launcher (DUCKY_HUB=1) drives what happens on quit.
+   * Marks a hub started by `sudocade open` in its own window (`--window`, DEC-20). Accepted and passed
+   * through; the window's own launcher (SUDOCADE_HUB=1) drives what happens on quit.
    */
   readonly window: boolean;
 }
 
-/** Agents `ducky setup` and `ducky report` know. */
+/** Agents `sudocade setup` and `sudocade report` know. */
 export type SetupAgent = 'claude' | 'codex';
 
 /**
  * Commands with their own `--help` text (dispatch.ts `commandHelp`). The last four belong to the
- * legacy CLI: only their help is answered here, so that `ducky uninstall --help` prints a usage
- * instead of uninstalling and `ducky config --help` is not read as a key.
+ * legacy CLI: only their help is answered here, so that `sudocade uninstall --help` prints a usage
+ * instead of uninstalling and `sudocade config --help` is not read as a key.
  */
 export const HELP_TOPICS = ['open', 'hub', 'status', 'achievements', 'report', 'setup', 'classic', 'play', 'list', 'random', 'doctor', 'term-reset', 'settings', 'config', 'uninstall', 'desktop'] as const;
 export type HelpTopic = (typeof HELP_TOPICS)[number];
 
-/** How `ducky list` prints the catalog. */
+/** How `sudocade list` prints the catalog. */
 export type ListFormat = 'table' | 'json' | 'ids';
 
 /** A game of the hub catalog, as routing needs it (src/games/catalog.ts HUB_GAMES). */
 export interface RoutableGame {
   readonly id: string;
-  /** Runs on the new engine (`ducky play`); false for a classic game (`ducky classic`). */
+  /** Runs on the new engine (`sudocade play`); false for a classic game (`sudocade classic`). */
   readonly engine: boolean;
-  /** The game's name, for its own help (`ducky chess --help`). */
+  /** The game's name, for its own help (`sudocade chess --help`). */
   readonly title?: string;
 }
 
 /** Where a command line goes. */
 export type Route =
-  /** Open or focus the hub (`ducky`, `ducky open`, `/play`, `!ducky`). */
+  /** Open or focus the hub (`sudocade`, `sudocade open`, `/play`, `!sudocade`). */
   | { readonly kind: 'open'; readonly args: OpenArgs }
   /** Run the hub in this terminal. */
   | { readonly kind: 'hub'; readonly args: HubArgs }
   /** Print sessions and the hub's state (`--json`: ipc.ts StatusReport). */
   | { readonly kind: 'status'; readonly json: boolean }
-  /** Print what is unlocked: every game's count, or one set (a game's id, or `ducky` for the hub-wide one). */
+  /** Print what is unlocked: every game's count, or one set (a game's id, or `sudocade` for the hub-wide one). */
   | { readonly kind: 'achievements'; readonly json: boolean; readonly game?: string }
   /**
    * Hook fallback: record an agent event. Agent and event are passed through unchecked (they may be
@@ -91,11 +91,11 @@ export type Route =
   | { readonly kind: 'term-reset'; readonly mode: 'reset' | 'print' | 'powershell' | 'launcher' }
   | { readonly kind: 'version' }
   /**
-   * Print the Shellduck help, one command's usage (`ducky <command> --help`, `ducky help <command>`)
-   * or, with `game`, how to play that game from the command line (`ducky chess --help`).
+   * Print the Sudocade help, one command's usage (`sudocade <command> --help`, `sudocade help <command>`)
+   * or, with `game`, how to play that game from the command line (`sudocade chess --help`).
    */
   | { readonly kind: 'help'; readonly topic?: HelpTopic; readonly game?: RoutableGame }
-  /** Print the hub catalog (`ducky list`). */
+  /** Print the hub catalog (`sudocade list`). */
   | { readonly kind: 'list'; readonly format: ListFormat }
   /** Hand the untouched argv to the legacy CLI. */
   | { readonly kind: 'legacy' }
@@ -106,19 +106,19 @@ export type Route =
 export interface RouterContext {
   /** Ids of games that run on the new engine. */
   readonly engineGames: ReadonlySet<string>;
-  /** The environment, for inferring who runs `ducky open` (CODEX_THREAD_ID, CLAUDECODE). */
+  /** The environment, for inferring who runs `sudocade open` (CODEX_THREAD_ID, CLAUDECODE). */
   readonly env?: Readonly<Record<string, string | undefined>>;
   /**
    * The hub catalog (src/main.ts passes HUB_GAMES). With it, `--game` ids of `open` and `hub` are
-   * checked and `ducky random` picks from it; without it (some tests) neither happens and `random`
+   * checked and `sudocade random` picks from it; without it (some tests) neither happens and `random`
    * stays with the legacy CLI.
    */
   readonly hubGames?: readonly RoutableGame[];
-  /** Random numbers in [0, 1) for `ducky random` (default Math.random). */
+  /** Random numbers in [0, 1) for `sudocade random` (default Math.random). */
   readonly random?: () => number;
 }
 
-/** Flags that make a bare `ducky --…` an open (`ducky --here`). */
+/** Flags that make a bare `sudocade --…` an open (`sudocade --here`). */
 const OPEN_FLAGS: ReadonlySet<string> = new Set(['--here', '--json', '--from', '--session', '--game']);
 /** Flags only the legacy interactive app understands: a command line with one stays legacy. */
 const LEGACY_FLAGS: ReadonlySet<string> = new Set(['--from-hook', '--embedded', '--claude-pane', '--launch-scope']);
@@ -165,7 +165,7 @@ export function routeCommand(argv: readonly string[], ctx: RouterContext): Route
     }
     case 'classic': {
       const id = rest[0];
-      if (id === undefined || id.startsWith('-')) return { kind: 'usage-error', message: 'Usage: ducky classic <game> (used by the hub to run a classic game)' };
+      if (id === undefined || id.startsWith('-')) return { kind: 'usage-error', message: 'Usage: sudocade classic <game> (used by the hub to run a classic game)' };
       return { kind: 'classic', gameId: id, args: rest.slice(1) };
     }
     case 'version':
@@ -199,7 +199,7 @@ export function routeCommand(argv: readonly string[], ctx: RouterContext): Route
       return { kind: 'legacy' };
     }
     default:
-      // A ported game by its bare id (`ducky snake`) runs its engine port, like `ducky play snake`.
+      // A ported game by its bare id (`sudocade snake`) runs its engine port, like `sudocade play snake`.
       if (ctx.engineGames.has(cmd)) return { kind: 'play', gameId: cmd, args: rest };
       if (cmd.startsWith('-') && noClassicLeft(ctx)) return legacyLineRoute(argv, ctx);
       return { kind: 'legacy' };
@@ -242,12 +242,12 @@ function gameOf(id: string, ctx: RouterContext): RoutableGame | undefined {
 
 /**
  * `<command> --help` / `-h`, before any command's own parser (which would call the flag unknown) and
- * before the legacy CLI (which would run the command: `ducky uninstall --help` must not uninstall).
+ * before the legacy CLI (which would run the command: `sudocade uninstall --help` must not uninstall).
  * - `report` and `config` only take it first, so hook arguments and a config value pass untouched;
  *   `hook` (the old 0.2 hooks) is never touched.
  * - `setup claude|codex --help` stays with the setup command, which lists its options itself.
- * - A game id (`ducky snake --help`, `ducky play chess --help`) gets that game's own usage.
- * - Anything else that asks for help gets the Shellduck help: never an "Unknown option --help".
+ * - A game id (`sudocade snake --help`, `sudocade play chess --help`) gets that game's own usage.
+ * - Anything else that asks for help gets the Sudocade help: never an "Unknown option --help".
  */
 function commandHelpRoute(cmd: string, rest: readonly string[], ctx: RouterContext): Route | undefined {
   const asked = rest.some(isHelpFlag);
@@ -283,7 +283,7 @@ function commandHelpRoute(cmd: string, rest: readonly string[], ctx: RouterConte
 
 /** The message for a `--game` id the catalog does not have. */
 export function unknownGameMessage(id: string): string {
-  return `Unknown game "${id.slice(0, 40)}". Run \`ducky list\`.`;
+  return `Unknown game "${id.slice(0, 40)}". Run \`sudocade list\`.`;
 }
 
 /** True when `id` is not in the catalog (never when routing has no catalog). */
@@ -298,13 +298,13 @@ function openRoute(args: readonly string[], ctx: RouterContext): Route {
   return { kind: 'open', args: parsed.args };
 }
 
-export const LIST_USAGE = 'Usage: ducky list [--json | --ids]';
+export const LIST_USAGE = 'Usage: sudocade list [--json | --ids]';
 
 /**
- * The usage line of `ducky play` (also `ducky play --help`). It lives here, not in play.ts, so that
+ * The usage line of `sudocade play` (also `sudocade play --help`). It lives here, not in play.ts, so that
  * dispatch.ts needs no static import of play.ts: that module is imported on first use only.
  */
-export const PLAY_USAGE = 'Usage: ducky play <game> [--seed N] [--sidebar] [--writer worker|inline]';
+export const PLAY_USAGE = 'Usage: sudocade play <game> [--seed N] [--sidebar] [--writer worker|inline]';
 
 function parseList(args: readonly string[]): Route {
   if (args.length === 0) return { kind: 'list', format: 'table' };
@@ -314,12 +314,12 @@ function parseList(args: readonly string[]): Route {
 }
 
 /**
- * `ducky random` (and `ducky play random`): a game picked from the hub catalog, run the way its own id
- * would run (an engine game with `ducky play`, a classic game with `ducky classic`). Without a
+ * `sudocade random` (and `sudocade play random`): a game picked from the hub catalog, run the way its own id
+ * would run (an engine game with `sudocade play`, a classic game with `sudocade classic`). Without a
  * catalog it stays with the legacy CLI (its roulette).
  */
 function randomRoute(args: readonly string[], ctx: RouterContext): Route {
-  if (args.length > 0) return { kind: 'usage-error', message: `random takes no arguments. Usage: ducky random` };
+  if (args.length > 0) return { kind: 'usage-error', message: `random takes no arguments. Usage: sudocade random` };
   const games = ctx.hubGames;
   if (games === undefined || games.length === 0) return { kind: 'legacy' };
   const r = (ctx.random ?? Math.random)();
@@ -327,7 +327,7 @@ function randomRoute(args: readonly string[], ctx: RouterContext): Route {
   return pick.engine ? { kind: 'play', gameId: pick.id, args: [] } : { kind: 'classic', gameId: pick.id, args: [] };
 }
 
-export const HUB_USAGE = 'Usage: ducky hub [--game <id>] [--section <name>] [--from claude|codex|shell] [--session <id>] [--window]';
+export const HUB_USAGE = 'Usage: sudocade hub [--game <id>] [--section <name>] [--from claude|codex|shell] [--session <id>] [--window]';
 const GAME_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 function parseHub(args: readonly string[], ctx: RouterContext): Route {
@@ -380,12 +380,12 @@ function parseStatus(args: readonly string[]): Route {
   let json = false;
   for (const a of args) {
     if (a === '--json') json = true;
-    else return { kind: 'usage-error', message: `Unknown option ${a} for status. Usage: ducky status [--json]` };
+    else return { kind: 'usage-error', message: `Unknown option ${a} for status. Usage: sudocade status [--json]` };
   }
   return { kind: 'status', json };
 }
 
-export const ACHIEVEMENTS_USAGE = 'Usage: ducky achievements [game] [--json]';
+export const ACHIEVEMENTS_USAGE = 'Usage: sudocade achievements [game] [--json]';
 
 function parseAchievements(args: readonly string[], ctx: RouterContext): Route {
   let json = false;
@@ -394,7 +394,7 @@ function parseAchievements(args: readonly string[], ctx: RouterContext): Route {
     if (a === '--json') json = true;
     else if (a.startsWith('-')) return { kind: 'usage-error', message: `Unknown option ${a} for achievements. ${ACHIEVEMENTS_USAGE}` };
     else if (game !== undefined) return { kind: 'usage-error', message: `Unexpected argument "${a.slice(0, 40)}". ${ACHIEVEMENTS_USAGE}` };
-    else if (a !== HUB_ACHIEVEMENTS_ID && unknownGame(a, ctx)) return { kind: 'usage-error', message: unknownGameMessage(a) };
+    else if (a !== HUB_ACHIEVEMENTS_WORD && unknownGame(a, ctx)) return { kind: 'usage-error', message: unknownGameMessage(a) };
     else game = a;
   }
   return { kind: 'achievements', json, ...(game !== undefined ? { game } : {}) };
@@ -407,14 +407,14 @@ function parseDoctor(args: readonly string[]): Route {
   for (const a of args) {
     if (a === '--json') json = true;
     else if (a === '--bench') bench = true;
-    else if (a.startsWith('-')) return { kind: 'usage-error', message: `Unknown option ${a} for doctor. Usage: ducky doctor [topic] [--json] [--bench]` };
+    else if (a.startsWith('-')) return { kind: 'usage-error', message: `Unknown option ${a} for doctor. Usage: sudocade doctor [topic] [--json] [--bench]` };
     else if (topic === undefined) topic = a;
-    else return { kind: 'usage-error', message: `Unexpected argument "${a}". Usage: ducky doctor [topic] [--json] [--bench]` };
+    else return { kind: 'usage-error', message: `Unexpected argument "${a}". Usage: sudocade doctor [topic] [--json] [--bench]` };
   }
   return topic === undefined ? { kind: 'doctor', json, bench } : { kind: 'doctor', json, bench, topic };
 }
 
-export const TERM_RESET_USAGE = 'Usage: ducky term-reset [--print | --powershell | --launcher]';
+export const TERM_RESET_USAGE = 'Usage: sudocade term-reset [--print | --powershell | --launcher]';
 
 function parseTermReset(args: readonly string[]): Route {
   if (args.length === 0) return { kind: 'term-reset', mode: 'reset' };

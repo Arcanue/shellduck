@@ -2,7 +2,7 @@
 // player's settings for the CLIs stay (whatever their prefix), and the internal markers are set.
 import { describe, expect, it } from 'vitest';
 
-import { AGENT_SESSION_PREFIXES, AGENT_SESSION_VARS, DUCKY_INTERNAL_ENV, LEGACY_INTERNAL_ENV, isAgentSessionVar, providerEnv } from './env.js';
+import { AGENT_SESSION_PREFIXES, AGENT_SESSION_VARS, SUDOCADE_INTERNAL_ENV, LEGACY_INTERNAL_ENV, isAgentSessionVar, providerEnv } from './env.js';
 
 /** What a shell inside a Claude Code session, a plugin hook, and a Codex session carry. */
 const SESSION = {
@@ -11,8 +11,8 @@ const SESSION = {
   CLAUDE_PROJECT_DIR: '/work/project',
   CLAUDE_ENV_FILE: '/tmp/env-file',
   CLAUDE_AGENT_SDK_VERSION: '1.2.3',
-  CLAUDE_PLUGIN_ROOT: '/plugins/ducky',
-  CLAUDE_PLUGIN_DATA: '/plugins/ducky-data',
+  CLAUDE_PLUGIN_ROOT: '/plugins/sudocade',
+  CLAUDE_PLUGIN_DATA: '/plugins/sudocade-data',
   CLAUDE_CODE_SESSION_ID: 'outer-session',
   CLAUDE_CODE_SESSION_ATTENDED: '1',
   CLAUDE_CODE_SESSION_ACCESS_TOKEN: 'outer-session-token',
@@ -30,7 +30,7 @@ const SESSION = {
   CLAUDE_CODE_REMOTE: 'true',
   CLAUDE_CODE_REMOTE_SESSION_ID: 'remote-1',
   CLAUDE_CODE_CONTAINER_ID: 'c-1',
-  DUCKY_CLAUDE_MOD: 'outer-mod',
+  SUDOCADE_CLAUDE_MOD: 'outer-mod',
   CODEX_THREAD_ID: 'outer-thread',
   CODEX_SESSION_ID: 'outer-codex-session',
   CODEX_SANDBOX: 'seatbelt',
@@ -45,7 +45,7 @@ const PLAYER = {
   PATH: '/usr/bin:/bin',
   HOME: '/home/p',
   LANG: 'en_US.UTF-8',
-  DUCKY_HOME: '/home/p/.ducky',
+  SUDOCADE_HOME: '/home/p/.sudocade',
   CLAUDE_CONFIG_DIR: '/home/p/.claude-work',
   CLAUDE_CODE_USE_BEDROCK: '1',
   CLAUDE_CODE_USE_VERTEX: '1',
@@ -75,7 +75,7 @@ const PLAYER = {
 describe('providerEnv', () => {
   it('drops every variable of the outer agent session and nothing else', () => {
     const env = providerEnv({ ...SESSION, ...PLAYER });
-    expect(env).toEqual({ ...PLAYER, [DUCKY_INTERNAL_ENV]: '1', [LEGACY_INTERNAL_ENV]: '1' });
+    expect(env).toEqual({ ...PLAYER, [SUDOCADE_INTERNAL_ENV]: '1', [LEGACY_INTERNAL_ENV]: '1' });
     for (const name of Object.keys(SESSION)) expect(isAgentSessionVar(name), name).toBe(true);
   });
 
@@ -103,12 +103,12 @@ describe('providerEnv', () => {
   });
 
   it('sets both internal markers, whatever the hub itself carried', () => {
-    expect(providerEnv({})).toEqual({ DUCKY_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
-    expect(providerEnv({ DUCKY_INTERNAL: '0', CLAUDE_GAME_INTERNAL: '', Ducky_Internal: '0', PATH: '/bin' })).toEqual({ PATH: '/bin', DUCKY_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
+    expect(providerEnv({})).toEqual({ SUDOCADE_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
+    expect(providerEnv({ SUDOCADE_INTERNAL: '0', CLAUDE_GAME_INTERNAL: '', Sudocade_Internal: '0', PATH: '/bin' })).toEqual({ PATH: '/bin', SUDOCADE_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
   });
 
   it('compares names without regard to case (Windows) and leaves unset variables out', () => {
     const env = providerEnv({ Claude_Code_Session_Id: 's', claudecode: '1', codex_thread_id: 't', Claude_Code_Use_Bedrock: '1', Path: 'C:\\bin', Codex_Home: 'C:\\codex', GONE: undefined });
-    expect(env).toEqual({ Claude_Code_Use_Bedrock: '1', Path: 'C:\\bin', Codex_Home: 'C:\\codex', DUCKY_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
+    expect(env).toEqual({ Claude_Code_Use_Bedrock: '1', Path: 'C:\\bin', Codex_Home: 'C:\\codex', SUDOCADE_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
   });
 });

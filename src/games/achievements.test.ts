@@ -67,6 +67,6 @@ describe('the hub-wide set', () => {
       expect(s.description, s.id).toMatch(/^[A-Z].{8,78}\.$/);
     }
     expect(new Set(HUB_ACHIEVEMENTS.map((s) => s.medal))).toEqual(new Set(['bronze', 'silver', 'gold']));
-    expect(HUB_TITLE).toBe('Shellduck');
+    expect(HUB_TITLE).toBe('Sudocade');
   });
 });

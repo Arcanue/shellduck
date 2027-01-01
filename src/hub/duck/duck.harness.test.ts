@@ -1,5 +1,5 @@
-// The duck in the whole hub (`ducky hub` from source) in the harness pty, with a temporary HOME and
-// Shellduck home: the egg on My Duck hatches, a real game of Snake earns XP, enough of it levels the duck
+// The duck in the whole hub (`sudocade hub` from source) in the harness pty, with a temporary HOME and
+// Sudocade home: the egg on My Duck hatches, a real game of Snake earns XP, enough of it levels the duck
 // up with the banner and another duck at a stage boundary, and all of it is there after the hub
 // restarts. A run of Snake played by keys alone, from its ready card to its game over. Then Continue
 // (save, switch, restart, an outdated save), Prompt Return and the 0.2 home coming along. The very
@@ -15,10 +15,10 @@ import type { PtySession } from '../../engine/testing/pty.js';
 import type { ScreenSnapshot } from '../../engine/testing/screen.js';
 import { SNAKE_META } from '../../games/snake/meta.js';
 import { MEDAL_XP } from '../achievements/index.js';
-import { duckyPaths, SETTINGS_VERSION } from '../contracts/index.js';
+import { sudocadePaths, SETTINGS_VERSION } from '../contracts/index.js';
 import { createAtomicWriter, ensureHome } from '../home/index.js';
 import { openDuckStore } from '../store/index.js';
-import { clickText, expectCleanExit, hatchDuck, makeHubHome, openGamePage, playGame, quitHub, seedClaudeSession, settled, shot, showContinue, startDucky, topHit, until, waitForHome, lineWords, type HubHome } from '../testing/hub-harness.js';
+import { clickText, expectCleanExit, hatchDuck, makeHubHome, openGamePage, playGame, quitHub, seedClaudeSession, settled, shot, showContinue, startSudocade, topHit, until, waitForHome, lineWords, type HubHome } from '../testing/hub-harness.js';
 import { hatch, type DuckFile } from './model.js';
 import { COIN_AWARDS, xpAtLevel } from './rules.js';
 import { shopItem } from './shop.js';
@@ -42,7 +42,7 @@ type DuckOnDisk = Pick<DuckFile, 'duck' | 'xp' | 'coins' | 'cosmetics' | 'games'
 
 /** The duck file of a home, as the hub left it on disk. */
 function duckOnDisk(h: HubHome): DuckOnDisk {
-  return JSON.parse(readFileSync(join(h.ducky, 'store', 'duck.json'), 'utf8')) as DuckOnDisk;
+  return JSON.parse(readFileSync(join(h.sudocade, 'store', 'duck.json'), 'utf8')) as DuckOnDisk;
 }
 
 /** Waits until the duck file on disk satisfies `check` (the store writes a moment after a change). */
@@ -62,7 +62,7 @@ async function untilDuck(h: HubHome, check: (file: DuckOnDisk) => boolean, what:
 
 /** Writes a duck file into a home with the hub's own store code (no hub is running on it). */
 async function seedDuck(h: HubHome, change: (file: DuckFile) => DuckFile): Promise<void> {
-  const paths = duckyPaths({ env: h.env, platform: process.platform, homedir: h.dir });
+  const paths = sudocadePaths({ env: h.env, platform: process.platform, homedir: h.dir });
   const uid = process.getuid?.();
   await ensureHome(paths, { platform: process.platform, ...(uid !== undefined ? { uid } : {}) });
   const store = await openDuckStore({ paths, writer: createAtomicWriter(), now: Date.now, debounceMs: 0 });
@@ -72,7 +72,7 @@ async function seedDuck(h: HubHome, change: (file: DuckFile) => DuckFile): Promi
 
 /** How often `gameId` was played, as the hub's library has it on disk. */
 function playsOf(h: HubHome, gameId: string): number | undefined {
-  return (JSON.parse(readFileSync(join(h.ducky, 'store', 'library.json'), 'utf8')) as { stats: Record<string, { plays: number }> }).stats[gameId]?.plays;
+  return (JSON.parse(readFileSync(join(h.sudocade, 'store', 'library.json'), 'utf8')) as { stats: Record<string, { plays: number }> }).stats[gameId]?.plays;
 }
 
 /** Opens My Duck (4) and waits for its level and what is left of it; `about` is the duck's breed and stage. (Trophy banners lie over that line for a few seconds each.) */
@@ -92,7 +92,7 @@ function saysInOrder(screen: string, sentence: string): boolean {
   return true;
 }
 
-const SNAKE_SAVE = (h: HubHome): string => join(h.ducky, 'saves', 'snake.json');
+const SNAKE_SAVE = (h: HubHome): string => join(h.sudocade, 'saves', 'snake.json');
 
 /**
  * Ends one run of the real Snake with a score above 0, from Home, at any size and in colour:
@@ -141,7 +141,7 @@ async function backToHub(app: PtySession, title: string): Promise<void> {
 describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => {
   it('the egg on My Duck hatches, a real game of Snake earns XP, and it is all there after a restart', async () => {
     const h = home();
-    const first = await startDucky(h, ['hub'], { cols: 120, rows: 40 });
+    const first = await startSudocade(h, ['hub'], { cols: 120, rows: 40 });
     try {
       await waitForHome(first);
       await first.key('4');
@@ -186,7 +186,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     }
 
     // The hub restarts: the same duck, the same numbers.
-    const second = await startDucky(h, ['hub', '--section', 'profile'], { cols: 80, rows: 24 });
+    const second = await startSudocade(h, ['hub', '--section', 'profile'], { cols: 80, rows: 24 });
     try {
       const same = (s: ScreenSnapshot): boolean => /Level 1\b.*\b10 XP to go/.test(lineWords(s)) && s.contains('Mallard · Duckling');
       const again = await second.waitFor(same, { timeoutMs: 30_000, what: 'the duck after a restart' });
@@ -203,7 +203,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     } finally {
       await second.close();
     }
-    // Nothing was written outside the Shellduck home (HOME holds it, the fake runner's log and nothing else).
+    // Nothing was written outside the Sudocade home (HOME holds it, the fake runner's log and nothing else).
     expect(readdirSync(h.dir).sort()).toEqual(['d', 'runs.ndjson']);
   }, 240_000);
 
@@ -219,7 +219,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     it(`a Snake run takes the duck over level 5: the banner, the Fledgling, and both after a restart (${cols}×${rows}${still ? ', animations off' : ''})`, async () => {
       const h = home();
       await seedDuck(h, (f) => hatch({ ...f, xp: xpAtLevel(5) - 20 }, 'Pip', 'mallard', Date.now()));
-      if (still) writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, reduceMotion: true }));
+      if (still) writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, reduceMotion: true }));
       /** The middle of the page, where the duck stands: every cell with its colours. */
       const picture = (s: ScreenSnapshot): string => JSON.stringify(s.cells.slice(7, rows - 9).map((row) => row.slice(cols / 2 - 16, cols / 2 + 16).map((c) => [c.chars, c.fg, c.bg])));
       const BANNER = 'Pip is level 5';
@@ -235,7 +235,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
               .map((l) => String(l.clip))
           : [];
       let fledgling = '';
-      const first = await startDucky(h, ['hub'], { cols, rows, env: { DUCKY_FAKE_AUDIO: audioLog, DUCKY_MUSIC_DIR: 'none' } });
+      const first = await startSudocade(h, ['hub'], { cols, rows, env: { SUDOCADE_FAKE_AUDIO: audioLog, SUDOCADE_MUSIC_DIR: 'none' } });
       try {
         await waitForHome(first);
         const duckling = picture(await openDuck(first, 4, 20, 'Mallard · Duckling'));
@@ -270,7 +270,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
       } finally {
         await first.close();
       }
-      const second = await startDucky(h, ['hub'], { cols, rows });
+      const second = await startSudocade(h, ['hub'], { cols, rows });
       try {
         await waitForHome(second);
         // The banner was seen: it does not come back.
@@ -299,9 +299,9 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     it(`a Snake run played by keys alone, from READY? to GAME OVER, books its score, its play and its XP (${cols}×${rows})`, async () => {
       const h = home();
       await seedDuck(h, (f) => hatch(f, 'Pip', 'mallard', Date.now()));
-      const saves = join(h.ducky, 'saves');
+      const saves = join(h.sudocade, 'saves');
       const noSaves = (): boolean => !existsSync(saves) || readdirSync(saves).length === 0;
-      const app = await startDucky(h, ['hub'], { cols, rows, env: { NO_COLOR: '1' } });
+      const app = await startSudocade(h, ['hub'], { cols, rows, env: { NO_COLOR: '1' } });
       try {
         await waitForHome(app);
         await playGame(app, 'Snake');
@@ -344,7 +344,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     const h = home();
     // The party hat costs 15: five coins are not enough, the game brings the rest.
     await seedDuck(h, (f) => ({ ...hatch(f, 'Pip', 'pekin', Date.now()), coins: 5 }));
-    const first = await startDucky(h, ['hub'], { cols: 120, rows: 40 });
+    const first = await startSudocade(h, ['hub'], { cols: 120, rows: 40 });
     let left = 0;
     try {
       await waitForHome(first);
@@ -371,7 +371,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
       await first.close();
     }
 
-    const second = await startDucky(h, ['hub', '--section', 'profile'], { cols: 80, rows: 24 });
+    const second = await startSudocade(h, ['hub', '--section', 'profile'], { cols: 80, rows: 24 });
     try {
       await second.waitFor((s) => new RegExp(`\\b${left} coins?\\b`).test(lineWords(s)), { timeoutMs: 30_000, what: `My Duck with ${left} coins` });
       await clickText(second, 'Shop');
@@ -396,13 +396,13 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
   // game is set aside beside the first (neither is deleted or replaced).
   it('Continue: save and return, switch games, continue each, restart, continue again; outdated saves are set aside, each kept', async () => {
     const h = home();
-    const saves = join(h.ducky, 'saves');
+    const saves = join(h.sudocade, 'saves');
     const saved = (): string[] => (existsSync(saves) ? readdirSync(saves).sort() : []);
     const untilSaved = async (want: readonly string[], what: string): Promise<void> => {
       for (let i = 0; i < 100 && JSON.stringify(saved()) !== JSON.stringify(want); i++) await sleep(50);
       expect(saved(), what).toEqual(want);
     };
-    const first = await startDucky(h, ['hub'], { cols: 120, rows: 40 });
+    const first = await startSudocade(h, ['hub'], { cols: 120, rows: 40 });
     try {
       await waitForHome(first);
       // Snake: a few cells, then Exit game.
@@ -467,7 +467,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     }
 
     // The hub restarts: the shelf is as it was, and each run continues.
-    const second = await startDucky(h, ['hub'], { cols: 80, rows: 24 });
+    const second = await startSudocade(h, ['hub'], { cols: 80, rows: 24 });
     try {
       // Continue is the first card, and Home opens on it.
       await waitForHome(second);
@@ -545,7 +545,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     const h = home();
     await seedDuck(h, (f) => hatch(f, 'Pip', 'pekin', Date.now()));
     seedClaudeSession(h, 'web-1', { state: 'working', cwd: '/work/web-app', title: 'Fix login', sinceAgoMs: 30_000 });
-    const app = await startDucky(h, ['hub'], { cols: 120, rows: 40 });
+    const app = await startSudocade(h, ['hub'], { cols: 120, rows: 40 });
     /** The bar on top says who waits. */
     const needs = (s: ScreenSnapshot): boolean => s.lines[0]!.includes('web-app needs you');
     try {
@@ -592,12 +592,12 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
   it('a duck file from a newer build shows its duck with no level-up banner on any start, and is left as it was', async () => {
     const h = home();
     await seedDuck(h, (f) => f);
-    const file = join(h.ducky, 'store', 'duck.json');
+    const file = join(h.sudocade, 'store', 'duck.json');
     // 500 XP is level 5 (a Fledgling); the file has no record of a banner seen.
     const future = JSON.stringify({ v: 99, xp: 500, duck: { name: 'Futura', breed: 'pekin', hatchedAt: 1 }, newThing: { a: 1 } });
     writeFileSync(file, future);
     for (const start of [1, 2]) {
-      const app = await startDucky(h, ['hub'], { cols: 120, rows: 40 });
+      const app = await startSudocade(h, ['hub'], { cols: 120, rows: 40 });
       try {
         await waitForHome(app);
         // The banner would be up within a moment of the hub screens showing; it does not come.
@@ -609,7 +609,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
         // My Duck says that the file is not saved, and by whom it was written.
         await openDuck(app, 5, 200, 'duck.json was written by a newer');
         // (A toast about earlier trophies lies over the end of the line for a while.)
-        await app.waitForText('duck.json was written by a newer Shellduck (v99): changes made here are not saved to it', { timeoutMs: 15_000 });
+        await app.waitForText('duck.json was written by a newer Sudocade (v99): changes made here are not saved to it', { timeoutMs: 15_000 });
         await clickText(app, 'Name');
         await app.waitForText('Futura', { timeoutMs: 5000 });
         await app.key('escape');
@@ -636,7 +636,7 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
       'config.json': JSON.stringify({ terminalCommand: 'alacritty -e', bell: true }, null, 2),
     };
     for (const [name, text] of Object.entries(files)) writeFileSync(join(old, name), text);
-    const first = await startDucky(h, ['hub'], { cols: 120, rows: 40 });
+    const first = await startSudocade(h, ['hub'], { cols: 120, rows: 40 });
     try {
       // The notice is a toast (its text wraps in the toast's box).
       const NOTICE = 'Your earlier progress came along: level 25, 3 games, 4 achievements.';
@@ -662,16 +662,16 @@ describe.skipIf(!ptySupported())('the duck in the hub under the harness', () => 
     } finally {
       await first.close();
     }
-    // The old home is byte for byte what it was, and a copy sits in the Shellduck home.
+    // The old home is byte for byte what it was, and a copy sits in the Sudocade home.
     for (const [name, text] of Object.entries(files)) {
       expect(readFileSync(join(old, name), 'utf8'), name).toBe(text);
-      expect(readFileSync(join(h.ducky, 'store', 'claude-game-0.2', name), 'utf8'), `backup of ${name}`).toBe(text);
+      expect(readFileSync(join(h.sudocade, 'store', 'claude-game-0.2', name), 'utf8'), `backup of ${name}`).toBe(text);
     }
     expect(readdirSync(old).sort()).toEqual(['config.json', 'profile.json', 'scores.json']);
     const xp = duckOnDisk(h).xp;
 
     // A second start imports nothing again.
-    const second = await startDucky(h, ['hub', '--section', 'profile'], { cols: 80, rows: 24 });
+    const second = await startSudocade(h, ['hub', '--section', 'profile'], { cols: 80, rows: 24 });
     try {
       await second.waitFor((s) => s.contains('Level 25') && s.contains('Mallard · Grown'), { timeoutMs: 30_000, what: 'the duck after a restart' });
       await sleep(1500);

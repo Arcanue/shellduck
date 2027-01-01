@@ -1,7 +1,7 @@
 // Shared by the fake `claude` and `codex` executables (tests only; nothing here calls a model).
 //
 // The fakes are scripted by one JSON file and report into one log, both in the directory
-// `$DUCKY_FAKE_AI_DIR` (default `$HOME/fake-ai`):
+// `$SUDOCADE_FAKE_AI_DIR` (default `$HOME/fake-ai`):
 //
 //   config.json   { "claude": { ...script }, "codex": { ...script } }   re-read before every answer
 //   log.ndjson    one JSON line per start, request, answer and exit
@@ -21,7 +21,7 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const DIR = process.env.DUCKY_FAKE_AI_DIR ?? join(process.env.HOME ?? '.', 'fake-ai');
+export const DIR = process.env.SUDOCADE_FAKE_AI_DIR ?? join(process.env.HOME ?? '.', 'fake-ai');
 
 const DEFAULTS = { version: '9.9.9', signedIn: true, mode: 'good', modes: [], slowMs: 60_000, tokens: 321, tokensGrowth: 0, requestsPerMove: 1, costUsd: 0.0012, agentsListLive: false };
 
@@ -77,7 +77,7 @@ export function nextMode(cli) {
  */
 export function envReport() {
   const watched = (k) =>
-    ['DUCKY_INTERNAL', 'CLAUDE_GAME_INTERNAL', 'CLAUDECODE', 'CLAUDE_PID', 'CLAUDE_PROJECT_DIR', 'CLAUDE_CONFIG_DIR', 'DUCKY_HOME', 'DUCKY_CLAUDE_MOD'].includes(k) || /^(CLAUDE_CODE_|CLAUDE_PLUGIN_|CODEX_|ANTHROPIC_|OPENAI_)/.test(k);
+    ['SUDOCADE_INTERNAL', 'CLAUDE_GAME_INTERNAL', 'CLAUDECODE', 'CLAUDE_PID', 'CLAUDE_PROJECT_DIR', 'CLAUDE_CONFIG_DIR', 'SUDOCADE_HOME', 'SUDOCADE_CLAUDE_MOD'].includes(k) || /^(CLAUDE_CODE_|CLAUDE_PLUGIN_|CODEX_|ANTHROPIC_|OPENAI_)/.test(k);
   const secret = (k) => /TOKEN|KEY|SECRET|PASSWORD/.test(k);
   return Object.fromEntries(
     Object.keys(process.env)
@@ -124,8 +124,8 @@ export function liveProcesses(cli) {
 
 /**
  * What a real CLI does when a session starts: it runs the player's hooks. With the script's
- * `hookWriter` set (Shellduck's own status hook), this runs it with this process's environment, so a test
- * can see that a provider child (DUCKY_INTERNAL) leaves no session behind.
+ * `hookWriter` set (Sudocade's own status hook), this runs it with this process's environment, so a test
+ * can see that a provider child (SUDOCADE_INTERNAL) leaves no session behind.
  */
 export function runSessionHook(cli, sessionId) {
   const writer = script(cli).hookWriter;

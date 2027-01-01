@@ -40,17 +40,17 @@ describe('styleTerminal', () => {
   const p = { fontSize: 13, xdgTerminal: () => 'foot.desktop', footFamily: () => 'JetBrainsMono Nerd Font' };
   it('gives foot a bigger font and a game-sized window, keeping the family', () => {
     expect(styleTerminal('foot', p)).toBe(
-      "foot -a ducky-classic -T 'Shellduck classic' -o 'main.font=JetBrainsMono Nerd Font:size=13' -o initial-window-size-chars=112x36",
+      "foot -a sudocade-classic -T 'Sudocade classic' -o 'main.font=JetBrainsMono Nerd Font:size=13' -o initial-window-size-chars=112x36",
     );
   });
   it('resolves xdg-terminal-exec to the real terminal', () => {
-    expect(styleTerminal('xdg-terminal-exec', p)).toMatch(/^foot -a ducky-classic /);
+    expect(styleTerminal('xdg-terminal-exec', p)).toMatch(/^foot -a sudocade-classic /);
     expect(styleTerminal('xdg-terminal-exec', { ...p, xdgTerminal: () => 'org.unknown.Term.desktop' })).toBe('xdg-terminal-exec');
   });
   it('styles other known terminals', () => {
     expect(styleTerminal('alacritty -e', p)).toMatch(/-o font\.size=13 .* -e$/);
     expect(styleTerminal('kitty', p)).toContain('font_size=13');
-    expect(styleTerminal('wezterm start --', p)).toMatch(/font_size=13 .*start --class ducky-classic --$/);
+    expect(styleTerminal('wezterm start --', p)).toMatch(/font_size=13 .*start --class sudocade-classic --$/);
   });
   it('leaves customized prefixes, unknown terminals and fontSize 0 alone', () => {
     expect(styleTerminal('kitty --single-instance', p)).toBe('kitty --single-instance');

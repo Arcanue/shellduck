@@ -18,7 +18,7 @@ describe('resolveColorRef', () => {
   });
 
   it('names prefixed host elements and the two slots', () => {
-    expect(HOST_ELEMENTS.every((e) => e.startsWith('ducky-'))).toBe(true);
+    expect(HOST_ELEMENTS.every((e) => e.startsWith('sudocade-'))).toBe(true);
     expect(SLOT_GAME).not.toBe(SLOT_PREVIEW);
   });
 });

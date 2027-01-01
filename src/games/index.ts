@@ -15,9 +15,9 @@ import { ENGINE_GAMES } from './catalog.js';
 import type { GameDef } from './types.js';
 
 /**
- * Every classic (legacy Ink) game, in menu order (grouped by category). `ducky classic <id>` and the
+ * Every classic (legacy Ink) game, in menu order (grouped by category). `sudocade classic <id>` and the
  * legacy CLI still accept all of them; the ones with an engine port (Snake, Tic-Tac-Toe, Cloud
- * Hopper) run on the new engine everywhere else (`ducky snake` = `ducky play snake`, DEC-16).
+ * Hopper) run on the new engine everywhere else (`sudocade snake` = `sudocade play snake`, DEC-16).
  */
 export const GAMES: GameDef[] = [
   snake,
@@ -39,7 +39,7 @@ export const GAMES: GameDef[] = [
 export const PORTED_IDS: ReadonlySet<string> = new Set(ENGINE_GAMES.map((g) => g.meta.id));
 
 /**
- * The classic menu (`ducky play`, the screen after a classic game in the direct legacy CLI): the
+ * The classic menu (`sudocade play`, the screen after a classic game in the direct legacy CLI): the
  * classic games that have no engine port, so the old Ink versions of ported games are not offered
  * next to their ports (DEC-16).
  */

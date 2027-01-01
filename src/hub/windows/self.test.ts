@@ -13,11 +13,11 @@ describe('resolveSelfTarget', () => {
     const env = { TERM_PROGRAM: 'ghostty', TERM_PROGRAM_VERSION: '1.4.0', ANTHROPIC_API_KEY: 'sk-secret', HOME: '/Users/u' };
     const self = await resolveSelfTarget({ pid: 4100, env, ctx, cwd: '/Users/u' });
     expect(self).toEqual({
-      agent: 'ducky',
+      agent: 'sudocade',
       id: 'hub',
       pid: 4100,
-      windowTitle: 'Shellduck',
-      appId: 'dev.ducky.hub',
+      windowTitle: 'Sudocade',
+      appId: 'dev.sudocade.hub',
       env: { TERM_PROGRAM: 'ghostty', TERM_PROGRAM_VERSION: '1.4.0' },
       cwd: '/Users/u',
       tty: '/dev/ttys001',
@@ -47,18 +47,18 @@ describe('resolveSelfTarget', () => {
     );
     expect(await resolveSelfTarget({ pid: 4300, env: { TERM: 'xterm-kitty' }, ctx: linux.ctx })).toMatchObject({ tty: '/dev/pts/2', emulatorPid: 4242 });
     const win = fakeContext([], { platform: 'win32' });
-    const w = await resolveSelfTarget({ pid: 10, env: { WT_SESSION: 'x', DUCKY_WT_WINDOW: 'shellduck' }, ctx: win.ctx });
-    expect(w.target).toMatchObject({ kind: 'wt', id: 'shellduck', adapter: 'wt' });
+    const w = await resolveSelfTarget({ pid: 10, env: { WT_SESSION: 'x', SUDOCADE_WT_WINDOW: 'sudocade' }, ctx: win.ctx });
+    expect(w.target).toMatchObject({ kind: 'wt', id: 'sudocade', adapter: 'wt' });
     expect(win.runner.calls).toEqual([]);
   });
 
   it('describes the hub terminal for hub.json', () => {
-    expect(hubTerminalFacts({ agent: 'ducky', id: 'hub', pid: 1, windowTitle: 'Shellduck', appId: 'dev.ducky.hub', env: { TERM_PROGRAM: 'ghostty', TERM_PROGRAM_VERSION: '1.4.0' }, tty: '/dev/ttys001' })).toEqual({
+    expect(hubTerminalFacts({ agent: 'sudocade', id: 'hub', pid: 1, windowTitle: 'Sudocade', appId: 'dev.sudocade.hub', env: { TERM_PROGRAM: 'ghostty', TERM_PROGRAM_VERSION: '1.4.0' }, tty: '/dev/ttys001' })).toEqual({
       program: 'ghostty',
       version: '1.4.0',
       bundleId: 'com.mitchellh.ghostty',
       tty: '/dev/ttys001',
     });
-    expect(hubTerminalFacts({ agent: 'ducky', id: 'hub', pid: 1, windowTitle: 'Shellduck', appId: 'dev.ducky.hub', env: { TERM_PROGRAM_VERSION: '$(rm -rf)' } })).toEqual({});
+    expect(hubTerminalFacts({ agent: 'sudocade', id: 'hub', pid: 1, windowTitle: 'Sudocade', appId: 'dev.sudocade.hub', env: { TERM_PROGRAM_VERSION: '$(rm -rf)' } })).toEqual({});
   });
 });

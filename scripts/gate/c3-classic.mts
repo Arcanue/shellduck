@@ -1,24 +1,24 @@
 // Gate criterion 3: all ten classic games from the hub (found by the search, Enter), quit each, back
 // on Home with the mouse still working; then a clean quit. Also every classic game run alone
-// (`ducky classic <id>` with DUCKY_CLASSIC=1) with its own restore check.
+// (`sudocade classic <id>` with SUDOCADE_CLASSIC=1) with its own restore check.
 //
-//   npx tsx scripts/gate/c3-classic.mts [profile]     -> $DUCKY_GATE_OUT/c3-classic-<profile>.json
-import { atHome, clickText, waitForHome, playGame, settled, spawnPty, makeHome, DUCKY, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult } from './lib.mts';
+//   npx tsx scripts/gate/c3-classic.mts [profile]     -> $SUDOCADE_GATE_OUT/c3-classic-<profile>.json
+import { atHome, clickText, waitForHome, playGame, settled, spawnPty, makeHome, SUDOCADE, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult } from './lib.mts';
 
 const CLASSIC: [string, string][] = [
   ['token-muncher', 'Token Muncher'], ['byte-runner', 'Byte Runner'], ['block-drop', 'Block Drop'], ['chess', 'Chess'], ['four-in-a-row', 'Four in a Row'],
   ['sudoku', 'Sudoku'], ['merge-up', 'Merge Up'], ['bug-sweeper', 'Bug Sweeper'], ['rps', 'Rock Paper Scissors'], ['hangman', 'Hangman'],
 ];
-// Every one of them runs on the engine now: DUCKY_CLASSIC_IDS lists them as classic entries again
+// Every one of them runs on the engine now: SUDOCADE_CLASSIC_IDS lists them as classic entries again
 // (their old Ink versions), so this gate keeps testing the hub's classic hand-over.
-const CLASSIC_ENV = { DUCKY_CLASSIC_IDS: CLASSIC.map(([id]) => id).join(',') };
+const CLASSIC_ENV = { SUDOCADE_CLASSIC_IDS: CLASSIC.map(([id]) => id).join(',') };
 const profile = (process.argv[2] ?? 'ghostty') as any;
 const results: any = { profile, hub: [], alone: [] };
 
 // 1. From the hub.
 {
   const h = makeHome('c3');
-  const app = await spawnPty([...DUCKY, 'hub'], { cols: 100, rows: 34, profile, env: { ...h.env, ...CLASSIC_ENV }, timeoutMs: 400_000 });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols: 100, rows: 34, profile, env: { ...h.env, ...CLASSIC_ENV }, timeoutMs: 400_000 });
   try {
     await waitForHome(app, 20_000);
     const home = (ms: number): Promise<boolean> => waitForHome(app, ms).then(() => true, () => false);
@@ -78,10 +78,10 @@ const results: any = { profile, hub: [], alone: [] };
   }
 }
 
-// 2. Each classic game alone (`ducky classic <id>`): restore after q.
+// 2. Each classic game alone (`sudocade classic <id>`): restore after q.
 for (const [id] of CLASSIC) {
   const h = makeHome('c3a');
-  const app = await spawnPty([...DUCKY, 'classic', id], { cols: 100, rows: 34, profile, env: { ...h.env, DUCKY_CLASSIC: '1' }, timeoutMs: 60_000 });
+  const app = await spawnPty([...SUDOCADE, 'classic', id], { cols: 100, rows: 34, profile, env: { ...h.env, SUDOCADE_CLASSIC: '1' }, timeoutMs: 60_000 });
   const r: any = { id };
   try {
     await app.waitFor((s) => s.text().trim().length > 20, { timeoutMs: 20_000, what: 'drawn' });

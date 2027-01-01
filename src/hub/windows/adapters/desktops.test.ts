@@ -11,7 +11,7 @@ describe('sway adapter', () => {
     const w = parseSwayTree(SWAY_TREE);
     expect(w.map((x) => [x.id, x.pid, x.appIds[0], x.urgent])).toEqual([
       ['10', 3100, 'foot', false],
-      ['11', 3200, 'dev.ducky.hub', false],
+      ['11', 3200, 'dev.sudocade.hub', false],
       ['12', 3300, 'XTerm', true],
     ]);
   });
@@ -91,11 +91,11 @@ describe('kde adapter', () => {
   });
 
   it('raises the hub by its class with an escaped title pattern', async () => {
-    const { ctx, runner } = fakeContext([{ match: ['kdotool', 'search', '--class', 'dev.ducky.hub'], result: { stdout: `${W2}\n` } }, { match: ['kdotool', 'windowactivate', W2] }], {
+    const { ctx, runner } = fakeContext([{ match: ['kdotool', 'search', '--class', 'dev.sudocade.hub'], result: { stdout: `${W2}\n` } }, { match: ['kdotool', 'windowactivate', W2] }], {
       platform: 'linux',
     });
     expect((await createKdeAdapter().focusSelf!(selfTarget({}), ctx)).ok).toBe(true);
-    expect(runner.commands()).toContain('kdotool search --name ^Shellduck$');
+    expect(runner.commands()).toContain('kdotool search --name ^Sudocade$');
   });
 });
 
@@ -108,7 +108,7 @@ describe('gnome-shell adapter (Window Calls)', () => {
     const w = parseWindowCalls(WINDOW_CALLS_LIST);
     expect(w.map((x) => [x.id, x.pid, x.titles[0]])).toEqual([
       ['3141592653', 7000, 'api-server — claude'],
-      ['2718281828', 7100, 'Shellduck'],
+      ['2718281828', 7100, 'Sudocade'],
     ]);
   });
 
@@ -157,7 +157,7 @@ describe('x11 adapter', () => {
   it('needs a display and a tool', async () => {
     expect((await createX11Adapter().detect(fakeContext([], { platform: 'linux' }).ctx)).available).toBe(false);
     expect((await createX11Adapter().detect(fakeContext([], { platform: 'linux', env: { DISPLAY: ':0' } }).ctx)).reason).toContain('xdotool');
-    const { ctx } = fakeContext([{ match: ['wmctrl', '-F', '-a', 'Shellduck'] }], { platform: 'linux', programs: { wmctrl: '/usr/bin/wmctrl' } });
+    const { ctx } = fakeContext([{ match: ['wmctrl', '-F', '-a', 'Sudocade'] }], { platform: 'linux', programs: { wmctrl: '/usr/bin/wmctrl' } });
     expect((await createX11Adapter().focusSelf!(selfTarget({}), ctx)).ok).toBe(true);
   });
 });

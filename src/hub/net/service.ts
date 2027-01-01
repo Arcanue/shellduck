@@ -20,7 +20,7 @@
  * - **A peer can only move lobby state.** What arrives is decoded and limited by the session layer;
  *   here it becomes seats, ready flags and moves of a game this build has. No message starts a
  *   program, reaches a model or a prompt, or names a file.
- * - **The only files written** are `identity/` and `friends.json` in the Shellduck home (through
+ * - **The only files written** are `identity/` and `friends.json` in the Sudocade home (through
  *   `src/net/identity`), plus `config.json` through the settings store. No path comes from a peer.
  * - **Names are cleaned** where they enter (the decoder, the friends store) and every other text in
  *   a snapshot is this build's wording.
@@ -33,9 +33,9 @@
 
 import type { Clock, DuckFace, GameResultEvent } from '../../engine/contracts/index.js';
 import { quickSay } from '../../engine/util/index.js';
-import type { AtomicWriter, DuckyPaths, LanFriendView, LanNearbyView, LanPairingView, LanSeatView, LanService, LanSnapshot, LanState, LanTableView, SettingsStore } from '../contracts/index.js';
+import type { AtomicWriter, SudocadePaths, LanFriendView, LanNearbyView, LanPairingView, LanSeatView, LanService, LanSnapshot, LanState, LanTableView, SettingsStore } from '../contracts/index.js';
 import { createHandshakeResponder, maskKeyHex, refusalFromLinkCode, sessionInitiatorDriver, sessionResponderDriver, systemRandom, toHex, type BuildInfo, type FriendLink, type HandshakeResponder, type RandomSource } from '../../net/crypto/index.js';
-import { firstRunExplainer, nobodyFoundHelp, parseJoinAddress, statusMessage, terminalAppName, type DiscoveryStatus, type DuckyJoiner, type DuckyPeer } from '../../net/discovery/index.js';
+import { firstRunExplainer, nobodyFoundHelp, parseJoinAddress, statusMessage, terminalAppName, type DiscoveryStatus, type SudocadeJoiner, type SudocadePeer } from '../../net/discovery/index.js';
 import { cleanPeerName, loadOrCreateIdentity, openFriendsStore, type FriendsStore, type Identity } from '../../net/identity/index.js';
 import { createPairingHost, createPairingJoiner, pairingHostDriver, pairingJoinerDriver, responderDriver, type PairedLink, type PairedPeer, type PairingHost, type PairingOffer } from '../../net/pairing/index.js';
 import {
@@ -62,7 +62,7 @@ import { createEndpoint, formatAddress, addressKey, type Connection, type Datagr
 import { tableGameOf, type LanGameAdapter, type LanPlay } from './games.js';
 import { endCard, lanMatch, type LanMatch, type LanMatchFriend } from './match.js';
 
-/** The part of `DuckyDiscovery` the service uses (a test passes its own). */
+/** The part of `SudocadeDiscovery` the service uses (a test passes its own). */
 export interface LanDiscovery {
   readonly status: DiscoveryStatus;
   /**
@@ -77,14 +77,14 @@ export interface LanDiscovery {
   update(changes: { readonly displayName?: string }): void;
   browse(): void;
   refresh(): void;
-  peers(): DuckyPeer[];
-  onPeers(handler: (peers: readonly DuckyPeer[]) => void): () => void;
-  onJoiner(handler: (joiner: DuckyJoiner) => void): () => void;
+  peers(): SudocadePeer[];
+  onPeers(handler: (peers: readonly SudocadePeer[]) => void): () => void;
+  onJoiner(handler: (joiner: SudocadeJoiner) => void): () => void;
   close(): void;
 }
 
 export interface LanServiceOptions {
-  readonly paths: Pick<DuckyPaths, 'identity' | 'friends'>;
+  readonly paths: Pick<SudocadePaths, 'identity' | 'friends'>;
   readonly settings: SettingsStore;
   /** Timers and elapsed time (`systemClock()` in the hub, a manual clock in tests). */
   readonly clock: Clock;
@@ -110,7 +110,7 @@ export interface LanServiceOptions {
   readonly now?: () => number;
   /** A line for hub.log. Never holds a key, a code or an address. */
   readonly log?: (line: string) => void;
-  /** A test switch degrades what this hub sends (`DUCKY_LAN_NETSIM`): the words shown about it. */
+  /** A test switch degrades what this hub sends (`SUDOCADE_LAN_NETSIM`): the words shown about it. */
   readonly testConditions?: string;
   /** Tests only: another build's numbers for the friend handshake. */
   readonly build?: Partial<BuildInfo>;
@@ -147,7 +147,7 @@ export function lanOutcome(result: GameResultEvent, localSeat: number): 'win' | 
   return result.outcome === 'win' ? 'win' : result.outcome === 'loss' ? 'loss' : 'draw';
 }
 
-/** What `ducky doctor` and the tests read. */
+/** What `sudocade doctor` and the tests read. */
 export interface LanReport {
   readonly state: LanState;
   readonly problem?: string;
@@ -415,7 +415,7 @@ export function createLanService(options: LanServiceOptions): HubLanService {
       case 'left':
         return say(`${n.name} left the table.`);
       case 'quit':
-        return say(`${n.name} closed Shellduck or turned Friends off.`);
+        return say(`${n.name} closed Sudocade or turned Friends off.`);
       case 'timed-out':
         return say(`${n.name} did not come back in time.`);
       case 'lost':
@@ -615,7 +615,7 @@ export function createLanService(options: LanServiceOptions): HubLanService {
       if (why.told !== true) return;
       const refusal = driver.refusal ?? (info.reason === 'rejected' ? refusalFromLinkCode(info.detail, build) : undefined);
       if (refusal !== undefined) say(refusal.text, 'error');
-      else if (info.reason === 'connect-timeout') say(nobodyAnswered(to, 'Check the address and that Shellduck is open there with Friends on.'), 'error');
+      else if (info.reason === 'connect-timeout') say(nobodyAnswered(to, 'Check the address and that Sudocade is open there with Friends on.'), 'error');
       else if (info.reason !== 'endpoint-closed' && info.reason !== 'local') say(`Could not connect to ${formatAddress(to)}.`, 'error');
     });
   };
@@ -658,7 +658,7 @@ export function createLanService(options: LanServiceOptions): HubLanService {
 
   // ─── discovery ───────────────────────────────────────────────────────────────────────────────
 
-  const lookAt = (found: readonly DuckyPeer[]): void => {
+  const lookAt = (found: readonly SudocadePeer[]): void => {
     if (friends !== undefined && friends.list().length > 0) {
       for (const peer of found) {
         if (peer.id === undefined || peer.protocol !== LAN_PROTOCOL || tried.has(peer.id)) continue;
@@ -747,12 +747,12 @@ export function createLanService(options: LanServiceOptions): HubLanService {
       if (kind === 'in-use' && wanted.port !== 0) {
         try {
           socket = await options.openSocket({ host, port: 0 });
-          portNote = `Port ${wanted.port} is in use by another program, so this time Shellduck listens on ${socket.local.port}. A friend who connects by address needs the new number.`;
+          portNote = `Port ${wanted.port} is in use by another program, so this time Sudocade listens on ${socket.local.port}. A friend who connects by address needs the new number.`;
         } catch {
           return fail(`Another program uses port ${wanted.port}. Close it, or choose another port in Settings, under Friends.`);
         }
       } else if (kind === 'denied') {
-        return fail(`This computer does not let Shellduck open port ${wanted.port}. Choose another one in Settings, under Friends.`);
+        return fail(`This computer does not let Sudocade open port ${wanted.port}. Choose another one in Settings, under Friends.`);
       } else {
         return fail(`Friends could not open its network port (${first instanceof Error ? first.message : String(first)}).`);
       }
@@ -862,7 +862,7 @@ export function createLanService(options: LanServiceOptions): HubLanService {
       case 'not-ready':
         return `Waiting for ${table.seats.find((s) => s.taken && !s.ready)?.name ?? 'the other player'} to be ready.`;
       case 'missing-game':
-        return `${other?.name ?? 'Your friend'}'s Shellduck does not have this game in the same version. Update both computers.`;
+        return `${other?.name ?? 'Your friend'}'s Sudocade does not have this game in the same version. Update both computers.`;
     }
   };
 

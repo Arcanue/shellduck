@@ -1,11 +1,11 @@
 // Gate tool of stream p2-core: the exit criteria G1-G6 as the harness suites that prove them, run one
 // criterion at a time (two workers, so a busy machine does not turn a timing test red) with a JSON
-// result per criterion. Every suite drives `ducky hub` in the pty harness with a temporary HOME and
-// DUCKY_HOME, the recording audio sink and the fake claude and codex of tests/providers; none plays
+// result per criterion. Every suite drives `sudocade hub` in the pty harness with a temporary HOME and
+// SUDOCADE_HOME, the recording audio sink and the fake claude and codex of tests/providers; none plays
 // a sound, opens a window or reaches a model.
 //
-//   npx tsx scripts/gate/p2-core-suites.mts [G1,G3,...]          -> $DUCKY_GATE_OUT/p2-core-suites.json
-//   DUCKY_SHOTS=<dir> keeps the PNGs the suites take.
+//   npx tsx scripts/gate/p2-core-suites.mts [G1,G3,...]          -> $SUDOCADE_GATE_OUT/p2-core-suites.json
+//   SUDOCADE_SHOTS=<dir> keeps the PNGs the suites take.
 //
 // The pty journeys of the built bundle are scripts/gate/p2-core-dist.mts; the sound's CPU is
 // scripts/music/cpu-budget.mts (run here as part of G4 unless P2_SKIP_CPU=1).
@@ -54,7 +54,7 @@ for (const c of CRITERIA) {
     entry.tail = r.out.split('\n').slice(-40).join('\n');
   }
   if (c.extra?.includes('cpu') && process.env.P2_SKIP_CPU !== '1') {
-    const cpu = await run('npx', ['tsx', 'scripts/music/cpu-budget.mts', '120x40'], { DUCKY_GATE_SOURCE: '1' });
+    const cpu = await run('npx', ['tsx', 'scripts/music/cpu-budget.mts', '120x40'], { SUDOCADE_GATE_SOURCE: '1' });
     entry.cpu = { status: cpu.code === 0 ? 'pass' : 'fail', tail: cpu.out.split('\n').slice(-12).join('\n') };
     if (cpu.code !== 0) failed = true;
   }

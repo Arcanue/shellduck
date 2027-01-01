@@ -37,7 +37,7 @@ export const RPS_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_RIGHT, label: 'Right', description: 'Move the cursor to the throw on the right', group: 'nav' as const, priority: 11, hint: false }),
     Object.freeze({ id: ACTION_THROW, label: 'Throw / next', description: 'Throw the highlighted move, or go on to the next round or match', group: 'primary' as const, priority: 20 }),
     Object.freeze({ id: ACTION_CLICK, label: 'Click', description: 'Click a throw button to throw it; click elsewhere to go on', group: 'nav' as const, priority: 30, hint: false }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     Object.freeze({ action: ACTION_ROCK, chords: keys('r', '1', 'kp1') }),

@@ -75,7 +75,7 @@ import { createFileCapsCache, cacheKey, type CapsCache } from './cache.js';
 import { deriveCaps, estimatedFacts, repaintMode, sameCaps } from './derive.js';
 import { PROBE_TIMEOUT_LOCAL_MS, escTimeoutMs, fingerprintEnvironment, isInteractive, mergeOverrides, overridesFromEnv, probeTimeoutMs, type EnvFingerprint } from './env.js';
 import { MODES_OFF, enterPrefix, screenPrefix, teardownSequence, transition, type ModeState } from './modes.js';
-import { duckyHome, terminalsCachePath } from './paths.js';
+import { sudocadeHome, terminalsCachePath } from './paths.js';
 import {
   CELL_SIZE_QUERY,
   NO_FACTS,
@@ -101,7 +101,7 @@ export interface OpenTerminalOptions extends ProbeOptions {
   readonly decoder?: InputDecoder;
   /** Engine clock for reply times and timeouts (default: `performance.now` + `setTimeout`). */
   readonly clock?: Clock;
-  /** The probe cache (default: `$DUCKY_HOME/terminals.json`); null disables it entirely. */
+  /** The probe cache (default: `$SUDOCADE_HOME/terminals.json`); null disables it entirely. */
   readonly cache?: CapsCache | null;
   /** Where exit, signal and job-control hooks go (default: the real process); null installs none. */
   readonly process?: ProcessLike | null;
@@ -129,8 +129,8 @@ export interface OpenTerminalOptions extends ProbeOptions {
 /** The session state (see the file comment). */
 export type SessionState = 'passive' | 'ready' | 'entered' | 'suspended' | 'closed';
 
-/** TerminalSession plus what the hub, `ducky doctor` and tests need to see. */
-export interface DuckyTerminalSession extends TerminalSession {
+/** TerminalSession plus what the hub, `sudocade doctor` and tests need to see. */
+export interface SudocadeTerminalSession extends TerminalSession {
   readonly state: SessionState;
   readonly keyboardMode: KeyboardMode;
   readonly mouseTracking: MouseTracking;
@@ -140,7 +140,7 @@ export interface DuckyTerminalSession extends TerminalSession {
   readonly overrides: CapsOverrides;
   /** `PresenterOptions.repaint` for this terminal. */
   readonly repaint: 'diff' | 'full';
-  /** The probe facts behind `caps` (for `ducky doctor` and bug reports). */
+  /** The probe facts behind `caps` (for `sudocade doctor` and bug reports). */
   readonly facts: ProbeFacts;
   /** Kitty images were shown: the teardown deletes them (APC, only where APC is safe). */
   markGraphicsUsed(): void;
@@ -149,7 +149,7 @@ export interface DuckyTerminalSession extends TerminalSession {
   /**
    * Resolves once no query batch is in flight: every batch got its DA1, or the probe timeout passed
    * since this call. Late replies to a batch that already timed out count as in flight (they upgrade
-   * the caps when they land). Short-lived callers (`ducky doctor`, a tier refusal) await this before
+   * the caps when they land). Short-lived callers (`sudocade doctor`, a tier refusal) await this before
    * reading the caps or restoring.
    */
   settle(): Promise<void>;
@@ -221,7 +221,7 @@ interface Outstanding {
 /** One live session per process object: a second one would fight over raw mode and the teardown. */
 const liveSessions = new WeakMap<object, TermSession>();
 
-class TermSession implements DuckyTerminalSession {
+class TermSession implements SudocadeTerminalSession {
   readonly io: TermIO;
   private readonly options: OpenTerminalOptions;
   private readonly clock: Clock;
@@ -305,7 +305,7 @@ class TermSession implements DuckyTerminalSession {
         ? options.cache
         : this.stateValue === 'passive'
           ? null
-          : createFileCapsCache(terminalsCachePath(duckyHome(io.env, io.platform), io.platform), {
+          : createFileCapsCache(terminalsCachePath(sudocadeHome(io.env, io.platform), io.platform), {
               onError: (e) => this.log(`terminals.json not saved: ${String(e)}`),
             });
   }
@@ -1175,7 +1175,7 @@ export function carryMeasurements(fresh: ProbeFacts, old: ProbeFacts): ProbeFact
  * when the first frame is ready. Without a TTY (pipes, CI, `TERM=dumb`) the session is passive:
  * Tier D caps, and nothing is read or written.
  */
-export async function openTerminal(io: TermIO, options: OpenTerminalOptions = {}): Promise<DuckyTerminalSession> {
+export async function openTerminal(io: TermIO, options: OpenTerminalOptions = {}): Promise<SudocadeTerminalSession> {
   const session = new TermSession(io, options);
   await session.start();
   return session;

@@ -3,9 +3,9 @@
 //
 //   npx tsx scripts/gate/c2-sections.mts [profiles] [sizes]
 //     defaults: ghostty,kitty,wezterm,terminal-app  80x24,120x40,160x48
-//     -> $DUCKY_GATE_OUT/c2-all.json (C2TAG=<tag> renames it) and c2-<profile>-<WxH>-<screen>.png
+//     -> $SUDOCADE_GATE_OUT/c2-all.json (C2TAG=<tag> renames it) and c2-<profile>-<WxH>-<screen>.png
 //     (every profile with ALLPNG=1, else ghostty); exits 1 when a screen does not open or the hub does not leave clean
-import { atHome, clickText, settled, waitForHome, spawnPty, makeHome, DUCKY, dump, log, cleanup, echoCheck, restoreCheck, violations, writeResult, type ScreenSnapshot } from './lib.mts';
+import { atHome, clickText, settled, waitForHome, spawnPty, makeHome, SUDOCADE, dump, log, cleanup, echoCheck, restoreCheck, violations, writeResult, type ScreenSnapshot } from './lib.mts';
 
 interface Section {
   readonly name: string;
@@ -35,7 +35,7 @@ for (const profile of profiles) {
     const h = makeHome(`c2-${profile}`);
     const tag = `${profile}-${cols}x${rows}`;
     const r: any = { profile, cols, rows, keys: {}, clicks: {}, keyMs: {}, clickMs: {} };
-    const app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile: profile as any, env: h.env, timeoutMs: 120_000 });
+    const app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile: profile as any, env: h.env, timeoutMs: 120_000 });
     const on = (section: Section) => (s: ScreenSnapshot): boolean => s.lines[0]!.includes('Settings') && !atHome(s) && (section.shows?.test(s.text()) ?? true);
     const visit = async (section: Section, by: 'keys' | 'clicks', open: () => Promise<void>): Promise<string | undefined> => {
       const t0 = Date.now();

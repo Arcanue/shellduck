@@ -16,12 +16,12 @@ import { expectRestored } from '../../engine/testing/expect.js';
 import { REPO_ROOT, ptySupported } from '../../engine/testing/paths.js';
 import { spawnPty } from '../../engine/testing/pty.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-classic-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-classic-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const HOST = join(REPO_ROOT, 'src', 'hub', 'classic', 'testing', 'host-fixture.ts');
 const KEY_CHILD = join(REPO_ROOT, 'src', 'hub', 'classic', 'testing', 'key-child.mjs');
-const ENV = { HOME: home, DUCKY_HOME: home, CLAUDE_GAME_HOME: home, CLAUDE_GAME_NO_LAUNCH: '1' };
+const ENV = { HOME: home, SUDOCADE_HOME: home, CLAUDE_GAME_HOME: home, CLAUDE_GAME_NO_LAUNCH: '1' };
 
 function hub(legacyId: string, self: readonly string[], cols = 100, rows = 30) {
   return spawnPty([process.execPath, '--import', 'tsx', HOST, legacyId, JSON.stringify(self)], { cols, rows, profile: 'ghostty', cwd: REPO_ROOT, env: ENV, timeoutMs: 60_000 });
@@ -95,7 +95,7 @@ describe.skipIf(!ptySupported())('classic game hand-over under the harness', () 
     }
   }, 60_000);
 
-  it('plays the legacy Snake through `ducky classic snake` and returns to the hub', async () => {
+  it('plays the legacy Snake through `sudocade classic snake` and returns to the hub', async () => {
     const app = await hub('snake', [process.execPath, '--import', 'tsx', join(REPO_ROOT, 'src', 'main.ts')], 100, 34);
     try {
       await app.waitForText('HUB SCREEN', { timeoutMs: 20_000 });
@@ -104,7 +104,7 @@ describe.skipIf(!ptySupported())('classic game hand-over under the harness', () 
       expect(game.buffer).toBe('alternate');
       await app.key('down');
       await app.waitForText('LENGTH', { timeoutMs: 5000 });
-      // Single-game mode (DUCKY_CLASSIC=1): quitting the game ends the legacy app, straight back to the hub.
+      // Single-game mode (SUDOCADE_CLASSIC=1): quitting the game ends the legacy app, straight back to the hub.
       await app.key('q');
       const back = await app.waitForText('HUB BACK: exited', { timeoutMs: 15_000 });
       expect(back.contains('surprise me')).toBe(false);

@@ -25,7 +25,7 @@ export interface AppProps {
   surprise?: boolean;
   /** Running inside Claude Code's own terminal (the /play command): quitting returns to Claude. */
   embedded?: boolean;
-  /** Open on the settings screen (`ducky settings`). */
+  /** Open on the settings screen (`sudocade settings`). */
   openSettings?: boolean;
 }
 
@@ -33,7 +33,7 @@ type Screen = { kind: 'menu' } | { kind: 'game'; id: string } | { kind: 'setting
 
 export function App({ initialGame, sessionId, surprise = false, embedded = false, openSettings = false }: AppProps) {
   const { exit } = useApp();
-  // `ducky classic` from the hub (DUCKY_CLASSIC=1, src/core/mode.ts): the hub owns the branding, the
+  // `sudocade classic` from the hub (SUDOCADE_CLASSIC=1, src/core/mode.ts): the hub owns the branding, the
   // session alerts and progression, so the game runs alone: no legacy header, no session polling or
   // alerts (bell, desktop notification, "Claude is done" screen), and quitting the game goes straight
   // back to the hub.
@@ -55,7 +55,7 @@ export function App({ initialGame, sessionId, surprise = false, embedded = false
     setTransition({ to, color, key: Date.now() });
   };
   const [selected, setSelected] = useState(() => Math.max(0, MENU_GAMES.findIndex((g) => g.id === initialGame)));
-  // Every game (a window, `ducky play`, a terminal) follows every Claude terminal the old hooks report.
+  // Every game (a window, `sudocade play`, a terminal) follows every Claude terminal the old hooks report.
   const [sessions, setSessions] = useState<SessionStatus[]>(() => (hub ? [] : readSessions()));
   /** Newest last. Several Claude terminals can finish close together: none is lost. */
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -165,5 +165,5 @@ function NoClassicGames({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     done.current();
   }, []);
-  return <Text>Every game now runs in the Shellduck hub. Run `ducky` to open it.</Text>;
+  return <Text>Every game now runs in the Sudocade hub. Run `sudocade` to open it.</Text>;
 }

@@ -18,5 +18,5 @@ export {
   type TerminalEnv,
 } from '../../src/hub/contracts/sessions.js';
 export { parseRaiseRequest, RAISE_POLL_MS, raiseRequestFileName } from '../../src/hub/contracts/raise.js';
-export { atomicTempPath, isAbsolutePath, joinPath, resolveDuckyHome } from '../../src/hub/contracts/home.js';
+export { atomicTempPath, isAbsolutePath, joinPath, resolveSudocadeHome } from '../../src/hub/contracts/home.js';
 export type { OpenResult } from '../../src/hub/contracts/open.js';

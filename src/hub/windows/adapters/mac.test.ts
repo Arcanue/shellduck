@@ -43,8 +43,8 @@ describe('iterm2 adapter', () => {
     const { ctx, runner } = fakeContext([pgrep('iTerm2', true), { match: isScript(ITERM_OPEN_SCRIPT), result: { stdout: 'ok\n' } }]);
     expect((await createITerm2Adapter().openWindow!(openSpec(ITERM), ctx)).ok).toBe(true);
     const args = runner.calls.find((c) => isScript(ITERM_OPEN_SCRIPT)(c.argv))!.argv.slice(3);
-    expect(args[0]).toBe(cdAndExec('/home/u', ['/usr/bin/env', 'PATH=/usr/local/bin:/usr/bin:/bin', 'DUCKY_HOME=/home/u/.ducky', 'DUCKY_HUB=1', '/usr/local/bin/node', '/opt/ducky/dist/main.js', 'hub']));
-    expect(args[1]).toBe('Shellduck');
+    expect(args[0]).toBe(cdAndExec('/home/u', ['/usr/bin/env', 'PATH=/usr/local/bin:/usr/bin:/bin', 'SUDOCADE_HOME=/home/u/.sudocade', 'SUDOCADE_HUB=1', '/usr/local/bin/node', '/opt/sudocade/dist/main.js', 'hub']));
+    expect(args[1]).toBe('Sudocade');
     expect(cdAndExec("/it's", ['x'])).toBe(`'/bin/sh' '-c' 'cd -- "$1" 2>/dev/null; shift; exec "$@"' 'sh' '/it'\\''s' 'x'`);
   });
 
@@ -92,13 +92,13 @@ describe('terminal-app adapter', () => {
   // macOS drops what is past 1024 bytes of a line typed before the shell is ready.
   it('types a short line however long the PATH is', async () => {
     const { ctx, runner } = fakeContext([
-      { match: (a) => a[2] === TERMINAL_WRITE_SCRIPT, result: { stdout: "/var/folders/x y/T/ducky-window.a1B2c3" } },
+      { match: (a) => a[2] === TERMINAL_WRITE_SCRIPT, result: { stdout: "/var/folders/x y/T/sudocade-window.a1B2c3" } },
       { match: isScript(TERMINAL_OPEN_SCRIPT), result: { stdout: 'ok\n' } },
     ]);
     const long = Array.from({ length: 90 }, (_, i) => `/opt/tools/number-${i}/bin`).join(':');
     expect((await createTerminalAppAdapter().openWindow!(openSpec({}, { env: { PATH: long } }), ctx)).ok).toBe(true);
     expect(runner.calls.find((c) => c.argv[2] === TERMINAL_WRITE_SCRIPT)!.argv[4]).toContain(long);
-    expect(runner.calls.find((c) => isScript(TERMINAL_OPEN_SCRIPT)(c.argv))!.argv[3]).toBe("exec /bin/sh '/var/folders/x y/T/ducky-window.a1B2c3'");
+    expect(runner.calls.find((c) => isScript(TERMINAL_OPEN_SCRIPT)(c.argv))!.argv[3]).toBe("exec /bin/sh '/var/folders/x y/T/sudocade-window.a1B2c3'");
   });
 
   it.skipIf(process.platform !== 'darwin')('the file is private, runs the command as it is, and is gone afterwards', () => {
@@ -199,7 +199,7 @@ describe('warp adapter', () => {
     expect(none.runner.commands()).toEqual([]);
     const { ctx, runner } = fakeContext([{ match: ['/bin/sh', '…'] }, { match: ['open', '…'] }], { env: { HOME: '/home/u' } });
     expect((await createWarpAdapter().openWindow!(openSpec(WARP), ctx)).ok).toBe(true);
-    expect(runner.calls[0]!.argv.slice(0, 6)).toEqual(['/bin/sh', '-c', WARP_WRITE_SCRIPT, 'sh', '/home/u/.warp/tab_configs', 'shellduck.toml']);
+    expect(runner.calls[0]!.argv.slice(0, 6)).toEqual(['/bin/sh', '-c', WARP_WRITE_SCRIPT, 'sh', '/home/u/.warp/tab_configs', 'sudocade.toml']);
   });
 });
 

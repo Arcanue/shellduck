@@ -15,7 +15,7 @@ import { loadUnits } from './compose.js';
 import type { Engine, EngineInit, EngineReply, EngineState } from './engine.js';
 
 const units = loadUnits();
-const dir = mkdtempSync(join(tmpdir(), 'ducky-audio-engine-'));
+const dir = mkdtempSync(join(tmpdir(), 'sudocade-audio-engine-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 let n = 0;
 const file = (name: string): string => join(dir, `${name}-${n++}`);

@@ -3,7 +3,7 @@
 //
 //   node detach.mjs <result-file | -> <program> [args...]
 //
-// The Claude mod runs `ducky open` through this script. A child of the mod's `$.process.spawn`
+// The Claude mod runs `sudocade open` through this script. A child of the mod's `$.process.spawn`
 // dies with the module, and `$.process.run` waits for every process holding its pipes. Here the
 // program starts in its own process group (a new console on Windows), with stdin and stderr
 // ignored and stdout going to <result-file> (created new, mode 0600) or nowhere for `-`. The
@@ -13,7 +13,7 @@
 //   exit 1   {"ok":false,"error":"<code>"} it could not start, or the result file exists
 //   exit 2   {"ok":false,"error":"usage"}
 //
-// Windows: a bare program name that is not an .exe (`ducky`, an npm .cmd shim) cannot start
+// Windows: a bare program name that is not an .exe (`sudocade`, an npm .cmd shim) cannot start
 // without a shell, so after ENOENT it is retried once as `cmd.exe /d /s /c <program> <args...>`,
 // but only when PATH has it (cmd.exe itself always starts, so a missing program would look started)
 // and every argument is safe on a cmd.exe line (no quotes, line breaks, %, !, & | < > ^).

@@ -21,9 +21,9 @@ describe('HUB_GAMES', () => {
     expect(ENGINE_GAMES.map((g) => g.meta.id).sort()).toEqual(HUB_GAMES.map((g) => g.info.id).sort());
   });
 
-  it('lists the old Ink version of a game when DUCKY_CLASSIC_IDS names it', () => {
+  it('lists the old Ink version of a game when SUDOCADE_CLASSIC_IDS names it', () => {
     expect(hubBuiltins({})).toBe(HUB_GAMES);
-    const list = hubBuiltins({ DUCKY_CLASSIC_IDS: 'block-drop, nope' });
+    const list = hubBuiltins({ SUDOCADE_CLASSIC_IDS: 'block-drop, nope' });
     expect(list.map((g) => g.info.id)).toEqual(HUB_GAMES.map((g) => g.info.id));
     expect(list.filter((g) => g.runtime.kind === 'classic').map((g) => g.info.id)).toEqual(['block-drop']);
     expect(validateHubCatalog(list, new Set(GAMES.map((g) => g.id)))).toEqual([]);

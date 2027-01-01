@@ -11,7 +11,7 @@ import { Attr, CELL_WORDS, GRAPHEME_FLAG, META_CONTINUATION, Mod, keyText, parse
 import { DEFAULT_KEYMAPS } from '../../engine/input/index.js';
 import { createGlyphMeasure, createSurface } from '../../engine/render/index.js';
 import type { UiDispatchResult } from '../../hub/contracts/index.js';
-import { createUiRoot, type DuckyPaintResult, type DuckyUiRoot } from '../host/root.js';
+import { createUiRoot, type SudocadePaintResult, type SudocadeUiRoot } from '../host/root.js';
 import { DUCK } from '../themes/index.js';
 
 /** Options for `renderUi`. */
@@ -36,14 +36,14 @@ export interface TestUiOptions {
 
 /** A rendered test UI. */
 export interface TestUi {
-  readonly root: DuckyUiRoot;
+  readonly root: SudocadeUiRoot;
   readonly surface: RootSurface;
   /** Unhandled actions, in order. */
   readonly unhandled: string[];
   /** How many times the root asked for a paint. */
   readonly paintRequests: number;
   render(element: ReactNode): void;
-  paint(): DuckyPaintResult;
+  paint(): SudocadePaintResult;
   /** Paints, then returns the screen text (trailing spaces trimmed per row). */
   text(): string;
   /** Screen rows (paints first when the UI is dirty). */
@@ -103,7 +103,7 @@ export function renderUi(element: ReactNode, options: TestUiOptions = {}): TestU
     },
     now,
   });
-  const frame = (): DuckyPaintResult => {
+  const frame = (): SudocadePaintResult => {
     const result = root.paint(surface);
     if (options.slotOwner !== undefined) {
       for (const [name, rect] of result.slots) options.slotOwner(name, surface.view(rect));

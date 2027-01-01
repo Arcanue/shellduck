@@ -97,7 +97,7 @@ export function installRestore(target: RestoreTarget, unregister: () => void): R
   target.on('exit', () => restore());
   for (const sig of ['SIGTERM', 'SIGHUP', 'SIGINT'] as const) target.on(sig, () => leave(SIGNAL_EXIT_CODES[sig]));
   // A bug in a game must not leave the terminal in the alternate screen with a hidden cursor.
-  target.on('uncaughtException', (e) => leave(1, () => target.error('ducky (classic games) crashed:', e instanceof Error ? (e.stack ?? e.message) : e)));
+  target.on('uncaughtException', (e) => leave(1, () => target.error('sudocade (classic games) crashed:', e instanceof Error ? (e.stack ?? e.message) : e)));
   return {
     restore,
     get ending() {
@@ -127,12 +127,12 @@ export function processRestoreTarget(rawWrite: (...a: unknown[]) => boolean): Re
 
 export async function runApp(props: RunProps): Promise<void> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
-    console.error('ducky: the classic games need an interactive terminal.');
+    console.error('sudocade: the classic games need an interactive terminal.');
     process.exitCode = 1;
     return;
   }
 
-  // The old instance registry (`ducky status` of 0.2, one desktop notification per finish) is for the
+  // The old instance registry (`sudocade status` of 0.2, one desktop notification per finish) is for the
   // direct legacy CLI only: a classic game the hub runs is the hub's child, and the hub tracks it.
   const unregister = inHub() ? () => {} : registerInstance({ kind: props.embedded ? 'embedded' : 'terminal', sessionId: props.sessionId });
 

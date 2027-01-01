@@ -1,9 +1,9 @@
 /**
- * What a Shellduck machine announces on the LAN, and how a browser reads it back.
+ * What a Sudocade machine announces on the LAN, and how a browser reads it back.
  *
  * PRIVACY RULE (synthesis §3.12, research 05 §4.2): the announcement holds ONLY
  * - a random per-session instance id (16 hex digits from the system CSPRNG, new every hub start), used
- *   as the DNS-SD instance label and in the host name `ducky-<id>.local`;
+ *   as the DNS-SD instance label and in the host name `sudocade-<id>.local`;
  * - the game port (SRV);
  * - the protocol version (TXT `v`);
  * - the display name the player chose (TXT `n`, cleaned and capped);
@@ -51,7 +51,7 @@ export function cleanDisplayName(name: string): string {
 }
 
 export function hostNameFor(id: string): DnsName {
-  return [`ducky-${id}`, 'local'];
+  return [`sudocade-${id}`, 'local'];
 }
 
 export function instanceNameFor(id: string, type: DnsName = SERVICE_TYPE): DnsName {
@@ -134,8 +134,8 @@ export function joinRecords(j: JoinIntent): ServiceRecords {
 // ------------------------------------------------------------------------------------------------
 // Reading
 
-export interface DuckyPeer {
-  /** The DNS-SD instance label (our ids for Shellduck; anything for a foreign responder). */
+export interface SudocadePeer {
+  /** The DNS-SD instance label (our ids for Sudocade; anything for a foreign responder). */
   readonly instance: string;
   /** The instance id when the label is one of ours, else undefined. */
   readonly id: string | undefined;
@@ -148,7 +148,7 @@ export interface DuckyPeer {
   readonly addresses: readonly string[];
 }
 
-export interface DuckyJoiner {
+export interface SudocadeJoiner {
   readonly id: string;
   readonly to: string;
   readonly protocol: number | undefined;
@@ -174,7 +174,7 @@ function resolve(instance: DnsName, records: readonly DnsRecord[], fallback: rea
 }
 
 /** A peer from records (cache or packet); undefined until the SRV is known. */
-export function readDuckyPeer(instance: DnsName, records: readonly DnsRecord[], fallbackAddresses: readonly string[] = []): DuckyPeer | undefined {
+export function readSudocadePeer(instance: DnsName, records: readonly DnsRecord[], fallbackAddresses: readonly string[] = []): SudocadePeer | undefined {
   const r = resolve(instance, records, fallbackAddresses);
   if (!r) return undefined;
   const label = instance[0] ?? '';
@@ -190,7 +190,7 @@ export function readDuckyPeer(instance: DnsName, records: readonly DnsRecord[], 
   };
 }
 
-export function readJoiner(instance: DnsName, records: readonly DnsRecord[], fallbackAddresses: readonly string[] = []): DuckyJoiner | undefined {
+export function readJoiner(instance: DnsName, records: readonly DnsRecord[], fallbackAddresses: readonly string[] = []): SudocadeJoiner | undefined {
   const r = resolve(instance, records, fallbackAddresses);
   const label = instance[0] ?? '';
   const to = r?.map.get('to');

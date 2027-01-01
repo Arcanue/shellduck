@@ -25,9 +25,9 @@ afterEach(() => {
 
 describe('runHubMain', () => {
   it('closes its socket and returns 1 when the terminal cannot be opened after the bind (no zombie hub)', async () => {
-    const home = mkdtempSync(join(tmpdir(), 'ducky-main-'));
+    const home = mkdtempSync(join(tmpdir(), 'sudocade-main-'));
     dirs.push(home);
-    const env = { DUCKY_HOME: home, HOME: home, DUCKY_NO_WINDOWS: '1', PATH: process.env.PATH };
+    const env = { SUDOCADE_HOME: home, HOME: home, SUDOCADE_NO_WINDOWS: '1', PATH: process.env.PATH };
     const io: TermIO = {
       isTTY: true,
       platform: process.platform,
@@ -60,7 +60,7 @@ describe('runHubMain', () => {
   // 5 s), printed "did not answer" and exited 1, so its launcher kept the extra window open.
   describe('a second hub finds one running', () => {
     async function runningHub(focusMs: number | 'never') {
-      const h = await makeTempHome('ducky-dup-');
+      const h = await makeTempHome('sudocade-dup-');
       await ensureHome(h.paths, h.owner);
       const handler = fakeHandler('9.9.9', {
         focus: () =>
@@ -77,7 +77,7 @@ describe('runHubMain', () => {
       const hub = await runningHub(2_500);
       try {
         const errors: string[] = [];
-        const env = { ...hub.h.env, HOME: hub.h.dir, DUCKY_NO_WINDOWS: '1', PATH: process.env.PATH };
+        const env = { ...hub.h.env, HOME: hub.h.dir, SUDOCADE_NO_WINDOWS: '1', PATH: process.env.PATH };
         const io: TermIO = { isTTY: true, platform: process.platform, env, outFd: 1, vtInput: true, size: () => ({ width: 80, height: 24 }), write: () => undefined, onData: () => () => undefined, onResize: () => () => undefined, setRawMode: () => undefined };
         const ctx: CommandContext = { env, platform: process.platform, cwd: hub.h.dir, self: [], version: '9.9.9', io: { out: () => undefined, err: (l) => void errors.push(l) } };
         expect(await runHubMain({ window: true, from: 'claude' } as never, ctx, { io, runner: createFakeWindowRunner(), writer: 'inline' })).toBe(0);
@@ -92,14 +92,14 @@ describe('runHubMain', () => {
       try {
         const errors: string[] = [];
         expect(await focusRunningHub({ from: 'shell' }, { paths: hub.h.paths, owner: hub.h.owner }, (l) => errors.push(l), 200)).toBe(0);
-        expect(errors).toEqual(['ducky hub: another hub is running; it is still bringing its window to the front.']);
+        expect(errors).toEqual(['sudocade hub: another hub is running; it is still bringing its window to the front.']);
       } finally {
         await hub.close();
       }
     }, 30_000);
 
     it('a hub that cannot be reached is an error (1)', async () => {
-      const h = await makeTempHome('ducky-dup-');
+      const h = await makeTempHome('sudocade-dup-');
       try {
         await ensureHome(h.paths, h.owner);
         const errors: string[] = [];

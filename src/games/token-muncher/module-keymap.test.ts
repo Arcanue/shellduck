@@ -55,7 +55,7 @@ describe('token-muncher keys', () => {
 });
 
 describe('token-muncher layout', () => {
-  // `ducky play` at a W×H window gives the game (W-3)×(H-1): the collapsed sidebar and the hint row.
+  // `sudocade play` at a W×H window gives the game (W-3)×(H-1): the collapsed sidebar and the hint row.
   // The hub with its sessions panel open gives 76×33, 91×39, 108×39, 128×47, 148×49, 168×59 at
   // 100×34, 120×40, 140×40, 160×48, 180×50 and 200×60.
   const HUB: readonly [number, number, TmMode, number][] = [

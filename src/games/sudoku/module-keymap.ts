@@ -70,7 +70,7 @@ export const SUDOKU_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_PAUSE, label: 'Pause', description: 'Pause or resume (the grid hides and the clock stops)', group: 'context' as const, priority: 20 }),
     Object.freeze({ id: ACTION_NEW, label: 'New', description: 'A new puzzle of the same difficulty', group: 'context' as const, priority: 30 }),
     Object.freeze({ id: ACTION_MENU, label: 'Levels', description: 'Back to the difficulties', group: 'context' as const, priority: 40 }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     Object.freeze({ action: ACTION_UP, chords: Object.freeze([parseChord('up'), code('w'), parseChord('k')]) }),

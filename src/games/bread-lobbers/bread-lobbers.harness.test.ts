@@ -21,7 +21,7 @@ import { ACORN } from './rules.js';
 import { cellOfMap, lobLayout, mapAt, setupLayout, type LobLayout } from './surface-layout.js';
 import { CARD_NONE, SETUP_LEVEL, type LobGame, type LobInput } from './types.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-lob-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-lob-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const SEED = 7;
@@ -32,7 +32,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home, ...env },
+    env: { SUDOCADE_HOME: home, HOME: home, ...env },
     timeoutMs: 80_000,
   });
 }

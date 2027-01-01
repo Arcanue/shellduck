@@ -1,5 +1,5 @@
 /**
- * Text layout for 'ducky-text': a text node and its nested spans are flattened into styled runs,
+ * Text layout for 'sudocade-text': a text node and its nested spans are flattened into styled runs,
  * split into grapheme clusters measured with the root's GlyphMeasure (the same one the Surface
  * draws with), then wrapped at spaces or truncated with an ellipsis, per paragraph.
  *

@@ -148,10 +148,10 @@ export function teardownSequence(options: { readonly images: boolean }): string 
   return Seq.kittyPop + KITTY_DELETE_IMAGES + TEARDOWN_SEQUENCE.slice(Seq.kittyPop.length);
 }
 
-// ─── `ducky term-reset` and the launcher ────────────────────────────────────────────────────────
+// ─── `sudocade term-reset` and the launcher ────────────────────────────────────────────────────────
 
 /**
- * What `ducky term-reset` writes: the canonical teardown. It is harmless on any terminal in any
+ * What `sudocade term-reset` writes: the canonical teardown. It is harmless on any terminal in any
  * state, so the hub launcher can print it unconditionally after the hub exits, even after a
  * `kill -9` that ran no handler at all.
  */
@@ -178,7 +178,7 @@ function sttySane(): boolean {
 }
 
 /**
- * `ducky term-reset`: writes the teardown and restores cooked mode. Returns false when cooked mode
+ * `sudocade term-reset`: writes the teardown and restores cooked mode. Returns false when cooked mode
  * could not be restored (no `stty`, stdin not a terminal); the escape sequences are written anyway.
  */
 export function resetTerminal(deps: TermResetDeps): boolean {
@@ -203,7 +203,7 @@ export function resetTerminal(deps: TermResetDeps): boolean {
 }
 
 /**
- * A POSIX `sh` command that restores the terminal: for the launcher script (`bin/ducky-hub`) to run
+ * A POSIX `sh` command that restores the terminal: for the launcher script (`bin/sudocade-hub`) to run
  * after the hub exits, however it exited. Uses only `printf` and `stty`.
  */
 export function teardownShellCommand(): string {

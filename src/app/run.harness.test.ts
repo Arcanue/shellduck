@@ -110,7 +110,7 @@ async function signalledRun(dir: string, leave: 'restore-then-exit' | 'exit-at-o
 
 describe.skipIf(!ptySupported() || process.platform === 'win32')('a classic run ended by signals in the middle of a frame (CR-10 root cause)', () => {
   it('delivers the frame and the restore and exits 143, although the signal handler found the frame still queued', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'ducky-run-signals-'));
+    const dir = mkdtempSync(join(tmpdir(), 'sudocade-run-signals-'));
     dirs.push(dir);
     const runs: Run[] = [];
     for (let n = 0; n < ATTEMPTS; n++) {
@@ -125,7 +125,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('a classic run 
   }, 120_000);
 
   it('the same signals with an exit in the handler lose the rest of the frame and the restore (why the exit waits for the write)', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'ducky-run-signals-'));
+    const dir = mkdtempSync(join(tmpdir(), 'sudocade-run-signals-'));
     dirs.push(dir);
     let hit: Run | undefined;
     for (let n = 0; n < ATTEMPTS && hit === undefined; n++) {

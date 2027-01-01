@@ -46,7 +46,7 @@ export const TTT_KEYMAP: Keymap = Object.freeze({
       }),
     ),
     Object.freeze({ id: ACTION_CLICK, label: 'Click', description: 'Click a cell to place your mark', group: 'nav' as const, priority: 30, hint: false }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     Object.freeze({ action: ACTION_UP, chords: Object.freeze([parseChord('up'), code('w'), parseChord('k')]) }),

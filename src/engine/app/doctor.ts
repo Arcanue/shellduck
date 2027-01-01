@@ -1,5 +1,5 @@
 /**
- * What `ducky doctor` reports: the terminal's identity, tier and capabilities, how the probe went,
+ * What `sudocade doctor` reports: the terminal's identity, tier and capabilities, how the probe went,
  * and fix-it tips, as a plain JSON-ready record (`--json`) and as aligned text for people.
  *
  * Pure: the command gathers the inputs (a probed session, or an environment-only estimate when stdout
@@ -27,10 +27,10 @@ export const GLYPH_TIER_MEANING: readonly string[] = Object.freeze(['ASCII only'
 /** Width the text report wraps tips at (a terminal narrower than this wraps them itself). */
 export const DOCTOR_WRAP = 100;
 
-/** The `ducky doctor` record. Field names are stable within a DOCTOR_REPORT_VERSION. */
+/** The `sudocade doctor` record. Field names are stable within a DOCTOR_REPORT_VERSION. */
 export interface DoctorReport {
   readonly version: typeof DOCTOR_REPORT_VERSION;
-  readonly duckyVersion: string;
+  readonly sudocadeVersion: string;
   /** Where the facts came from: a live probe, the cache, or only the environment (not a TTY). */
   readonly source: TerminalCaps['probe']['source'];
   readonly terminal: TerminalCaps['terminal'] & { readonly profile?: string };
@@ -90,16 +90,16 @@ export function vtInputReport(platform: string, env: Readonly<Record<string, str
 /** How VT input came to be on or off, and how to change it, for people. */
 export const VT_INPUT_MEANING: Readonly<Record<VtInputSource, string>> = Object.freeze({
   posix: 'yes',
-  'windows-terminal': 'yes (Windows Terminal; DUCKY_VT_INPUT=0 turns it off)',
-  conhost: 'no (classic console: no mouse, focus or paste; DUCKY_VT_INPUT=1 turns it on)',
-  'env-on': 'yes (DUCKY_VT_INPUT=1; unset it for the default)',
-  'env-off': 'no (DUCKY_VT_INPUT=0: no mouse, focus or paste; unset it for the default)',
+  'windows-terminal': 'yes (Windows Terminal; SUDOCADE_VT_INPUT=0 turns it off)',
+  conhost: 'no (classic console: no mouse, focus or paste; SUDOCADE_VT_INPUT=1 turns it on)',
+  'env-on': 'yes (SUDOCADE_VT_INPUT=1; unset it for the default)',
+  'env-off': 'no (SUDOCADE_VT_INPUT=0: no mouse, focus or paste; unset it for the default)',
 });
 
 /** Inputs for `doctorReport`. */
 export interface DoctorInputs {
   readonly caps: TerminalCaps;
-  readonly duckyVersion: string;
+  readonly sudocadeVersion: string;
   readonly profile?: TerminalProfile | undefined;
   readonly facts?: ProbeFacts;
   readonly size?: Size;
@@ -112,9 +112,9 @@ export interface DoctorInputs {
 export function doctorTips(caps: TerminalCaps, profile: TerminalProfile | undefined, vtInput?: VtInputReport): string[] {
   const own = profile?.quirks.tips ?? [];
   const tips = [...own];
-  if (vtInput?.source === 'conhost') tips.push('This console sends no VT input, so the mouse, focus pause and paste do not work. Play in Windows Terminal, or set DUCKY_VT_INPUT=1 to try them here.');
-  if (vtInput?.source === 'env-off') tips.push('DUCKY_VT_INPUT=0 turns off the mouse, focus pause and paste. Unset it to get them back.');
-  if (!caps.env.isTty) tips.push('Run `ducky doctor` in the terminal you play in: this output is not a terminal, so nothing was probed.');
+  if (vtInput?.source === 'conhost') tips.push('This console sends no VT input, so the mouse, focus pause and paste do not work. Play in Windows Terminal, or set SUDOCADE_VT_INPUT=1 to try them here.');
+  if (vtInput?.source === 'env-off') tips.push('SUDOCADE_VT_INPUT=0 turns off the mouse, focus pause and paste. Unset it to get them back.');
+  if (!caps.env.isTty) tips.push('Run `sudocade doctor` in the terminal you play in: this output is not a terminal, so nothing was probed.');
   if (caps.env.isTty && caps.probe.source === 'probe' && !caps.probe.answered) tips.push('The terminal did not answer queries in time; results are estimates. Over SSH, try again once the connection settles.');
   if (caps.env.isTmux) tips.push('Inside tmux: add `set -g allow-passthrough on` and `set -as terminal-features ",*:sync"` for smoother frames.');
   // A profile's own tips already say what to do about its keyboard; the generic one is for the rest.
@@ -129,7 +129,7 @@ export function doctorReport(inputs: DoctorInputs): DoctorReport {
   const modes = facts !== undefined && Object.keys(facts.modes).length > 0 ? Object.fromEntries(Object.entries(facts.modes).map(([k, v]) => [k, Number(v)])) : undefined;
   return {
     version: DOCTOR_REPORT_VERSION,
-    duckyVersion: inputs.duckyVersion,
+    sudocadeVersion: inputs.sudocadeVersion,
     source: caps.probe.source,
     terminal: { ...caps.terminal, ...(profile !== undefined ? { profile: profile.id } : {}) },
     tier: caps.tier,
@@ -184,7 +184,7 @@ export function formatDoctorReport(report: DoctorReport): string[] {
   const t = report.terminal;
   const name = t.version !== undefined ? `${t.name} ${t.version}` : t.name;
   const lines: string[] = [];
-  lines.push(`Shellduck ${report.duckyVersion} doctor`);
+  lines.push(`Sudocade ${report.sudocadeVersion} doctor`);
   lines.push('');
   lines.push(row('Terminal', `${name} (identified via ${t.via}${t.profile !== undefined ? `, profile ${t.profile}` : ''})`));
   if (t.xtversion !== undefined) lines.push(row('XTVERSION', t.xtversion));

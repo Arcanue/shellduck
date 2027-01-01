@@ -18,9 +18,9 @@
 // machine-gun (the rate limit); each mood loops without a click at the seam (listen across at least
 // two passes: `--seconds 40`); the music dips under an alert and comes back; nothing clips.
 //
-// Environment, as in the hub: DUCKY_AUDIO_BACKEND=<sink id> insists on one sink (jxa, ffplay, mpv,
-// afplay, pw-cat, pacat, aplay, pwsh); DUCKY_AUDIO=off|bell|alerts|sfx|full caps the mode;
-// DUCKY_FAKE_AUDIO=<file> records what would be played instead of playing it. Without a terminal
+// Environment, as in the hub: SUDOCADE_AUDIO_BACKEND=<sink id> insists on one sink (jxa, ffplay, mpv,
+// afplay, pw-cat, pacat, aplay, pwsh); SUDOCADE_AUDIO=off|bell|alerts|sfx|full caps the mode;
+// SUDOCADE_FAKE_AUDIO=<file> records what would be played instead of playing it. Without a terminal
 // (piped, CI) sound is off and the script says so: only `--list` and `--wav` work there.
 // Ctrl+C stops it at once and closes the player.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -68,7 +68,7 @@ if (has('--list')) {
 const wavDir = value('--wav');
 if (has('--wav')) {
   if (wavDir === undefined) {
-    console.error('--wav needs a folder: npx tsx scripts/music/audition.mts --wav /tmp/ducky-audition');
+    console.error('--wav needs a folder: npx tsx scripts/music/audition.mts --wav /tmp/sudocade-audition');
     process.exit(2);
   }
   // No sink and no worker: the same synthesis code, rendered here and written to disk.

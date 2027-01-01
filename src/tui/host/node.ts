@@ -1,6 +1,6 @@
 /**
  * The host's element tree. One `UiNode` per host element and per text string React creates. Nodes
- * that take part in layout own a yoga node; spans (a `ducky-text` inside a `ducky-text`) and the
+ * that take part in layout own a yoga node; spans (a `sudocade-text` inside a `sudocade-text`) and the
  * strings inside a text are laid out by their owning text node instead.
  *
  * After every layout pass (`layout.ts`) each node holds its rect in root cells (scroll offsets
@@ -19,9 +19,9 @@ export type NodeKind =
   | 'root'
   | 'box'
   | 'scroll'
-  /** The outermost 'ducky-text' (owns layout and the measure function). */
+  /** The outermost 'sudocade-text' (owns layout and the measure function). */
   | 'text'
-  /** A 'ducky-text' inside another (styles a run, no layout of its own). */
+  /** A 'sudocade-text' inside another (styles a run, no layout of its own). */
   | 'span'
   /** A string inside a text or span. */
   | 'raw'
@@ -246,12 +246,12 @@ export function hasBorder(props: AnyProps): boolean {
 
 /** Every host element type the reconciler accepts. */
 export const KIND_OF_TYPE: Readonly<Record<HostElementType, NodeKind>> = Object.freeze({
-  'ducky-box': 'box',
-  'ducky-text': 'text',
-  'ducky-surface': 'surface',
-  'ducky-scroll': 'scroll',
-  'ducky-input': 'input',
-  'ducky-canvas': 'canvas',
+  'sudocade-box': 'box',
+  'sudocade-text': 'text',
+  'sudocade-surface': 'surface',
+  'sudocade-scroll': 'scroll',
+  'sudocade-input': 'input',
+  'sudocade-canvas': 'canvas',
 });
 
 /** Focusable: `focusable: true`, or a text field unless `focusable: false`. */

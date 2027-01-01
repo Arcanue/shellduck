@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DUCKY_INTERNAL_ENV, isInternalAgentEnv, isSafeTtyPath, terminalEnvArg } from './sessions.js';
+import { SUDOCADE_INTERNAL_ENV, isInternalAgentEnv, isSafeTtyPath, terminalEnvArg } from './sessions.js';
 import {
   compareSessions,
   countSessions,
@@ -163,9 +163,9 @@ describe('values passed to other programs', () => {
     for (const bad of ['/dev/../etc/passwd', 'ttys004', '/dev/ttys004"', '-/dev/tty1']) expect(isSafeTtyPath(bad), bad).toBe(false);
   });
 
-  it('recognises Shellduck’s own agent children', () => {
-    expect(isInternalAgentEnv({ [DUCKY_INTERNAL_ENV]: '1' })).toBe(true);
-    expect(isInternalAgentEnv({ [DUCKY_INTERNAL_ENV]: '0' })).toBe(false);
+  it('recognises Sudocade’s own agent children', () => {
+    expect(isInternalAgentEnv({ [SUDOCADE_INTERNAL_ENV]: '1' })).toBe(true);
+    expect(isInternalAgentEnv({ [SUDOCADE_INTERNAL_ENV]: '0' })).toBe(false);
     expect(isInternalAgentEnv({})).toBe(false);
   });
 

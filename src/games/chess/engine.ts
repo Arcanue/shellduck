@@ -33,7 +33,7 @@ import { CUES, CUE_KIT_FALLBACK, chessIdle, chessXp, drainChess, initChess, step
 import { drawChessTitleCard, renderChess } from './surface-render.js';
 import { chessTalk } from './talk.js';
 
-/** The keys of the setup card, for the key bar of `ducky chess`. */
+/** The keys of the setup card, for the key bar of `sudocade chess`. */
 const SETUP_KEYS: readonly ScreenKey[] = [
   { action: ACTION_SELECT, label: 'Start' },
   { action: ACTION_LEFT, label: 'Choose' },

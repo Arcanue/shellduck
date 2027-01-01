@@ -1,4 +1,4 @@
-// `ducky achievements [game] [--json]`: reads the stores of a temporary home and writes nothing.
+// `sudocade achievements [game] [--json]`: reads the stores of a temporary home and writes nothing.
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,7 +10,7 @@ import type { CommandContext } from './io.js';
 
 let home: string;
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'ducky-cmd-achievements-'));
+  home = mkdtempSync(join(tmpdir(), 'sudocade-cmd-achievements-'));
   mkdirSync(join(home, 'store'));
 });
 afterEach(() => rmSync(home, { recursive: true, force: true }));
@@ -18,13 +18,13 @@ afterEach(() => rmSync(home, { recursive: true, force: true }));
 async function run(args: { game?: string; json?: boolean }, env: Record<string, string> = { LANG: 'en_US.UTF-8' }) {
   const out: string[] = [];
   const err: string[] = [];
-  const ctx: CommandContext = { env: { DUCKY_HOME: home, HOME: home, ...env }, platform: process.platform, cwd: home, self: [], version: '0', io: { out: (l) => out.push(l), err: (l) => err.push(l) } };
+  const ctx: CommandContext = { env: { SUDOCADE_HOME: home, HOME: home, ...env }, platform: process.platform, cwd: home, self: [], version: '0', io: { out: (l) => out.push(l), err: (l) => err.push(l) } };
   const code = await runAchievements({ json: args.json ?? false, ...(args.game !== undefined ? { game: args.game } : {}) }, ctx);
   return { code, out, err };
 }
 const save = (value: unknown, name = 'achievements'): void => writeFileSync(join(home, 'store', `${name}.json`), JSON.stringify(value));
 
-describe('ducky achievements', () => {
+describe('sudocade achievements', () => {
   it('a new home: every game with nothing unlocked, and nothing is written', async () => {
     const r = await run({});
     expect(r.code).toBe(0);
@@ -50,9 +50,9 @@ describe('ducky achievements', () => {
     expect(r.out).toHaveLength(1);
     const report = JSON.parse(r.out[0]!) as { totals: { unlocked: number; bronze: number }; sets: AchievementsReportSet[] };
     expect(report.totals).toMatchObject({ unlocked: 2, bronze: 2 });
-    expect(report.sets.map((s) => s.id)).toEqual([...HUB_GAMES.map((g) => g.info.id), 'ducky']);
+    expect(report.sets.map((s) => s.id)).toEqual([...HUB_GAMES.map((g) => g.info.id), 'sudocade']);
     expect(r.out[0]).not.toContain('Wall to Wall');
-    const one = JSON.parse((await run({ json: true, game: 'ducky' })).out[0]!) as typeof report;
+    const one = JSON.parse((await run({ json: true, game: 'sudocade' })).out[0]!) as typeof report;
     expect(one.sets).toHaveLength(1);
     expect(one.totals.unlocked).toBe(1);
   });
@@ -62,6 +62,6 @@ describe('ducky achievements', () => {
     const r = await run({ game: 'snake' });
     expect(r.code).toBe(0);
     expect(r.out[0]).toContain('1 of 8');
-    expect(r.err.join()).toContain('newer Shellduck');
+    expect(r.err.join()).toContain('newer Sudocade');
   });
 });

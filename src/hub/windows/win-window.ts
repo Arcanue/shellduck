@@ -34,14 +34,14 @@ export const RAISE_TIMEOUT_MS = 5_000;
 export const WIN_SCREEN_SCRIPT =
   "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Windows.Forms; $a=[Windows.Forms.Screen]::FromPoint([Windows.Forms.Cursor]::Position).WorkingArea; \"$($a.Left) $($a.Top) $($a.Right) $($a.Bottom)\"";
 
-/** Reads $env:DUCKY_ARG_PID. Prints "ok tab", "ok window", "ok app" or "missing". */
+/** Reads $env:SUDOCADE_ARG_PID. Prints "ok tab", "ok window", "ok app" or "missing". */
 export const WIN_RAISE_SCRIPT = `$ErrorActionPreference = 'Stop'
-$id = [uint32]$env:DUCKY_ARG_PID
+$id = [uint32]$env:SUDOCADE_ARG_PID
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-public static class DuckyWin {
+public static class SudocadeWin {
   [DllImport("kernel32.dll")] static extern bool FreeConsole();
   [DllImport("kernel32.dll")] static extern bool AttachConsole(uint pid);
   [DllImport("kernel32.dll")] static extern IntPtr GetConsoleWindow();
@@ -90,17 +90,17 @@ public static class DuckyWin {
 '@
 $reached = 'window'
 $raised = $false
-$window = [DuckyWin]::WindowOf($id)
+$window = [SudocadeWin]::WindowOf($id)
 if ($window -ne [IntPtr]::Zero) {
   # The window first: it is what the player waits for, and the tab takes a moment longer.
-  $raised = [DuckyWin]::Raise($window)
+  $raised = [SudocadeWin]::Raise($window)
   try {
     Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
     $root = [Windows.Automation.AutomationElement]::FromHandle($window)
     if ($root.Current.ClassName -eq 'CASCADIA_HOSTING_WINDOW_CLASS') {
       $isTab = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::TabItem)
       $bare = { param($s) ($s -replace '^[^\\p{L}\\p{N}]+', '').Trim() }
-      $want = & $bare ([DuckyWin]::Title)
+      $want = & $bare ([SudocadeWin]::Title)
       $tabs = @($root.FindAll('Descendants', $isTab) | Where-Object { (& $bare $_.Current.Name) -eq $want })
       if ($want -ne '' -and $tabs.Count -eq 1) {
         $tabs[0].GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
@@ -122,7 +122,7 @@ if ($window -ne [IntPtr]::Zero) {
     $at = $up
   }
 }
-if ($raised -or ($window -ne [IntPtr]::Zero -and [DuckyWin]::Raise($window))) { "ok $reached" } else { 'missing' }`;
+if ($raised -or ($window -ne [IntPtr]::Zero -and [SudocadeWin]::Raise($window))) { "ok $reached" } else { 'missing' }`;
 
 /** PowerShell: Windows' own first (always there), then PowerShell 7. */
 export async function powershellOf(ctx: AdapterContext): Promise<string | undefined> {
@@ -151,7 +151,7 @@ export async function winHubWindowSize(ctx: AdapterContext, file?: string): Prom
   return cellsForScreen(known !== '' ? known : await askScreen(ctx));
 }
 
-/** Writes down the screen in use for the next `ducky open` (the hub does it in the background). */
+/** Writes down the screen in use for the next `sudocade open` (the hub does it in the background). */
 export async function rememberScreen(ctx: AdapterContext, file: string, writer: Pick<AtomicWriter, 'writeFile'>): Promise<void> {
   const screen = await askScreen(ctx);
   if (screen !== '') await writer.writeFile(file, screen, { mode: 0o600 });
@@ -168,7 +168,7 @@ export async function raiseWindowOf(ctx: AdapterContext, pid: number | undefined
   if (pid === undefined || !Number.isInteger(pid) || pid <= 0 || pid > 0xffff_fffc) return failed('the session has no known process');
   const program = await powershellOf(ctx);
   if (program === undefined) return failed('PowerShell is missing');
-  const r = await ctx.runner.run(powershellArgv(program, WIN_RAISE_SCRIPT), { timeoutMs: RAISE_TIMEOUT_MS, cleanEnv: true, env: { DUCKY_ARG_PID: String(pid) } });
+  const r = await ctx.runner.run(powershellArgv(program, WIN_RAISE_SCRIPT), { timeoutMs: RAISE_TIMEOUT_MS, cleanEnv: true, env: { SUDOCADE_ARG_PID: String(pid) } });
   if (r.timedOut) return failed('PowerShell timed out');
   const reached = r.code === 0 ? REACHED[r.stdout.trim()] : undefined;
   if (reached === undefined) return failed(`no window found for process ${pid}`);

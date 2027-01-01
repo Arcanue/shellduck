@@ -1,16 +1,16 @@
-# Contributing to Shellduck
+# Contributing to Sudocade
 
 Thanks for helping! The most fun way to contribute is to **add a game**. New games are written for
-the Shellduck engine (`src/engine`) and run inside the hub; the older Ink games ("classic games")
+the Sudocade engine (`src/engine`) and run inside the hub; the older Ink games ("classic games")
 still work and are described at the end.
 
 ```bash
 npm install
-npm run dev                 # run from source (tsx): src/main.ts (`ducky`; opens or runs the hub)
+npm run dev                 # run from source (tsx): src/main.ts (`sudocade`; opens or runs the hub)
 npm run dev -- play snake   # one engine game in this terminal, no hub
 npm run typecheck           # tsc: root, tsconfig.engine.json, -p plugin and -p tests/plugin
 npm test                    # vitest: src/, scripts/ and tests/plugin/ (not plugin/tests)
-npm run build               # dist/ (the npm CLI) + plugin/game/{ducky,cli}.mjs + plugin/hooks/register.js
+npm run build               # dist/ (the npm CLI) + plugin/game/{sudocade,cli}.mjs + plugin/hooks/register.js
 npm run test:plugin         # the Claude Code mod: bundle check, kit tests, manifests (needs the claude CLI)
 ```
 
@@ -25,7 +25,7 @@ live in `tests/plugin/` and run with `npm test`.
 
 ```
 src/
-  main.ts            `ducky` entry: open, hub, play, status, setup, doctor, report, classic, …
+  main.ts            `sudocade` entry: open, hub, play, status, setup, doctor, report, classic, …
   commands/          command routing (pure, unit-tested) and each command's implementation
   engine/            the terminal engine (docs/architecture/engine.md): contracts, input, render,
                      loop, term, game host, app runner, and the pty test harness (testing/)
@@ -34,19 +34,19 @@ src/
                      (app/), sessions, windows (jump-to-session adapters), IPC, home, classic hand-over
   games/<id>/        one folder per game; engine games have meta.ts + engine.ts
   games/catalog.ts   ENGINE_GAMES (engine games, loaded lazily) and HUB_GAMES (what the hub lists)
-  games/index.ts     the classic (Ink) games, for `ducky classic <id>` and the legacy CLI
+  games/index.ts     the classic (Ink) games, for `sudocade classic <id>` and the legacy CLI
   cli.tsx, app/, ui/, core/, ai/   the legacy Ink CLI and its kit (classic games only)
-plugin/              the `ducky` plugin: Claude Code mod (/play, session status) + Codex manifest
-plugin/game/         the bundled `ducky` the plugin runs (built by `npm run build`, committed)
-plugin-codex/        the `ducky-codex` plugin: Codex status hooks (`bin/ducky-report`, `.cmd` on Windows)
+plugin/              the `sudocade` plugin: Claude Code mod (/play, session status) + Codex manifest
+plugin/game/         the bundled `sudocade` the plugin runs (built by `npm run build`, committed)
+plugin-codex/        the `sudocade-codex` plugin: Codex status hooks (`bin/sudocade-report`, `.cmd` on Windows)
 .claude-plugin/      marketplace.json, so this repo installs as a local plugin marketplace (docs/install.md)
 scripts/harness/     the pty harness: run any TUI in a fake terminal, screenshot it, check the restore
 scripts/gate/        whole-app checks and measurements (scripts/gate/README.md)
 tests/plugin/        vitest tests for the plugins
 ```
 
-Sessions reach the hub as small JSON files under the Shellduck home (the Claude Code mod writes them;
-Codex hooks run `ducky-report`). **A game does not need to do anything for this:** the hub pauses
+Sessions reach the hub as small JSON files under the Sudocade home (the Claude Code mod writes them;
+Codex hooks run `sudocade-report`). **A game does not need to do anything for this:** the hub pauses
 it when the player jumps to a session, and resumes it when they come back.
 
 ## Adding an engine game
@@ -117,30 +117,30 @@ Python 3.9 standard library plus Node; no native modules. See `scripts/harness/R
 
 ```bash
 npm run build
-scripts/harness/run.sh --cols 120 --rows 36 --check-restore --ducky "hub --game snake" \
+scripts/harness/run.sh --cols 120 --rows 36 --check-restore --sudocade "hub --game snake" \
   --keys "wait 2s; key space; wait 1s; key esc; wait 500ms; mark paused; key ctrl+c; wait 300ms; key ctrl+c; expect-exit 5s"
-scripts/harness/run.sh --profile terminal-app --ducky "play my-game" --keys "wait 2s; key space; wait 1s"
+scripts/harness/run.sh --profile terminal-app --sudocade "play my-game" --keys "wait 2s; key space; wait 1s"
 ```
 
 In vitest use `spawnPty` (`src/engine/testing/pty.ts`) and the hub helpers in
-`src/hub/testing/hub-harness.ts`. Every run gets a temporary `HOME` and `DUCKY_HOME` and
-`DUCKY_NO_WINDOWS=1`, so no test touches your real config or opens, focuses or closes a real window.
+`src/hub/testing/hub-harness.ts`. Every run gets a temporary `HOME` and `SUDOCADE_HOME` and
+`SUDOCADE_NO_WINDOWS=1`, so no test touches your real config or opens, focuses or closes a real window.
 Look at the PNGs when you change something visible.
 
-Every pty test starts ducky from source (`node --import tsx src/main.ts`, or `src/cli.tsx` for a
+Every pty test starts sudocade from source (`node --import tsx src/main.ts`, or `src/cli.tsx` for a
 classic game), so `npm test` needs no build and never runs against a stale `dist/`.
 
-### Timing checks (`DUCKY_PERF`)
+### Timing checks (`SUDOCADE_PERF`)
 
 Wall-clock budgets are not part of `npm test`: on a busy machine they fail for no reason. Four tests
 run only when you ask for them, on a quiet machine:
 
 ```bash
-DUCKY_PERF=1 npx vitest run src/tui/testing/perf.test.ts      # chrome render, layout and paint budgets at 160x48
-DUCKY_PERF=1 npx vitest run src/hub/hub.harness.test.ts       # input-to-paint p95 of a section switch (16 ms)
+SUDOCADE_PERF=1 npx vitest run src/tui/testing/perf.test.ts      # chrome render, layout and paint budgets at 160x48
+SUDOCADE_PERF=1 npx vitest run src/hub/hub.harness.test.ts       # input-to-paint p95 of a section switch (16 ms)
 ```
 
-`DUCKY_PERF_SLACK=<factor>` multiplies the budgets in `perf.test.ts` (default 1, or 2 when `CI` is
+`SUDOCADE_PERF_SLACK=<factor>` multiplies the budgets in `perf.test.ts` (default 1, or 2 when `CI` is
 set), for a slower machine. The frame and CPU numbers of the Phase 1 gate come from
 `scripts/gate/c7-budget.mts` (see `scripts/gate/README.md`), not from these tests.
 
@@ -152,7 +152,7 @@ nothing is skipped for a missing build), `npm run build`, then checks that the c
 the sources (`build-mod --check` and `git diff --exit-code` on `plugin/game` and
 `plugin/hooks/register.js`: **commit the rebuilt bundles with your change**), and smoke-tests the
 built CLI (`--version`, `list`, `status --json` and `open --json --from codex` with a temporary home
-and no windows) and the built hub, `ducky play` and the plugin bundle in the pty harness (start, draw,
+and no windows) and the built hub, `sudocade play` and the plugin bundle in the pty harness (start, draw,
 quit, terminal restored). A Bun job runs the built binaries, every game's golden replays and a hub
 smoke under the pty harness.
 
@@ -172,9 +172,9 @@ and draw every sprite yourself.
 
 ## Classic games (legacy)
 
-The ten games not yet ported (Token Muncher, Byte Runner, Block Drop, Chess, Four in a Row, Sudoku,
+The games not yet ported (Token Muncher, Byte Runner, Block Drop, Chess, Four in a Row, Sudoku,
 Merge Up, Bug Sweeper, Rock Paper Scissors, Hangman) are React + Ink apps from the 0.2 CLI. The hub
-lists them and runs each one full-window as a child process (`ducky classic <id>`), keyboard only,
+lists them and runs each one full-window as a child process (`sudocade classic <id>`), keyboard only,
 in its own colours. New games should target the engine; this section is for fixing or porting a
 classic game.
 
@@ -191,7 +191,7 @@ A classic game is registered in `src/games/index.ts` with cover art in `src/app/
 
 ```ts
 export const game: GameDef = {
-  id: 'my-game',            // also the CLI arg: `ducky classic my-game`
+  id: 'my-game',            // also the CLI arg: `sudocade classic my-game`
   title: 'My Game',
   icon: '◆',                // ONE single-width glyph (no emoji)
   color: '#5FC4C4',         // accent color
@@ -222,5 +222,5 @@ export const game: GameDef = {
   buffer and render it with `<Grid>`.
 - "Real Claude" (a `claude -p` opponent in the legacy CLI's versus games) is opt-in, legacy-CLI only,
   and spends the player's Claude quota. The hub never offers it (Phase 1 plays the built-in engines).
-- Test a classic game the same way: `scripts/harness/run.sh --ducky "classic my-game" …`.
+- Test a classic game the same way: `scripts/harness/run.sh --sudocade "classic my-game" …`.
   (`scripts/snap.sh` and `scripts/shot.sh` are the old tmux helpers, kept for the legacy CLI only.)

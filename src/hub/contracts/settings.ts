@@ -1,5 +1,5 @@
 /**
- * Hub settings, schema v1: `<home>/config.json` (home.ts `DuckyPaths.config`; synthesis §4.6).
+ * Hub settings, schema v1: `<home>/config.json` (home.ts `SudocadePaths.config`; synthesis §4.6).
  *
  * Rules:
  * - Parsing never throws and never loses the user's file: unknown keys are kept (`extra`) and
@@ -55,7 +55,7 @@ export interface HubSettings {
   /** A theme id from the theme registry (BUILTIN_THEME_IDS or a plugin's). */
   readonly theme: ThemeId;
   readonly hub: {
-    /** How `ducky open` opens the hub window (windows.ts HubTerminalSetting). */
+    /** How `sudocade open` opens the hub window (windows.ts HubTerminalSetting). */
     readonly terminal: HubTerminalSetting;
     readonly startSection: StartSection;
     /**
@@ -382,7 +382,7 @@ export function applySettingsPatch(settings: HubSettings, patch: SettingsPatch, 
 /**
  * Reads and writes settings. The file-backed store needs `node:fs`, so it lives with the other home
  * I/O in `src/hub/home` (`createSettingsStore(paths, writer)`, ipc builder); the shell only consumes
- * this interface (an in-memory fake in its tests). `ducky open` reads `hub.terminal` with the same
+ * this interface (an in-memory fake in its tests). `sudocade open` reads `hub.terminal` with the same
  * module's one-shot reader, without a store.
  */
 export interface SettingsStore {
@@ -396,7 +396,7 @@ export interface SettingsStore {
    * when all is well. Optional: an in-memory store has no file.
    */
   problems?(): readonly string[];
-  /** The settings file (`DuckyPaths.config`), for Settings › About. */
+  /** The settings file (`SudocadePaths.config`), for Settings › About. */
   readonly file?: string;
 }
 

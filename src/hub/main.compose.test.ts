@@ -110,7 +110,7 @@ interface StartOptions {
   readonly size?: { width: number; height: number };
   readonly env?: Record<string, string | undefined>;
   readonly platform?: string;
-  /** Answers for window commands (default: every command fails, as with DUCKY_NO_WINDOWS=1). */
+  /** Answers for window commands (default: every command fails, as with SUDOCADE_NO_WINDOWS=1). */
   readonly answer?: (argv: readonly string[]) => Partial<CommandResult> | undefined;
   /** 'no-fence-reply': the terminal answers the probe but never a frame fence (DSR 5n); 'silent': it answers nothing at all. */
   readonly terminal?: 'no-fence-reply' | 'silent';
@@ -143,10 +143,10 @@ function notices(text: string): string[] {
 }
 
 async function startHub(options: StartOptions = {}): Promise<Hub> {
-  const home = mkdtempSync(join(tmpdir(), 'ducky-compose-'));
+  const home = mkdtempSync(join(tmpdir(), 'sudocade-compose-'));
   dirs.push(home);
   const platform = options.platform ?? process.platform;
-  const env: Record<string, string | undefined> = { ...PERSONAS.ghostty.env, DUCKY_HOME: home, HOME: home, DUCKY_NO_WINDOWS: '1', DUCKY_CLASSIC_IDS: 'block-drop', DUCKY_INTRO: '0', PATH: process.env.PATH, ...options.env };
+  const env: Record<string, string | undefined> = { ...PERSONAS.ghostty.env, SUDOCADE_HOME: home, HOME: home, SUDOCADE_NO_WINDOWS: '1', SUDOCADE_CLASSIC_IDS: 'block-drop', SUDOCADE_INTRO: '0', PATH: process.env.PATH, ...options.env };
   const terminal = new FakeTerminal(options.terminal === 'silent' ? { ...PERSONAS.silent, env: PERSONAS.ghostty.env } : PERSONAS.ghostty, options.size ?? { width: 120, height: 36 });
   const io = options.terminal === 'no-fence-reply' ? new FenceDeafIO(terminal, { env, platform }) : new FakeTermIO(terminal, { env, platform });
   const proc = new FakeProcess(platform);
@@ -259,7 +259,7 @@ describe.skipIf(process.platform === 'win32')('runHubMain, composed', () => {
     });
     expect(hub.parts.achievements.credited).toBe(0);
     hub.parts.duck.hatch('Pip', 'mallard');
-    expect(said).toEqual(['Shellduck: Out of the Shell']);
+    expect(said).toEqual(['Sudocade: Out of the Shell']);
     expect(hub.parts.duck.view().totalXp).toBe(10);
     // A game played in the slot is a run of its own in the file.
     hub.parts.bus.command({ type: 'game.launch', gameId: 'cloud-hopper' });
@@ -572,7 +572,7 @@ describe.skipIf(process.platform === 'win32')('runHubMain, composed', () => {
     const { bus, games, settings } = hub.parts;
     await hub.shows(HOME);
     settings.update({ notifications: { needsYou: 'loud', osNotify: true } });
-    // The hub window lost focus (the player switched to it by `ducky open block-drop` from elsewhere).
+    // The hub window lost focus (the player switched to it by `sudocade open block-drop` from elsewhere).
     hub.type('\x1b[O');
     await sleep(100);
     bus.command({ type: 'game.launch', gameId: 'block-drop' });

@@ -1,6 +1,6 @@
 /**
- * The network lines of `ducky doctor`: what LAN play would do on this computer, read from the
- * settings and the files in the Shellduck home, without opening a socket or sending anything.
+ * The network lines of `sudocade doctor`: what LAN play would do on this computer, read from the
+ * settings and the files in the Sudocade home, without opening a socket or sending anything.
  */
 
 export interface LanDoctorInput {
@@ -14,11 +14,11 @@ export interface LanDoctorInput {
   readonly addresses: readonly string[];
   /** Interfaces left out of discovery (VPNs, containers). */
   readonly skipped: readonly string[];
-  /** `DUCKY_LAN_BIND`, when set. */
+  /** `SUDOCADE_LAN_BIND`, when set. */
   readonly bindHost?: string;
-  /** False when `DUCKY_LAN_DISCOVERY=off`. */
+  /** False when `SUDOCADE_LAN_DISCOVERY=off`. */
   readonly discovery: boolean;
-  /** The words for an active `DUCKY_LAN_NETSIM` test switch. */
+  /** The words for an active `SUDOCADE_LAN_NETSIM` test switch. */
   readonly testConditions?: string;
   /** What a running hub says, when one answered. */
   readonly live?: { readonly state: string; readonly port?: number; readonly online: number; readonly discovery: string; readonly problem?: string };
@@ -52,10 +52,10 @@ export function lanDoctorLines(input: LanDoctorInput): LanDoctorLine[] {
   }
   lines.push({ label: 'Name', value: lan.name.trim() === '' ? 'not set: friends see "Duck" and four symbols of your fingerprint' : lan.name, level: 'info' });
   lines.push({ label: 'Port', value: lan.port === 0 ? 'chosen by the system each time (friends who connect by address need the number from the Friends screen)' : `UDP ${lan.port}`, level: 'info' });
-  lines.push({ label: 'Identity', value: input.identity ? 'present (identity/ in the Shellduck home; the key never leaves this computer)' : 'not made yet: it is created the first time LAN play is turned on', level: 'info' });
+  lines.push({ label: 'Identity', value: input.identity ? 'present (identity/ in the Sudocade home; the key never leaves this computer)' : 'not made yet: it is created the first time LAN play is turned on', level: 'info' });
   lines.push({ label: 'Friends', value: input.friends === undefined ? 'none yet' : `${input.friends}`, level: 'info' });
   lines.push({ label: 'Games', value: `${input.games} playable over LAN`, level: input.games > 0 ? 'ok' : 'warn' });
-  if (input.bindHost !== undefined) lines.push({ label: 'Bound to', value: `${input.bindHost} (DUCKY_LAN_BIND)`, level: 'info' });
+  if (input.bindHost !== undefined) lines.push({ label: 'Bound to', value: `${input.bindHost} (SUDOCADE_LAN_BIND)`, level: 'info' });
   if (input.testConditions !== undefined) lines.push({ label: 'Test network', value: input.testConditions, level: 'warn' });
   if (input.addresses.length === 0) {
     lines.push({ label: 'Network', value: 'no network connection found: connect to Wi-Fi or Ethernet to play over LAN', level: lan.enabled ? 'warn' : 'info' });
@@ -66,7 +66,7 @@ export function lanDoctorLines(input: LanDoctorInput): LanDoctorLine[] {
   lines.push(
     input.discovery
       ? { label: 'Discovery', value: 'multicast DNS on the local network (shares a random id, the port, the version and your name)', level: 'info' }
-      : { label: 'Discovery', value: 'off (DUCKY_LAN_DISCOVERY=off): friends connect by address', level: 'info' },
+      : { label: 'Discovery', value: 'off (SUDOCADE_LAN_DISCOVERY=off): friends connect by address', level: 'info' },
   );
   if (input.platform === 'darwin') lines.push({ label: 'macOS', value: `Local Network permission belongs to ${input.terminal}: System Settings › Privacy & Security › Local Network`, level: 'info' });
   if (input.platform === 'linux' && lan.port !== 0) lines.push({ label: 'Firewall', value: `with a firewall that blocks incoming traffic, a host runs: sudo ufw allow ${lan.port}/udp (ufw) or sudo firewall-cmd --add-port=${lan.port}/udp (firewalld)`, level: 'info' });

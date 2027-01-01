@@ -75,9 +75,9 @@ function fakeTerm(env: Record<string, string | undefined>, rawFails = true, hook
 }
 
 function tempHome(): { home: string; env: Record<string, string | undefined>; paths: ReturnType<typeof pathsFor> } {
-  const home = mkdtempSync(join(tmpdir(), 'ducky-main-'));
+  const home = mkdtempSync(join(tmpdir(), 'sudocade-main-'));
   dirs.push(home);
-  const env = { DUCKY_HOME: home, HOME: home, DUCKY_NO_WINDOWS: '1', PATH: process.env.PATH };
+  const env = { SUDOCADE_HOME: home, HOME: home, SUDOCADE_NO_WINDOWS: '1', PATH: process.env.PATH };
   const uid = currentUid();
   return { home, env, paths: pathsFor({ env, platform: process.platform, ...(uid !== undefined ? { uid } : {}) }) };
 }
@@ -91,8 +91,8 @@ describe.skipIf(process.platform === 'win32')('runHubMain startup', () => {
   // went raw and painted a frame on a terminal that can show none of it).
   it('refuses TERM=dumb and CI with one plain line, before binding or touching the terminal', async () => {
     for (const [extra, line] of [
-      [{ TERM: 'dumb' }, 'Shellduck needs a full terminal (TERM=dumb). Try `ducky list` or `ducky status`.'],
-      [{ CI: 'true' }, 'Shellduck needs an interactive terminal (CI is set). Try `ducky list` or `ducky status`.'],
+      [{ TERM: 'dumb' }, 'Sudocade needs a full terminal (TERM=dumb). Try `sudocade list` or `sudocade status`.'],
+      [{ CI: 'true' }, 'Sudocade needs an interactive terminal (CI is set). Try `sudocade list` or `sudocade status`.'],
     ] as const) {
       const t = tempHome();
       const env = { ...t.env, ...extra };
@@ -249,16 +249,16 @@ describe.skipIf(process.platform === 'win32')('runHubMain exit: the work after t
   }, 20_000);
 });
 
-// RT-11: catches a revert to exit 0 for a hand-over, which `ducky open` then reported as "closed".
+// RT-11: catches a revert to exit 0 for a hand-over, which `sudocade open` then reported as "closed".
 describe.skipIf(process.platform === 'win32')('a hub that finds another one running', () => {
   it(`exits ${HUB_DUPLICATE_EXIT_CODE} after handing it the request (0 in its own window)`, async () => {
-    const h = await makeTempHome('ducky-dup-');
+    const h = await makeTempHome('sudocade-dup-');
     await ensureHome(h.paths, h.owner);
     const handler = fakeHandler('9.9.9');
     const r = await startHubServer({ paths: h.paths, platform: process.platform, version: '9.9.9', handler, ...(h.owner.uid !== undefined ? { uid: h.owner.uid } : {}) });
     if (r.kind !== 'started') throw new Error(r.kind);
     try {
-      const env = { ...h.env, HOME: h.dir, DUCKY_NO_WINDOWS: '1', PATH: process.env.PATH };
+      const env = { ...h.env, HOME: h.dir, SUDOCADE_NO_WINDOWS: '1', PATH: process.env.PATH };
       for (const [window, code] of [[false, HUB_DUPLICATE_EXIT_CODE], [true, 0]] as const) {
         const term = fakeTerm(env, false);
         const proc = new FakeProcess();

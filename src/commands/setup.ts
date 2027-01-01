@@ -1,23 +1,24 @@
 /**
- * `ducky setup claude|codex [options]`: installs the Shellduck plugin for an agent through the agent's
- * own CLI, from the `shellduck` marketplace (.claude-plugin/marketplace.json: `ducky` for Claude
- * Code, `ducky-codex` for Codex), and prepares the Shellduck home (`ensureHome`, `bin/ducky-hub`).
+ * `sudocade setup claude|codex [options]`: installs the Sudocade plugin for an agent through the agent's
+ * own CLI, from the `sudocade` marketplace (.claude-plugin/marketplace.json: `sudocade` for Claude
+ * Code, `sudocade-codex` for Codex), and prepares the Sudocade home (`ensureHome`, `bin/sudocade-hub`).
  *
  * - Everything it writes is under the HOME it is given (`ctx.env.HOME`, `USERPROFILE` on Windows):
- *   the Shellduck home, and through the agents' CLIs their own config. Tests pass a temp HOME and a fake
+ *   the Sudocade home, and through the agents' CLIs their own config. Tests pass a temp HOME and a fake
  *   runner. It is idempotent: a second run finds everything in place and changes nothing.
  * - It never edits a shell rc file unless `--add-to-path` is given, and then only appends one marked
  *   line, once.
- * - Claude: it also retires the legacy claude-game install (the `arcade@claude-game-arcade` plugin,
- *   its marketplace, and the `claude-game … hook <event>` settings hooks, with a backup) unless
- *   `--keep-legacy` is given.
+ * - It also retires what an older install put there, unless `--keep-legacy` is given: this app's plugins
+ *   under its names from before (LEGACY_IDS), and for Claude the claude-game install (its plugin,
+ *   its marketplace, and the `claude-game … hook <event>` settings hooks, with a backup). Two of them
+ *   side by side would both want `/play` and report every session twice.
  * - Codex: Codex runs plugin hooks only once the person trusts them in `/hooks`, and asks again
  *   whenever the hooks change (trust is kept per hook bundle); setup says so. Codex installs a copy of
- *   the plugin (`<CODEX_HOME>/plugins/cache/shellduck/ducky-codex/<version>/`), and
+ *   the plugin (`<CODEX_HOME>/plugins/cache/sudocade/sudocade-codex/<version>/`), and
  *   `codex plugin marketplace upgrade` does not refresh a local marketplace: setup compares the copy
  *   with this package's plugin-codex/ and runs `codex plugin add` again when they differ (or when it
  *   is not installed and enabled), and leaves an identical copy, and its trust, alone.
- *   `!ducky` (the zero-token way to open the hub from Codex) needs `ducky` on PATH.
+ *   `!sudocade` (the zero-token way to open the hub from Codex) needs `sudocade` on PATH.
  * - `--pet` is reserved for the desktop pet (a later phase) and only says so.
  */
 
@@ -25,26 +26,31 @@ import { appendFile, lstat, mkdir, readFile, realpath, stat } from 'node:fs/prom
 import type { AtomicWriter } from '../hub/contracts/home.js';
 import { basenameOf, dirnameOf, isAbsolutePath, joinPath } from '../hub/contracts/home.js';
 import { cmdArgProblems, commandOk, describeResult, isWindowsBatch, quoteCmdArg, type CommandResult, type CommandRunner } from '../hub/contracts/runner.js';
-import { createAtomicWriter, currentUid, ensureHome, installLauncher, pathsFor, shQuote } from '../hub/home/index.js';
+import { createAtomicWriter, currentUid, ensureHome, homeEnvOf, importOldHome, installLauncher, pathsFor, shQuote } from '../hub/home/index.js';
 import type { SetupArgs } from './dispatch.js';
 import type { CommandContext } from './io.js';
 
 /** The marketplace name (.claude-plugin/marketplace.json). */
-export const MARKETPLACE = 'shellduck';
+export const MARKETPLACE = 'sudocade';
 /** What each agent installs from it. */
-export const PLUGIN_IDS = Object.freeze({ claude: `ducky@${MARKETPLACE}`, codex: `ducky-codex@${MARKETPLACE}` });
-/** The legacy claude-game plugin and marketplace that `setup claude` retires. */
-export const LEGACY = Object.freeze({ plugin: 'arcade@claude-game-arcade', marketplace: 'claude-game-arcade' });
+export const PLUGIN_IDS = Object.freeze({ claude: `sudocade@${MARKETPLACE}`, codex: `sudocade-codex@${MARKETPLACE}` });
+/** What older installs are called, newest first: Shellduck, Ducky Games, claude-game. Setup retires them. */
+export const LEGACY_IDS = Object.freeze({
+  claude: Object.freeze(['ducky@shellduck', 'ducky@ducky-games', 'arcade@claude-game-arcade']),
+  codex: Object.freeze(['ducky-codex@shellduck', 'ducky@shellduck', 'ducky-codex@ducky-games', 'ducky@ducky-games']),
+});
+/** Their marketplaces. */
+export const LEGACY_MARKETPLACES = Object.freeze(['shellduck', 'ducky-games', 'claude-game-arcade']);
 /** The line `--add-to-path` puts before its PATH line (and looks for, to add it once). */
-export const PATH_MARKER = '# Shellduck: ducky on PATH (added by `ducky setup --add-to-path`)';
+export const PATH_MARKER = '# Sudocade: sudocade on PATH (added by `sudocade setup --add-to-path`)';
 /** The files of plugin-codex/ that Codex's cached copy must match (the hooks, their writer, the manifest). */
-export const CODEX_PLUGIN_FILES = Object.freeze(['.codex-plugin/plugin.json', 'hooks/codex-hooks.json', 'bin/ducky-report', 'bin/ducky-report.mjs', 'bin/ducky-report.cmd']);
-/** How to get `ducky` onto PATH while the npm package is not published. */
-export const GET_DUCKY = 'run `npm link` in your shellduck clone';
+export const CODEX_PLUGIN_FILES = Object.freeze(['.codex-plugin/plugin.json', 'hooks/codex-hooks.json', 'bin/sudocade-report', 'bin/sudocade-report.mjs', 'bin/sudocade-report.cmd']);
+/** How to get `sudocade` onto PATH while the npm package is not published. */
+export const GET_SUDOCADE = 'run `npm link` in your sudocade clone';
 /** Timeouts: agent CLIs that may clone a marketplace, and quick queries. */
 export const SETUP_TIMEOUTS = Object.freeze({ install: 180_000, query: 20_000 });
 
-/** `ducky setup` options. */
+/** `sudocade setup` options. */
 export interface SetupOptions {
   readonly help: boolean;
   /** Print what would happen; change nothing and run no agent command. */
@@ -60,12 +66,12 @@ export interface SetupOptions {
 
 /** The usage text. */
 export const SETUP_USAGE = [
-  'usage: ducky setup claude|codex [options]',
+  'usage: sudocade setup claude|codex [options]',
   '  --dry-run, --print       show what would happen; change nothing',
   '  --marketplace <source>   install from this marketplace (path, owner/repo or git URL)',
   '  --scope user|project|local  Claude Code install scope (default user)',
-  '  --add-to-path            put ducky on PATH: a shim in the Shellduck home and one line in your shell rc file',
-  '  --keep-legacy            leave an old claude-game install alone',
+  '  --add-to-path            put sudocade on PATH: a shim in the Sudocade home and one line in your shell rc file',
+  '  --keep-legacy            leave older installs (Shellduck, Ducky Games, claude-game) alone',
   '  --pet                    the desktop pet (not available yet)',
 ].join('\n');
 
@@ -120,7 +126,7 @@ export interface SetupDeps {
   readonly uid?: number;
 }
 
-/** Runs `ducky setup`; resolves to the exit code (0 done, 1 failed, 2 bad arguments). */
+/** Runs `sudocade setup`; resolves to the exit code (0 done, 1 failed, 2 bad arguments). */
 export async function runSetup(args: SetupArgs, ctx: CommandContext): Promise<number> {
   const { createNodeRunner } = await import('../hub/windows/index.js');
   const uid = currentUid();
@@ -144,12 +150,12 @@ export function isNpxCache(self: readonly string[]): boolean {
   return self.some((part) => /[\\/]_npx[\\/]/.test(part));
 }
 
-/** `ducky setup` with its dependencies. */
+/** `sudocade setup` with its dependencies. */
 export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: SetupDeps): Promise<number> {
   const out = (line: string): void => ctx.io.out(line);
   const parsed = parseSetupOptions(args.args);
   if (!parsed.ok) {
-    ctx.io.err(`ducky setup: ${parsed.error}`);
+    ctx.io.err(`sudocade setup: ${parsed.error}`);
     ctx.io.err(SETUP_USAGE);
     return 2;
   }
@@ -159,45 +165,52 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
     return 0;
   }
   if (o.pet) {
-    out('ducky setup --pet: the desktop pet is not available yet. Nothing was changed.');
+    out('sudocade setup --pet: the desktop pet is not available yet. Nothing was changed.');
     return 0;
   }
   const { platform } = ctx;
   const home = platform === 'win32' ? (ctx.env.USERPROFILE ?? ctx.env.HOME) : ctx.env.HOME;
   if (home === undefined || !isAbsolutePath(home, platform)) {
-    ctx.io.err('ducky setup: cannot find your home folder (HOME is not set to an absolute path).');
+    ctx.io.err('sudocade setup: cannot find your home folder (HOME is not set to an absolute path).');
     return 1;
   }
   const source = o.marketplace ?? (isNpxCache(ctx.self) ? undefined : await findPackageRoot(ctx.self, platform));
   if (source === undefined) {
     ctx.io.err(
       isNpxCache(ctx.self)
-        ? `ducky setup: ducky is running from npx, whose files do not last. Run it from a clone of shellduck instead (${GET_DUCKY} to put it on PATH) and run \`ducky setup\` again, or pass --marketplace <owner/repo>.`
-        : 'ducky setup: cannot find the Shellduck marketplace next to this ducky. Pass --marketplace <path or owner/repo>.',
+        ? `sudocade setup: sudocade is running from npx, whose files do not last. Run it from a clone of sudocade instead (${GET_SUDOCADE} to put it on PATH) and run \`sudocade setup\` again, or pass --marketplace <owner/repo>.`
+        : 'sudocade setup: cannot find the Sudocade marketplace next to this sudocade. Pass --marketplace <path or owner/repo>.',
     );
     return 1;
   }
   const agentName = args.agent === 'claude' ? 'Claude Code' : 'Codex';
-  out(`Shellduck setup for ${agentName}${o.dryRun ? ' (dry run: nothing is changed)' : ''}`);
+  out(`Sudocade setup for ${agentName}${o.dryRun ? ' (dry run: nothing is changed)' : ''}`);
 
-  // The Shellduck home and its hub launcher.
-  const paths = pathsFor({ env: ctx.env, platform, homedir: home, ...(deps.uid !== undefined ? { uid: deps.uid } : {}) });
+  // The Sudocade home and its hub launcher.
+  const host = { env: ctx.env, platform, homedir: home, ...(deps.uid !== undefined ? { uid: deps.uid } : {}) };
+  const paths = pathsFor(host);
   if (o.dryRun) out(`  would prepare ${paths.home} and ${paths.launcher}`);
   else {
+    const imported = await importOldHome(homeEnvOf(host));
+    if (imported.kind === 'failed') {
+      ctx.io.err(`sudocade setup: ${imported.message}`);
+      return 1;
+    }
+    if (imported.kind === 'imported') out(`  your duck, saves and settings: copied from ${imported.from} (left there as a backup)`);
     const check = await ensureHome(paths, { platform, ...(deps.uid !== undefined ? { uid: deps.uid } : {}) });
     if (!check.ok) {
-      for (const p of check.problems) ctx.io.err(`ducky setup: ${p}`);
+      for (const p of check.problems) ctx.io.err(`sudocade setup: ${p}`);
       return 1;
     }
     const launcher = ctx.self.length > 0 ? await installLauncher(paths, platform, { kind: 'self', self: ctx.self }, deps.writer) : undefined;
-    out(`  Shellduck home: ${paths.home}${launcher?.ok === false ? ` (launcher not written: ${launcher.reason})` : ''}`);
+    out(`  Sudocade home: ${paths.home}${launcher?.ok === false ? ` (launcher not written: ${launcher.reason})` : ''}`);
   }
 
   // The agent's CLI.
   const program = args.agent;
   const resolved = await deps.runner.which(program);
   if (resolved === undefined) {
-    ctx.io.err(`ducky setup: ${agentName} is not installed here (no \`${program}\` on PATH). Install it, then run \`ducky setup ${program}\` again.`);
+    ctx.io.err(`sudocade setup: ${agentName} is not installed here (no \`${program}\` on PATH). Install it, then run \`sudocade setup ${program}\` again.`);
     return 1;
   }
   // The agent CLI writes its config under the same home setup reads (CODEX_HOME / CLAUDE_CONFIG_DIR when set).
@@ -220,7 +233,7 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
     }
     let r = await run(cliArgs, timeoutMs);
     // Codex refuses to re-point a marketplace ("already added from a different source", e.g. after
-    // ducky moved or was installed from elsewhere); Claude Code re-points it itself. It is ours: re-point it.
+    // sudocade moved or was installed from elsewhere); Claude Code re-points it itself. It is ours: re-point it.
     if (!commandOk(r) && cliArgs[1] === 'marketplace' && cliArgs[2] === 'add' && /different source/i.test(`${r.stderr}\n${r.stdout}`)) {
       const removed = await run(['plugin', 'marketplace', 'remove', MARKETPLACE], timeoutMs);
       if (commandOk(removed)) {
@@ -233,7 +246,7 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
       return true;
     }
     const why = lastLine(r.stderr) || lastLine(r.stdout);
-    ctx.io.err(`ducky setup: ${label} failed (${describeResult([program], r)})${why !== '' ? `: ${why}` : ''}`);
+    ctx.io.err(`sudocade setup: ${label} failed (${describeResult([program], r)})${why !== '' ? `: ${why}` : ''}`);
     return false;
   };
 
@@ -260,35 +273,37 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
     }
   }
   if (!ok) return 1;
+  // After the new plugin is in place: a failed install above leaves the old one working.
+  if (args.agent === 'codex' && !o.keepLegacy) await retireLegacyCodex(ctx, o.dryRun, codexHome, run);
 
   if (o.addToPath) await addToPath(ctx, o.dryRun, home, paths.bin, deps.writer, deps.runner);
-  const onPath = o.addToPath || (await deps.runner.which('ducky')) !== undefined;
+  const onPath = o.addToPath || (await deps.runner.which('sudocade')) !== undefined;
 
   out('');
   if (args.agent === 'claude') {
-    out('Done. In Claude Code, type /play (or /ducky) to open Shellduck: it uses no tokens.');
+    out('Done. In Claude Code, type /play (or /sudocade) to open Sudocade: it uses no tokens.');
     out('Sessions already running pick the plugin up after /reload-plugins or a restart.');
   } else {
     const trust =
       codexCopy?.state === 'current'
-        ? ['  1. Nothing changed in the hooks, so the trust you gave them in /hooks stays. (Not trusted yet? Start', '     Codex, type /hooks, and trust the seven Shellduck hooks.)']
+        ? ['  1. Nothing changed in the hooks, so the trust you gave them in /hooks stays. (Not trusted yet? Start', '     Codex, type /hooks, and trust the seven Sudocade hooks.)']
         : codexCopy?.state === 'stale'
-          ? ['  1. The hooks changed, so Codex asks you to trust them again: start Codex, type /hooks, and trust the', '     seven Shellduck hooks.']
-          : ['  1. Codex runs a plugin\'s hooks only after you trust them: start Codex, type /hooks, and trust the', '     seven Shellduck hooks.'];
+          ? ['  1. The hooks changed, so Codex asks you to trust them again: start Codex, type /hooks, and trust the', '     seven Sudocade hooks.']
+          : ['  1. Codex runs a plugin\'s hooks only after you trust them: start Codex, type /hooks, and trust the', '     seven Sudocade hooks.'];
     out(o.dryRun ? 'Then, in Codex:' : 'Done. Two things to finish in Codex:');
     for (const line of trust) out(line);
-    out('     Each runs ducky-report, which writes one small file per event to');
+    out('     Each runs sudocade-report, which writes one small file per event to');
     out(`     ${paths.inbox} so the hub can show the session as working, done or waiting for you.`);
-    out('  2. Type !ducky in Codex to open the hub. Codex adds its one-line output to your next turn, nothing else.');
-    out(`Updating: after each ducky-codex update, re-trust its hooks in /hooks. From a local clone, update with`);
-    out(`  \`ducky setup codex\` (or \`codex plugin add ${PLUGIN_IDS.codex}\`); \`codex plugin marketplace upgrade\``);
+    out('  2. Type !sudocade in Codex to open the hub. Codex adds its one-line output to your next turn, nothing else.');
+    out(`Updating: after each sudocade-codex update, re-trust its hooks in /hooks. From a local clone, update with`);
+    out(`  \`sudocade setup codex\` (or \`codex plugin add ${PLUGIN_IDS.codex}\`); \`codex plugin marketplace upgrade\``);
     out('  does not refresh a local marketplace.');
   }
-  if (!onPath) out(`Note: \`ducky\` is not on your PATH. To put it there, ${GET_DUCKY}, or run \`ducky setup ${args.agent} --add-to-path\`.`);
+  if (!onPath) out(`Note: \`sudocade\` is not on your PATH. To put it there, ${GET_SUDOCADE}, or run \`sudocade setup ${args.agent} --add-to-path\`.`);
   return 0;
 }
 
-/** Codex's installed copy of ducky-codex against this package's plugin-codex/. */
+/** Codex's installed copy of sudocade-codex against this package's plugin-codex/. */
 export interface CodexCopy {
   /**
    * `current`: installed, enabled and identical; `stale`: installed but different (an older
@@ -300,7 +315,7 @@ export interface CodexCopy {
   readonly version?: string;
 }
 
-/** Compares `<codexHome>/plugins/cache/shellduck/ducky-codex/<version>/` with `<source>/plugin-codex/`. */
+/** Compares `<codexHome>/plugins/cache/sudocade/sudocade-codex/<version>/` with `<source>/plugin-codex/`. */
 export async function codexCopyState(source: string, codexHome: string, platform: string): Promise<CodexCopy> {
   const plugin = joinPath(platform, source, 'plugin-codex');
   const manifest = await readFile(joinPath(platform, plugin, '.codex-plugin', 'plugin.json'), 'utf8').catch(() => undefined);
@@ -315,7 +330,7 @@ export async function codexCopyState(source: string, codexHome: string, platform
   if (version === undefined) return { state: 'unknown' };
   const config = await readFile(joinPath(platform, codexHome, 'config.toml'), 'utf8').catch(() => '');
   if (!codexPluginEnabled(config, PLUGIN_IDS.codex)) return { state: 'missing', version };
-  const cache = joinPath(platform, codexHome, 'plugins', 'cache', MARKETPLACE, 'ducky-codex', version);
+  const cache = joinPath(platform, codexHome, 'plugins', 'cache', MARKETPLACE, 'sudocade-codex', version);
   let installed = false;
   let same = true;
   for (const rel of CODEX_PLUGIN_FILES) {
@@ -424,20 +439,39 @@ export function stripLegacyHooks(settings: Record<string, unknown>): Record<stri
   return Object.keys(kept).length > 0 ? { ...others, hooks: kept } : others;
 }
 
-/** Uninstalls the legacy plugin and marketplace and strips the legacy settings hooks (backup first). */
+/** Removes this app's Codex plugins and marketplaces under its older names, those config.toml lists. */
+async function retireLegacyCodex(ctx: CommandContext, dryRun: boolean, codexHome: string, run: Run): Promise<void> {
+  const out = (line: string): void => ctx.io.out(line);
+  const config = await readFile(joinPath(ctx.platform, codexHome, 'config.toml'), 'utf8').catch(() => '');
+  const sections = new Set(config.split(/\r?\n/).map((l) => l.replace(/#.*$/, '').trim().replace(/'/g, '"')));
+  const jobs: { readonly what: string; readonly args: readonly string[] }[] = [
+    ...LEGACY_IDS.codex.filter((id) => sections.has(`[plugins."${id}"]`)).map((id) => ({ what: `plugin ${id}`, args: ['plugin', 'remove', id] })),
+    ...LEGACY_MARKETPLACES.filter((m) => sections.has(`[marketplaces.${m}]`) || sections.has(`[marketplaces."${m}"]`)).map((m) => ({ what: `marketplace ${m}`, args: ['plugin', 'marketplace', 'remove', m] })),
+  ];
+  for (const job of jobs) {
+    if (dryRun) {
+      out(`  would remove the old ${job.what}`);
+      continue;
+    }
+    const r = await run(job.args, SETUP_TIMEOUTS.install);
+    out(commandOk(r) ? `  removed the old ${job.what}` : `  could not remove the old ${job.what} (${describeResult(['codex'], r)})`);
+  }
+}
+
+/** Uninstalls the older plugins and marketplaces and strips the legacy settings hooks (backup first). */
 async function retireLegacyClaude(ctx: CommandContext, dryRun: boolean, home: string, run: Run, writer: AtomicWriter): Promise<void> {
   const out = (line: string): void => ctx.io.out(line);
-  if (dryRun) out(`  would remove the legacy claude-game plugin (${LEGACY.plugin}) and settings hooks, if present`);
+  if (dryRun) out(`  would remove older plugins (${LEGACY_IDS.claude.join(', ')}) and claude-game settings hooks, if present`);
   else {
     const plugins = listedIds(await run(['plugin', 'list', '--json'], SETUP_TIMEOUTS.query)) ?? [];
-    for (const p of plugins.filter((x) => x.id === LEGACY.plugin)) {
-      const r = await run(['plugin', 'uninstall', LEGACY.plugin, '--scope', p.scope ?? 'user', '--json'], SETUP_TIMEOUTS.install);
-      out(commandOk(r) ? `  removed the legacy plugin ${LEGACY.plugin}` : `  could not remove the legacy plugin ${LEGACY.plugin} (${describeResult(['claude'], r)})`);
+    for (const p of plugins.filter((x) => LEGACY_IDS.claude.includes(x.id))) {
+      const r = await run(['plugin', 'uninstall', p.id, '--scope', p.scope ?? 'user', '--json'], SETUP_TIMEOUTS.install);
+      out(commandOk(r) ? `  removed the old plugin ${p.id}` : `  could not remove the old plugin ${p.id} (${describeResult(['claude'], r)})`);
     }
     const markets = listedIds(await run(['plugin', 'marketplace', 'list', '--json'], SETUP_TIMEOUTS.query)) ?? [];
-    if (markets.some((m) => m.id === LEGACY.marketplace)) {
-      const r = await run(['plugin', 'marketplace', 'remove', LEGACY.marketplace], SETUP_TIMEOUTS.install);
-      if (commandOk(r)) out(`  removed the legacy marketplace ${LEGACY.marketplace}`);
+    for (const m of LEGACY_MARKETPLACES.filter((name) => markets.some((x) => x.id === name))) {
+      const r = await run(['plugin', 'marketplace', 'remove', m], SETUP_TIMEOUTS.install);
+      if (commandOk(r)) out(`  removed the old marketplace ${m}`);
     }
   }
   const configDir = ctx.env.CLAUDE_CONFIG_DIR !== undefined && isAbsolutePath(ctx.env.CLAUDE_CONFIG_DIR, ctx.platform) ? ctx.env.CLAUDE_CONFIG_DIR : joinPath(ctx.platform, home, '.claude');
@@ -463,7 +497,7 @@ async function retireLegacyClaude(ctx: CommandContext, dryRun: boolean, home: st
   const linked = await lstat(file).then((st) => st.isSymbolicLink(), () => false);
   const target = linked ? await realpath(file).catch(() => file) : file;
   const mode = await stat(target).then((st) => st.mode & 0o777, () => 0o600);
-  const backup = `${file}.ducky-setup.bak`;
+  const backup = `${file}.sudocade-setup.bak`;
   await writer.writeFile(backup, text, { mode: 0o600 });
   await writer.writeFile(target, `${JSON.stringify(stripped, null, 2)}\n`, { mode });
   out(`  removed the legacy claude-game hooks from ${target === file ? file : `${file} (${target})`} (backup: ${basenameOf(backup)})`);
@@ -472,7 +506,7 @@ async function retireLegacyClaude(ctx: CommandContext, dryRun: boolean, home: st
 /** The rc file for the person's shell, and the line that puts `bin` on PATH in it. */
 export function rcFileFor(shell: string | undefined, home: string, platform: string, bin: string): { readonly file: string; readonly line: string } {
   const name = basenameOf(shell ?? '');
-  if (name === 'fish') return { file: joinPath(platform, home, '.config', 'fish', 'conf.d', 'shellduck.fish'), line: `fish_add_path --prepend ${shQuote(bin)}` };
+  if (name === 'fish') return { file: joinPath(platform, home, '.config', 'fish', 'conf.d', 'sudocade.fish'), line: `fish_add_path --prepend ${shQuote(bin)}` };
   const line = `export PATH=${shQuote(bin)}:"$PATH"`;
   if (name === 'zsh') return { file: joinPath(platform, home, '.zshrc'), line };
   if (name === 'bash') return { file: joinPath(platform, home, platform === 'darwin' ? '.bash_profile' : '.bashrc'), line };
@@ -480,36 +514,36 @@ export function rcFileFor(shell: string | undefined, home: string, platform: str
 }
 
 /**
- * Puts $env:DUCKY_ARG_BIN first in the user's own PATH, once. It edits the stored text, so entries
+ * Puts $env:SUDOCADE_ARG_BIN first in the user's own PATH, once. It edits the stored text, so entries
  * such as %USERPROFILE%\bin stay as they are, and tells running programs (setting any user variable
  * through .NET sends the notice). Prints "added" or "already".
  */
 export const USER_PATH_SCRIPT = [
   "$ErrorActionPreference = 'Stop'",
-  '$bin = $env:DUCKY_ARG_BIN',
-  '$key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($env:DUCKY_ARG_KEY)',
+  '$bin = $env:SUDOCADE_ARG_BIN',
+  '$key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($env:SUDOCADE_ARG_KEY)',
   "$old = [string]$key.GetValue('Path', '', 'DoNotExpandEnvironmentNames')",
   "$parts = @($old -split ';' | Where-Object { $_ -ne '' })",
   "if (@($parts | Where-Object { [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\\') -ieq $bin.TrimEnd('\\') }).Count -gt 0) { 'already'; exit 0 }",
   "$kind = if ($key.GetValueNames() -contains 'Path') { $key.GetValueKind('Path') } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }",
   "$key.SetValue('Path', ((@($bin) + $parts) -join ';'), $kind)",
-  "[Environment]::SetEnvironmentVariable('DUCKY_PATH_NOTICE', $null, 'User')",
+  "[Environment]::SetEnvironmentVariable('SUDOCADE_PATH_NOTICE', $null, 'User')",
   "'added'",
 ].join('\n');
 
-/** `--add-to-path` on Windows: `ducky.cmd` (and `ducky` for Git Bash) in `<home>\bin`, and that folder in the user's PATH. */
+/** `--add-to-path` on Windows: `sudocade.cmd` (and `sudocade` for Git Bash) in `<home>\bin`, and that folder in the user's PATH. */
 async function addToWindowsPath(ctx: CommandContext, dryRun: boolean, bin: string, writer: AtomicWriter, runner: CommandRunner): Promise<void> {
   const out = (line: string): void => ctx.io.out(line);
   if (ctx.self.length === 0) return;
   const words = ctx.self.map(quoteCmdArg);
-  const byHand = `Add ${bin} to your user PATH in Settings > System > About > Advanced system settings, or ${GET_DUCKY}.`;
+  const byHand = `Add ${bin} to your user PATH in Settings > System > About > Advanced system settings, or ${GET_SUDOCADE}.`;
   if (words.some((w) => w === undefined)) {
-    out(`  could not write a ducky command for ${ctx.self.join(' ')}: ${GET_DUCKY}`);
+    out(`  could not write a sudocade command for ${ctx.self.join(' ')}: ${GET_SUDOCADE}`);
     return;
   }
   const shims = [
-    { file: joinPath(ctx.platform, bin, 'ducky.cmd'), text: ['@echo off', 'rem Shellduck: runs ducky (written by `ducky setup --add-to-path`).', `${words.join(' ')} %*`, ''].join('\r\n') },
-    { file: joinPath(ctx.platform, bin, 'ducky'), text: ['#!/bin/sh', '# Shellduck: runs ducky (written by `ducky setup --add-to-path`).', `exec ${ctx.self.map((w) => shQuote(w.replace(/\\/g, '/'))).join(' ')} "$@"`, ''].join('\n') },
+    { file: joinPath(ctx.platform, bin, 'sudocade.cmd'), text: ['@echo off', 'rem Sudocade: runs sudocade (written by `sudocade setup --add-to-path`).', `${words.join(' ')} %*`, ''].join('\r\n') },
+    { file: joinPath(ctx.platform, bin, 'sudocade'), text: ['#!/bin/sh', '# Sudocade: runs sudocade (written by `sudocade setup --add-to-path`).', `exec ${ctx.self.map((w) => shQuote(w.replace(/\\/g, '/'))).join(' ')} "$@"`, ''].join('\n') },
   ];
   if (dryRun) {
     for (const s of shims) out(`  would write ${s.file}`);
@@ -520,15 +554,15 @@ async function addToWindowsPath(ctx: CommandContext, dryRun: boolean, bin: strin
   const r = await runner.run(['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(USER_PATH_SCRIPT, 'utf16le').toString('base64')], {
     timeoutMs: SETUP_TIMEOUTS.query,
     cleanEnv: true,
-    env: { DUCKY_ARG_BIN: bin, DUCKY_ARG_KEY: 'Environment' },
+    env: { SUDOCADE_ARG_BIN: bin, SUDOCADE_ARG_KEY: 'Environment' },
   });
   const said = commandOk(r) ? r.stdout.trim() : '';
-  if (said === 'already') out('  your user PATH already has ducky');
-  else if (said === 'added') out('  added ducky to your user PATH (open a new terminal to use it)');
+  if (said === 'already') out('  your user PATH already has sudocade');
+  else if (said === 'added') out('  added sudocade to your user PATH (open a new terminal to use it)');
   else out(`  could not change your user PATH. ${byHand}`);
 }
 
-/** `--add-to-path`: a `ducky` shim in `<home>/bin` and one marked line in the rc file (once). */
+/** `--add-to-path`: a `sudocade` shim in `<home>/bin` and one marked line in the rc file (once). */
 async function addToPath(ctx: CommandContext, dryRun: boolean, home: string, bin: string, writer: AtomicWriter, runner: CommandRunner): Promise<void> {
   const out = (line: string): void => ctx.io.out(line);
   if (ctx.platform === 'win32') {
@@ -536,8 +570,8 @@ async function addToPath(ctx: CommandContext, dryRun: boolean, home: string, bin
     return;
   }
   if (ctx.self.length === 0) return;
-  const shim = joinPath(ctx.platform, bin, 'ducky');
-  const shimText = ['#!/bin/sh', '# Shellduck: runs ducky (written by `ducky setup --add-to-path`).', `exec ${ctx.self.map(shQuote).join(' ')} "$@"`, ''].join('\n');
+  const shim = joinPath(ctx.platform, bin, 'sudocade');
+  const shimText = ['#!/bin/sh', '# Sudocade: runs sudocade (written by `sudocade setup --add-to-path`).', `exec ${ctx.self.map(shQuote).join(' ')} "$@"`, ''].join('\n');
   const { file, line } = rcFileFor(ctx.env.SHELL, home, ctx.platform, bin);
   const current = await readFile(file, 'utf8').catch(() => '');
   const has = current.includes(PATH_MARKER);
@@ -548,11 +582,11 @@ async function addToPath(ctx: CommandContext, dryRun: boolean, home: string, bin
   }
   if ((await readFile(shim, 'utf8').catch(() => undefined)) !== shimText) await writer.writeFile(shim, shimText, { mode: 0o700 });
   if (has) {
-    out(`  ${file} already puts ducky on PATH`);
+    out(`  ${file} already puts sudocade on PATH`);
     return;
   }
   await mkdir(dirnameOf(file), { recursive: true });
   // Appending keeps the file's owner, mode and any symlink (dotfile managers) as they are.
   await appendFile(file, `${current === '' || current.endsWith('\n') ? '' : '\n'}\n${PATH_MARKER}\n${line}\n`);
-  out(`  added ducky to PATH in ${file} (open a new terminal to use it)`);
+  out(`  added sudocade to PATH in ${file} (open a new terminal to use it)`);
 }

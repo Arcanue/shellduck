@@ -4,7 +4,7 @@
  * tables), solo, 60 Hz.
  *
  * The rules are the classic game's own `logic.ts` and `mazes.ts`, shared with the legacy Ink game
- * (index.tsx, still run by `ducky classic`). The engine pieces live in small files next to this one:
+ * (index.tsx, still run by `sudocade classic`). The engine pieces live in small files next to this one:
  * - meta.ts            catalog metadata (importable without loading the game)
  * - module-state.ts    the state around the rules and the pure `step` (clock, title, pause, events)
  * - module-keymap.ts   actions, default keys, clicks, and the input type

@@ -4,8 +4,8 @@
 // saves and returns, Continue on Home names it and Enter there resumes it, q leaves and the terminal
 // is restored. Also: a terminal too small for a game says why instead of launching it.
 //
-//   npx tsx scripts/gate/new-games-picker.mts [profile] [WxH,WxH,...]   -> $DUCKY_GATE_OUT/new-games-picker-<profile>.json
-import { demoText, inGame, leaveGame, openGamePage, pauseGame, quitHub, showContinue, waitForHome, spawnPty, makeHome, DUCKY, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type PtySession } from './lib.mts';
+//   npx tsx scripts/gate/new-games-picker.mts [profile] [WxH,WxH,...]   -> $SUDOCADE_GATE_OUT/new-games-picker-<profile>.json
+import { demoText, inGame, leaveGame, openGamePage, pauseGame, quitHub, showContinue, waitForHome, spawnPty, makeHome, SUDOCADE, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type PtySession } from './lib.mts';
 
 const profile = (process.argv[2] ?? 'ghostty') as any;
 const sizes = (process.argv[3] ?? '80x24,120x40,200x60').split(',').map((s) => s.split('x').map(Number) as [number, number]);
@@ -20,7 +20,7 @@ for (const [cols, rows] of sizes) {
   for (const g of GAMES) {
     const h = makeHome('ng-picker');
     const r: any = { game: g.title, size: `${cols}x${rows}`, profile };
-    const app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 120_000 });
+    const app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 120_000 });
     const tag = `ng-picker-${profile}-${cols}x${rows}-${g.title.replace(/\W/g, '')}`;
     try {
       await waitForHome(app, 20_000);
@@ -92,7 +92,7 @@ for (const [cols, rows] of sizes) {
 
 // A terminal that offers less than a game needs says why instead of failing. The hub itself needs
 // 60x20 and tier C or better, so the games' own minimums (40x14, Featherstorm tier C) show only under
-// `ducky play <id>`: too small a window gets "Make the window bigger / Needs 40x14", and a plain
+// `sudocade play <id>`: too small a window gets "Make the window bigger / Needs 40x14", and a plain
 // terminal gets "needs tier C" (Featherstorm) while Splat Standoff (tier D) runs there.
 const CASES: { id: string; title: string; profile: string; cols: number; rows: number; expect: RegExp | null }[] = [
   { id: 'featherstorm', title: 'Featherstorm', profile: 'ghostty', cols: 36, rows: 12, expect: /Needs 40x14, now 36x12/ },
@@ -102,7 +102,7 @@ const CASES: { id: string; title: string; profile: string; cols: number; rows: n
 ];
 for (const c of CASES) {
   const h = makeHome('ng-refuse');
-  const app = await spawnPty([...DUCKY, 'play', c.id], { cols: c.cols, rows: c.rows, profile: c.profile as any, env: h.env, timeoutMs: 60_000 });
+  const app = await spawnPty([...SUDOCADE, 'play', c.id], { cols: c.cols, rows: c.rows, profile: c.profile as any, env: h.env, timeoutMs: 60_000 });
   const r: any = { game: c.title, size: `${c.cols}x${c.rows}`, profile: c.profile, tierCheck: true };
   try {
     await sleep(3000);

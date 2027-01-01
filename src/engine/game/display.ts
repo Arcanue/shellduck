@@ -1,7 +1,7 @@
 /**
  * The seams between the game host and the rest of the engine. The host never touches the terminal:
  * it draws into a view of whatever surface the embedder hands it, asks the embedder to present, and
- * listens to an event source. `ducky play` wires these to a TerminalSession, a RootSurface and a
+ * listens to an event source. `sudocade play` wires these to a TerminalSession, a RootSurface and a
  * CellPresenter; the hub (Phase 1) composes its chrome and the sessions sidebar around the same
  * session; tests use fakes.
  */
@@ -47,7 +47,7 @@ export interface PresenterDisplayOptions {
   readonly cursor?: CursorRequest | null;
 }
 
-/** A GameDisplay over a real root surface and presenter (`ducky play`, the hub). */
+/** A GameDisplay over a real root surface and presenter (`sudocade play`, the hub). */
 export function presenterDisplay(root: RootSurface, presenter: Presenter, options: PresenterDisplayOptions = {}): GameDisplay {
   const cursor = options.cursor === undefined ? null : options.cursor;
   return {

@@ -1,4 +1,4 @@
-# Shellduck: decisions of record
+# Sudocade: decisions of record
 
 Settled from 2026-12-18 on. The research reports and phase notes that comments in the code quote ("research 04 §5.3", "synthesis §4.4") were working papers and are not part of this repository.
 
@@ -7,7 +7,7 @@ Settled from 2026-12-18 on. The research reports and phase notes that comments i
 | # | Topic | Decision |
 |---|---|---|
 | O1 | Agents | Support **Claude Code and Codex CLI**. Opponent providers are switchable (Local / Claude / Codex) behind the `OpponentProvider` interface, so more providers can be added later. |
-| O2 | Hub window | `/play` (Claude) or `!ducky` (Codex) opens **one** separate terminal window running the hub, or focuses it if it is already open. **No tmux.** Only one game is live at a time. |
+| O2 | Hub window | `/play` (Claude) or `!sudocade` (Codex) opens **one** separate terminal window running the hub, or focuses it if it is already open. **No tmux.** Only one game is live at a time. |
 | O3 | Sessions | The hub tracks every Claude/Codex session on the machine. **Picking one jumps to that session's terminal window** and pauses the game. `/play` from any session comes back to the same paused game. The hub is not a multiplexer. |
 | O4 | **Sessions sidebar during play** | While a game runs, a **collapsible sidebar** stays visible next to the game viewport. It lists every session with live status (needs you / working / done / idle). A click or a key jumps to the session. It collapses to a thin icon strip, or hides, when the window is too small. Games render into a **viewport sub-rect**, never assuming they own the full window. |
 | O5 | LAN | **Two computers on the same network** (auto-discovery + pairing code). No couch mode and no internet relay for now; keep the protocol relay-ready. |
@@ -27,13 +27,13 @@ Settled from 2026-12-18 on. The research reports and phase notes that comments i
 
 | # | Topic | Decision |
 |---|---|---|
-| D1 | Codex entry | `!ducky` is the zero-model-token entry, because Codex plugins cannot add slash commands (verified in the 0.175 source). Status comes from plugin hooks once the user trusts them. The Codex hooks live in **their own tiny plugin directory**, so changes to the Claude side never trigger Codex re-trust. |
-| D2 | Stack | TypeScript (strict) on **Node ≥22.12** (CI: 22.12.0, 24, 26 + a Bun smoke test). **Our own engine** in `src/engine`. React 19 is used only for hub chrome, through our own reconciler host. No Ink and no OpenTUI. Build with tsdown. npm package **`shellduck`**, binary **`ducky`**. Homebrew and compiled binaries come later. |
+| D1 | Codex entry | `!sudocade` is the zero-model-token entry, because Codex plugins cannot add slash commands (verified in the 0.175 source). Status comes from plugin hooks once the user trusts them. The Codex hooks live in **their own tiny plugin directory**, so changes to the Claude side never trigger Codex re-trust. |
+| D2 | Stack | TypeScript (strict) on **Node ≥22.12** (CI: 22.12.0, 24, 26 + a Bun smoke test). **Our own engine** in `src/engine`. React 19 is used only for hub chrome, through our own reconciler host. No Ink and no OpenTUI. Build with tsdown. npm package **`sudocade`**, binary **`sudocade`**. Homebrew and compiled binaries come later. |
 | D3 | Hub terminal | Default: the terminal that ran `/play`. Override with the `hub.terminal` setting. |
 | D4 | Tier B terminals | Tap/latch/impulse control schemes for real-time games. Because LAN means one player per computer, Tier B players can still play real-time LAN games with degraded controls. |
 | D5 | Flagship order | 1.0 includes Splat Standoff (paintball-genre duel). After that: Wake Riders (proves the deterministic core), then Beak Brawl (fighter) and Featherstorm (raycaster FPS). Puddleton Caper follows (O13). The Featherstorm vertical slice lands early, in Phase 4. |
 | D6 | Originality fixes | Every classic gets a look, a name and tuning of its own (O12). |
-| D7 | Names | Product "Shellduck" (since 2026-12-23; "Ducky Games" before: a French studio had that name, and DIGITAL DUCKY and PLAYDUCKY are game trademarks). The command stays `ducky`; `shellduck` starts it too. The duck is named by the player at hatch (default suggestion "Pip"); the Beak Brawl fighter gets a different name. Game titles are working titles. |
+| D7 | Names | Product "Sudocade", since 2027-01-02. "Shellduck" from 2026-12-23, "Ducky Games" before that (a French studio had that name, and DIGITAL DUCKY and PLAYDUCKY are game trademarks). The command, the npm package and the plugins are `sudocade` too; the old command `ducky` ended with the rename. The first start copies the old home (`ducky`) to the new one and leaves the old one as it is (`src/hub/home/import-old.ts`). Labels nobody sees keep their old words, so that saves, friends and trophies stay valid: the `ducky/…` labels of the Wi-Fi protocol and its services, and the trophy keys `ducky/<id>`. The duck is named by the player at hatch (default suggestion "Pip"); the Beak Brawl fighter gets a different name. Game titles are working titles. |
 | D9 | AI spend | The Local bot is the default opponent. Default models are the smallest fast ones (Claude Haiku, the smallest Codex model). Token use is shown per match in Providers. Never spend model tokens in tests or CI. |
 | D10 | Migration and scope | Import `~/.claude-game` progress, rebasing XP to the new curve and keeping the level. LAN only. |
 
@@ -47,10 +47,10 @@ recorded here, the others in `docs/architecture/hub.md`.
 | DEC-2 | Jump while playing | A play-safe `F3` jumps to the session that needs you most: the game pauses first; with nobody waiting a toast says "No session needs you right now." `Esc` then `J` keeps working. The play hint row shows `F3 Jump` only while someone waits. |
 | DEC-3 | Sound | No sound chip, no `m`/mute binding, help row or palette command in Phase 1; they return with the Phase 2 audio engine. |
 | DEC-4 | Header duck | The header shows the duck sprite and its name only: no level, XP bar or XP numbers until Phase 2. The Profile skeleton keeps its labelled "Phase 2" level preview. |
-| DEC-5 | Real Claude in classic games | Hidden in classic games launched from the hub; real-model opponents come back with the Phase 2 provider layer. The direct legacy CLI (`ducky chess` …) may keep it as an explicit, labelled opt-in. The hub never calls the local engine "Claude". |
-| DEC-7 | Hub restart on upgrade | No automatic deferred restart. The message says the hub updates the next time Shellduck opens with no game running; a game with nothing to save (ready or game-over screen) does not block a restart. |
+| DEC-5 | Real Claude in classic games | Hidden in classic games launched from the hub; real-model opponents come back with the Phase 2 provider layer. The direct legacy CLI (`sudocade chess` …) may keep it as an explicit, labelled opt-in. The hub never calls the local engine "Claude". |
+| DEC-7 | Hub restart on upgrade | No automatic deferred restart. The message says the hub updates the next time Sudocade opens with no game running; a game with nothing to save (ready or game-over screen) does not block a restart. |
 | DEC-19 | Attract reel | Built in Phase 1 (synthesis §4.4); Settings offers "Attract mode after" Never / 30 s / 90 s / 5 min. |
-| DEC-22 | Passive terminals | `ducky hub` and `ducky open --here` refuse to start on `TERM=dumb` and other Tier D terminals with one plain line and exit 1, writing no escape sequences. |
+| DEC-22 | Passive terminals | `sudocade hub` and `sudocade open --here` refuse to start on `TERM=dumb` and other Tier D terminals with one plain line and exit 1, writing no escape sequences. |
 
 ## Redesign decisions (2026-12-22)
 
@@ -60,7 +60,7 @@ Made by the lead under O15. `docs/architecture/ui.md` has the rules that follow 
 |---|---|---|
 | UI-1 | Shape | A handheld console, not a dashboard: no tabs, no permanent header, no panes. Home is a row of shelves over a pond; everything else is one Enter away and Esc leads back. |
 | UI-2 | Names | Player words, not system words: Friends (was Multiplayer), Rivals (was Providers), My Duck (was Profile), Trophies (achievements). |
-| UI-3 | First run | Splash, then the egg you hatch, its name, its breed, the look of the hub, the agents it found, and Home. Each is a screen with one button, and Esc goes one step back. `DUCKY_INTRO=0` skips it (tests, scripts). |
+| UI-3 | First run | Splash, then the egg you hatch, its name, its breed, the look of the hub, the agents it found, and Home. Each is a screen with one button, and Esc goes one step back. `SUDOCADE_INTRO=0` skips it (tests, scripts). |
 | UI-4 | Enter plays | On a game's page the lit button is Play, so a game is three presses from Home. Options, help and trophies are pages, not dialogs. |
 | UI-5 | Shortcuts stay, unseen | `1`-`6`, `/`, `Ctrl+K`, `J`, `G`, `f`, `m` still work everywhere they did. The hint row names four keys at most; `?` has them all. |
 | UI-6 | Replaces | DEC-4 (header duck) and the parts of DEC-3 about the sound chip: there is no header any more. DEC-2, DEC-5, DEC-7, DEC-19 and DEC-22 stand. |
@@ -70,11 +70,11 @@ Made by the lead under O15. `docs/architecture/ui.md` has the rules that follow 
 | UI-10 | The duck shop | Cosmetics for the duck, bought with coins that every game pays beside its XP (2026-12-23). A page inside My Duck, not a tab. Coins come only from playing, by the rules of the XP and about a third of it: never for money, no chance, no timers. The first thing costs 15 (two or three games), the crown 600. Buying puts it on at once and nothing asks twice, because nothing is lost: what is bought stays. A duck from before gets 10 coins for each level it has, once. |
 | UI-11 | The pause menu | The old menu held too much (2026-12-23). Five rows, and what there is more of is one step in, on a page of the same card (Sessions, Options). One way out, Exit game, and it always keeps the run; a run is only thrown away by the palette's "Exit … without saving" or by New game. Giving up a match asks once. |
 | UI-12 | Talking to a friend | In a match over the Wi-Fi both computers show both ducks, and both players talk with the quick chat, also in a pause and under the end card. What travels is a number from a fixed list, never text, so nobody can write anything on another person's screen. A duck is its stage, its breed and the ids of what it wears. |
-| UI-13 | Old and new Shellduck | The two messages for that made the lobby version 2. Version 1 stays allowed: the two builds agree on the lower one, and an older Shellduck is not sent what it would hang up on. That match has no ducks and no chat, and is otherwise the same. The friend handshake compares its token for equality, so it names the oldest version a build speaks (`lobby-1`), not the newest. |
+| UI-13 | Old and new Sudocade | The two messages for that made the lobby version 2. Version 1 stays allowed: the two builds agree on the lower one, and an older Sudocade is not sent what it would hang up on. That match has no ducks and no chat, and is otherwise the same. The friend handshake compares its token for equality, so it names the oldest version a build speaks (`lobby-1`), not the newest. |
 | UI-14 | Chess and Merge Up in their first colours | Old and new were compared side by side and the old colours won for these two (2026-12-23): the wooden board, the ember tiles. Colours only, on the new layouts, held to the same contrast tests; below truecolor the nearest colours of the terminal's own palette. Four in a Row keeps its green board. |
 | UI-15 | What a match pays | XP and coins follow who won. A tally of rounds (`scores` beside a `winner`, or a draw) is never a personal score: it neither cancels the pay of a loss nor makes a "best" (`soloScore` in `src/hub/duck/rules.ts`). A run that pays nothing says why, except in Zen mode and when it was given up. |
 | UI-16 | Tokens need a yes | Every way into a match that spends tokens (Play, Space, Continue, `/play`, a restart of the hub) stops at the Opponent page unless the launch carries the rival whose cost was just on screen (`agreed`). The game host checks it at the launch and once more where the rival sits down (`begin`), against the save it really loaded, so neither a screen nor a provider that became ready in between can skip it. |
-| UI-17 | Easy first | A review's beginner model lost most of its first matches at Normal (2026-12-23). A new install starts the built-in bot at Easy; a strength somebody chose, for all games or for one, stays. The same strength seats the bots of games without rivals to choose, of `ducky play`, and the bot that stands in for a rival who cannot start. Nothing adapts by itself. |
+| UI-17 | Easy first | A review's beginner model lost most of its first matches at Normal (2026-12-23). A new install starts the built-in bot at Easy; a strength somebody chose, for all games or for one, stays. The same strength seats the bots of games without rivals to choose, of `sudocade play`, and the bot that stands in for a rival who cannot start. Nothing adapts by itself. |
 | UI-18 | One click | Rows that only lead somewhere or flip a switch act on the first click (Settings, Trophies, Friends). Rows whose lit state shows something beside the list keep "light, then open": the shelf's demo, the rival, the shop's fitting, a session's question. |
 | UI-19 | Quit asks only when something is lost | The player's own Quit first writes the live run and tries again for any save that would not write (at most `QUIT_SAVE_WAIT_MS`). Only when one still cannot be written does it ask, with Stay lit. Signals, a closed window and a restart of the hub never ask. |
 

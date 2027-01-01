@@ -1,14 +1,14 @@
 /**
- * The Shellduck mod for Claude Code: `/play` (alias `/ducky`), session status for the hub, and
+ * The Sudocade mod for Claude Code: `/play` (alias `/sudocade`), session status for the hub, and
  * raise requests. Bundled into plugin/hooks/register.js by plugin/scripts/build-mod.mjs.
  *
- * - Nothing runs when DUCKY_INTERNAL is set: Shellduck's own AI opponents are Claude sessions too, and
+ * - Nothing runs when SUDOCADE_INTERNAL is set: Sudocade's own AI opponents are Claude sessions too, and
  *   must neither show up in the hub nor offer /play.
- * - At start the mod sets DUCKY_CLAUDE_MOD to this session's CLAUDE_PID. The plugin's fallback
- *   settings hooks (hooks/hooks.json → libexec/ducky-report) see it and exit at once, so a session
+ * - At start the mod sets SUDOCADE_CLAUDE_MOD to this session's CLAUDE_PID. The plugin's fallback
+ *   settings hooks (hooks/hooks.json → libexec/sudocade-report) see it and exit at once, so a session
  *   is reported by the mod alone, and by the hooks only where mods do not run.
  * - Status is reported for interactive sessions on the person's own machine only.
- * - DUCKY_COMMAND (read at session start) overrides which ducky `/play` runs (play.ts).
+ * - SUDOCADE_COMMAND (read at session start) overrides which sudocade `/play` runs (play.ts).
  * - Every hook passes its event on unchanged and swallows its own failures.
  *
  * `claude plugin validate` requires `$` to be spelled `$.noun.method(...)` where it is called and
@@ -24,11 +24,11 @@ import { StatusReporter } from './status.js';
 import { readTerminalEnv } from './terminal-env.js';
 
 /** The command with its alias. */
-const PLAY_WITH_ALIAS = { name: 'play', aliases: ['ducky'], description: 'Open Shellduck (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
+const PLAY_WITH_ALIAS = { name: 'play', aliases: ['sudocade'], description: 'Open Sudocade (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
 /** The command alone, when another command holds the alias (a taken alias refuses the registration). */
-const PLAY_ALONE = { name: 'play', description: 'Open Shellduck (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
+const PLAY_ALONE = { name: 'play', description: 'Open Sudocade (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
 /** The alias alone, when another plugin holds `/play` (the legacy arcade plugin does). */
-const DUCKY_ALONE = { name: 'ducky', description: 'Open Shellduck (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
+const SUDOCADE_ALONE = { name: 'sudocade', description: 'Open Sudocade (uses no tokens)', argumentHint: '[game]', immediate: true, isTerminalOnly: true } as const;
 
 /** How long after a /clear the new session id is looked up. */
 export const CLEAR_REFRESH_MS = 500;
@@ -52,13 +52,13 @@ interface ModState {
   readonly reporter?: StatusReporter;
   readonly raise?: Timer;
   readonly hosted: boolean;
-  /** The command name Claude Code accepted (`play` or `ducky`), if any. */
+  /** The command name Claude Code accepted (`play` or `sudocade`), if any. */
   readonly command?: string;
 }
 
 /** The session's mod state; module variables start over on every reload, as `register` does. */
 let state: Promise<ModState | undefined> = Promise.resolve(undefined);
-/** DUCKY_COMMAND, read at session start (play.ts duckyCommand). */
+/** SUDOCADE_COMMAND, read at session start (play.ts sudocadeCommand). */
 let commandOverride = '';
 /** The id a /clear ended; the next event (or a timer) looks up the new one. */
 let clearedFrom: string | undefined;
@@ -106,8 +106,8 @@ async function refreshAfterClear(): Promise<void> {
 
 async function onSessionStart($: ModApi, e: SessionStartEvent, next: (e: SessionStartEvent) => Promise<unknown>): Promise<unknown> {
   state = (async (): Promise<ModState | undefined> => {
-    if (isInternalAgentEnv({ DUCKY_INTERNAL: await $.env.get('DUCKY_INTERNAL'), CLAUDE_GAME_INTERNAL: await $.env.get('CLAUDE_GAME_INTERNAL') })) return undefined;
-    commandOverride = (await $.env.get('DUCKY_COMMAND').catch(() => undefined)) ?? '';
+    if (isInternalAgentEnv({ SUDOCADE_INTERNAL: await $.env.get('SUDOCADE_INTERNAL'), CLAUDE_GAME_INTERNAL: await $.env.get('CLAUDE_GAME_INTERNAL') })) return undefined;
+    commandOverride = (await $.env.get('SUDOCADE_COMMAND').catch(() => undefined)) ?? '';
     let command: string | undefined;
     try {
       await $.command.register(PLAY_WITH_ALIAS);
@@ -118,8 +118,8 @@ async function onSessionStart($: ModApi, e: SessionStartEvent, next: (e: Session
         command = 'play';
       } catch {
         try {
-          await $.command.register(DUCKY_ALONE);
-          command = 'ducky';
+          await $.command.register(SUDOCADE_ALONE);
+          command = 'sudocade';
         } catch {
           command = undefined;
         }
@@ -143,6 +143,7 @@ async function onSessionStart($: ModApi, e: SessionStartEvent, next: (e: Session
       cwd: () => $.session.cwd(),
       info: () => $.session.info(),
       homeVars: async () => ({
+        SUDOCADE_HOME: await $.env.get('SUDOCADE_HOME'),
         DUCKY_HOME: await $.env.get('DUCKY_HOME'),
         HOME: await $.env.get('HOME'),
         USERPROFILE: await $.env.get('USERPROFILE'),
@@ -183,7 +184,7 @@ async function onSessionStart($: ModApi, e: SessionStartEvent, next: (e: Session
           $.env.get('DISPLAY'),
         ]),
     };
-    return setup(io, command, e.isInteractive, (pid) => $.env.set('DUCKY_CLAUDE_MOD', pid));
+    return setup(io, command, e.isInteractive, (pid) => $.env.set('SUDOCADE_CLAUDE_MOD', pid));
   })().catch(() => undefined);
   await state;
   return next(e);
@@ -221,7 +222,7 @@ async function onSessionEnd($: ModApi, e: SessionEndEvent, next: (e: SessionEndE
       s.io.after(CLEAR_REFRESH_MS, () => void refreshAfterClear().catch(() => undefined));
     } else if (s !== undefined) {
       s.raise?.cancel();
-      if (e.reason === 'unload') await $.env.set('DUCKY_CLAUDE_MOD', undefined).catch(() => undefined);
+      if (e.reason === 'unload') await $.env.set('SUDOCADE_CLAUDE_MOD', undefined).catch(() => undefined);
       await s.reporter?.end(e.reason, ended);
     }
   } catch {
@@ -230,12 +231,12 @@ async function onSessionEnd($: ModApi, e: SessionEndEvent, next: (e: SessionEndE
   return next(e);
 }
 
-/** `/play` and `/ducky`: answered only under the name this mod registered (another plugin may own the other). */
+/** `/play` and `/sudocade`: answered only under the name this mod registered (another plugin may own the other). */
 async function onPlay(_$: ModApi, e: CommandRunEvent, next: (e: CommandRunEvent) => Promise<unknown>): Promise<unknown> {
   const s = await state;
   if (s === undefined || s.command !== e.command) return next(e);
   const sessionId = s.reporter?.sessionId() ?? (await currentSessionId(s.io));
-  // `ducky open` may be what creates the Shellduck home: show this session as soon as it exists.
+  // `sudocade open` may be what creates the Sudocade home: show this session as soon as it exists.
   if (await runPlay(s.io, e.args, { command: commandOverride, sessionId, nonce, hosted: s.hosted })) s.reporter?.watchHome();
   return {};
 }
@@ -262,5 +263,5 @@ export function register(on: On, _options: PluginOptions): void {
   on('tool.call', onToolCall).catch(passOn);
   on('session.end', onSessionEnd);
   on('command.run', { command: 'play' }, onPlay).catch(answerPlay);
-  on('command.run', { command: 'ducky' }, onPlay).catch(answerPlay);
+  on('command.run', { command: 'sudocade' }, onPlay).catch(answerPlay);
 }

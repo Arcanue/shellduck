@@ -12,7 +12,7 @@ import { createAudioPort } from './port.js';
 import { MUSIC_TRACKS } from './moods.js';
 import { readLines, until } from './testing/fakes.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'ducky-audio-pack-'));
+const dir = mkdtempSync(join(tmpdir(), 'sudocade-audio-pack-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const RATE = 48_000;
 
@@ -141,18 +141,18 @@ describe('the pack', () => {
     expect(readPack(install('empty', [entry('hub-theme')], []))).toBeUndefined();
   });
 
-  it('is looked for in DUCKY_MUSIC_DIR, then the ducky home, then the package', () => {
+  it('is looked for in SUDOCADE_MUSIC_DIR, then the sudocade home, then the package', () => {
     const fromEnv = install('env', [entry('hub-theme')]);
     const home = join(dir, 'home');
     install(join('home', 'music', 'loops'), [entry('arcade-loop')]);
     const root = join(dir, 'root');
     install(join('root', 'assets', 'music', 'loops'), [entry('victory', false)]);
-    expect(findPack({ env: { DUCKY_MUSIC_DIR: fromEnv }, duckyHome: home, packageRoot: root })?.ids).toEqual(['hub-theme']);
-    expect(findPack({ env: {}, duckyHome: home, packageRoot: root })?.ids).toEqual(['arcade-loop']);
-    expect(findPack({ env: { DUCKY_MUSIC_DIR: join(dir, 'nowhere') }, packageRoot: root })?.ids).toEqual(['victory']);
-    expect(findPack({ duckyHome: join(dir, 'nowhere') })).toBeUndefined();
+    expect(findPack({ env: { SUDOCADE_MUSIC_DIR: fromEnv }, sudocadeHome: home, packageRoot: root })?.ids).toEqual(['hub-theme']);
+    expect(findPack({ env: {}, sudocadeHome: home, packageRoot: root })?.ids).toEqual(['arcade-loop']);
+    expect(findPack({ env: { SUDOCADE_MUSIC_DIR: join(dir, 'nowhere') }, packageRoot: root })?.ids).toEqual(['victory']);
+    expect(findPack({ sudocadeHome: join(dir, 'nowhere') })).toBeUndefined();
     // 'none' looks nowhere, even with a pack in the home and in the package.
-    expect(findPack({ env: { DUCKY_MUSIC_DIR: 'none' }, duckyHome: home, packageRoot: root })).toBeUndefined();
+    expect(findPack({ env: { SUDOCADE_MUSIC_DIR: 'none' }, sudocadeHome: home, packageRoot: root })).toBeUndefined();
   });
 
   it('the runtime plays the pack loop when it is there and the procedural song when it is not', async () => {
@@ -160,7 +160,7 @@ describe('the pack', () => {
     const pack = readPack(where)!;
     const run = async (tracks: typeof pack.tracks | null): Promise<string> => {
       const log = join(dir, `record-${tracks === null ? 'none' : 'pack'}`);
-      const port = createAudioPort({ providers: [], environment: { env: { DUCKY_FAKE_AUDIO: log }, platform: 'linux', isTTY: true }, pack: tracks });
+      const port = createAudioPort({ providers: [], environment: { env: { SUDOCADE_FAKE_AUDIO: log }, platform: 'linux', isTTY: true }, pack: tracks });
       try {
         await port.whenReady();
         port.music('bgm.hub');

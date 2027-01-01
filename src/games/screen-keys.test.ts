@@ -1,6 +1,6 @@
 /**
  * The keys a game names for a screen that is not play (`GameModule.screenKeys`), which the key bar of
- * `ducky <game>` shows: each game with a setup card, a menu or a first card names them, and the first
+ * `sudocade <game>` shows: each game with a setup card, a menu or a first card names them, and the first
  * one does what it says.
  */
 

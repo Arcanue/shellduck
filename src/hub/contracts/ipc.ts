@@ -13,7 +13,7 @@
  *   another hub races it). Clients never remove a socket. Windows pipes vanish with their owner and
  *   are never stale.
  * - A client writes request lines and reads response lines; responses carry the request's `id` and
- *   may come back in any order. One request per connection is the common case (`ducky open`).
+ *   may come back in any order. One request per connection is the common case (`sudocade open`).
  * - Every request carries `v` (the protocol version) and `token` (from `run/hub.json`, mode 0600:
  *   file permissions plus this token are the whole authentication, since Node has no peer
  *   credentials). The hub compares tokens in constant time, answers `unauthorized` and closes.
@@ -26,9 +26,9 @@
  *   version) to any request whose `v` it does not speak, except the frozen ops `hello`, `restart` and
  *   `quit`, whose shape never changes and which every hub accepts at any `v`. So a newer client can
  *   always ask an older hub to restart.
- * - Package versions (semver) travel in `hello` and in focus/open replies. A newer `ducky open`
+ * - Package versions (semver) travel in `hello` and in focus/open replies. A newer `sudocade open`
  *   asks an older hub with no live game to `restart`: the hub saves, exits with
- *   HUB_RESTART_EXIT_CODE, and the launcher script runs the (new) `ducky hub` again in the same
+ *   HUB_RESTART_EXIT_CODE, and the launcher script runs the (new) `sudocade hub` again in the same
  *   window.
  */
 
@@ -55,12 +55,12 @@ export const IPC_TIMEOUTS = Object.freeze({
   idleMs: 10_000,
 });
 
-/** Exit code a hub uses to ask its launcher to start `ducky hub` again (EX_TEMPFAIL). */
+/** Exit code a hub uses to ask its launcher to start `sudocade hub` again (EX_TEMPFAIL). */
 export const HUB_RESTART_EXIT_CODE = 75;
 
 /**
- * Exit code of a `ducky hub` that found another hub answering and handed it the request (`focus`)
- * instead of starting. `ducky open` running the hub inline maps it to "Shellduck is open in
+ * Exit code of a `sudocade hub` that found another hub answering and handed it the request (`focus`)
+ * instead of starting. `sudocade open` running the hub inline maps it to "Sudocade is open in
  * another window" (not "closed"). A hub started in its own window (`--window`) exits 0 instead, so
  * the window just closes. Not a failure: the launcher never waits for a key after it.
  */
@@ -126,7 +126,7 @@ export type HubRequest =
   /** Who is there, and which versions. Frozen. */
   | (RequestBase & { readonly op: 'hello'; readonly client: string; readonly version: string })
   /**
-   * Raise the hub window (`/play`, `!ducky`, `ducky`); with `game`, also start or resume it. A live
+   * Raise the hub window (`/play`, `!sudocade`, `sudocade`); with `game`, also start or resume it. A live
    * or paused game is shown as it is, still paused (O3). The asking `session` is marked seen.
    */
   | (RequestBase & { readonly op: 'focus'; readonly from: OpenSource; readonly session?: string; readonly game?: string })
@@ -199,7 +199,7 @@ export interface RestartReply {
   readonly saved: boolean;
 }
 
-/** A session as IPC and `ducky status` show it. */
+/** A session as IPC and `sudocade status` show it. */
 export interface SessionSummary {
   readonly key: string;
   readonly agent: string;
@@ -228,7 +228,7 @@ export type HubStatus =
       readonly terminal?: string;
     };
 
-/** Result of `status`, and the `ducky status --json` document (also without a hub). */
+/** Result of `status`, and the `sudocade status --json` document (also without a hub). */
 export interface StatusReport {
   readonly v: 1;
   readonly hub: HubStatus;
@@ -376,8 +376,8 @@ export function parseHubInfo(input: unknown): HubInfo | undefined {
     token: o.token,
     endpoint: o.endpoint,
     platform: o.platform,
-    title: str(o.title) ?? 'Shellduck',
-    appId: str(o.appId) ?? 'dev.ducky.hub',
+    title: str(o.title) ?? 'Sudocade',
+    appId: str(o.appId) ?? 'dev.sudocade.hub',
     terminal: { ...(program !== undefined ? { program } : {}), ...(version !== undefined ? { version } : {}), ...(bundleId !== undefined ? { bundleId } : {}), ...(tty !== undefined ? { tty } : {}) },
   };
 }

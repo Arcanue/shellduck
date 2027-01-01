@@ -1,5 +1,5 @@
 /**
- * App layer: wires the engine layers to a real terminal. `ducky play`, `ducky doctor` and (Phase 1)
+ * App layer: wires the engine layers to a real terminal. `sudocade play`, `sudocade doctor` and (Phase 1)
  * the hub sit on top of it; nothing below imports it.
  *
  * - `play.ts`      the standalone runner: one game beside the sidebar strip (F2 opens the panel)
@@ -9,7 +9,7 @@
  * - `seats.ts`     the seats of a quick local match (solo, or you against bots)
  * - `talk.ts`      what the opponent says, and when (table talk)
  * - `theme.ts`     the default duck theme
- * - `doctor.ts`    the `ducky doctor` report (pure)
+ * - `doctor.ts`    the `sudocade doctor` report (pure)
  * - `bench.ts`     the `--bench` meter and the headless bench
  *
  * May import every other engine layer (engine.md §2: app is the composition root).

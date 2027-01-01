@@ -6,8 +6,8 @@
  * - **Work counts** always run and do not depend on the machine: an idle frame does no work and
  *   returns the same result, moving the selection repaints the rows that changed (not the screen), and a new
  *   node crosses into yoga only for the props it sets.
- * - **Wall-clock budgets** run when DUCKY_PERF=1 (`DUCKY_PERF=1 npx vitest run src/tui/testing/perf.test.ts`),
- *   on a quiet machine: medians over many runs after a warm-up. DUCKY_PERF_SLACK scales them.
+ * - **Wall-clock budgets** run when SUDOCADE_PERF=1 (`SUDOCADE_PERF=1 npx vitest run src/tui/testing/perf.test.ts`),
+ *   on a quiet machine: medians over many runs after a warm-up. SUDOCADE_PERF_SLACK scales them.
  *   They time React's production build, the one the bundle ships (tsdown defines NODE_ENV): the
  *   development build vitest loads by default takes about twice as long (3.5 ms for the chrome).
  *   The hub's input-to-paint check at 160×48 is in src/hub/hub.harness.test.ts (same switch).
@@ -24,11 +24,11 @@ import { ChromeStory } from './stories.js';
 
 // Before the imports load React: the timed checks measure the build that ships.
 vi.hoisted(() => {
-  if (process.env.DUCKY_PERF === '1') process.env.NODE_ENV = 'production';
+  if (process.env.SUDOCADE_PERF === '1') process.env.NODE_ENV = 'production';
 });
 
-const TIMED = process.env.DUCKY_PERF === '1';
-const SLACK = Number(process.env.DUCKY_PERF_SLACK ?? (process.env.CI !== undefined ? 2 : 1)) || 1;
+const TIMED = process.env.SUDOCADE_PERF === '1';
+const SLACK = Number(process.env.SUDOCADE_PERF_SLACK ?? (process.env.CI !== undefined ? 2 : 1)) || 1;
 const BUDGET_MS = 2 * SLACK;
 
 function median(samples: number[]): number {
@@ -118,7 +118,7 @@ describe('chrome work at 160×48 (counts, not clocks)', () => {
   });
 });
 
-describe.runIf(TIMED)('chrome timing at 160×48 (DUCKY_PERF=1)', () => {
+describe.runIf(TIMED)('chrome timing at 160×48 (SUDOCADE_PERF=1)', () => {
   const duck = builtinTheme('duck').tokens;
   const codex = builtinTheme('codex').tokens;
 

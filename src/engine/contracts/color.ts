@@ -234,7 +234,7 @@ export function legibleOn(fg: Color, bg: Color, min: number, fallbacks: readonly
   return best;
 }
 
-/** A readable form for logs, `ducky doctor` and test failures: `#ff9a4d`, `ansi(3)`, `idx(208)`, `default`. */
+/** A readable form for logs, `sudocade doctor` and test failures: `#ff9a4d`, `ansi(3)`, `idx(208)`, `default`. */
 export function colorToString(c: Color): string {
   switch (c >>> 24) {
     case ColorKind.Default:

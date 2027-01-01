@@ -14,7 +14,7 @@ afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 function store(): { dir: string; file: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'ducky-usage-'));
+  const dir = mkdtempSync(join(tmpdir(), 'sudocade-usage-'));
   dirs.push(dir);
   return { dir, file: usageFilePath(dir, process.platform) };
 }

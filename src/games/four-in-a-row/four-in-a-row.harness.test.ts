@@ -16,7 +16,7 @@ import { REPO_ROOT, ptySupported } from '../../engine/testing/paths.js';
 import { spawnPty, type PtyOptions } from '../../engine/testing/pty.js';
 import { fourInARow } from './engine.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-fiar-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-fiar-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const SEED = 3;
@@ -27,7 +27,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 60_000,
   });
 }

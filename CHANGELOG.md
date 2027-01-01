@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.3.0-alpha.0 (unreleased): Shellduck
+## 0.3.0-alpha.0 (unreleased): Sudocade
+
+### Sudocade (2027-01-02)
+- **Shellduck is now Sudocade.** The command is `sudocade` (`ducky` and `shellduck` are gone), the npm
+  package is `sudocade`, and in Claude Code it is `/play` or `/sudocade`. There is a new logo. The duck
+  stays.
+- **Your duck and your saves come along.** The first start copies them from the old folder (`ducky`) to
+  the new one (`sudocade`) and leaves the old one as it was. If the copy fails, Sudocade says so instead of
+  starting with an empty pond.
+- **The plugins are now `sudocade@sudocade` and `sudocade-codex@sudocade`.** `sudocade setup claude` and
+  `sudocade setup codex` install them and remove the old ones. Codex asks you to trust the hooks again.
+- **Settings in your shell keep working.** `DUCKY_HOME` and the other `DUCKY_…` settings still count where the
+  `SUDOCADE_…` one is not set. Only `DUCKY_COMMAND` does not: it names the old program.
+- Friends on the same Wi-Fi can still play each other when one of them has the old version.
 
 ### Windows (2026-12-23)
 - **Shellduck plays on Windows 11.** The hub opens in a Windows Terminal window of its own, sized to your

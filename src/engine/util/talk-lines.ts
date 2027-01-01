@@ -103,7 +103,7 @@ const BANTER: Readonly<Record<BanterMood, readonly string[]>> = {
 };
 
 /**
- * A line for the classic games (`ducky classic <id>`), which draw their own bubble and pick for
+ * A line for the classic games (`sudocade classic <id>`), which draw their own bubble and pick for
  * themselves; `claudeWins` is their name for "the opponent won". Engine games have `GameModule.talk`.
  */
 export function banter(mood: BanterMood): string {

@@ -19,7 +19,7 @@ import { spawnPty, type PtyOptions } from '../../engine/testing/pty.js';
 import { hangman } from './engine.js';
 import { hmLayout } from './surface-layout.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-hm-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-hm-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const SEED = 7;
@@ -32,7 +32,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 60_000,
   });
 }

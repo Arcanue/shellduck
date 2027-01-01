@@ -18,13 +18,13 @@ import type { ScreenSnapshot } from '../../../engine/testing/screen.js';
 import { tacticsLayout } from './layout.js';
 import { OPTION_NAMES } from './rules.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-beak-tactics-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-beak-tactics-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: number, level: string, env: Readonly<Record<string, string>> = {}) {
   return spawnPty(
     [process.execPath, '--import', 'tsx', join(REPO_ROOT, 'src', 'games', 'beak-brawl', 'dev-play.ts'), '--seed', '11', '--start', 'fight', '--mode', 'tactics', '--fighter', 'quill', '--foe', 'zip', '--level', level],
-    { cols, rows, profile, cwd: REPO_ROOT, env: { DUCKY_HOME: home, HOME: home, ...env }, timeoutMs: 280_000 },
+    { cols, rows, profile, cwd: REPO_ROOT, env: { SUDOCADE_HOME: home, HOME: home, ...env }, timeoutMs: 280_000 },
   );
 }
 

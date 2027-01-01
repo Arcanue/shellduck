@@ -1,5 +1,5 @@
 /**
- * `ducky play <engine-game-id> [--seed N] [--sidebar] [--writer worker|inline]`: runs an engine game
+ * `sudocade play <engine-game-id> [--seed N] [--sidebar] [--writer worker|inline]`: runs an engine game
  * in this terminal's alternate screen (src/engine/app/play.ts does the work).
  *
  * Exit codes: 0 after the player quits, 1 when the game cannot run here (not a terminal, tier too
@@ -11,13 +11,13 @@ import type { AnyGameModule, ControlChoice, ExitSignal, PlayGameOptions, PlayOut
 import type { CommandIO } from './io.js';
 import { PLAY_USAGE } from './router.js';
 
-/** Arguments for `ducky play`. */
+/** Arguments for `sudocade play`. */
 export interface PlayArgs {
   readonly gameId: string;
   readonly args: readonly string[];
 }
 
-/** Parsed `ducky play` flags. */
+/** Parsed `sudocade play` flags. */
 export interface PlayFlags {
   readonly seed?: number;
   readonly sidebar?: 'collapsed' | 'expanded';
@@ -37,13 +37,13 @@ export interface PlayDeps {
   readonly exitAfterSignal: (signal: ExitSignal) => void;
   /**
    * The player's settings for a game, read from config.json. Production never throws: a missing or
-   * broken file gives the defaults, as leaving this out does. Read only: `ducky play` does not write
+   * broken file gives the defaults, as leaving this out does. Read only: `sudocade play` does not write
    * config.json (a running hub owns it).
    */
   readonly settings?: (gameId: string) => Promise<PlaySettings>;
 }
 
-/** The usage line of `ducky play` (defined in router.ts, which dispatch.ts loads anyway). */
+/** The usage line of `sudocade play` (defined in router.ts, which dispatch.ts loads anyway). */
 export { PLAY_USAGE };
 const USAGE = PLAY_USAGE;
 
@@ -69,7 +69,7 @@ export function parsePlayFlags(args: readonly string[]): PlayFlags | { readonly 
   return { ...(seed !== undefined ? { seed } : {}), ...(sidebar !== undefined ? { sidebar } : {}), ...(writer !== undefined ? { writer } : {}) };
 }
 
-/** Production dependencies. Loaded lazily so `ducky --version` never loads the engine. */
+/** Production dependencies. Loaded lazily so `sudocade --version` never loads the engine. */
 export async function defaultPlayDeps(): Promise<PlayDeps> {
   const [engine, catalog] = await Promise.all([import('../engine/index.js'), import('../games/catalog.js')]);
   return {
@@ -83,21 +83,24 @@ export async function defaultPlayDeps(): Promise<PlayDeps> {
   };
 }
 
-/** What the player's settings say about a game played with `ducky play`. */
+/** What the player's settings say about a game played with `sudocade play`. */
 export interface PlaySettings {
   /** Its remembered scheme, else Settings › Playing › Controls, and mouse look. */
   readonly controls: ControlChoice;
   /** Settings › Playing › Opponent talks. */
   readonly talk: boolean;
-  /** Whether Shellduck listens to the mouse at all. */
+  /** Whether Sudocade listens to the mouse at all. */
   readonly mouse: boolean;
 }
 
-/** `PlaySettings` from config.json in the Shellduck home `host` points at. Never throws: a missing or unreadable file gives the defaults. */
+/** `PlaySettings` from config.json in the Sudocade home `host` points at. Never throws: a missing or unreadable file gives the defaults. */
 export async function readPlaySettings(host: { readonly env: Readonly<Record<string, string | undefined>>; readonly platform: string; readonly homedir?: string }, gameId: string): Promise<PlaySettings> {
   try {
     const [home, contracts, input] = await Promise.all([import('../hub/home/index.js'), import('../hub/contracts/home.js'), import('../engine/contracts/index.js')]);
-    const { settings } = await home.readSettingsOnce(contracts.duckyPaths(home.homeEnvOf(host)).config);
+    const homeEnv = home.homeEnvOf(host);
+    // Only settings are read here, and a game without them plays with the defaults: no need to stop.
+    await home.importOldHome(homeEnv);
+    const { settings } = await home.readSettingsOnce(contracts.sudocadePaths(homeEnv).config);
     return { controls: input.controlsFor(settings.controls, gameId), talk: settings.opponents.talk, mouse: settings.mouse.enabled };
   } catch {
     return { controls: { scheme: 'auto', mouseLook: true, look: { sensitivity: 100 } }, talk: true, mouse: true };

@@ -148,19 +148,19 @@ describe('createNodeTermIO', () => {
   });
 
   // RT-05 (DEC-21): Windows Terminal got Tier C input (no mouse, focus or paste) by default.
-  it('has VT input under Windows Terminal, not under conhost unless DUCKY_VT_INPUT=1; =0 turns it off anywhere', () => {
+  it('has VT input under Windows Terminal, not under conhost unless SUDOCADE_VT_INPUT=1; =0 turns it off anywhere', () => {
     const { writeSync } = recorder();
     const make = (platform: string, env: Record<string, string>) => createNodeTermIO({ stdin: fakeStdin().stream, stdout: fakeStdout(), env, platform, writeSync, chcp: () => 'Active code page: 65001' });
     expect(make('linux', {}).vtInput).toBe(true);
     expect(make('darwin', {}).vtInput).toBe(true);
     expect(make('win32', { WT_SESSION: '0b1c2d3e' }).vtInput).toBe(true);
     expect(make('win32', {}).vtInput).toBe(false);
-    expect(make('win32', { DUCKY_VT_INPUT: '1' }).vtInput).toBe(true);
-    expect(make('win32', { DUCKY_VT_INPUT: 'nonsense' }).vtInput).toBe(false);
-    for (const platform of ['win32', 'linux', 'darwin']) expect(make(platform, { WT_SESSION: 'x', DUCKY_VT_INPUT: '0' }).vtInput).toBe(false);
+    expect(make('win32', { SUDOCADE_VT_INPUT: '1' }).vtInput).toBe(true);
+    expect(make('win32', { SUDOCADE_VT_INPUT: 'nonsense' }).vtInput).toBe(false);
+    for (const platform of ['win32', 'linux', 'darwin']) expect(make(platform, { WT_SESSION: 'x', SUDOCADE_VT_INPUT: '0' }).vtInput).toBe(false);
     expect(vtInputState('win32', { WT_SESSION: 'x' })).toEqual({ on: true, source: 'windows-terminal' });
     expect(vtInputState('win32', {})).toEqual({ on: false, source: 'conhost' });
-    expect(vtInputState('linux', { DUCKY_VT_INPUT: 'no' })).toEqual({ on: false, source: 'env-off' });
+    expect(vtInputState('linux', { SUDOCADE_VT_INPUT: 'no' })).toEqual({ on: false, source: 'env-off' });
   });
 
   it('gives Windows Terminal mouse, focus events and bracketed paste in the derived caps', () => {

@@ -1,5 +1,5 @@
 /**
- * The IPC client (contracts/ipc.ts): `ducky open`, `ducky status`, `ducky doctor` and tests talk to
+ * The IPC client (contracts/ipc.ts): `sudocade open`, `sudocade status`, `sudocade doctor` and tests talk to
  * the hub through it.
  *
  * - `connectHub`: the private-directory check, then a connect with a timeout (150 ms by default:
@@ -7,7 +7,7 @@
  * - `connectHubAt`: `connectHub` on the endpoint this client computed, falling back to the endpoint
  *   `run/hub.json` names when nothing answers there. On Linux the endpoint depends on the caller's
  *   `XDG_RUNTIME_DIR`: a client without it (cron, `sudo -u`, some sandboxes) or with another one
- *   computes `<home>/run/hub.sock` while the hub listens in `$XDG_RUNTIME_DIR/ducky`, and would
+ *   computes `<home>/run/hub.sock` while the hub listens in `$XDG_RUNTIME_DIR/sudocade`, and would
  *   start a second hub. The fallback is used only when `run/` and the named socket's directory are
  *   both private to this user (`checkPrivateDir`: owned, 0700, not a symlink).
  * - `HubConnection.request`: one NDJSON request, matched to its response by id, with a timeout;
@@ -21,7 +21,7 @@
  */
 
 import type { Socket } from 'node:net';
-import type { DuckyPaths, HubEndpoint } from '../contracts/home.js';
+import type { SudocadePaths, HubEndpoint } from '../contracts/home.js';
 import {
   createLineSplitter,
   encodeLine,
@@ -177,7 +177,7 @@ export async function connectHub(endpoint: HubEndpoint, owner: DirOwner, timeout
  * path whose directory, like `run/` itself, is private to this user. Undefined otherwise (no file,
  * the same endpoint, a pipe, a foreign or loose directory, a symlink). Never throws.
  */
-export async function hubInfoEndpoint(paths: Pick<DuckyPaths, 'endpoint' | 'hubInfo'>, owner: DirOwner): Promise<HubEndpoint | undefined> {
+export async function hubInfoEndpoint(paths: Pick<SudocadePaths, 'endpoint' | 'hubInfo'>, owner: DirOwner): Promise<HubEndpoint | undefined> {
   if (paths.endpoint.kind !== 'unix' || owner.platform === 'win32') return undefined;
   const info = await readHubInfo(paths);
   if (info === undefined || info.endpoint === paths.endpoint.path || !isAbsolutePath(info.endpoint, owner.platform) || !info.endpoint.endsWith('.sock')) return undefined;
@@ -192,7 +192,7 @@ export async function hubInfoEndpoint(paths: Pick<DuckyPaths, 'endpoint' | 'hubI
  * endpoint `run/hub.json` names instead (`hubInfoEndpoint`; see the module comment). The first
  * failure is what a caller sees when the fallback finds nothing either. Never throws.
  */
-export async function connectHubAt(paths: Pick<DuckyPaths, 'endpoint' | 'hubInfo'>, owner: DirOwner, timeoutMs: number = IPC_TIMEOUTS.connectMs): Promise<HubConnect> {
+export async function connectHubAt(paths: Pick<SudocadePaths, 'endpoint' | 'hubInfo'>, owner: DirOwner, timeoutMs: number = IPC_TIMEOUTS.connectMs): Promise<HubConnect> {
   const first = await connectHub(paths.endpoint, owner, timeoutMs);
   if (first.ok || (first.reason !== 'absent' && first.reason !== 'refused')) return first;
   const named = await hubInfoEndpoint(paths, owner);
@@ -209,7 +209,7 @@ export type HubCall<O extends HubOp> =
 
 /** What an authorized request needs. */
 export interface AuthorizedRequestOptions {
-  readonly paths: Pick<DuckyPaths, 'hubInfo'>;
+  readonly paths: Pick<SudocadePaths, 'hubInfo'>;
   /** Opens a new connection (the endpoint, after the directory check). */
   readonly connect: () => Promise<HubConnect>;
   readonly timeoutMs: number;
@@ -267,7 +267,7 @@ export async function requestAuthorized<O extends HubOp>(op: O, body: RequestBod
 
 /** Options of `callHub`. */
 export interface CallHubOptions {
-  readonly paths: Pick<DuckyPaths, 'hubInfo' | 'endpoint'>;
+  readonly paths: Pick<SudocadePaths, 'hubInfo' | 'endpoint'>;
   readonly owner: DirOwner;
   readonly connectTimeoutMs?: number;
   readonly timeoutMs?: number;

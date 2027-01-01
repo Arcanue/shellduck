@@ -19,7 +19,7 @@
  */
 
 import type { Registry } from '../../engine/contracts/index.js';
-import type { AtomicWriter, DuckyPaths } from './home.js';
+import type { AtomicWriter, SudocadePaths } from './home.js';
 import type { CommandRunner } from './runner.js';
 import type { AgentId, SessionCounts, SessionRecord, SessionView } from './sessions.js';
 import type { JumpResult, WindowChain } from './windows.js';
@@ -32,7 +32,7 @@ export type RefreshReason = 'start' | 'timer' | 'watch' | 'nudge' | 'visible' | 
 
 /** What a source gets from the registry. */
 export interface SessionSourceContext {
-  readonly paths: DuckyPaths;
+  readonly paths: SudocadePaths;
   readonly runner: CommandRunner;
   readonly platform: string;
   /** Epoch ms. */
@@ -88,7 +88,7 @@ export interface ListOptions {
   /**
    * Include sessions shown as 'gone' (default false). The registry keeps a gone session for
    * SESSION_TIMING.goneHideMs (sessions.ts), ranked last, so the Sessions screen, the play sidebar
-   * and `ducky status` can show it dimmed; then it is dropped and its file deleted.
+   * and `sudocade status` can show it dimmed; then it is dropped and its file deleted.
    */
   readonly includeGone?: boolean;
   readonly agent?: AgentId;
@@ -139,7 +139,7 @@ export interface SessionRegistry {
  * builds it. Sources come from a registry (O11) so a plugin can add one before or after start.
  */
 export interface SessionRegistryDeps {
-  readonly paths: DuckyPaths;
+  readonly paths: SudocadePaths;
   readonly runner: CommandRunner;
   readonly platform: string;
   readonly writer: AtomicWriter;
@@ -158,17 +158,17 @@ export interface SnapshotOptions {
   readonly foldInbox?: boolean;
   /**
    * List gone sessions younger than SESSION_TIMING.goneHideMs (last, with state 'gone'), as the hub
-   * does. Default true: `ducky status` shows what ended in the last minutes; `false` leaves them out.
+   * does. Default true: `sudocade status` shows what ended in the last minutes; `false` leaves them out.
    */
   readonly includeGone?: boolean;
 }
 
 /**
- * Reads the sessions without a hub (`ducky status` when no hub answers, `ducky doctor`): validates
+ * Reads the sessions without a hub (`sudocade status` when no hub answers, `sudocade doctor`): validates
  * the record files, optionally folds the inbox in memory, applies the timing rules and sorts. Never
  * writes, deletes or runs anything. Implemented in src/hub/sessions as `readSessionSnapshot`.
  */
-export type ReadSessionSnapshot = (paths: DuckyPaths, now: number, options?: SnapshotOptions) => Promise<readonly SessionView[]>;
+export type ReadSessionSnapshot = (paths: SudocadePaths, now: number, options?: SnapshotOptions) => Promise<readonly SessionView[]>;
 
 // ─── The hub registry's extras (what `createSessionRegistry` returns and gives its sources) ──────
 

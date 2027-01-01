@@ -30,7 +30,7 @@ let clock: number;
 const now = (): number => (clock += 1);
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(join(tmpdir(), 'ducky-term-cache-'));
+  dir = fs.mkdtempSync(join(tmpdir(), 'sudocade-term-cache-'));
   path = join(dir, 'state', 'terminals.json');
   clock = 1_000;
 });

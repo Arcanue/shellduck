@@ -1,5 +1,5 @@
 /**
- * 'ducky-input' editing: a one-line field over a controlled `value`. The host keeps the cursor (in
+ * 'sudocade-input' editing: a one-line field over a controlled `value`. The host keeps the cursor (in
  * grapheme clusters) and the horizontal scroll on the node; edits produce a new value that goes out
  * through `onChange`. Pastes and typed text are cleaned: control characters are dropped and line
  * breaks and tabs become spaces, so nothing pasted can reach the terminal as a control sequence.

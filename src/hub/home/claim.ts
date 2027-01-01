@@ -1,6 +1,6 @@
 /**
  * The launch claim (`run/launch-hub.lock`, contracts/home.ts `LaunchClaim`): the right to open the
- * hub window, so two `ducky open` started at the same moment never open two windows.
+ * hub window, so two `sudocade open` started at the same moment never open two windows.
  *
  * Taking it is atomic: the claim is written in full to a temp file, then hard-linked to the lock
  * name (`link` fails with EEXIST when a claim exists), so nobody ever reads a half-written claim.
@@ -154,7 +154,7 @@ async function breakStale(path: string, seen: LockRead, opts: ClaimOptions): Pro
 }
 
 /**
- * Takes the launch claim at `path` (`DuckyPaths.launchLock`; its directory must exist). Wins when
+ * Takes the launch claim at `path` (`SudocadePaths.launchLock`; its directory must exist). Wins when
  * there was none, or the one there was stale; loses to a live, recent claim. Never throws.
  */
 export async function claimLaunch(path: string, opts: ClaimOptions): Promise<ClaimOutcome> {

@@ -1,5 +1,5 @@
 /**
- * Collects the network section of `ducky doctor` from this computer: the LAN settings, whether an
+ * Collects the network section of `sudocade doctor` from this computer: the LAN settings, whether an
  * identity and friends exist, the network interfaces and the two test switches. Read-only: it
  * opens no socket, sends nothing, creates no file and never reads the identity key itself.
  */

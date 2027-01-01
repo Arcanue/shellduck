@@ -37,7 +37,7 @@ export function opponentLabel(o: Opponent): string {
 
 /**
  * Whether the real-model ("Real Claude") opponent may be offered. Never in a classic game the hub
- * runs (DUCKY_CLASSIC=1): that would spend model tokens from the hub, and real-model opponents come
+ * runs (SUDOCADE_CLASSIC=1): that would spend model tokens from the hub, and real-model opponents come
  * back with the Phase 2 provider layer (DEC-5). The direct legacy CLI keeps it as an explicit,
  * labelled opt-in.
  */
@@ -68,7 +68,7 @@ export interface AskOptions {
  * sandbox markers. A child this app starts must not look like (or talk to) the session it was opened
  * from. Exact names, then prefixes; CODEX_HOME (where Codex keeps its config) is kept.
  */
-const AGENT_SESSION_VARS: readonly string[] = ['CLAUDECODE', 'CLAUDE_PID', 'CLAUDE_PROJECT_DIR', 'DUCKY_CLAUDE_MOD'];
+const AGENT_SESSION_VARS: readonly string[] = ['CLAUDECODE', 'CLAUDE_PID', 'CLAUDE_PROJECT_DIR', 'SUDOCADE_CLAUDE_MOD'];
 const AGENT_SESSION_PREFIXES: readonly string[] = ['CLAUDE_CODE_', 'CLAUDE_PLUGIN_', 'CODEX_'];
 const AGENT_SESSION_KEEP: readonly string[] = ['CODEX_HOME'];
 
@@ -81,7 +81,7 @@ export function isAgentSessionVar(name: string): boolean {
 
 /**
  * The environment of a Claude process this app starts for itself (an AI opponent): marked internal
- * for the legacy hooks (CLAUDE_GAME_INTERNAL) and for Shellduck's status writers and mod (DUCKY_INTERNAL),
+ * for the legacy hooks (CLAUDE_GAME_INTERNAL) and for Sudocade's status writers and mod (SUDOCADE_INTERNAL),
  * so it never shows up as a session in the hub, and without the variables of the agent session this
  * app was started from (isAgentSessionVar). PATH, HOME, CODEX_HOME and the rest stay.
  */
@@ -89,7 +89,7 @@ export function internalAgentEnv(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [k, v] of Object.entries(base)) if (v !== undefined && !isAgentSessionVar(k)) env[k] = v;
   env.CLAUDE_GAME_INTERNAL = '1';
-  env.DUCKY_INTERNAL = '1';
+  env.SUDOCADE_INTERNAL = '1';
   return env;
 }
 

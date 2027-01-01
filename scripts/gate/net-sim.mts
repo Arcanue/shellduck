@@ -12,7 +12,7 @@
  *       process module, and a peer that sends prompt-shaped text only ever sees it as a name.
  *
  * Run (from the repo root):  npx tsx scripts/gate/net-sim.mts
- * Writes $DUCKY_GATE_OUT/net-sim.json (default $TMPDIR/ducky-gate) and exits 1 when a check fails.
+ * Writes $SUDOCADE_GATE_OUT/net-sim.json (default $TMPDIR/sudocade-gate) and exits 1 when a check fails.
  * Everything runs under a temporary directory; the real home is never read or written.
  */
 

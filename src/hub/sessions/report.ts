@@ -1,13 +1,13 @@
 /**
- * `ducky report <agent> <event> [--session <id>]`: the Node hook writer in the ducky CLI (inbox.ts).
- * The shipped hooks run the plugins' own writers (the POSIX sh `ducky-report`, and on Windows the
- * Node `ducky-report.mjs`, which need no ducky install); this is the same writer for hooks you wire
+ * `sudocade report <agent> <event> [--session <id>]`: the Node hook writer in the sudocade CLI (inbox.ts).
+ * The shipped hooks run the plugins' own writers (the POSIX sh `sudocade-report`, and on Windows the
+ * Node `sudocade-report.mjs`, which need no sudocade install); this is the same writer for hooks you wire
  * up yourself, and the reference the shims are tested against. Stdin is the hook's JSON. It must be
  * fast, silent and harmless. The rules are the same in all three writers:
  *
- * 1. `DUCKY_INTERNAL` set (Shellduck's own AI opponents): exit at once, write nothing.
+ * 1. `SUDOCADE_INTERNAL` set (Sudocade's own AI opponents): exit at once, write nothing.
  * 2. Unknown agent or event: write nothing.
- * 3. Claude: when DUCKY_CLAUDE_MOD equals CLAUDE_PID, the Shellduck mod reports this session in-process
+ * 3. Claude: when SUDOCADE_CLAUDE_MOD equals CLAUDE_PID, the Sudocade mod reports this session in-process
  *    (it sets the variable for its own process and the hooks it starts, and clears it when it is
  *    unloaded): write nothing, read nothing (research 06 §2.4).
  * 4. Read stdin, at most INBOX_PAYLOAD_LIMITS[event] bytes and REPORT_STDIN_TIMEOUT_MS.
@@ -32,7 +32,7 @@
 import { Buffer } from 'node:buffer';
 import { randomBytes } from 'node:crypto';
 import { promises as fsp } from 'node:fs';
-import { atomicTempPath, joinPath, type DuckyPaths } from '../contracts/home.js';
+import { atomicTempPath, joinPath, type SudocadePaths } from '../contracts/home.js';
 import { formatInboxEvent, inboxFileName, INBOX_EVENT_EXT, INBOX_LIMITS, INBOX_PAYLOAD_LIMITS, isHookEvent, isTopLevelAt, looseSessionId, minimalHookPayload, payloadSessionId, REPORT_STDIN_TIMEOUT_MS } from '../contracts/inbox.js';
 import { isInternalAgentEnv, isSafeAgentId, isSafeSessionId, pickTerminalEnv, sessionFileName, type AgentId } from '../contracts/sessions.js';
 import { cleanUntrustedText } from '../contracts/text.js';
@@ -43,7 +43,7 @@ export type ReportOutcome = 'written' | 'internal' | 'bad-args' | 'no-session' |
 
 /** What `reportHookEvent` needs (all injected; `src/commands/report.ts` passes the real process). */
 export interface ReportDeps {
-  readonly paths: DuckyPaths;
+  readonly paths: SudocadePaths;
   readonly platform: string;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly cwd: string;
@@ -75,9 +75,9 @@ function envSessionId(agent: AgentId, env: Readonly<Record<string, string | unde
   return v !== undefined && isSafeSessionId(v) ? v : undefined;
 }
 
-/** The Claude mod reports this session itself: it set DUCKY_CLAUDE_MOD to its CLAUDE_PID. */
+/** The Claude mod reports this session itself: it set SUDOCADE_CLAUDE_MOD to its CLAUDE_PID. */
 export function modReportsSession(agent: AgentId, env: Readonly<Record<string, string | undefined>>): boolean {
-  const marker = env.DUCKY_CLAUDE_MOD;
+  const marker = env.SUDOCADE_CLAUDE_MOD;
   return agent === 'claude' && marker !== undefined && marker !== '' && marker === env.CLAUDE_PID;
 }
 

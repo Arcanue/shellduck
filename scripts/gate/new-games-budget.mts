@@ -20,7 +20,7 @@
 //
 //   npx tsx scripts/gate/new-games-budget.mts [profile] [WxH,WxH]   (default ghostty 120x40,200x60)
 //     NG_SKIP_DETAIL=1 leaves out the detail run; NG_ONLY_DETAIL=1 runs only it
-//     -> $DUCKY_GATE_OUT/new-games-budget-<profile>.json   (needs a build: present() is timed in dist)
+//     -> $SUDOCADE_GATE_OUT/new-games-budget-<profile>.json   (needs a build: present() is timed in dist)
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -28,7 +28,7 @@ import { pathToFileURL } from 'node:url';
 import { FRAME_BUDGETS } from '../../src/engine/contracts/index.ts';
 import { demoSlot } from '../../src/hub/app/ui/sizes.ts';
 import { previewByteBudget } from '../../src/hub/preview.ts';
-import { GATE_DIR, GATE_ENV, DUCKY, REPO, USE_SOURCE, leaveGame, openGamePage, playGame, waitForHome, cleanup, dump, cpuOver, hubPid, log, makeHome, restoreCheck, sleep, spawnPty, writeResult, type Home, type PtySession } from './lib.mts';
+import { GATE_DIR, GATE_ENV, SUDOCADE, REPO, USE_SOURCE, leaveGame, openGamePage, playGame, waitForHome, cleanup, dump, cpuOver, hubPid, log, makeHome, restoreCheck, sleep, spawnPty, writeResult, type Home, type PtySession } from './lib.mts';
 
 const WINDOW = Number(process.env.NG_WINDOW_MS ?? 12_000);
 const profile = (process.argv[2] ?? 'ghostty') as 'ghostty';
@@ -50,7 +50,7 @@ async function withHub(cols: number, rows: number, replyDelayMs: number | undefi
   const h = makeHome('ng-budget');
   const perfOut = join(h.dir, 'perf.json');
   const env = { ...GATE_ENV, ...h.env, NODE_OPTIONS: `--import ${pathToFileURL(join(GATE_DIR, 'perf-preload.mjs')).href}`, GATE_PERF_OUT: perfOut };
-  const app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env, timeoutMs: 600_000, ...(replyDelayMs !== undefined ? { replyDelayMs } : {}) });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env, timeoutMs: 600_000, ...(replyDelayMs !== undefined ? { replyDelayMs } : {}) });
   const phases: Record<string, any> = {};
   const failures: string[] = [];
   const slot = demoSlot({ width: cols, height: rows });
@@ -123,7 +123,7 @@ async function withHub(cols: number, rows: number, replyDelayMs: number | undefi
     await sleep(2000);
     await body(ctx);
     await app.key('ctrl+c');
-    await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
+    await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 });
     await app.key('ctrl+c');
     const e = await app.waitForExit({ timeoutMs: 10_000 });
     exit = { code: e.code, restore: restoreCheck(app).ok };
@@ -173,7 +173,7 @@ let failed = false;
 // NG_ONLY_DETAIL=1 runs only the detail-under-load part (no build needed: it runs from source).
 for (const [cols, rows] of process.env.NG_ONLY_DETAIL === '1' ? [] : sizes) {
   const tag = `${cols}x${rows}`;
-  if (USE_SOURCE) log('note: DUCKY_GATE_SOURCE=1: present() is not timed');
+  if (USE_SOURCE) log('note: SUDOCADE_GATE_SOURCE=1: present() is not timed');
   const calm = await withHub(cols, rows, undefined, async (c) => {
     await c.select('Splat Standoff');
     await c.phase('preview-splat-standoff', 'preview');
@@ -272,7 +272,7 @@ async function detailUnderLoad(cols: number, rows: number): Promise<{ phases: Re
     if (starved!.distinctPoses < 3) failures.push(`detail: the duck hardly moved while starved (${starved!.distinctPoses} poses): input lost?`);
     await leaveGame(app, 'Featherstorm', 'quit');
     await app.key('ctrl+c');
-    await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
+    await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 });
     await app.key('ctrl+c');
     const e = await app.waitForExit({ timeoutMs: 10_000 });
     exit = { code: e.code, restore: restoreCheck(app).ok };

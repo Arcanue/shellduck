@@ -21,7 +21,7 @@ export const USAGE_MAX_PROVIDERS = 64;
 
 const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 
-/** The usage file under the store directory (`DuckyPaths.store`). */
+/** The usage file under the store directory (`SudocadePaths.store`). */
 export function usageFilePath(storeDir: string, platform: string): string {
   return joinPath(platform, storeDir, USAGE_FILE);
 }

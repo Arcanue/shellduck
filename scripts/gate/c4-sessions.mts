@@ -1,21 +1,21 @@
 // Gate criterion 4: sessions. Latency from a Claude mod record / a Codex hook event (the real sh
-// writer, plugin-codex/bin/ducky-report, into the temp home) to the Sessions screen and to the column
+// writer, plugin-codex/bin/sudocade-report, into the temp home) to the Sessions screen and to the column
 // beside a running game; priority order on both; a dead agent pid (a `sleep` this script starts)
 // turning gone; old gone records hidden; a click in the column pausing the game and running the (fake) jump chain
-// with the session's tty; `ducky open` returning to the same paused game.
+// with the session's tty; `sudocade open` returning to the same paused game.
 //
-//   npx tsx scripts/gate/c4-sessions.mts [profile]     -> $DUCKY_GATE_OUT/c4-<profile>.json; exits 1 when a check fails
+//   npx tsx scripts/gate/c4-sessions.mts [profile]     -> $SUDOCADE_GATE_OUT/c4-<profile>.json; exits 1 when a check fails
 import { execFile, spawn } from 'node:child_process';
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { waitForHome, playGame, inGame, spawnPty, makeHome, DUCKY, REPO, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, fakeRuns, hubLog, duckyOpen, writeResult, type Home, type PtySession, type ScreenSnapshot } from './lib.mts';
+import { waitForHome, playGame, inGame, spawnPty, makeHome, SUDOCADE, REPO, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, fakeRuns, hubLog, sudocadeOpen, writeResult, type Home, type PtySession, type ScreenSnapshot } from './lib.mts';
 
 const profile = (process.argv[2] ?? 'ghostty') as any;
 const result: any = { profile };
 
 function seed(h: Home, id: string, f: { state: string; cwd: string; title?: string; waitingFor?: string; sinceAgoMs?: number; tty?: string; agentPid?: number; agentStart?: string; env?: Record<string, string> }): void {
   const now = Date.now();
-  const dir = join(h.ducky, 'sessions');
+  const dir = join(h.sudocade, 'sessions');
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const rec = {
     v: 1, agent: 'claude', id, seq: now, state: f.state, since: now - (f.sinceAgoMs ?? 0), cwd: f.cwd,
@@ -32,7 +32,7 @@ function seed(h: Home, id: string, f: { state: string; cwd: string; title?: stri
 function hook(h: Home, event: string, payload: Record<string, unknown>, shell = 'sh'): Promise<number> {
   const t0 = performance.now();
   return new Promise((resolve, reject) => {
-    const c = execFile(shell, [join(REPO, 'plugin-codex', 'bin', 'ducky-report'), 'codex', event], { env: { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: h.dir, DUCKY_HOME: h.ducky }, timeout: 5000 }, (e) => (e ? reject(e) : resolve(performance.now() - t0)));
+    const c = execFile(shell, [join(REPO, 'plugin-codex', 'bin', 'sudocade-report'), 'codex', event], { env: { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: h.dir, SUDOCADE_HOME: h.sudocade }, timeout: 5000 }, (e) => (e ? reject(e) : resolve(performance.now() - t0)));
     c.stdin?.end(JSON.stringify(payload));
   });
 }
@@ -58,7 +58,7 @@ function rowsOf(s: Pick<ScreenSnapshot, 'lines'>, names: string[], x0 = 0, x1 = 
 {
   const h = makeHome('c4a');
   // Tall enough for every row of the list.
-  const app = await spawnPty([...DUCKY, 'hub'], { cols: 120, rows: 60, profile, env: h.env, timeoutMs: 300_000 });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols: 120, rows: 60, profile, env: h.env, timeoutMs: 300_000 });
   const lat: any = { screenClaude: [], screenCodex: [], screenCodexPerm: [], sideClaude: [], sideCodex: [], sideState: [], hookMs: [] };
   try {
     await waitForHome(app, 20_000);
@@ -108,7 +108,7 @@ function rowsOf(s: Pick<ScreenSnapshot, 'lines'>, names: string[], x0 = 0, x1 = 
     await app.key('escape');
     await app.waitForText('PAUSED', { timeoutMs: 3000 });
     await app.key('ctrl+c');
-    await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 }).catch(() => undefined);
+    await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 }).catch(() => undefined);
     await app.key('ctrl+c');
     const exit = await app.waitForExit({ timeoutMs: 10_000 });
     result.a = { exit: exit.code, restore: restoreCheck(app).ok, echo: echoCheck(app) ?? null };
@@ -120,7 +120,7 @@ function rowsOf(s: Pick<ScreenSnapshot, 'lines'>, names: string[], x0 = 0, x1 = 
   log('latency', JSON.stringify(lat));
 }
 
-// ── C + D + E: priority order, gone ageing, liveness, jump target, `ducky open` back ──
+// ── C + D + E: priority order, gone ageing, liveness, jump target, `sudocade open` back ──
 {
   const h = makeHome('c4c');
   // A live process to stand in for an agent, then killed (liveness → gone).
@@ -139,7 +139,7 @@ function rowsOf(s: Pick<ScreenSnapshot, 'lines'>, names: string[], x0 = 0, x1 = 
   seed(h, 'p-gone-new', { state: 'gone', cwd: '/work/p8-gone-new', sinceAgoMs: 1 * M });
   seed(h, 'p-live', { state: 'working', cwd: '/work/pl-live', sinceAgoMs: 0, agentPid: sleeper.pid!, agentStart: lstart });
   const names = ['p1a-perm-old', 'p1b-perm-new', 'p2-input', 'p3-error', 'p4-done', 'pl-live', 'p5-work-new', 'p6-work-old', 'p7-idle', 'p8-gone-new', 'p9-gone-old'];
-  const app = await spawnPty([...DUCKY, 'hub'], { cols: 160, rows: 60, profile, env: h.env, timeoutMs: 300_000 });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols: 160, rows: 60, profile, env: h.env, timeoutMs: 300_000 });
   try {
     await waitForHome(app, 20_000);
     await app.key('2');
@@ -184,10 +184,10 @@ function rowsOf(s: Pick<ScreenSnapshot, 'lines'>, names: string[], x0 = 0, x1 = 
     const paused = await app.snapshot();
     result.pausedMenu = paused.contains('Resume');
     await dump(app, `c4-${profile}-jump-paused`, true);
-    // Back from the agent's window: Esc closes the menu? No: stay paused; go to the hub (2), then `ducky open`.
+    // Back from the agent's window: Esc closes the menu? No: stay paused; go to the hub (2), then `sudocade open`.
     await app.key('2');
     await app.waitFor((x) => x.lines[0]!.includes('Cloud Hopper paused'), { timeoutMs: 3000, what: 'the hub over the paused game' });
-    const op = await duckyOpen(h, ['--json', '--from', 'claude', '--session', 'p-perm-new']);
+    const op = await sudocadeOpen(h, ['--json', '--from', 'claude', '--session', 'p-perm-new']);
     result.reopen = { code: op.code, ms: op.ms, out: op.out.trim() };
     const again = await app.waitForText('PAUSED · Cloud Hopper', { timeoutMs: 5000 });
     result.reopenPaused = again.contains('Resume');
@@ -196,7 +196,7 @@ function rowsOf(s: Pick<ScreenSnapshot, 'lines'>, names: string[], x0 = 0, x1 = 
     await dump(app, `c4-${profile}-reopen-paused`, true);
     result.focusSelfRuns = fakeRuns(h).slice(before + runs.length).filter((r) => r.argv[0] !== 'ps').map((r) => r.argv.slice(0, 3));
     await app.key('ctrl+c');
-    await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 }).catch(() => undefined);
+    await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 }).catch(() => undefined);
     await app.key('ctrl+c');
     const exit = await app.waitForExit({ timeoutMs: 10_000 });
     result.c = { exit: exit.code, restore: restoreCheck(app).ok, echo: echoCheck(app) ?? null, viol: violations(app).length };

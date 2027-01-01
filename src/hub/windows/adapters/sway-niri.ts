@@ -7,7 +7,7 @@
  */
 
 import type { AdapterContext, FocusResult, FocusTarget } from '../../contracts/index.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, type SudocadeWindowAdapter } from '../types.js';
 import { chooseSelfWindow, chooseSessionWindow, int, isObject, parseJson, str, type CompositorWindow } from './compositor-common.js';
 
 const TIMEOUT_MS = 2_000;
@@ -67,7 +67,7 @@ const done = (kind: string, window: CompositorWindow, why: string): FocusResult 
 });
 
 /** The sway adapter. */
-export function createSwayAdapter(): DuckyWindowAdapter {
+export function createSwayAdapter(): SudocadeWindowAdapter {
   const swaymsg = (ctx: AdapterContext, args: readonly string[]) => ctx.runner.run(['swaymsg', ...args], { timeoutMs: TIMEOUT_MS, cleanEnv: true });
   const windows = async (ctx: AdapterContext) => {
     const r = await swaymsg(ctx, ['-t', 'get_tree', '-r']);
@@ -98,14 +98,14 @@ export function createSwayAdapter(): DuckyWindowAdapter {
     async focusSelf(self, ctx) {
       const list = await windows(ctx);
       const mine = list === undefined ? undefined : chooseSelfWindow(list, self);
-      if (mine === undefined) return failed('no window titled "Shellduck"');
+      if (mine === undefined) return failed('no window titled "Sudocade"');
       return (await focusCon(ctx, mine.id)) ? done('sway', mine, 'the hub window') : failed('swaymsg focus was refused');
     },
   };
 }
 
 /** The niri adapter. */
-export function createNiriAdapter(): DuckyWindowAdapter {
+export function createNiriAdapter(): SudocadeWindowAdapter {
   const niri = (ctx: AdapterContext, args: readonly string[]) => ctx.runner.run(['niri', 'msg', ...args], { timeoutMs: TIMEOUT_MS, cleanEnv: true });
   const windows = async (ctx: AdapterContext) => {
     const r = await niri(ctx, ['--json', 'windows']);
@@ -135,7 +135,7 @@ export function createNiriAdapter(): DuckyWindowAdapter {
     async focusSelf(self, ctx) {
       const list = await windows(ctx);
       const mine = list === undefined ? undefined : chooseSelfWindow(list, self);
-      if (mine === undefined) return failed('no window titled "Shellduck"');
+      if (mine === undefined) return failed('no window titled "Sudocade"');
       return (await focus(ctx, mine.id)) ? done('niri', mine, 'the hub window') : failed('niri refused to focus');
     },
   };

@@ -1,12 +1,12 @@
 /**
  * `store/duck.json` on disk: the duck's file (src/hub/duck/model.ts) as one versioned store file
  * (versioned.ts). The hub opens it for writing; `readDuckFile` is the look without a writer for
- * everything else (`ducky doctor`, a status line).
+ * everything else (`sudocade doctor`, a status line).
  */
 
 import { join } from 'node:path';
 
-import type { AtomicWriter, DuckyPaths } from '../contracts/index.js';
+import type { AtomicWriter, SudocadePaths } from '../contracts/index.js';
 import { DUCK_FILE, DUCK_FILE_VERSION, emptyDuckFile, parseDuckFile, serializeDuckFile, type DuckFile } from '../duck/model.js';
 import { openStoreFile, readStoreFile, type StoreFile, type StoreRead, type StoreSpec } from './versioned.js';
 
@@ -20,14 +20,14 @@ export const DUCK_SPEC: StoreSpec<DuckFile> = {
 };
 
 /** `<home>/store/duck.json`. */
-export function duckFilePath(paths: Pick<DuckyPaths, 'store'>): string {
+export function duckFilePath(paths: Pick<SudocadePaths, 'store'>): string {
   return join(paths.store, DUCK_FILE);
 }
 
 /** What opening the duck store needs. */
 export interface DuckStoreDeps {
   /** `home`, when given, is the directory every write must stay inside. */
-  readonly paths: Pick<DuckyPaths, 'store'> & Partial<Pick<DuckyPaths, 'home'>>;
+  readonly paths: Pick<SudocadePaths, 'store'> & Partial<Pick<SudocadePaths, 'home'>>;
   readonly writer: AtomicWriter;
   /** Epoch ms. */
   readonly now: () => number;
@@ -47,6 +47,6 @@ export function openDuckStore(deps: DuckStoreDeps): Promise<StoreFile<DuckFile>>
 }
 
 /** Reads the duck file without changing anything on disk. Never throws. */
-export function readDuckFile(paths: Pick<DuckyPaths, 'store'>): Promise<StoreRead<DuckFile>> {
+export function readDuckFile(paths: Pick<SudocadePaths, 'store'>): Promise<StoreRead<DuckFile>> {
   return readStoreFile(duckFilePath(paths), DUCK_SPEC);
 }

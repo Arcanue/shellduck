@@ -205,7 +205,7 @@ describe('the first run', () => {
     expect(s.overlayOpen).toBe(false);
     s.keys('q');
     expect(s.sent('hub.quit')).toEqual([]);
-    expect(s.text()).toContain('Quit Shellduck?');
+    expect(s.text()).toContain('Quit Sudocade?');
     s.keys('escape');
     expect(s.text()).toContain('Something is tapping from the inside.');
   });

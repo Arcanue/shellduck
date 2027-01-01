@@ -1,7 +1,7 @@
 /**
  * Adapters from the terminal's capability record to what each layer is given: the Surface's drawing
- * caps, the game's input caps and the measurer's Unicode findings. Kept in one place so `ducky play`,
- * `ducky doctor --bench` and (Phase 1) the hub derive them identically, and so a late caps upgrade
+ * caps, the game's input caps and the measurer's Unicode findings. Kept in one place so `sudocade play`,
+ * `sudocade doctor --bench` and (Phase 1) the hub derive them identically, and so a late caps upgrade
  * (`TerminalSession.onCaps`) re-derives exactly the same fields.
  */
 

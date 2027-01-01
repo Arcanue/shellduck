@@ -16,7 +16,7 @@
 // procedural music. Install ffmpeg (macOS: `brew install ffmpeg`; Debian/Ubuntu: `sudo apt install
 // ffmpeg`; Windows: `winget install ffmpeg`) and run this again.
 //
-// At run time the hub looks for the loops in $DUCKY_MUSIC_DIR, then ~/.ducky/music/loops, then
+// At run time the hub looks for the loops in $SUDOCADE_MUSIC_DIR, then ~/.sudocade/music/loops, then
 // assets/music/loops of the package (src/audio/pack.ts).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -52,7 +52,7 @@ interface ManifestTrack {
   readonly prompt?: string;
 }
 const manifest = JSON.parse(readFileSync(join(ROOT, 'assets', 'music', 'manifest.json'), 'utf8')) as { tracks: ManifestTrack[] };
-const scratch = mkdtempSync(join(tmpdir(), 'ducky-loops-'));
+const scratch = mkdtempSync(join(tmpdir(), 'sudocade-loops-'));
 
 /** The track as interleaved stereo 16-bit samples at 48 kHz. */
 function decode(file: string): Int16Array {

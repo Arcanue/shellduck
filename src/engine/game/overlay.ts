@@ -4,7 +4,7 @@
  * keys never reach the game's held state). The overlay answers with a command; the host acts on it.
  *
  * The hub replaces the default with its own menu (Resume · Restart · Sessions · Options · Exit game) and handles its extra items itself through the GameSession it
- * holds; `ducky play` uses `defaultPauseOverlay()`.
+ * holds; `sudocade play` uses `defaultPauseOverlay()`.
  */
 
 import type { DrawCtx, GameMeta, InputEvent, Rect, Surface } from '../contracts/index.js';

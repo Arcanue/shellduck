@@ -39,7 +39,7 @@ function play(width: number, height: number, steps: number, seed = 7): Cost {
   const hooks = createSinkHooks();
   const presenter = new CellPresenter({ caps, quantizer: createQuantizer('truecolor'), budget: FRAME_BUDGETS.gpu, fd: -1, writer: 'inline', repaint: 'diff' }, new InlineSink(() => {}, hooks), hooks);
   presenter.present(root, { fence: false });
-  // The play view as `ducky play` gives it: the window less the hint bar and the sidebar strip.
+  // The play view as `sudocade play` gives it: the window less the hint bar and the sidebar strip.
   const view = root.view({ x: 0, y: 0, width: width - 3, height: height - 1 });
   const state = initSplat(seed, { mode: 'vs-ai', options: { howto: 'off', planSeconds: 15 } });
   const rngs = [createRng(seed), createRng(seed + 1)];

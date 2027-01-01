@@ -1,6 +1,6 @@
 /**
  * Plays the engine Snake straight from source, for the pty harness and for development before the
- * catalog lists it (then `ducky play snake` does the same):
+ * catalog lists it (then `sudocade play snake` does the same):
  *
  *   node --import tsx src/games/snake/dev-play.ts [--seed N] [--sidebar] [--attract]
  *

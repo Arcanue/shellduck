@@ -1,13 +1,13 @@
 /**
- * `ducky report <agent> <event> [--session <id>]`: the hook writer built into the ducky CLI, for
- * hooks you wire up yourself (the plugins' hooks run their own writers, plugin/libexec/ducky-report
- * and ducky-report.mjs, which follow the same rules). The work is in src/hub/sessions/report.ts;
+ * `sudocade report <agent> <event> [--session <id>]`: the hook writer built into the sudocade CLI, for
+ * hooks you wire up yourself (the plugins' hooks run their own writers, plugin/libexec/sudocade-report
+ * and sudocade-report.mjs, which follow the same rules). The work is in src/hub/sessions/report.ts;
  * this file wires the real process to it. Being a hook, it always exits 0 and prints `{}` (nothing
  * for 'permission', so it never answers an allow/deny question), whatever happens.
  */
 
 import { homedir } from 'node:os';
-import { duckyPaths } from '../hub/contracts/home.js';
+import { sudocadePaths } from '../hub/contracts/home.js';
 import { readStdinCapped, reportHookEvent, type ReportDeps, type ReportOutcome, type StdinLike } from '../hub/sessions/index.js';
 import type { ReportArgs } from './dispatch.js';
 import type { CommandContext } from './io.js';
@@ -23,12 +23,12 @@ export interface ReportRuntime {
   onOutcome?(outcome: ReportOutcome): void;
 }
 
-/** Runs `ducky report`; always resolves to 0. */
+/** Runs `sudocade report`; always resolves to 0. */
 export async function runReport(args: ReportArgs, ctx: CommandContext, runtime: Partial<ReportRuntime> = {}): Promise<number> {
   let outcome: ReportOutcome = 'failed';
   try {
     const uid = typeof process.getuid === 'function' ? process.getuid() : undefined;
-    const paths = duckyPaths({ env: ctx.env, platform: ctx.platform, homedir: runtime.homedir ?? homedir(), ...(uid !== undefined ? { uid } : {}) });
+    const paths = sudocadePaths({ env: ctx.env, platform: ctx.platform, homedir: runtime.homedir ?? homedir(), ...(uid !== undefined ? { uid } : {}) });
     const deps: ReportDeps = {
       paths,
       platform: ctx.platform,

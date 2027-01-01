@@ -1,14 +1,14 @@
 /**
  * Which sink, and why: the environment first (is sound wanted here at all?), then the providers of
- * the registry by priority, probed without making a sound. `ducky doctor audio` prints the result.
+ * the registry by priority, probed without making a sound. `sudocade doctor audio` prints the result.
  *
- * - `DUCKY_AUDIO=off|bell|alerts|sfx|full` caps the mode; `DUCKY_NO_AUDIO=1` is `off`.
- * - `DUCKY_FAKE_AUDIO=<file>`: a recording sink that writes what it is asked to play to that file and
+ * - `SUDOCADE_AUDIO=off|bell|alerts|sfx|full` caps the mode; `SUDOCADE_NO_AUDIO=1` is `off`.
+ * - `SUDOCADE_FAKE_AUDIO=<file>`: a recording sink that writes what it is asked to play to that file and
  *   outranks everything (the pty harness tests use it; it makes no sound, so it is allowed anywhere).
- * - Under a test runner (`VITEST`), in CI, without a terminal, or in a harness run (`DUCKY_NO_WINDOWS`):
+ * - Under a test runner (`VITEST`), in CI, without a terminal, or in a harness run (`SUDOCADE_NO_WINDOWS`):
  *   off. Automated runs never play sound.
  * - Over SSH: the bell only (a player would sound on the far machine, in an empty room).
- * - `DUCKY_AUDIO_BACKEND=<id>` insists on one provider.
+ * - `SUDOCADE_AUDIO_BACKEND=<id>` insists on one provider.
  * - Otherwise the first provider for this platform whose probe says yes; when none does, the bell.
  */
 
@@ -68,25 +68,25 @@ const MODES = ['off', 'bell', 'alerts', 'sfx', 'full'] as const;
 /** Decides. Never throws and never makes a sound. */
 export async function selectSinks(providers: readonly AudioSinkProvider[], environment: AudioEnvironment): Promise<SinkSelection> {
   const { env, platform } = environment;
-  const asked = (env.DUCKY_AUDIO ?? '').trim().toLowerCase();
-  if (asked === 'off' || (env.DUCKY_NO_AUDIO !== undefined && env.DUCKY_NO_AUDIO !== '' && env.DUCKY_NO_AUDIO !== '0')) {
-    return { ceiling: 'off', why: asked === 'off' ? 'turned off by DUCKY_AUDIO=off' : 'turned off by DUCKY_NO_AUDIO', candidates: [] };
+  const asked = (env.SUDOCADE_AUDIO ?? '').trim().toLowerCase();
+  if (asked === 'off' || (env.SUDOCADE_NO_AUDIO !== undefined && env.SUDOCADE_NO_AUDIO !== '' && env.SUDOCADE_NO_AUDIO !== '0')) {
+    return { ceiling: 'off', why: asked === 'off' ? 'turned off by SUDOCADE_AUDIO=off' : 'turned off by SUDOCADE_NO_AUDIO', candidates: [] };
   }
-  const fake = env.DUCKY_FAKE_AUDIO;
+  const fake = env.SUDOCADE_FAKE_AUDIO;
   let ceiling: SinkSelection['ceiling'] = (MODES as readonly string[]).includes(asked) ? (asked as SinkSelection['ceiling']) : 'full';
   let why = '';
   if (fake === undefined || fake === '') {
-    if (env.VITEST !== undefined) return { ceiling: 'off', why: 'off under a test runner (set DUCKY_FAKE_AUDIO=<file> to record instead)', candidates: [] };
+    if (env.VITEST !== undefined) return { ceiling: 'off', why: 'off under a test runner (set SUDOCADE_FAKE_AUDIO=<file> to record instead)', candidates: [] };
     if (env.CI !== undefined && env.CI !== '' && env.CI !== '0' && env.CI !== 'false') return { ceiling: 'off', why: 'off in CI', candidates: [] };
     if (!environment.isTTY) return { ceiling: 'off', why: 'off: not running in a terminal', candidates: [] };
     // The hub's test harness and the gate scripts set this ("touch no real window"): no real sound either.
-    if (env.DUCKY_NO_WINDOWS !== undefined && env.DUCKY_NO_WINDOWS !== '' && env.DUCKY_NO_WINDOWS !== '0') return { ceiling: 'off', why: 'off in an automated run (DUCKY_NO_WINDOWS)', candidates: [] };
+    if (env.SUDOCADE_NO_WINDOWS !== undefined && env.SUDOCADE_NO_WINDOWS !== '' && env.SUDOCADE_NO_WINDOWS !== '0') return { ceiling: 'off', why: 'off in an automated run (SUDOCADE_NO_WINDOWS)', candidates: [] };
     if (env.SSH_CONNECTION !== undefined || env.SSH_CLIENT !== undefined || env.SSH_TTY !== undefined) {
       ceiling = 'bell';
       why = 'over SSH: the terminal bell only (a player would sound on the remote machine)';
     }
   }
-  if (ceiling === 'bell' && why === '') why = 'bell only by DUCKY_AUDIO=bell';
+  if (ceiling === 'bell' && why === '') why = 'bell only by SUDOCADE_AUDIO=bell';
 
   const all = fake !== undefined && fake !== '' ? [recordSinkProvider(fake), ...providers.filter((p) => p.id !== 'record')] : [...providers];
   const here = all.filter((p) => p.platforms === undefined || p.platforms.includes(platform));
@@ -95,17 +95,17 @@ export async function selectSinks(providers: readonly AudioSinkProvider[], envir
   const candidates = await Promise.all(sorted.map(probe));
   if (ceiling === 'bell') return { ceiling, why, candidates };
 
-  const backend = (env.DUCKY_AUDIO_BACKEND ?? '').trim();
+  const backend = (env.SUDOCADE_AUDIO_BACKEND ?? '').trim();
   const pool = backend === '' ? candidates : candidates.filter((c) => c.id === backend);
   const chosen = pool.find((c) => c.ok && c.priority > 0 && c.id !== 'bell');
   if (chosen !== undefined) {
     const skipped = pool.filter((c) => c.priority > chosen.priority && !c.ok);
-    const because = backend !== '' ? `asked for by DUCKY_AUDIO_BACKEND=${backend}` : skipped.length === 0 ? `the first choice on ${platform}` : `${skipped.map((c) => `${c.id}: ${c.reason ?? 'unavailable'}`).join('; ')}`;
+    const because = backend !== '' ? `asked for by SUDOCADE_AUDIO_BACKEND=${backend}` : skipped.length === 0 ? `the first choice on ${platform}` : `${skipped.map((c) => `${c.id}: ${c.reason ?? 'unavailable'}`).join('; ')}`;
     return { ceiling, why: `${chosen.id} (${because})`, candidates, chosen };
   }
   if (backend !== '') {
     const named = candidates.find((c) => c.id === backend);
-    return { ceiling: 'bell', why: named === undefined ? `DUCKY_AUDIO_BACKEND=${backend}: no such sink on ${platform}; bell only` : `DUCKY_AUDIO_BACKEND=${backend}: ${named.reason ?? 'unavailable'}; bell only`, candidates };
+    return { ceiling: 'bell', why: named === undefined ? `SUDOCADE_AUDIO_BACKEND=${backend}: no such sink on ${platform}; bell only` : `SUDOCADE_AUDIO_BACKEND=${backend}: ${named.reason ?? 'unavailable'}; bell only`, candidates };
   }
   const reasons = candidates.filter((c) => !c.ok).map((c) => `${c.id}: ${c.reason ?? 'unavailable'}`);
   return { ceiling: 'bell', why: `no audio player found, bell only${reasons.length > 0 ? ` (${reasons.join('; ')})` : ''}`, candidates };

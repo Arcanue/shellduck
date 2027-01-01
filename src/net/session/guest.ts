@@ -104,13 +104,13 @@ export function describeGuestClose(reason: GuestCloseReason, host: string, refus
     case 'table-closed':
       return `${host} closed the table.`;
     case 'host-quit':
-      return `${host} closed Shellduck or turned Friends off, so the table is gone.`;
+      return `${host} closed Sudocade or turned Friends off, so the table is gone.`;
     case 'host-timeout':
       return `${host} did not come back in time, so the table is gone.`;
     case 'host-lost':
       return `The connection to ${host} was lost, so the table is gone.`;
     case 'cannot-play':
-      return `${host} started a game this computer does not have in the same version. Update both computers to the same Shellduck.`;
+      return `${host} started a game this computer does not have in the same version. Update both computers to the same Sudocade.`;
   }
 }
 
@@ -381,7 +381,7 @@ export function joinTable(options: GuestTableOptions): GuestTable {
   };
 
   const onSessionClose = (info: PeerClose): void => {
-    // Going is a choice (closing Shellduck, removing the friend); every other way a session ends is not.
+    // Going is a choice (closing Sudocade, removing the friend); every other way a session ends is not.
     const chosen = info.reason === 'quit' || info.reason === 'unfriended';
     const went = chosen ? (info.by === 'local' ? (match?.localSeat ?? wire?.you) : HOST) : undefined;
     close(info.reason === 'quit' ? 'host-quit' : info.reason === 'timeout' ? 'host-timeout' : 'host-lost', went);

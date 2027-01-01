@@ -9,42 +9,42 @@ import { EMPTY_HOST, type CommandContext, type CommandHost, type CommandIO } fro
 import { ACHIEVEMENTS_USAGE, HUB_USAGE, LIST_USAGE, PLAY_USAGE, TERM_RESET_USAGE, type DoctorArgs, type HelpTopic, type HubArgs, type ListFormat, type RoutableGame, type Route, type SetupAgent } from './router.js';
 
 /**
- * The keys of `ducky config` (src/core/config.ts DEFAULT_CONFIG), listed here so that printing a
+ * The keys of `sudocade config` (src/core/config.ts DEFAULT_CONFIG), listed here so that printing a
  * usage does not load the classic games' config module; dispatch.test.ts keeps the two in step.
  */
 export const CONFIG_KEYS: readonly string[] = Object.freeze(['terminalCommand', 'bell', 'desktopNotify', 'realClaudeModel', 'fontSize']);
 
-/** Arguments of `ducky report` (unchecked: see Route 'report'). */
+/** Arguments of `sudocade report` (unchecked: see Route 'report'). */
 export interface ReportArgs {
   readonly agent: string;
   readonly event: string;
   readonly args: readonly string[];
 }
 
-/** Arguments of `ducky setup claude|codex …`. */
+/** Arguments of `sudocade setup claude|codex …`. */
 export interface SetupArgs {
   readonly agent: SetupAgent;
   readonly args: readonly string[];
 }
 
-/** Arguments of `ducky classic <game> …`. */
+/** Arguments of `sudocade classic <game> …`. */
 export interface ClassicArgs {
   readonly gameId: string;
   readonly args: readonly string[];
 }
 
-/** A game as `ducky list` prints it (from the hub catalog, src/games/catalog.ts HUB_GAMES). */
+/** A game as `sudocade list` prints it (from the hub catalog, src/games/catalog.ts HUB_GAMES). */
 export interface ListedGame {
   readonly id: string;
   readonly title: string;
   readonly tagline: string;
-  /** 'engine': runs on the new engine; 'classic': a 0.2 game run as `ducky classic` (◦). */
+  /** 'engine': runs on the new engine; 'classic': a 0.2 game run as `sudocade classic` (◦). */
   readonly kind: 'engine' | 'classic';
 }
 
 /**
- * The commands this entry runs itself. Each module is imported on first use only, so `ducky
- * --version` and legacy routes load nothing, and `ducky open` never loads the engine.
+ * The commands this entry runs itself. Each module is imported on first use only, so `sudocade
+ * --version` and legacy routes load nothing, and `sudocade open` never loads the engine.
  */
 export interface EngineCommands {
   play(route: { readonly gameId: string; readonly args: readonly string[] }, io: CommandIO): Promise<number>;
@@ -64,7 +64,7 @@ export interface EngineCommands {
   setup(args: SetupArgs, ctx: CommandContext): Promise<number>;
   /** src/commands/classic.ts (owner: games). */
   classic(args: ClassicArgs, ctx: CommandContext): Promise<number>;
-  /** The hub catalog for `ducky list`. */
+  /** The hub catalog for `sudocade list`. */
   games(): Promise<readonly ListedGame[]>;
 }
 
@@ -88,7 +88,7 @@ export async function loadEngineCommands(): Promise<EngineCommands> {
   };
 }
 
-/** What `ducky list` prints for `format` (one string per line). */
+/** What `sudocade list` prints for `format` (one string per line). */
 export function formatGameList(games: readonly ListedGame[], format: ListFormat): string[] {
   if (format === 'json') return [JSON.stringify(games.map((g) => ({ id: g.id, title: g.title, tagline: g.tagline, kind: g.kind })))];
   if (format === 'ids') return [...games.map((g) => g.id), 'random'];
@@ -97,59 +97,59 @@ export function formatGameList(games: readonly ListedGame[], format: ListFormat)
   const row = (mark: string, id: string, title: string, tagline: string) => `  ${mark} ${id.padEnd(idW)}${title.padEnd(titleW)}${tagline}`;
   return [
     ...games.map((g) => row(g.kind === 'classic' ? '◦' : ' ', g.id, g.title, g.tagline)),
-    row(' ', 'random', 'Surprise me', 'Shellduck picks one of the games above.'),
+    row(' ', 'random', 'Surprise me', 'Sudocade picks one of the games above.'),
     '',
     ...(games.some((g) => g.kind === 'classic') ? ['  ◦ classic game: it takes over the whole window while you play.'] : []),
-    '  Play one with `ducky <id>` (or `ducky play <id>`), or pick it in the hub (`ducky`).',
+    '  Play one with `sudocade <id>` (or `sudocade play <id>`), or pick it in the hub (`sudocade`).',
   ];
 }
 
-/** The Shellduck help (`ducky --help`): every command, one help, no legacy block. */
-export function duckyHelp(version: string): string {
+/** The Sudocade help (`sudocade --help`): every command, one help, no legacy block. */
+export function sudocadeHelp(version: string): string {
   return [
     '',
-    `  Shellduck ${version}: a game hub for your terminal, made for the time your Claude Code and`,
+    `  Sudocade ${version}: a game hub for your terminal, made for the time your Claude Code and`,
     '  Codex sessions work.',
     '',
     '  The hub',
-    '    ducky                             open the hub, or bring it to the front',
-    '                                      (/play in Claude Code and !ducky in Codex do the same)',
-    '    ducky open [game] [--here]        the same; --here runs it in this terminal',
-    '    ducky hub                         run the hub in this terminal (what its window runs)',
-    '    ducky status [--json]             your agent sessions and the hub, at a glance',
-    '    ducky achievements [game]         what you have unlocked, in all or in one game',
-    '    ducky setup claude|codex          install the Shellduck plugin for Claude Code or Codex',
+    '    sudocade                             open the hub, or bring it to the front',
+    '                                         (/play in Claude Code and !sudocade in Codex do the same)',
+    '    sudocade open [game] [--here]        the same; --here runs it in this terminal',
+    '    sudocade hub                         run the hub in this terminal (what its window runs)',
+    '    sudocade status [--json]             your agent sessions and the hub, at a glance',
+    '    sudocade achievements [game]         what you have unlocked, in all or in one game',
+    '    sudocade setup claude|codex          install the Sudocade plugin for Claude Code or Codex',
     '',
     '  Games',
-    '    ducky list [--json]               every game: id, title and what it is (◦ = classic)',
-    '    ducky <game>                      play one game in this terminal, without the hub',
-    '    ducky play <game>                 the same (ducky snake, ducky play chess)',
-    '    ducky random                      a random game',
+    '    sudocade list [--json]               every game: id, title and what it is (◦ = classic)',
+    '    sudocade <game>                      play one game in this terminal, without the hub',
+    '    sudocade play <game>                 the same (sudocade snake, sudocade play chess)',
+    '    sudocade random                      a random game',
     '',
     '  Legacy (the 0.2 install; every game now runs on the new engine)',
-    '    ducky settings                    the old 0.2 settings (or: ducky config [key] [value])',
-    '    ducky uninstall                   remove the old 0.2 hooks, /play plugin and launcher entry',
+    '    sudocade settings                    the old 0.2 settings (or: sudocade config [key] [value])',
+    '    sudocade uninstall                   remove the old 0.2 hooks, /play plugin and launcher entry',
     '',
     '  Terminal',
-    '    ducky doctor [--json] [--bench]   what this terminal supports',
-    '    ducky term-reset                  fix a terminal left garbled by a killed game',
-    "                                      (if Enter does nothing, use the terminal's own Reset or",
-    '                                      close the tab; `ducky term-reset --launcher` prints a',
-    '                                      wrapper that restores after a hard kill by itself)',
+    '    sudocade doctor [--json] [--bench]   what this terminal supports',
+    '    sudocade term-reset                  fix a terminal left garbled by a killed game',
+    "                                         (if Enter does nothing, use the terminal's own Reset or",
+    '                                         close the tab; `sudocade term-reset --launcher` prints a',
+    '                                         wrapper that restores after a hard kill by itself)',
     '',
-    '  ducky <command> --help shows the options of one command. ducky --version prints the version.',
+    '  sudocade <command> --help shows the options of one command. sudocade --version prints the version.',
     '',
   ].join('\n');
 }
 
-/** How to play one game from the command line (`ducky chess --help`, `ducky play snake --help`, `ducky help snake`). */
+/** How to play one game from the command line (`sudocade chess --help`, `sudocade play snake --help`, `sudocade help snake`). */
 export function gameHelp(game: RoutableGame): string {
   const name = game.title ?? game.id;
-  const hub = `  In the hub (\`ducky\`) it is in Games; \`ducky open ${game.id}\` opens the hub on it.`;
+  const hub = `  In the hub (\`sudocade\`) it is in Games; \`sudocade open ${game.id}\` opens the hub on it.`;
   if (game.engine) {
     return [
-      `Usage: ducky ${game.id} [--seed N] [--sidebar] [--writer worker|inline]`,
-      `  Plays ${name} in this terminal, without the hub (\`ducky play ${game.id}\` is the same).`,
+      `Usage: sudocade ${game.id} [--seed N] [--sidebar] [--writer worker|inline]`,
+      `  Plays ${name} in this terminal, without the hub (\`sudocade play ${game.id}\` is the same).`,
       '  --seed N            start from a fixed seed',
       '  --sidebar           start with the sidebar open (F2 toggles it)',
       '  --writer worker|inline   how frames reach the terminal (default worker)',
@@ -157,14 +157,14 @@ export function gameHelp(game: RoutableGame): string {
     ].join('\n');
   }
   return [
-    `Usage: ducky ${game.id}`,
-    `  Plays ${name} in this terminal (\`ducky play ${game.id}\` is the same). A classic game (◦ in`,
-    '  `ducky list`): it takes over the whole window and has no options.',
+    `Usage: sudocade ${game.id}`,
+    `  Plays ${name} in this terminal (\`sudocade play ${game.id}\` is the same). A classic game (◦ in`,
+    '  `sudocade list`): it takes over the whole window and has no options.',
     hub,
   ].join('\n');
 }
 
-/** The usage of one command (`ducky <command> --help`, `ducky help <command>`). */
+/** The usage of one command (`sudocade <command> --help`, `sudocade help <command>`). */
 export function commandHelp(topic: HelpTopic): string {
   return COMMAND_HELP[topic].join('\n');
 }
@@ -172,57 +172,57 @@ export function commandHelp(topic: HelpTopic): string {
 const COMMAND_HELP: Readonly<Record<HelpTopic, readonly string[]>> = {
   open: [
     OPEN_USAGE,
-    '  Opens the Shellduck hub in its own terminal window, or brings it to the front if it is open.',
-    '  A bare `ducky` does the same; so do /play in Claude Code and !ducky in Codex.',
-    '  [game], --game <id>   start or resume that game (ids: ducky list)',
+    '  Opens the Sudocade hub in its own terminal window, or brings it to the front if it is open.',
+    '  A bare `sudocade` does the same; so do /play in Claude Code and !sudocade in Codex.',
+    '  [game], --game <id>   start or resume that game (ids: sudocade list)',
     '  --here                run the hub in this terminal instead of a new window',
     '  --from, --session     who asks (set by the plugins; inferred otherwise)',
     '  --json                print one JSON object instead of a line',
   ],
   hub: [
     HUB_USAGE,
-    '  Runs the hub in this terminal. A hub window runs this; `ducky open --here` is the usual way.',
-    '  --game <id>         start or resume that game (ids: ducky list)',
+    '  Runs the hub in this terminal. A hub window runs this; `sudocade open --here` is the usual way.',
+    '  --game <id>         start or resume that game (ids: sudocade list)',
     `  --section <name>    open on that section: ${SECTION_IDS.join(', ')}`,
-    '  --from, --session   who asked (passed through by `ducky open`)',
-    '  --window            marks a hub that `ducky open` started in its own window',
+    '  --from, --session   who asked (passed through by `sudocade open`)',
+    '  --window            marks a hub that `sudocade open` started in its own window',
   ],
-  status: ['Usage: ducky status [--json]', '  Your Claude Code and Codex sessions and the hub, at a glance. Works without a running hub.', '  --json   one JSON object (the hub status report)'],
+  status: ['Usage: sudocade status [--json]', '  Your Claude Code and Codex sessions and the hub, at a glance. Works without a running hub.', '  --json   one JSON object (the hub status report)'],
   achievements: [
     ACHIEVEMENTS_USAGE,
     '  What you have unlocked: a count for every game, or every achievement of one. Works without a',
     '  running hub.',
-    '  [game]   a game id (ducky list), or `ducky` for the ones that span all games',
+    '  [game]   a game id (sudocade list), or `sudocade` for the ones that span all games',
     '  --json   one JSON object',
   ],
   report: [
-    'Usage: ducky report <claude|codex> <event> [--session <id>]',
-    '  The hook writer built into ducky, for hooks you wire up yourself: records an agent event for',
-    '  the hub. The Shellduck plugins run their own writers. Being a hook, it always exits 0 and prints {}.',
+    'Usage: sudocade report <claude|codex> <event> [--session <id>]',
+    '  The hook writer built into sudocade, for hooks you wire up yourself: records an agent event for',
+    '  the hub. The Sudocade plugins run their own writers. Being a hook, it always exits 0 and prints {}.',
   ],
   setup: [
-    'Usage: ducky setup claude|codex [options]',
-    '  Installs the Shellduck plugin: /play for Claude Code, !ducky and session status for Codex.',
-    '  ducky setup claude --help (or codex --help) lists the options.',
+    'Usage: sudocade setup claude|codex [options]',
+    '  Installs the Sudocade plugin: /play for Claude Code, !sudocade and session status for Codex.',
+    '  sudocade setup claude --help (or codex --help) lists the options.',
   ],
   classic: [
-    'Usage: ducky classic <game>',
-    '  Runs a classic game (◦ in `ducky list`) in this terminal. The hub uses it to start classic',
-    '  games; `ducky <game>` is the everyday way.',
+    'Usage: sudocade classic <game>',
+    '  Runs a classic game (◦ in `sudocade list`) in this terminal. The hub uses it to start classic',
+    '  games; `sudocade <game>` is the everyday way.',
   ],
   play: [
     PLAY_USAGE,
-    '  Plays one game in this terminal, without the hub (`ducky <game>` does the same). Your sessions',
-    '  show in the hub: run `ducky`. Ids: ducky list.',
+    '  Plays one game in this terminal, without the hub (`sudocade <game>` does the same). Your sessions',
+    '  show in the hub: run `sudocade`. Ids: sudocade list.',
     '  --seed N            start from a fixed seed (engine games)',
     '  --sidebar           start with the sidebar open (F2 toggles it)',
     '  --writer worker|inline   how frames reach the terminal (default worker)',
-    '  A bare `ducky play` opens the hub (every game now runs on the new engine).',
+    '  A bare `sudocade play` opens the hub (every game now runs on the new engine).',
   ],
   list: [LIST_USAGE, '  Every game: id, title and tagline; ◦ marks a classic game.', '  --json   one JSON array', '  --ids    the ids only, one per line'],
-  random: ['Usage: ducky random', '  Plays a random game from `ducky list` in this terminal.'],
+  random: ['Usage: sudocade random', '  Plays a random game from `sudocade list` in this terminal.'],
   doctor: [
-    'Usage: ducky doctor [topic] [--json] [--bench]',
+    'Usage: sudocade doctor [topic] [--json] [--bench]',
     '  What this terminal supports: colours, glyphs, mouse, keyboard, sizes; then the hub, sound and AI opponents.',
     '  topic     terminal, hub, audio, audio-test (also plays a short test tone) or providers',
     '  --json    machine-readable output',
@@ -237,37 +237,37 @@ const COMMAND_HELP: Readonly<Record<HelpTopic, readonly string[]>> = {
     "  If Enter does nothing, use the terminal's own Reset or close the tab.",
   ],
   settings: [
-    'Usage: ducky settings',
-    '  Opens the settings of the classic games (◦ in `ducky list`) in this terminal: the terminal',
+    'Usage: sudocade settings',
+    '  Opens the settings of the classic games (◦ in `sudocade list`) in this terminal: the terminal',
     '  bell, desktop notifications, the terminal and font size for new windows, the Real Claude model.',
-    '  `ducky config [key] [value]` reads and sets the same values. The hub has its own Settings',
-    '  section (`ducky`, then 6).',
+    '  `sudocade config [key] [value]` reads and sets the same values. The hub has its own Settings',
+    '  section (`sudocade`, then 6).',
   ],
   config: [
-    'Usage: ducky config [key] [value]',
+    'Usage: sudocade config [key] [value]',
     "  The classic games' settings as plain values.",
-    '  ducky config                 print all of them as JSON',
-    '  ducky config <key>           print one',
-    '  ducky config <key> <value>   set one (true/false, a number or text, as the key needs)',
+    '  sudocade config                 print all of them as JSON',
+    '  sudocade config <key>           print one',
+    '  sudocade config <key> <value>   set one (true/false, a number or text, as the key needs)',
     `  Keys: ${CONFIG_KEYS.join(', ')}`,
   ],
   uninstall: [
-    'Usage: ducky uninstall',
+    'Usage: sudocade uninstall',
     '  Removes what an old 0.2 install left behind: its Claude Code hooks, the old /play plugin and',
-    '  the app-launcher entry. The Shellduck plugins and your Shellduck home stay.',
+    '  the app-launcher entry. The Sudocade plugins and your Sudocade home stay.',
   ],
   desktop: [
-    'Usage: ducky desktop remove',
-    '  Removes the app-launcher entry an old 0.2 install made (`ducky launcher remove` is the same).',
-    '  The entry itself is retired: `ducky` opens Shellduck in its own window.',
-    '  `ducky plugin remove` removes the old /play plugin from Claude Code.',
+    'Usage: sudocade desktop remove',
+    '  Removes the app-launcher entry an old 0.2 install made (`sudocade launcher remove` is the same).',
+    '  The entry itself is retired: `sudocade` opens Sudocade in its own window.',
+    '  `sudocade plugin remove` removes the old /play plugin from Claude Code.',
   ],
 };
 
 /** What dispatch needs from the outside world. */
 export interface DispatchDeps {
   readonly io: CommandIO;
-  /** The package version (`ducky --version`). */
+  /** The package version (`sudocade --version`). */
   readonly version: string;
   /**
    * Starts the legacy Ink CLI, which reads `process.argv` itself and owns the process from then on
@@ -292,7 +292,7 @@ export async function dispatch(route: Route, deps: DispatchDeps): Promise<number
       deps.io.out(deps.version);
       return 0;
     case 'help':
-      deps.io.out(route.game !== undefined ? gameHelp(route.game) : route.topic === undefined ? duckyHelp(deps.version) : commandHelp(route.topic));
+      deps.io.out(route.game !== undefined ? gameHelp(route.game) : route.topic === undefined ? sudocadeHelp(deps.version) : commandHelp(route.topic));
       return 0;
     case 'list': {
       const games = await (await commands()).games();

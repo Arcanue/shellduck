@@ -4,7 +4,7 @@
  * It owns the match (state, frame counter, bot RNGs), a fixed-step loop at `meta.simHz`, the pause
  * menu, the "make it bigger" card and the event drain; everything outside comes in through abstract
  * seams (GameDisplay, InputSource, ActionTracker, AudioPort, Clock), so the same session runs under
- * `ducky play`, inside the hub beside the sessions sidebar, and in headless tests with fakes.
+ * `sudocade play`, inside the hub beside the sessions sidebar, and in headless tests with fakes.
  *
  * One frame, in order (engine.md §3):
  * 1. Before each step: tick Tier B hold inference (synthesized releases reach the game like real
@@ -123,7 +123,7 @@ export interface GameSessionOptions<S, I> {
   readonly hostKeymap?: Keymap;
   /**
    * What the game's own quit key does (the host action 'game.quit' bound in the game's keymap, `q`):
-   * 'end' (default, `ducky play`) ends the session at once; 'menu' (the hub) opens the pause menu
+   * 'end' (default, `sudocade play`) ends the session at once; 'menu' (the hub) opens the pause menu
    * instead, so one stray key never throws a run away, and inside the menu the key is the menu's own
    * (the hub's Exit game row). The host keymap's quit (Ctrl+C) always ends. Renderers see
    * it as `RenderCtx.quitKey`.
@@ -689,7 +689,7 @@ export function startGameSession<S, I>(options: GameSessionOptions<S, I>): GameS
       if (menuOpen) {
         const ctx: PauseOverlayCtx = { ...drawCtx(now), meta };
         overlay.draw(view, ctx);
-        // The active control scheme shows under the menu, in `ducky play` and in the hub alike.
+        // The active control scheme shows under the menu, in `sudocade play` and in the hub alike.
         drawControlsHelp(view, game.controlsHelp?.() ?? [], renderCtx.theme, overlay.boxRect?.());
         if (overlay.animating?.() === true) armOverlayFrame();
       }

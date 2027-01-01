@@ -1,6 +1,6 @@
 /**
  * Plays Beak Brawl straight from source, for the pty harness and for development before the
- * catalog lists it (then `ducky play beak-brawl` does the same):
+ * catalog lists it (then `sudocade play beak-brawl` does the same):
  *
  *   node --import tsx src/games/beak-brawl/dev-play.ts [--seed N] [--sidebar] [--attract]
  *        [--start menu|select|fight] [--mode versus|tactics|arcade|training|lesson] [--fighter quill|bruna|zip|mandy]

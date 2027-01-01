@@ -19,7 +19,7 @@
  *   or cut-off file, invalid JSON, wrong field types, a public key that does not belong to the
  *   private key, something that is not a regular file. `message` then says in plain words what
  *   happened and that friends must pair again (their pinned key is the old one). Nothing throws.
- * - **A file from a newer Shellduck is left alone** (DECISIONS.md: readers refuse versions newer
+ * - **A file from a newer Sudocade is left alone** (DECISIONS.md: readers refuse versions newer
  *   than they know): the result is `ok: false` and LAN play stays off rather than replacing an
  *   identity the newer version would still read.
  * - **A file other users could read** (mode not 0600 after a restore, say) is tightened and reported
@@ -30,7 +30,7 @@
  */
 
 import { chmod, lstat } from 'node:fs/promises';
-import { DIR_MODE, FILE_MODE, joinPath, type DuckyPaths, type VersionedFile } from '../../hub/contracts/home.js';
+import { DIR_MODE, FILE_MODE, joinPath, type SudocadePaths, type VersionedFile } from '../../hub/contracts/home.js';
 import { errnoCode } from '../../hub/contracts/runner.js';
 import { ensurePrivateDir, readJsonFile } from '../../hub/home/index.js';
 import { fromHex, isHexOf, toHex, wipe } from '../crypto/bytes.js';
@@ -38,7 +38,7 @@ import { ed25519PrivateKey, ed25519PublicOf, ed25519Sign, systemRandom, type Ran
 import { createExclusive, setAsideFile, type SetAside } from './files.js';
 import { fingerprintOf } from './fingerprint.js';
 
-/** The identity file's name inside `DuckyPaths.identity`. */
+/** The identity file's name inside `SudocadePaths.identity`. */
 export const IDENTITY_FILE_NAME = 'ed25519.json';
 /** The newest identity file version this build reads and the one it writes. */
 export const IDENTITY_FILE_VERSION = 1;
@@ -71,14 +71,14 @@ export interface Identity {
 }
 
 /** Where the identity file lives. */
-export function identityFilePath(paths: Pick<DuckyPaths, 'identity'>, platform: string = process.platform): string {
+export function identityFilePath(paths: Pick<SudocadePaths, 'identity'>, platform: string = process.platform): string {
   return joinPath(platform, paths.identity, IDENTITY_FILE_NAME);
 }
 
 /** Options of `loadOrCreateIdentity`. */
 export interface IdentityOptions {
-  /** `DuckyPaths` (only `identity` is used). Tests pass a temporary home's. */
-  readonly paths: Pick<DuckyPaths, 'identity'>;
+  /** `SudocadePaths` (only `identity` is used). Tests pass a temporary home's. */
+  readonly paths: Pick<SudocadePaths, 'identity'>;
   /** `process.platform` (default the real one): Windows has no file modes to check. */
   readonly platform?: string;
   /** This process's uid (default the real one; undefined on Windows). */
@@ -101,7 +101,7 @@ export type IdentityLoad =
       readonly setAside?: SetAside;
       /** One plain paragraph to show the player when something happened they should know about. */
       readonly message?: string;
-      /** Things that were fixed quietly but are worth a line in `ducky doctor`. */
+      /** Things that were fixed quietly but are worth a line in `sudocade doctor`. */
       readonly warnings: readonly string[];
     }
   | {
@@ -185,7 +185,7 @@ export async function loadOrCreateIdentity(options: IdentityOptions): Promise<Id
       ok: false,
       reason: 'unusable-directory',
       path,
-      message: `Shellduck cannot keep its network identity in ${dir}: the folder ${dirCheck.problems.join(' and ')}. Friends is off until that is fixed.`,
+      message: `Sudocade cannot keep its network identity in ${dir}: the folder ${dirCheck.problems.join(' and ')}. Friends is off until that is fixed.`,
     };
   }
 
@@ -207,7 +207,7 @@ export async function loadOrCreateIdentity(options: IdentityOptions): Promise<Id
       }
       const message =
         setAside !== undefined
-          ? `The network identity file could not be used (${setAside.reason}), so Shellduck made a new identity. Friends have to pair with this computer again. The old file was kept as ${setAside.path}.`
+          ? `The network identity file could not be used (${setAside.reason}), so Sudocade made a new identity. Friends have to pair with this computer again. The old file was kept as ${setAside.path}.`
           : undefined;
       return { ok: true, identity: read.identity, created: false, path, ...(setAside !== undefined ? { setAside } : {}), ...(message !== undefined ? { message } : {}), warnings };
     }
@@ -217,7 +217,7 @@ export async function loadOrCreateIdentity(options: IdentityOptions): Promise<Id
         ok: false,
         reason: 'newer-version',
         path,
-        message: `The network identity file was written by a newer Shellduck (version ${read.version} of the file; this build reads version ${IDENTITY_FILE_VERSION}). It was left untouched. Update Shellduck to play with friends.`,
+        message: `The network identity file was written by a newer Sudocade (version ${read.version} of the file; this build reads version ${IDENTITY_FILE_VERSION}). It was left untouched. Update Sudocade to play with friends.`,
       };
     }
 
@@ -248,18 +248,18 @@ export async function loadOrCreateIdentity(options: IdentityOptions): Promise<Id
         ok: false,
         reason: 'io',
         path,
-        message: `Shellduck could not write its network identity to ${path} (${errnoCode(error) ?? 'error'}). Friends is off until that works.`,
+        message: `Sudocade could not write its network identity to ${path} (${errnoCode(error) ?? 'error'}). Friends is off until that works.`,
       };
     }
     if (outcome === 'exists') continue;
     const message =
       setAside !== undefined
-        ? `The network identity file could not be used (${setAside.reason}), so Shellduck made a new identity. Friends have to pair with this computer again. The old file was kept as ${setAside.path}.`
+        ? `The network identity file could not be used (${setAside.reason}), so Sudocade made a new identity. Friends have to pair with this computer again. The old file was kept as ${setAside.path}.`
         : undefined;
     return { ok: true, identity, created: true, path, ...(setAside !== undefined ? { setAside } : {}), ...(message !== undefined ? { message } : {}), warnings };
   }
 
-  return { ok: false, reason: 'io', path, message: `The network identity file ${path} keeps changing while Shellduck reads it. Friends is off for now; try again.` };
+  return { ok: false, reason: 'io', path, message: `The network identity file ${path} keeps changing while Sudocade reads it. Friends is off for now; try again.` };
 }
 
 /** The mode the identity directory must have (re-exported for doctor checks). */

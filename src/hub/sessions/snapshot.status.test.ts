@@ -1,7 +1,7 @@
-// `ducky status` without a hub, end to end: the real CLI from source (node --import tsx src/main.ts)
+// `sudocade status` without a hub, end to end: the real CLI from source (node --import tsx src/main.ts)
 // reads a temporary home through readSessionSnapshot. What it must show (DEC-1, SE-05, SE-07):
 // a session that ended less than 10 minutes ago is listed last with state gone and counted nowhere
-// but under `gone`; one that ended earlier is not listed; Shellduck's own AI opponents are never sessions,
+// but under `gone`; one that ended earlier is not listed; Sudocade's own AI opponents are never sessions,
 // neither the hub's (<home>/ai) nor the legacy classic games' ($CLAUDE_GAME_HOME/ai, ~/.claude-game/ai).
 // Nothing here starts a hub, an agent or a window, and the session files are only read.
 
@@ -30,16 +30,16 @@ afterEach(() => {
   for (const dir of roots.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-/** A temporary HOME with a Shellduck home in it; `env` is what the CLI runs with. */
-function tempRoot(classicHome: boolean): { readonly home: string; readonly ducky: string; readonly sessions: string; readonly env: Record<string, string> } {
-  const home = mkdtempSync(join(tmpdir(), 'ducky-status-'));
+/** A temporary HOME with a Sudocade home in it; `env` is what the CLI runs with. */
+function tempRoot(classicHome: boolean): { readonly home: string; readonly sudocade: string; readonly sessions: string; readonly env: Record<string, string> } {
+  const home = mkdtempSync(join(tmpdir(), 'sudocade-status-'));
   roots.push(home);
-  const ducky = join(home, 'd');
-  const sessions = join(ducky, 'sessions');
+  const sudocade = join(home, 'd');
+  const sessions = join(sudocade, 'sessions');
   mkdirSync(sessions, { recursive: true, mode: 0o700 });
-  const env: Record<string, string> = { PATH: '/usr/bin:/bin', HOME: home, USERPROFILE: home, DUCKY_HOME: ducky, DUCKY_NO_WINDOWS: '1', NO_COLOR: '1' };
+  const env: Record<string, string> = { PATH: '/usr/bin:/bin', HOME: home, USERPROFILE: home, SUDOCADE_HOME: sudocade, SUDOCADE_NO_WINDOWS: '1', NO_COLOR: '1' };
   if (classicHome) env.CLAUDE_GAME_HOME = join(home, 'cg');
-  return { home, ducky, sessions, env };
+  return { home, sudocade, sessions, env };
 }
 
 function seed(sessions: string, id: string, state: SessionRecord['state'], cwd: string, agoMs: number, env: SessionRecord['env'] = {}): void {
@@ -53,13 +53,13 @@ function status(env: Record<string, string>, ...args: string[]): { readonly code
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 
-describe('ducky status without a hub (from source)', () => {
+describe('sudocade status without a hub (from source)', () => {
   it('lists a gone session last as gone, drops an old one, and never lists an AI opponent', { timeout: 60_000 }, () => {
     const t = tempRoot(true);
     seed(t.sessions, 'live', 'working', '/w/live-proj', 10_000, { TMUX_PANE: '%1' });
     seed(t.sessions, 'ended', 'gone', '/w/ended-proj', 60_000, { TMUX_PANE: '%2' });
     seed(t.sessions, 'longgone', 'gone', '/w/long-gone-proj', SESSION_TIMING.goneHideMs + 60_000);
-    seed(t.sessions, 'opp', 'working', join(t.ducky, 'ai', 'm1'), 5_000);
+    seed(t.sessions, 'opp', 'working', join(t.sudocade, 'ai', 'm1'), 5_000);
     seed(t.sessions, 'legacy', 'working', join(t.home, 'cg', 'ai', 'tic-tac-toe'), 5_000);
     // Beside the legacy AI directory, not inside it: a real session.
     seed(t.sessions, 'near', 'idle', join(t.home, 'cg', 'aiproject'), 30_000);

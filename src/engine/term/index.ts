@@ -4,14 +4,14 @@
  * Responsibilities: raw mode, fingerprinting from the environment, the DA1-sentinel probe batch,
  * the per-terminal caps cache, the built-in TerminalProfiles (quirks and allowlists), pushing and
  * popping modes (kitty flags or win32-input-mode), exit/signal/SIGTSTP handling, and the canonical
- * teardown. Also backs `ducky doctor` and `ducky term-reset`.
+ * teardown. Also backs `sudocade doctor` and `sudocade term-reset`.
  *
  * Module map:
  * - `env.ts`       what the environment says (multiplexers, SSH, CI, ConPTY, overrides, timeouts)
  * - `profiles.ts`  built-in TerminalProfiles and identity resolution
  * - `probe.ts`     query batches, ProbeFacts, the reply collector (the reply-matching hook)
  * - `derive.ts`    facts + environment + profile + overrides → TerminalCaps
- * - `cache.ts`     `$DUCKY_HOME/terminals.json`
+ * - `cache.ts`     `$SUDOCADE_HOME/terminals.json`
  * - `modes.ts`     mode transitions, teardown, `term-reset`, launcher commands
  * - `process.ts`   exit, signal and job-control hooks
  * - `node-io.ts`   TermIO over Node's stdin/stdout
@@ -55,7 +55,7 @@ export {
   type ModeState,
 } from './modes.js';
 export { DEFAULT_SIZE, createNodeTermIO, vtInputState, type NodeTermIOOptions, type VtInputSource } from './node-io.js';
-export { TERMINALS_CACHE_FILE, duckyHome, terminalsCachePath } from './paths.js';
+export { TERMINALS_CACHE_FILE, sudocadeHome, terminalsCachePath } from './paths.js';
 export { NO_FACTS, PROBED_MODES, ReplyCollector, identifyBatch, type ProbeFacts, type WidthFacts } from './probe.js';
 export { exitSignals, installExitHooks, nodeProcess, type ExitSignal, type ProcessLike } from './process.js';
 export {
@@ -67,7 +67,7 @@ export {
   type BuiltinTerminalProfile,
   type ExtendedQuirks,
 } from './profiles.js';
-export { SUSPEND_WAIT_MS, openTerminal, systemTermClock, type DuckyTerminalSession, type OpenTerminalOptions, type SessionState } from './session.js';
+export { SUSPEND_WAIT_MS, openTerminal, systemTermClock, type SudocadeTerminalSession, type OpenTerminalOptions, type SessionState } from './session.js';
 
 /**
  * Caps from the environment alone (no probe): Tier D when there is no TTY. For `--json` and CI.
@@ -91,7 +91,7 @@ export function capsFromEnvironment(io: Pick<TermIO, 'env' | 'isTTY' | 'platform
 }
 
 /**
- * `ducky term-reset`: writes the canonical teardown to the terminal and restores cooked mode (`stty
+ * `sudocade term-reset`: writes the canonical teardown to the terminal and restores cooked mode (`stty
  * sane` on POSIX, a raw/cooked toggle on Windows). The hub launcher runs it after the hub exits
  * abnormally, which covers `kill -9`. Returns false when cooked mode could not be restored.
  */

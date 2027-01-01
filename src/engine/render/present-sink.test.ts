@@ -8,7 +8,7 @@ const bytes = (s: string): Uint8Array => new TextEncoder().encode(s);
 
 const dirs: string[] = [];
 function tempFile(): { file: string; fd: number } {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ducky-sink-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sudocade-sink-'));
   dirs.push(dir);
   const file = path.join(dir, 'out');
   return { file, fd: fs.openSync(file, 'w') };

@@ -7,7 +7,7 @@
 
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { rm } from 'node:fs/promises';
-import { FILE_MODE, type AtomicWriter, type DuckyPaths } from '../contracts/home.js';
+import { FILE_MODE, type AtomicWriter, type SudocadePaths } from '../contracts/home.js';
 import { HUB_TOKEN_BYTES, parseHubInfo, type HubInfo } from '../contracts/ipc.js';
 import { readJsonFile } from '../home/index.js';
 
@@ -29,13 +29,13 @@ export function tokensEqual(a: string, b: string): boolean {
 }
 
 /** Reads and validates `run/hub.json`; undefined when missing or unusable. Never throws. */
-export async function readHubInfo(paths: Pick<DuckyPaths, 'hubInfo'>): Promise<HubInfo | undefined> {
+export async function readHubInfo(paths: Pick<SudocadePaths, 'hubInfo'>): Promise<HubInfo | undefined> {
   const r = await readJsonFile(paths.hubInfo, 64 * 1024);
   return r.ok ? parseHubInfo(r.value) : undefined;
 }
 
 /** Writes `run/hub.json` (0600, atomic). */
-export async function writeHubInfo(paths: Pick<DuckyPaths, 'hubInfo'>, info: HubInfo, writer: AtomicWriter): Promise<void> {
+export async function writeHubInfo(paths: Pick<SudocadePaths, 'hubInfo'>, info: HubInfo, writer: AtomicWriter): Promise<void> {
   await writer.writeJson(paths.hubInfo, info, { mode: FILE_MODE });
 }
 
@@ -43,7 +43,7 @@ export async function writeHubInfo(paths: Pick<DuckyPaths, 'hubInfo'>, info: Hub
  * Removes `run/hub.json` if it still holds `token` (a newer hub may have replaced it); true when it
  * did. Never throws.
  */
-export async function removeHubInfo(paths: Pick<DuckyPaths, 'hubInfo'>, token: string): Promise<boolean> {
+export async function removeHubInfo(paths: Pick<SudocadePaths, 'hubInfo'>, token: string): Promise<boolean> {
   const current = await readHubInfo(paths);
   if (current === undefined || !tokensEqual(current.token, token)) return false;
   return rm(paths.hubInfo, { force: true }).then(

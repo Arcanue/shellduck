@@ -9,7 +9,7 @@ import { linesFor, measureLines, textCacheOf } from './text.js';
 const measure = createGlyphMeasure();
 
 function textNode(text: string): UiNode {
-  const owner = new UiNode('text', 'ducky-text', {});
+  const owner = new UiNode('text', 'sudocade-text', {});
   owner.insert(new UiNode('raw', '#text', {}, text), null);
   return owner;
 }
@@ -87,6 +87,6 @@ describe('text in the tree', () => {
   });
 
   it('rejects boxes inside text', () => {
-    expect(() => renderUi(h(Text, null, h(Box, null)), { width: 10, height: 1 })).toThrow(/cannot be placed inside <ducky-text>/);
+    expect(() => renderUi(h(Text, null, h(Box, null)), { width: 10, height: 1 })).toThrow(/cannot be placed inside <sudocade-text>/);
   });
 });

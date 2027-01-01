@@ -5,9 +5,9 @@
  *
  * One record per session at `sessions/<agent>-<id>.json`, written atomically (home.ts). Writers:
  * - 'mod': the Claude Code mod, in-process (`$.fs.write`). Most precise, so it wins.
- * - 'hook': `ducky report` and the hub folding `inbox/*.evt` (Codex hooks, Claude fallback hooks).
+ * - 'hook': `sudocade report` and the hub folding `inbox/*.evt` (Codex hooks, Claude fallback hooks).
  * - 'reconcile': the hub's own checks (`claude agents --json`, pid liveness).
- * The hub is the only reader that acts on them; hooks never read them except `ducky report`'s
+ * The hub is the only reader that acts on them; hooks never read them except `sudocade report`'s
  * "a mod record exists, exit at once" shortcut.
  *
  * Privacy: records hold whitelisted terminal variables only (TERMINAL_ENV_KEYS), never the whole
@@ -278,7 +278,7 @@ export function compareSessions(a: Pick<SessionView, 'key' | 'shown' | 'record'>
   return t !== 0 ? t : a.key.localeCompare(b.key);
 }
 
-/** Session counts for the header strip and `ducky status`. */
+/** Session counts for the header strip and `sudocade status`. */
 export type SessionCounts = Readonly<Record<SessionState, number>> & {
   /** needs-permission + needs-input. */
   readonly needsYou: number;
@@ -383,19 +383,19 @@ export function normalizeTty(raw: string): string | undefined {
 }
 
 /**
- * Set to '1' in the environment of every agent process Shellduck starts itself (AI opponents, synthesis
- * §3.6). Every status writer (the sh shim, `ducky report`, the mod) exits at once without writing when
+ * Set to '1' in the environment of every agent process Sudocade starts itself (AI opponents, synthesis
+ * §3.6). Every status writer (the sh shim, `sudocade report`, the mod) exits at once without writing when
  * it is set, so the hub never lists its own opponents as sessions.
  */
-export const DUCKY_INTERNAL_ENV = 'DUCKY_INTERNAL';
+export const SUDOCADE_INTERNAL_ENV = 'SUDOCADE_INTERNAL';
 
 /** The legacy claude-game marker on its own `claude -p` children (an older install may still set only this). */
 export const LEGACY_INTERNAL_ENV = 'CLAUDE_GAME_INTERNAL';
 
-/** True when a status writer must stay silent (DUCKY_INTERNAL_ENV, or the legacy LEGACY_INTERNAL_ENV, is set). */
+/** True when a status writer must stay silent (SUDOCADE_INTERNAL_ENV, or the legacy LEGACY_INTERNAL_ENV, is set). */
 export function isInternalAgentEnv(env: Readonly<Record<string, string | undefined>>): boolean {
   const on = (v: string | undefined): boolean => v !== undefined && v !== '' && v !== '0';
-  return on(env[DUCKY_INTERNAL_ENV]) || on(env[LEGACY_INTERNAL_ENV]);
+  return on(env[SUDOCADE_INTERNAL_ENV]) || on(env[LEGACY_INTERNAL_ENV]);
 }
 
 /** Field caps applied by validateSessionRecord. */

@@ -1,6 +1,6 @@
 /**
  * The part of the Claude Code mod API (`$`, the `claude-code` module of Claude Code 2.1.35x) that the
- * Shellduck mod uses, written out so the mod can be type-checked and unit-tested without Claude Code
+ * Sudocade mod uses, written out so the mod can be type-checked and unit-tested without Claude Code
  * installed. Every member has the shape the real API documents (see the plugin-authoring types,
  * `claude-code.d.ts`); vitest implements it with a fake (tests/plugin/fake-api.ts).
  *
@@ -119,8 +119,8 @@ export interface ModIo {
   sessionId(): Promise<string>;
   cwd(): Promise<string>;
   info(): Promise<SessionInfo>;
-  /** `$.env.get('DUCKY_HOME')`, `HOME`, `USERPROFILE`, `LOCALAPPDATA`, `XDG_STATE_HOME`. */
-  homeVars(): Promise<{ readonly [K in 'DUCKY_HOME' | 'HOME' | 'USERPROFILE' | 'LOCALAPPDATA' | 'XDG_STATE_HOME']?: string | undefined }>;
+  /** `$.env.get('SUDOCADE_HOME')`, `DUCKY_HOME` (the old name), `HOME`, `USERPROFILE`, `LOCALAPPDATA`, `XDG_STATE_HOME`. */
+  homeVars(): Promise<{ readonly [K in 'SUDOCADE_HOME' | 'DUCKY_HOME' | 'HOME' | 'USERPROFILE' | 'LOCALAPPDATA' | 'XDG_STATE_HOME']?: string | undefined }>;
   /** The terminal variables, one per name of terminal-env.ts MOD_TERMINAL_ENV_NAMES, in that order. */
   terminalVars(): Promise<readonly (string | undefined)[]>;
 }
@@ -190,5 +190,5 @@ export interface On {
   (event: 'command.run', matcher: { readonly command: string }, hook: Hook<CommandRunEvent, unknown>): Registration<CommandRunEvent>;
 }
 
-/** The plugin's `userConfig` values (the Shellduck plugin declares none; DUCKY_COMMAND replaces its old option). */
+/** The plugin's `userConfig` values (the Sudocade plugin declares none; SUDOCADE_COMMAND replaces its old option). */
 export type PluginOptions = Readonly<Record<string, string | number | boolean | readonly string[]>>;

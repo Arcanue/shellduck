@@ -11,7 +11,7 @@
  *                                                            engine presenter (one write per frame)
  *
  * Rules:
- * - **React never renders inside a slot.** `<Surface slot="game">` (host element 'ducky-surface')
+ * - **React never renders inside a slot.** `<Surface slot="game">` (host element 'sudocade-surface')
  *   only reserves a rect. Its owner (the engine game session, or the preview's demo runner) paints
  *   that rect directly through `root.view(rect)`, at its own rate, without a React commit. A game
  *   frame therefore costs no reconciliation, no layout and no allocation in React.
@@ -52,7 +52,7 @@ import type {
 // ─── Host elements ───────────────────────────────────────────────────────────────────────────────
 
 /** Host element type names (prefixed so they never clash with DOM/SVG JSX names such as 'text'). */
-export const HOST_ELEMENTS = Object.freeze(['ducky-box', 'ducky-text', 'ducky-surface', 'ducky-scroll', 'ducky-input', 'ducky-canvas'] as const);
+export const HOST_ELEMENTS = Object.freeze(['sudocade-box', 'sudocade-text', 'sudocade-surface', 'sudocade-scroll', 'sudocade-input', 'sudocade-canvas'] as const);
 
 /** A host element type. */
 export type HostElementType = (typeof HOST_ELEMENTS)[number];
@@ -204,7 +204,7 @@ export interface InteractiveProps {
   readonly disabled?: boolean;
 }
 
-/** 'ducky-box': a flex container. */
+/** 'sudocade-box': a flex container. */
 export interface BoxProps extends LayoutProps, StyleProps, InteractiveProps {
   readonly border?: BorderStyle | 'none';
   readonly borderColor?: ColorRef;
@@ -219,7 +219,7 @@ export interface BoxProps extends LayoutProps, StyleProps, InteractiveProps {
   readonly children?: unknown;
 }
 
-/** 'ducky-text': a run of text; nested 'ducky-text' children are styled spans. */
+/** 'sudocade-text': a run of text; nested 'sudocade-text' children are styled spans. */
 export interface TextProps extends StyleProps, InteractiveProps, Pick<LayoutProps, 'width' | 'maxWidth' | 'flexGrow' | 'flexShrink' | 'alignSelf' | 'margin' | 'marginX' | 'marginY'> {
   /** Long lines: wrap at word boundaries (default), cut with '…' at the end, middle or start, or clip. */
   readonly wrap?: 'wrap' | 'truncate' | 'truncate-middle' | 'truncate-start' | 'clip';
@@ -227,7 +227,7 @@ export interface TextProps extends StyleProps, InteractiveProps, Pick<LayoutProp
   readonly children?: unknown;
 }
 
-/** 'ducky-surface': a rect reserved for a slot owner (the game session, the preview demo). */
+/** 'sudocade-surface': a rect reserved for a slot owner (the game session, the preview demo). */
 export interface SurfaceSlotProps extends LayoutProps, InteractiveProps {
   /** SLOT_GAME, SLOT_PREVIEW or another owner's name; unique among mounted slots. */
   readonly slot: string;
@@ -235,7 +235,7 @@ export interface SurfaceSlotProps extends LayoutProps, InteractiveProps {
   readonly placeholder?: StyleProps & { readonly text?: string };
 }
 
-/** 'ducky-scroll': a clipped column whose content scrolls vertically. */
+/** 'sudocade-scroll': a clipped column whose content scrolls vertically. */
 export interface ScrollProps extends BoxProps {
   /** Rows scrolled (controlled). */
   readonly offset: number;
@@ -246,7 +246,7 @@ export interface ScrollProps extends BoxProps {
   readonly scrollbar?: boolean;
 }
 
-/** 'ducky-input': a one-line text field (engine `text` context while focused). */
+/** 'sudocade-input': a one-line text field (engine `text` context while focused). */
 export interface InputProps extends LayoutProps, StyleProps, InteractiveProps {
   readonly value: string;
   readonly onChange: (value: string) => void;
@@ -266,7 +266,7 @@ export interface CanvasContext {
 }
 
 /**
- * 'ducky-canvas': a picture in half-block pixels, painted under whatever comes after it in the tree.
+ * 'sudocade-canvas': a picture in half-block pixels, painted under whatever comes after it in the tree.
  * It starts from the cells already there, so untouched pixels stay see-through. Drawn only where
  * pictures work (block glyphs and RGB colours); elsewhere it paints nothing.
  */

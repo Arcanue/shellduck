@@ -2,7 +2,7 @@
 // recorded Wake Riders matches. Runs both scripts under both runtimes (Bun must be on PATH) from a
 // throwaway home, compares the lines, and checks the match hashes against the pins in golden.ts.
 //
-//   npx tsx scripts/gate/realtime-g3.mts      -> $DUCKY_GATE_OUT/realtime-g3.json   (exit 1 on any difference)
+//   npx tsx scripts/gate/realtime-g3.mts      -> $SUDOCADE_GATE_OUT/realtime-g3.json   (exit 1 on any difference)
 import { spawnSync } from 'node:child_process';
 import { checkGolden } from '../../src/games/wake-riders/golden.js';
 import { REPO, log, makeHome, cleanup, writeResult } from './lib.mts';

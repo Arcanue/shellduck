@@ -1,5 +1,5 @@
 /**
- * Shellduck's UI host (`src/tui`): React 19 on our own react-reconciler 0.34 host, laid out by
+ * Sudocade's UI host (`src/tui`): React 19 on our own react-reconciler 0.34 host, laid out by
  * yoga-layout 3.2 and painted into the engine's Surface. Implements the hub contract in
  * `src/hub/contracts/ui.ts` (`CreateUiRoot`); the shell (`src/hub/app`) imports only this file.
  *
@@ -10,7 +10,7 @@
  * slots and `overflow: 'hidden'` boxes give up height (so `overflow: 'hidden'` plays the part of
  * CSS `min-height: 0`); content inside a scroll view never shrinks. An explicit `flexShrink` wins.
  * Text wraps at word boundaries unless `wrap` says otherwise. Strings placed directly in a `Box`
- * become wrapping text. `ducky-box` inside `ducky-text` is an error.
+ * become wrapping text. `sudocade-box` inside `sudocade-text` is an error.
  *
  * Updates: every React update is applied synchronously before the next paint (sync lane, also
  * for updates from effects), so a frame never shows half-applied state; `deferred` (host) and
@@ -30,7 +30,7 @@
  * click (Back), wheel (scroll views, then `nav.up/down`), drag with capture.
  */
 
-export { createUiRoot, type DuckyPaintResult, type DuckyUiRoot } from './host/root.js';
+export { createUiRoot, type SudocadePaintResult, type SudocadeUiRoot } from './host/root.js';
 export { createFrameScheduler, type FrameScheduler, type FrameSchedulerOptions } from './host/scheduler.js';
 export {
   UiEnvContext,

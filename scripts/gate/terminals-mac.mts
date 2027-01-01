@@ -1,22 +1,22 @@
-// The built hub under every macOS terminal profile of the harness, at 160x48 and 80x24: `ducky doctor`
+// The built hub under every macOS terminal profile of the harness, at 160x48 and 80x24: `sudocade doctor`
 // names the terminal, then the hub opens, every section is shown, one engine game is started, played
 // and left, and the hub quits. Checks per run: nothing the terminal would print as text (violations,
 // escape fragments on any screen), colours and keyboard mode as the terminal has them, no frame over
-// the profile's hard cap or rate, the terminal restored, exit code 0. It tells how Shellduck talks to each
+// the profile's hard cap or rate, the terminal restored, exit code 0. It tells how Sudocade talks to each
 // terminal, not how that terminal draws: the replies come from scripts/harness/ptyrun.py.
 //
 //   npx tsx scripts/gate/terminals-mac.mts [profiles] [sizes]
 //     defaults: every macOS profile, 160x48,80x24    TM_JOBS=4 (runs at a time, 4 at most)
-//     -> $DUCKY_GATE_OUT/terminals-mac.json, tm-<profile>-<WxH>-{hub,game}.txt, and a PNG of each at the
+//     -> $SUDOCADE_GATE_OUT/terminals-mac.json, tm-<profile>-<WxH>-{hub,game}.txt, and a PNG of each at the
 //        first size (TM_PNG=all: at every size). Exits 1 and lists the broken checks when a run fails.
-import { cleanup, DUCKY, dump, echoCheck, log, makeHome, outputAfterAltScreen, restoreCheck, sleep, spawnPty, violations, writeResult, type PtySession } from './lib.mts';
+import { cleanup, SUDOCADE, dump, echoCheck, log, makeHome, outputAfterAltScreen, restoreCheck, sleep, spawnPty, violations, writeResult, type PtySession } from './lib.mts';
 import { findFrames, recordingFromEvents } from '../../src/engine/testing/recording.ts';
 import type { TerminalProfileName } from '../../src/engine/testing/pty.ts';
 
 interface Expected {
   /** The engine's profile id. */
   readonly id: string;
-  /** What `ducky doctor` calls it. */
+  /** What `sudocade doctor` calls it. */
   readonly name: string;
   readonly tier: 'A' | 'B';
   readonly color: 'truecolor' | '256';
@@ -69,9 +69,9 @@ interface Result {
   [key: string]: unknown;
 }
 
-/** `ducky doctor terminal --json` in the terminal: what it was taken for, and its frame budget. */
+/** `sudocade doctor terminal --json` in the terminal: what it was taken for, and its frame budget. */
 async function doctor(profile: TerminalProfileName, env: Record<string, string>, want: Expected, r: Result): Promise<{ hardCapBytes: number; maxFps: number; sync: boolean }> {
-  const app = await spawnPty([...DUCKY, 'doctor', 'terminal', '--json'], { cols: 100, rows: 30, profile, env, timeoutMs: 30_000 });
+  const app = await spawnPty([...SUDOCADE, 'doctor', 'terminal', '--json'], { cols: 100, rows: 30, profile, env, timeoutMs: 30_000 });
   try {
     const exit = await app.waitForExit({ timeoutMs: 20_000 });
     const text = Buffer.from(app.output()).toString('utf8');
@@ -115,7 +115,7 @@ async function run(profile: TerminalProfileName, [cols, rows]: [number, number],
   let app: PtySession | undefined;
   try {
     const budget = await doctor(profile, h.env, want, r);
-    app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 60_000 });
+    app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 60_000 });
     const hub = app;
     const look = async (where: string): Promise<string> => {
       const text = (await hub.snapshot()).text();

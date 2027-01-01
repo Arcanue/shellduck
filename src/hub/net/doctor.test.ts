@@ -31,16 +31,16 @@ describe('the doctor lines for the network', () => {
     expect(lines.every((l) => l.level !== 'warn')).toBe(true);
   });
 
-  it('says when a test switch makes the network worse on purpose (DUCKY_LAN_NETSIM), here and in the Multiplayer section', async () => {
+  it('says when a test switch makes the network worse on purpose (SUDOCADE_LAN_NETSIM), here and in the Multiplayer section', async () => {
     expect(valueOf(lanDoctorLines(base), 'Test network')).toBeUndefined();
-    const home = mkdtempSync(join(tmpdir(), 'ducky-doctor-sim-'));
+    const home = mkdtempSync(join(tmpdir(), 'sudocade-doctor-sim-'));
     dirs.push(home);
-    const env = { HOME: home, DUCKY_HOME: join(home, '.ducky'), DUCKY_LAN_NETSIM: 'awdl,latency=150,loss=10%' };
+    const env = { HOME: home, SUDOCADE_HOME: join(home, '.sudocade'), SUDOCADE_LAN_NETSIM: 'awdl,latency=150,loss=10%' };
     const lines = await collectLanDoctor({ env, platform: 'linux', homedir: home, interfaces: () => ({}) });
-    expect(lines.find((l) => l.label === 'Test network')).toMatchObject({ level: 'warn', value: expect.stringContaining('(awdl,latency=150,loss=10%): DUCKY_LAN_NETSIM delays and drops') });
+    expect(lines.find((l) => l.label === 'Test network')).toMatchObject({ level: 'warn', value: expect.stringContaining('(awdl,latency=150,loss=10%): SUDOCADE_LAN_NETSIM delays and drops') });
     expect(systemLan(env, 'linux').testConditions).toBe(netsimNote(env));
     // A spec that does not parse changes nothing, so nothing is said.
-    expect(netsimNote({ DUCKY_LAN_NETSIM: 'nonsense!!' })).toBeUndefined();
+    expect(netsimNote({ SUDOCADE_LAN_NETSIM: 'nonsense!!' })).toBeUndefined();
     expect(systemLan({}, 'linux').testConditions).toBeUndefined();
   });
 
@@ -55,7 +55,7 @@ describe('the doctor lines for the network', () => {
     expect(valueOf(on, 'Port')).toMatch(/chosen by the system/);
     expect(valueOf(on, 'Friends')).toBe('2');
     expect(valueOf(on, 'Left out')).toContain('utun3, docker0');
-    expect(valueOf(on, 'Bound to')).toBe('127.0.0.1 (DUCKY_LAN_BIND)');
+    expect(valueOf(on, 'Bound to')).toBe('127.0.0.1 (SUDOCADE_LAN_BIND)');
     expect(valueOf(on, 'Discovery')).toMatch(/^off/);
     expect(valueOf(on, 'macOS')).toContain('Local Network permission belongs to Ghostty');
     expect(valueOf(lanDoctorLines({ ...base, platform: 'win32' }), 'Windows')).toContain('Private networks');
@@ -67,9 +67,9 @@ describe('the doctor lines for the network', () => {
   it('collects them from a home without creating or opening anything', async () => {
     // The temporary home is a path of this machine: a drive-letter path is no home on Linux.
     const HOST = process.platform === 'win32' ? 'win32' : 'linux';
-    const home = mkdtempSync(join(tmpdir(), 'ducky-lan-doctor-'));
+    const home = mkdtempSync(join(tmpdir(), 'sudocade-lan-doctor-'));
     dirs.push(home);
-    const env = { HOME: home, DUCKY_HOME: join(home, 'd'), TERM_PROGRAM: 'ghostty' };
+    const env = { HOME: home, SUDOCADE_HOME: join(home, 'd'), TERM_PROGRAM: 'ghostty' };
     const interfaces = () => ({ en0: [{ address: '192.168.1.20', netmask: '255.255.255.0', family: 'IPv4' as const, mac: '00:00:00:00:00:01', internal: false, cidr: '192.168.1.20/24' }] });
     const fresh = await collectLanDoctor({ env, platform: 'darwin', interfaces });
     expect(valueOf(fresh, 'LAN play')).toMatch(/^off/);
@@ -78,19 +78,19 @@ describe('the doctor lines for the network', () => {
     expect(valueOf(fresh, 'macOS')).toContain('Ghostty');
     expect(readdirSync(home)).toEqual([]); // nothing was made
 
-    mkdirSync(join(env.DUCKY_HOME, 'identity'), { recursive: true });
-    writeFileSync(join(env.DUCKY_HOME, 'identity', 'key'), 'x');
-    writeFileSync(join(env.DUCKY_HOME, 'friends.json'), JSON.stringify({ v: 1, friends: [{}, {}, {}] }));
-    writeFileSync(join(env.DUCKY_HOME, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { enabled: true, name: 'Ada', port: 5000 } }));
-    const set = await collectLanDoctor({ env: { ...env, DUCKY_LAN_DISCOVERY: 'off' }, platform: HOST, interfaces });
+    mkdirSync(join(env.SUDOCADE_HOME, 'identity'), { recursive: true });
+    writeFileSync(join(env.SUDOCADE_HOME, 'identity', 'key'), 'x');
+    writeFileSync(join(env.SUDOCADE_HOME, 'friends.json'), JSON.stringify({ v: 1, friends: [{}, {}, {}] }));
+    writeFileSync(join(env.SUDOCADE_HOME, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { enabled: true, name: 'Ada', port: 5000 } }));
+    const set = await collectLanDoctor({ env: { ...env, SUDOCADE_LAN_DISCOVERY: 'off' }, platform: HOST, interfaces });
     expect(valueOf(set, 'LAN play')).toBe('on');
     expect(valueOf(set, 'Name')).toBe('Ada');
     expect(valueOf(set, 'Identity')).toMatch(/^present/);
     expect(valueOf(set, 'Friends')).toBe('3');
     expect(valueOf(set, 'Addresses')).toBe('192.168.1.20:5000');
-    expect(valueOf(set, 'Discovery')).toMatch(/^off \(DUCKY_LAN_DISCOVERY=off\)/);
+    expect(valueOf(set, 'Discovery')).toMatch(/^off \(SUDOCADE_LAN_DISCOVERY=off\)/);
     // A broken settings file is the defaults, not a crash.
-    writeFileSync(join(env.DUCKY_HOME, 'config.json'), '{ not json');
+    writeFileSync(join(env.SUDOCADE_HOME, 'config.json'), '{ not json');
     expect(valueOf(await collectLanDoctor({ env, platform: HOST, interfaces }), 'LAN play')).toMatch(/^off/);
   });
 });
@@ -98,14 +98,14 @@ describe('the doctor lines for the network', () => {
 describe('the LAN switches in the environment', () => {
   it('reads a bind address and the discovery switch, and ignores anything else', () => {
     expect(lanEnvironment({})).toEqual({ discovery: true });
-    expect(lanEnvironment({ DUCKY_LAN_BIND: ' 127.0.0.1 ', DUCKY_LAN_DISCOVERY: 'OFF' })).toEqual({ bindHost: '127.0.0.1', discovery: false });
-    expect(lanEnvironment({ DUCKY_LAN_BIND: 'example.com; rm -rf', DUCKY_LAN_DISCOVERY: 'on' })).toEqual({ discovery: true });
-    expect(lanEnvironment({ DUCKY_LAN_BIND: '::1', DUCKY_LAN_DISCOVERY: '0' })).toEqual({ bindHost: '::1', discovery: false });
+    expect(lanEnvironment({ SUDOCADE_LAN_BIND: ' 127.0.0.1 ', SUDOCADE_LAN_DISCOVERY: 'OFF' })).toEqual({ bindHost: '127.0.0.1', discovery: false });
+    expect(lanEnvironment({ SUDOCADE_LAN_BIND: 'example.com; rm -rf', SUDOCADE_LAN_DISCOVERY: 'on' })).toEqual({ discovery: true });
+    expect(lanEnvironment({ SUDOCADE_LAN_BIND: '::1', SUDOCADE_LAN_DISCOVERY: '0' })).toEqual({ bindHost: '::1', discovery: false });
   });
 
   it('reads NetSim bad weather for gate runs, and ignores a spec that does not parse', () => {
-    expect(lanEnvironment({ DUCKY_LAN_NETSIM: 'latency=150,loss=10%,spike=90/1500,seed=7' })).toEqual({ discovery: true, netsim: { conditions: { latencyMs: 150, loss: 0.1, spikes: { durationMs: 90, everyMs: 1500, everyJitterMs: 0 } }, seed: 7 } });
-    expect(lanEnvironment({ DUCKY_LAN_NETSIM: 'no-such-profile' })).toEqual({ discovery: true });
-    expect(lanEnvironment({ DUCKY_LAN_NETSIM: '' })).toEqual({ discovery: true });
+    expect(lanEnvironment({ SUDOCADE_LAN_NETSIM: 'latency=150,loss=10%,spike=90/1500,seed=7' })).toEqual({ discovery: true, netsim: { conditions: { latencyMs: 150, loss: 0.1, spikes: { durationMs: 90, everyMs: 1500, everyJitterMs: 0 } }, seed: 7 } });
+    expect(lanEnvironment({ SUDOCADE_LAN_NETSIM: 'no-such-profile' })).toEqual({ discovery: true });
+    expect(lanEnvironment({ SUDOCADE_LAN_NETSIM: '' })).toEqual({ discovery: true });
   });
 });

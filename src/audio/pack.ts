@@ -5,10 +5,10 @@
  *
  * A pack folder holds `loops.json` and one 16-bit PCM WAV per track (no decoder is needed to play
  * them). It is looked for, in this order:
- *   1. `$DUCKY_MUSIC_DIR`
- *   2. `<ducky home>/music/loops`      (where a downloaded pack is installed)
+ *   1. `$SUDOCADE_MUSIC_DIR`
+ *   2. `<sudocade home>/music/loops`      (where a downloaded pack is installed)
  *   3. `<package root>/assets/music/loops`   (where the builder writes in a checkout)
- * `DUCKY_MUSIC_DIR=none` looks nowhere: no pack, whatever this machine has installed (the gate tools
+ * `SUDOCADE_MUSIC_DIR=none` looks nowhere: no pack, whatever this machine has installed (the gate tools
  * and harness suites use it so their result does not depend on a locally built pack).
  */
 
@@ -73,7 +73,7 @@ export interface MusicPack {
   readonly rate: number;
   /** Loop file by music track id. */
   readonly tracks: Readonly<Record<string, PackTrack>>;
-  /** Pack track ids found, for `ducky doctor audio`. */
+  /** Pack track ids found, for `sudocade doctor audio`. */
   readonly ids: readonly string[];
 }
 
@@ -106,12 +106,12 @@ export function readPack(dir: string): MusicPack | undefined {
 }
 
 /** The first pack found in the usual places, or undefined. */
-export function findPack(where: { readonly env?: Readonly<Record<string, string | undefined>>; readonly duckyHome?: string; readonly packageRoot?: string }): MusicPack | undefined {
+export function findPack(where: { readonly env?: Readonly<Record<string, string | undefined>>; readonly sudocadeHome?: string; readonly packageRoot?: string }): MusicPack | undefined {
   const dirs: string[] = [];
-  const fromEnv = where.env?.DUCKY_MUSIC_DIR;
+  const fromEnv = where.env?.SUDOCADE_MUSIC_DIR;
   if (fromEnv === 'none') return undefined;
   if (fromEnv !== undefined && fromEnv !== '') dirs.push(fromEnv);
-  if (where.duckyHome !== undefined) dirs.push(join(where.duckyHome, 'music', 'loops'));
+  if (where.sudocadeHome !== undefined) dirs.push(join(where.sudocadeHome, 'music', 'loops'));
   if (where.packageRoot !== undefined) dirs.push(join(where.packageRoot, 'assets', 'music', 'loops'));
   for (const dir of dirs) {
     const pack = readPack(dir);

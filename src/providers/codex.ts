@@ -1,7 +1,7 @@
 /**
  * The Codex provider: the player's own Codex CLI as an opponent (synthesis §3.6, decision O1).
  *
- * **Probe** (no tokens, no credential file read by Shellduck): is `codex` on PATH, `codex --version`,
+ * **Probe** (no tokens, no credential file read by Sudocade): is `codex` on PATH, `codex --version`,
  * `codex login status` (the CLI itself says whether somebody is signed in: exit 0, or "Not logged
  * in" with exit 1), and the model catalog from `codex debug models` (the bundled one when that
  * fails). The default model is the smallest fast one the catalog describes (decision D9).
@@ -10,7 +10,7 @@
  * stdout), started when the match starts and closed when it ends:
  *
  *     → initialize, initialized
- *     → thread/start  { model, cwd: $DUCKY_HOME/ai, approvalPolicy: 'never', sandbox: 'read-only',
+ *     → thread/start  { model, cwd: $SUDOCADE_HOME/ai, approvalPolicy: 'never', sandbox: 'read-only',
  *                       ephemeral: true, baseInstructions: <rules + answer format> }
  *     → turn/start    { threadId, input: [text], effort: 'low', outputSchema: <{choiceId: enum}> }   per move
  *     ← item/completed (the agent message), thread/tokenUsage/updated, turn/completed
@@ -18,7 +18,7 @@
  * Starting the process and the thread spends nothing; a model request is made only by `turn/start`.
  * The thread is ephemeral (nothing is saved as a Codex session), read-only, and never asks for an
  * approval; anything the server asks the client for is refused. The process carries
- * `DUCKY_INTERNAL=1`, so the player's own Codex hooks (Shellduck's status hook among them) stay silent
+ * `SUDOCADE_INTERNAL=1`, so the player's own Codex hooks (Sudocade's status hook among them) stay silent
  * in it. A request called off mid-way leaves a turn running, so the process is stopped and a fresh
  * one is started for the next move; after `maxTurns` moves it is replaced as well.
  */
@@ -135,8 +135,8 @@ function connect(proc: LineProcess): Rpc {
     if (!isObject(msg)) return;
     const { id, method } = msg;
     if (typeof method === 'string') {
-      // A request from the server (an approval, a tool call, a token refresh): Shellduck allows none of them.
-      if (typeof id === 'number' || typeof id === 'string') proc.write(JSON.stringify({ id, error: { code: -32601, message: 'Shellduck does not handle this request' } }));
+      // A request from the server (an approval, a tool call, a token refresh): Sudocade allows none of them.
+      if (typeof id === 'number' || typeof id === 'string') proc.write(JSON.stringify({ id, error: { code: -32601, message: 'Sudocade does not handle this request' } }));
       else listener(method, isObject(msg.params) ? msg.params : {});
       return;
     }
@@ -182,7 +182,7 @@ export function createCodexProvider(options: CliProviderOptions): DescribedProvi
     const file = locate();
     if (file === undefined) return { ok: false, state: 'not-installed', reason: 'Codex is not installed (no `codex` on PATH).', fix: 'Install the Codex CLI, then check again.', models: [] };
     const cli = cliCommand(file, options.env, platform);
-    if (cli === undefined) return { ok: false, state: 'error', reason: '`codex` here is a batch shim, which Shellduck cannot start without a shell.', fix: 'Install the native Codex CLI (codex.exe).', models: [] };
+    if (cli === undefined) return { ok: false, state: 'error', reason: '`codex` here is a batch shim, which Sudocade cannot start without a shell.', fix: 'Install the native Codex CLI (codex.exe).', models: [] };
     const run = { env: env(), cwd: options.cwd, timeoutMs: options.probeTimeoutMs ?? 8_000 };
     const ver = await runOnce(cli.file, [...cli.args, '--version'], run);
     if (ver.spawnError !== undefined || ver.timedOut || ver.code !== 0) {
@@ -221,7 +221,7 @@ export function createCodexProvider(options: CliProviderOptions): DescribedProvi
       });
       const rpc = connect(proc);
       const thread = (async (): Promise<string> => {
-        await rpc.request('initialize', { clientInfo: { name: 'shellduck', title: 'Shellduck', version: options.version ?? '0.0.0' }, capabilities: null });
+        await rpc.request('initialize', { clientInfo: { name: 'sudocade', title: 'Sudocade', version: options.version ?? '0.0.0' }, capabilities: null });
         rpc.notify('initialized');
         const started = await rpc.request('thread/start', {
           ...(spec.model !== undefined ? { model: spec.model } : {}),

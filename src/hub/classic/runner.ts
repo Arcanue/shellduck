@@ -8,7 +8,7 @@
  * 3. `stdin.pause()`: the hub stops reading fd 0, so every key reaches the child.
  * 4. Signal guard on: Ctrl+C, Ctrl+\ and Ctrl+Z in cooked mode signal the whole foreground process
  *    group, the hub included; while the child runs they are the child's business.
- * 5. Spawn `ducky classic <id>` with stdin and stdout inherited (stderr piped, its tail kept for the
+ * 5. Spawn `sudocade classic <id>` with stdin and stdout inherited (stderr piped, its tail kept for the
  *    crash message) and wait for it to exit.
  * 6. Guard off; after an abnormal exit, and always when the hub is closing, a defensive teardown
  *    (the child may have died in its own alternate screen with mouse modes on, or exited with its
@@ -97,7 +97,7 @@ export interface ClassicDeps {
 export interface ClassicLaunch {
   /** The classic game's legacy id (`HubGameEntry.runtime.legacyId`). */
   readonly legacyId: string;
-  /** How to run this same `ducky` again (`CommandHost.self`). */
+  /** How to run this same `sudocade` again (`CommandHost.self`). */
   readonly self: readonly string[];
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly cwd: string;
@@ -116,7 +116,7 @@ export type ClassicOutcome =
 export const CLASSIC_ID = /^[a-z0-9][a-z0-9-]{0,31}$/;
 
 /** Environment marker the child sees (the legacy app may use it for a single-game mode). */
-export const CLASSIC_ENV = 'DUCKY_CLASSIC';
+export const CLASSIC_ENV = 'SUDOCADE_CLASSIC';
 
 /** How long `close()` gives the child after SIGTERM before SIGKILL, and then how long it waits at most. */
 export const CLASSIC_KILL_GRACE_MS = 1_500;
@@ -129,9 +129,9 @@ export const CLASSIC_CONT_RETRY_MS = 50;
 export const STDERR_TAIL_BYTES = 4096;
 export const DETAIL_CHARS = 600;
 
-/** The argv that runs classic game `legacyId` through this same `ducky`. */
+/** The argv that runs classic game `legacyId` through this same `sudocade`. */
 export function classicArgv(self: readonly string[], legacyId: string): string[] {
-  if (self.length === 0) throw new Error('classic: no way to run ducky again (empty self)');
+  if (self.length === 0) throw new Error('classic: no way to run sudocade again (empty self)');
   if (!CLASSIC_ID.test(legacyId)) throw new Error(`classic: bad game id "${legacyId}"`);
   return [...self, 'classic', legacyId];
 }

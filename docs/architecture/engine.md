@@ -1,4 +1,4 @@
-# The Shellduck engine
+# The Sudocade engine
 
 How `src/engine` is put together: layers, the path a key press takes to become pixels, which thread
 does what, terminal tiers, budgets, and who builds which part in the Phase 0 parallel build.
@@ -10,7 +10,7 @@ the bug.
 
 ## 1. Goals and non-goals
 
-- **Phase 0 goal:** `ducky play cloud-hopper` runs standalone and passes the gate in synthesis §2:
+- **Phase 0 goal:** `sudocade play cloud-hopper` runs standalone and passes the gate in synthesis §2:
   ≤10% of one core at 30 fps and 120×40 in Ghostty; no artifacts in Ghostty, kitty, Terminal.app,
   Alacritty or WezTerm; input-to-photon ≤1 frame; terminal restored after a crash and `kill -9`;
   works on a TTY handed over from Claude Code; an SFX trigger sounds within 50 ms (Phase 2 audio).
@@ -27,7 +27,7 @@ the bug.
 ```text
  src/games/<id>/engine.ts      GameModule implementations (pure logic + render into a view)
  src/ui, src/hub (Phase 1)     React chrome host, widgets, screens
- src/commands                  `ducky play`, `ducky doctor`, `ducky term-reset` (lazy, through src/engine/index.ts)
+ src/commands                  `sudocade play`, `sudocade doctor`, `sudocade term-reset` (lazy, through src/engine/index.ts)
 ──────────────────────────────────────────────────────────────────────────────────────────────
  src/engine/index.ts the public API: contracts plus what an embedder needs from each layer
  src/engine/app      composition root: the standalone runner, viewport/sidebar layout, doctor
@@ -58,7 +58,7 @@ Import rules (enforced by `src/engine/layers.test.ts`):
 | `game/` | `contracts/`, `util/`, `loop/` (never the terminal or the presenter: it sees a `GameDisplay` and an `InputSource`) |
 | `app/` | every engine layer: it wires the real terminal, presenter, input and loop to the game host |
 | `src/games/<id>/` | `contracts/`, `util/` and `fixed/` only, plus its own files. Never `term/`, `render/` internals or Node APIs. |
-| `src/commands/` | `src/engine/index.ts` and the catalog, loaded with `import()` so `ducky --version` never loads the engine |
+| `src/commands/` | `src/engine/index.ts` and the catalog, loaded with `import()` so `sudocade --version` never loads the engine |
 
 Why games see only contracts: the same module must run in the game host, in attract mode inside a
 picker preview, in replay tests with a fake Surface, and (later) on a LAN peer. Anything a game needs
@@ -230,7 +230,7 @@ the full glyph set like a macOS GPU terminal (`TerminalQuirks.whenKitty`).
   a trackpad always drifts. A horizontal swipe turns too and has no edge. The player's speed, or drags
   only, is `controls.lookSensitivity` and `controls.mouseLook` in the settings.
 - **Screens that are not play** (`GameModule.screenKeys`): a game with a setup card, a menu or a
-  first card names the keys of that screen, and the key bar of `ducky <game>` shows them in place of
+  first card names the keys of that screen, and the key bar of `sudocade <game>` shows them in place of
   the play keys.
 - **Rollback in a LAN match** (`rollback/`): the host passes `createMatch` to `startGameSession`,
   wrapping `createRollbackMatch`; the session keeps peers alive while paused (`poll`) and says goodbye
@@ -252,7 +252,7 @@ never part of it, and no move waits for it. A match is the same byte for byte wi
   in them while that seat has the move. It is asked after steps and may not keep anything in the state.
   An `id` never comes back within a match: one that does is taken for a move taken back. A line must be
   true of the position, and must not give away what the player cannot see.
-- **The host picks the words.** One talker (`app/talk.ts`) for `ducky <game>` and the hub: never the same
+- **The host picks the words.** One talker (`app/talk.ts`) for `sudocade <game>` and the hub: never the same
   line twice in a row, silence after most small moves, always a line for a big one, letters typed out,
   and, once a wait is longer than a second, thinking lines that change every few seconds while their
   number climbs. It asks for frames only while something of this moves, so a waiting board still costs
@@ -283,7 +283,7 @@ never part of it, and no move waits for it. A match is the same byte for byte wi
   In a pause and under the match's own cards both can talk; who has the pause menu open sees the last
   thing said when it closes. To a computer that does not answer nothing is sent, so nothing arrives in
   one burst later. Words about a match count until the next one starts, so "Good game!" gets through
-  after the end; whoever has closed the end card reads it at the table. With an older Shellduck there are no
+  after the end; whoever has closed the end card reads it at the table. With an older Sudocade there are no
   ducks and no chat (DECISIONS UI-13).
 - **A game with bubbles of its own** says so with `GameModule.quip`: the provider's words become an input
   of its seat right after the move, and are drawn (and saved) as that game draws its own. Quack Bluff.
@@ -336,14 +336,14 @@ alternate screen, switch every mode off (win32-input-mode included), reset SGR a
 title, leave the alternate screen, cooked mode. It is safe to send to any terminal in any state.
 Its `CSI ? 2026 l` makes frame counters that split on DEC 2026 see one extra (empty) frame end at
 exit; the harness accounts for it. After a `kill -9` nothing runs in the process, so recovery is
-outside it: `ducky term-reset` writes the sequence and runs `stty sane` (closing its own stdio on
+outside it: `sudocade term-reset` writes the sequence and runs `stty sane` (closing its own stdio on
 exit, because Node restores the termios it saw at startup, which after a kill are the dead game's
-raw settings), and the POSIX launcher (`scripts/launcher/ducky-hub.sh`, generated by
+raw settings), and the POSIX launcher (`scripts/launcher/sudocade-hub.sh`, generated by
 `src/hub/home/launcher.ts`, the one launcher generator) does the same whenever the hub dies from a signal it could not handle. On a
 kitty-protocol terminal `term-reset` cannot be typed after a kill: the pushed flags make the shell
 receive every key, Enter included, as `CSI … u`. There the recovery is the terminal's own reset or a
-new tab, or running through the launcher (it passes its arguments on, so `sh ducky-hub.sh play
-cloud-hopper` is guarded too). Phase 0 does not yet run `ducky play` under a guard parent by
+new tab, or running through the launcher (it passes its arguments on, so `sh sudocade-hub.sh play
+cloud-hopper` is guarded too). Phase 0 does not yet run `sudocade play` under a guard parent by
 itself: a parent cannot see its child stop under job control, so Ctrl+Z would need the child to stop
 the whole process group first.
 
@@ -439,7 +439,7 @@ the cell aspect for raycasters.
 | Layer units (decoder byte streams, surface ops, encoder output, loop with a manual clock) | vitest, colocated | each layer owner |
 | Renderer replay | presenter bytes → `@xterm/headless` 6 → compare the emulated screen with the Surface | render |
 | End to end | `scripts/harness/` (pty + `@xterm/headless`) scenarios | harness |
-| Performance | `ducky doctor --bench` / `npm run bench` | render + term |
+| Performance | `sudocade doctor --bench` / `npm run bench` | render + term |
 
 Never run the app on an agent's own stdout; use the harness or headless tests.
 
@@ -452,16 +452,16 @@ updated in the same change.
 | Builder | Owns | Implements (contracts) | Delivers |
 |---|---|---|---|
 | **Lead / foundation** | `src/engine/contracts/**`, `src/engine/util/**`, `src/main.ts`, `src/commands/{router,dispatch,io}.ts`, `src/games/catalog.ts`, `package.json`, lockfile, `tsdown.config.ts`, `tsconfig*.json`, `.github/**`, `docs/architecture/**` | all contracts | contract fixes, catalog entries, integration, CI |
-| **term** | `src/engine/term/**`, `src/commands/doctor.ts` | `TermIO`, `TerminalSession`, `TerminalCaps`, built-in `TerminalProfile`s (uses `deriveTier`, `deriveGlyphTier`, `FRAME_BUDGETS`) | Node TermIO (incl. Windows VT input), fingerprint + profiles + probe + cache, mode push/pop (kitty or 9001), `attachWriter`, signal and SIGTSTP handling, teardown on every exit path, launcher teardown print, `ducky doctor [--json]` |
+| **term** | `src/engine/term/**`, `src/commands/doctor.ts` | `TermIO`, `TerminalSession`, `TerminalCaps`, built-in `TerminalProfile`s (uses `deriveTier`, `deriveGlyphTier`, `FRAME_BUDGETS`) | Node TermIO (incl. Windows VT input), fingerprint + profiles + probe + cache, mode push/pop (kitty or 9001), `attachWriter`, signal and SIGTSTP handling, teardown on every exit path, launcher teardown print, `sudocade doctor [--json]` |
 | **input** | `src/engine/input/**` | `InputDecoder`, `HeldKeysTracker`, `ActionTracker` + `PointerState`, `HitRegistry`, keymap routing (uses `chordMatchesKey`, `chordMatchesMouse`, `keyText`, `hintsFor`) | decoder for kitty CSI u, win32-input-mode, legacy xterm, SGR mouse (+1016, deltas, wheel coalescing), focus, paste (size cap), in-band resize, all probe replies; hold inference; click synthesis with multi-click counts; router; recorded-stream tests |
 | **render** | `src/engine/render/**` | `RootSurface`/`Surface`, `GraphemePool`, `LinkTable`, `GlyphMeasure`, `QuantizerFactory`, `Presenter` (+ `RawWriter`), writer protocol | surface ops incl. views, edge rules, `restyle`/`recolor`/`copyFrom` and pixel blits, quantizers, CellPresenter (diff and full repaint), writer worker (superseding, raw-in-slot, fence matching), replay tests, `--bench` measurements |
-| **loop + game host** | `src/engine/loop/**`, `src/engine/game/**`, `src/commands/play.ts` | `Clock`, `FixedStepLoop`, `QualityLadder`, game session | system and manual clocks, fixed step, pause/idle, `ready()` backpressure, ladder, game host with viewport + too-small card, `RenderCtx`, event drain, demo runner (bot, replay, custom, title card), `ducky play` wiring |
+| **loop + game host** | `src/engine/loop/**`, `src/engine/game/**`, `src/commands/play.ts` | `Clock`, `FixedStepLoop`, `QualityLadder`, game session | system and manual clocks, fixed step, pause/idle, `ready()` backpressure, ladder, game host with viewport + too-small card, `RenderCtx`, event drain, demo runner (bot, replay, custom, title card), `sudocade play` wiring |
 | **harness** | `scripts/harness/**` | — | pty host, emulator-backed sessions, snapshots, recordings, restore and frame scenarios (see its README) |
 | **cloud-hopper port** | `src/games/cloud-hopper/engine.ts`, `meta.ts` and new files beside it (+ tests) | `GameModule` | engine module reusing `logic.ts`; fixed world width (today `setView` makes the sim depend on window width); keymap; bot demo. Legacy `index.tsx` keeps working. Catalog entry (`{ meta, load }`) sent to the lead. |
 
 Dependencies between builders: everyone codes against `contracts/` from day one, so work proceeds in
 parallel. `term/` consumes the decoder through the `InputDecoder` interface and tests with a fake;
-the game host and `ducky play` integrate last. The Cloud Hopper port can unit-test `step`/`render`
+the game host and `sudocade play` integrate last. The Cloud Hopper port can unit-test `step`/`render`
 against any `Surface` implementation and needs the real one only for end-to-end runs.
 
 ## 12. Deviations from the research, and why

@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 async function setup(): Promise<TempHome> {
-  home = await makeTempHome('ducky-claim-');
+  home = await makeTempHome('sudocade-claim-');
   await mkdir(home.paths.run, { recursive: true });
   return home;
 }
@@ -69,7 +69,7 @@ describe('claimLaunch', () => {
   });
 
   it('reports an error instead of throwing when the directory is missing', async () => {
-    home = await makeTempHome('ducky-claim-');
+    home = await makeTempHome('sudocade-claim-');
     const r = await claimLaunch(home.paths.launchLock, { pid: 1, now: Date.now });
     expect(r).toMatchObject({ won: false, reason: 'error' });
   });

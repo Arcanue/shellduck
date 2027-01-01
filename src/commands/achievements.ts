@@ -1,7 +1,7 @@
 /**
- * `ducky achievements [game] [--json]`: what is unlocked, read from the stores the hub writes
+ * `sudocade achievements [game] [--json]`: what is unlocked, read from the stores the hub writes
  * (achievements, duck, library) without a hub and without changing them. Alone it prints one line per
- * game; with a game (or `ducky` for the hub-wide set) every achievement of it. `--json` prints one
+ * game; with a game (or `sudocade` for the hub-wide set) every achievement of it. `--json` prints one
  * object: the totals, and per game its totals and achievements. What a hub credits from earlier games
  * shows here once a hub has run. A locked secret stays a secret in both forms.
  */
@@ -9,9 +9,9 @@
 import { GAME_ACHIEVEMENTS } from '../games/achievements.js';
 import { HUB_GAMES } from '../games/catalog.js';
 import { HUB_TITLE, createAchievements, memoryAchievementsStore } from '../hub/achievements/index.js';
-import { HUB_ACHIEVEMENTS_ID, duckyPaths, type AchievementTotals, type AchievementView } from '../hub/contracts/index.js';
+import { HUB_ACHIEVEMENTS_ID, HUB_ACHIEVEMENTS_WORD, sudocadePaths, type AchievementTotals, type AchievementView } from '../hub/contracts/index.js';
 import { createDuckProgress, memoryDuckStore } from '../hub/duck/index.js';
-import { currentUid, homeEnvOf, homeWarningOf, type HomeHost } from '../hub/home/index.js';
+import { currentUid, homeEnvOf, homeWarningOf, importOldHome, type HomeHost } from '../hub/home/index.js';
 import { wantsUnicode } from '../hub/ipc/index.js';
 import { LIBRARY_FILE, LIBRARY_SPEC } from '../hub/library.js';
 import { readAchievementsFile, readDuckFile, readStoreFile } from '../hub/store/index.js';
@@ -38,18 +38,30 @@ const medalsOf = (t: AchievementTotals): string =>
     .map((m) => `${t[m]} ${m}`)
     .join(', ');
 
-/** Runs `ducky achievements`; resolves to the exit code. */
+/** The hub-wide set under the word a person types instead of the id in the files. */
+function withWord(set: AchievementsReportSet): AchievementsReportSet {
+  if (set.id !== HUB_ACHIEVEMENTS_ID) return set;
+  const id = HUB_ACHIEVEMENTS_WORD;
+  return { ...set, id, achievements: set.achievements.map((a) => ({ ...a, gameId: id, key: a.key.replace(HUB_ACHIEVEMENTS_ID, id) })) };
+}
+
+/** Runs `sudocade achievements`; resolves to the exit code. */
 export async function runAchievements(args: { readonly game?: string; readonly json: boolean }, ctx: CommandContext, deps: AchievementsCommandDeps = {}): Promise<number> {
   const uid = deps.uid ?? currentUid();
   const host: HomeHost = { env: ctx.env, platform: ctx.platform, ...(deps.homedir !== undefined ? { homedir: deps.homedir } : {}), ...(uid !== undefined ? { uid } : {}) };
   const homeEnv = homeEnvOf(host);
-  const paths = duckyPaths(homeEnv);
+  const paths = sudocadePaths(homeEnv);
   const warning = homeWarningOf(homeEnv);
   if (warning !== undefined) ctx.io.err(warning);
+  const imported = await importOldHome(homeEnv);
+  if (imported.kind === 'failed') {
+    ctx.io.err(imported.message);
+    return 1;
+  }
 
   const [file, duckFile, library] = await Promise.all([readAchievementsFile(paths), readDuckFile(paths), readStoreFile(join(paths.store, LIBRARY_FILE), LIBRARY_SPEC)]);
   for (const [what, read] of [['achievements', file], ['duck', duckFile], ['library', library]] as const) {
-    if (read.origin === 'newer') ctx.io.err(`The ${what} file was written by a newer Shellduck; some of it may be missing here.`);
+    if (read.origin === 'newer') ctx.io.err(`The ${what} file was written by a newer Sudocade; some of it may be missing here.`);
     else if (read.origin === 'unusable') ctx.io.err(`The ${what} file could not be read.`);
   }
   const games = HUB_GAMES.map((g) => ({ id: g.info.id, title: g.info.title }));
@@ -65,10 +77,11 @@ export async function runAchievements(args: { readonly game?: string; readonly j
   });
   const setOf = (id: string, title: string): AchievementsReportSet => ({ id, title, totals: service.totals(id), achievements: service.list(id) });
   const all = [...games, { id: HUB_ACHIEVEMENTS_ID, title: HUB_TITLE }];
-  const sets = all.filter((g) => args.game === undefined || g.id === args.game).map((g) => setOf(g.id, g.title));
+  const only = args.game === HUB_ACHIEVEMENTS_WORD ? HUB_ACHIEVEMENTS_ID : args.game;
+  const sets = all.filter((g) => only === undefined || g.id === only).map((g) => setOf(g.id, g.title));
 
   if (args.json) {
-    ctx.io.out(JSON.stringify({ totals: service.totals(args.game), sets }));
+    ctx.io.out(JSON.stringify({ totals: service.totals(only), sets: sets.map(withWord) }));
     return 0;
   }
   const unicode = wantsUnicode(ctx.env, ctx.platform);
@@ -92,6 +105,6 @@ export async function runAchievements(args: { readonly game?: string; readonly j
   for (const s of sets) ctx.io.out(`  ${s.title.padEnd(width)}  ${String(s.totals.unlocked).padStart(2)} of ${s.totals.total}`);
   const next = service.nearest();
   if (next !== undefined) ctx.io.out(`Closest: ${next.title} in ${all.find((g) => g.id === next.gameId)?.title ?? next.gameId}, ${next.have} of ${next.goal}. ${next.description}`);
-  ctx.io.out('`ducky achievements <game>` lists one game.');
+  ctx.io.out('`sudocade achievements <game>` lists one game.');
   return 0;
 }

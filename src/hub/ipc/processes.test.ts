@@ -1,4 +1,4 @@
-// Multi-process tests: real hub and `ducky open` processes (the fixtures, run with tsx) racing on
+// Multi-process tests: real hub and `sudocade open` processes (the fixtures, run with tsx) racing on
 // one temporary home: what a killed hub leaves, five clients at once, and a restart through the
 // launcher. Runs against the endpoint of this platform (a Unix socket in the temp home; on Windows
 // the named pipe derived from it) and through this platform's launcher (sh, or cmd.exe on the .cmd).
@@ -109,7 +109,7 @@ describe('hub processes', () => {
     expect(await five.find((f) => f.stdout().startsWith('started'))?.exited).toBe(0);
   }, 40_000);
 
-  it('opens exactly one hub window when five `ducky open` run at once', async () => {
+  it('opens exactly one hub window when five `sudocade open` run at once', async () => {
     const h = (home = await makeTempHome());
     const log = join(h.dir, 'events.log');
     const env = { ...h.env, FIXTURE_LOG: log };
@@ -141,7 +141,7 @@ describe('hub processes', () => {
     await waitFor(() => (logLines(log).length === 1 ? true : undefined), 15_000);
     expect(logLines(log)[0]).toMatch(/^started \d+ 0\.3\.0$/);
 
-    // A newer ducky is installed, and its `ducky open` finds the old hub.
+    // A newer sudocade is installed, and its `sudocade open` finds the old hub.
     await writeFile(versionFile, '0.4.0\n');
     let windows = 0;
     const result = await runOpenFlow(

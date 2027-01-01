@@ -21,9 +21,9 @@ afterEach(() => {
 });
 
 describe('the AI opponent’s environment', () => {
-  it('is marked internal for the legacy hooks and for Shellduck’s status writers and mod', () => {
+  it('is marked internal for the legacy hooks and for Sudocade’s status writers and mod', () => {
     const env = internalAgentEnv({ PATH: '/bin', CLAUDECODE: '1', CLAUDE_CODE_ENTRYPOINT: 'cli', HOME: '/h' });
-    expect(env).toMatchObject({ PATH: '/bin', HOME: '/h', CLAUDE_GAME_INTERNAL: '1', DUCKY_INTERNAL: '1' });
+    expect(env).toMatchObject({ PATH: '/bin', HOME: '/h', CLAUDE_GAME_INTERNAL: '1', SUDOCADE_INTERNAL: '1' });
     expect(env.CLAUDECODE).toBeUndefined();
     expect(env.CLAUDE_CODE_ENTRYPOINT).toBeUndefined();
     expect(isInternalAgentEnv(env)).toBe(true);
@@ -31,7 +31,7 @@ describe('the AI opponent’s environment', () => {
 
   it('the legacy marker alone already counts as internal (an older install)', () => {
     expect(isInternalAgentEnv({ CLAUDE_GAME_INTERNAL: '1' })).toBe(true);
-    expect(isInternalAgentEnv({ CLAUDE_GAME_INTERNAL: '0', DUCKY_INTERNAL: '' })).toBe(false);
+    expect(isInternalAgentEnv({ CLAUDE_GAME_INTERNAL: '0', SUDOCADE_INTERNAL: '' })).toBe(false);
   });
 
   it('drops every agent-session variable a classic game inherits from Claude Code or Codex (DEC-24, CL-07)', () => {
@@ -46,10 +46,10 @@ describe('the AI opponent’s environment', () => {
       CLAUDE_CODE_ENTRYPOINT: 'cli',
       CLAUDE_CODE_SSE_PORT: '5555',
       CLAUDE_PID: '4242',
-      CLAUDE_PLUGIN_ROOT: '/plugins/ducky',
+      CLAUDE_PLUGIN_ROOT: '/plugins/sudocade',
       CLAUDE_PLUGIN_DATA: '/plugins/data',
       CLAUDE_PROJECT_DIR: '/work/app',
-      DUCKY_CLAUDE_MOD: '1',
+      SUDOCADE_CLAUDE_MOD: '1',
       CODEX_SESSION_ID: 'codex-1',
       CODEX_THREAD_ID: 't-1',
       CODEX_SANDBOX: 'seatbelt',
@@ -64,7 +64,7 @@ describe('the AI opponent’s environment', () => {
       'CLAUDE_PLUGIN_ROOT',
       'CLAUDE_PLUGIN_DATA',
       'CLAUDE_PROJECT_DIR',
-      'DUCKY_CLAUDE_MOD',
+      'SUDOCADE_CLAUDE_MOD',
       'CODEX_SESSION_ID',
       'CODEX_THREAD_ID',
       'CODEX_SANDBOX',
@@ -79,7 +79,7 @@ describe('the AI opponent’s environment', () => {
       TERM: 'xterm-ghostty',
       CODEX_HOME: '/home/u/.codex',
       CLAUDE_GAME_INTERNAL: '1',
-      DUCKY_INTERNAL: '1',
+      SUDOCADE_INTERNAL: '1',
     });
     // The caller's environment is left alone.
     expect(inherited.CLAUDECODE).toBe('1');
@@ -87,15 +87,15 @@ describe('the AI opponent’s environment', () => {
 
   it('matches names the way Windows does (case-insensitive) and keeps look-alikes', () => {
     for (const name of ['claudecode', 'Claude_Code_Entrypoint', 'codex_session_id', 'Claude_Plugin_Root']) expect(isAgentSessionVar(name), name).toBe(true);
-    for (const name of ['CODEX_HOME', 'codex_home', 'PATH', 'HOME', 'CLAUDE_GAME_HOME', 'CLAUDE_GAME_INTERNAL', 'DUCKY_HOME', 'MY_CLAUDECODE', 'CODEX']) {
+    for (const name of ['CODEX_HOME', 'codex_home', 'PATH', 'HOME', 'CLAUDE_GAME_HOME', 'CLAUDE_GAME_INTERNAL', 'SUDOCADE_HOME', 'MY_CLAUDECODE', 'CODEX']) {
       expect(isAgentSessionVar(name), name).toBe(false);
     }
   });
 
   it('marks the child internal even when the parent says otherwise', () => {
-    const env = internalAgentEnv({ CLAUDE_GAME_INTERNAL: '0', DUCKY_INTERNAL: '0' });
+    const env = internalAgentEnv({ CLAUDE_GAME_INTERNAL: '0', SUDOCADE_INTERNAL: '0' });
     expect(env.CLAUDE_GAME_INTERNAL).toBe('1');
-    expect(env.DUCKY_INTERNAL).toBe('1');
+    expect(env.SUDOCADE_INTERNAL).toBe('1');
   });
 });
 
@@ -115,12 +115,12 @@ describe('the opponent’s name (DEC-5, CL-02)', () => {
 
   it('offers the real-model opponent only outside the hub', () => {
     expect(realOpponentOffered({})).toBe(true);
-    expect(realOpponentOffered({ DUCKY_CLASSIC: '0' })).toBe(true);
-    expect(realOpponentOffered({ DUCKY_CLASSIC: '1' })).toBe(false);
+    expect(realOpponentOffered({ SUDOCADE_CLASSIC: '0' })).toBe(true);
+    expect(realOpponentOffered({ SUDOCADE_CLASSIC: '1' })).toBe(false);
   });
 
   it('never starts a model in a classic game the hub runs, even when asked', async () => {
-    vi.stubEnv('DUCKY_CLASSIC', '1');
+    vi.stubEnv('SUDOCADE_CLASSIC', '1');
     expect(isClaudeCliAvailable()).toBe(false);
     await expect(askClaude('hi', { model: 'haiku' })).rejects.toThrow(/off in the hub/);
     expect(await claudeChooseMove({ game: 'Chess', state: '', legalMoves: ['e4'], model: 'haiku' })).toBeNull();

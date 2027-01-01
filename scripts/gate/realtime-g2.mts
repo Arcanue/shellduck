@@ -2,7 +2,7 @@
 // latency, 10% loss, jitter and 90 ms stalls stay in sync for a whole match; the sync-test passes for
 // 10,000 frames; and what a rollback costs per frame is measured.
 //
-//   npx tsx scripts/gate/realtime-g2.mts      -> $DUCKY_GATE_OUT/realtime-g2.json   (exit 1 when a check fails)
+//   npx tsx scripts/gate/realtime-g2.mts      -> $SUDOCADE_GATE_OUT/realtime-g2.json   (exit 1 when a check fails)
 //
 // Pure simulation: no pty, no network, no files but the result. Wall clock is read only here, to time
 // the work; the simulations use their own clocks.

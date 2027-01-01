@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as report from '../engine/app/doctor.js';
-import type { AnyGameModule, BenchReport, CellFrameStats, DuckyTerminalSession, PlayGameOptions, PlayHandle, PlayOutcome, TermIO } from '../engine/index.js';
+import type { AnyGameModule, BenchReport, CellFrameStats, SudocadeTerminalSession, PlayGameOptions, PlayHandle, PlayOutcome, TermIO } from '../engine/index.js';
 import { BENCH_DURATION_MS, BENCH_FPS, createBenchMeter, headlessBenchCaps, processCpu } from '../engine/index.js';
 import { NO_FACTS } from '../engine/term/index.js';
 import { chmod, mkdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
@@ -47,7 +47,7 @@ function harness(options: { tty: boolean; live?: BenchReport | { error: string }
     restore: () => void (restored++, log.push('restore')),
     settle: async () => void log.push('settle'),
     closed: Promise.resolve(),
-  } as unknown as DuckyTerminalSession;
+  } as unknown as SudocadeTerminalSession;
   const deps: DoctorDeps = {
     version: '9.9.9',
     termIO: () => ({ isTTY: options.tty }) as TermIO,
@@ -72,7 +72,7 @@ describe('runDoctor', () => {
     expect(h.log).toEqual(['probe', 'settle', 'restore']);
     expect(h.restored()).toBe(1);
     const text = h.out.join('\n');
-    expect(text).toContain('Shellduck 9.9.9 doctor');
+    expect(text).toContain('Sudocade 9.9.9 doctor');
     expect(text).toContain('12.5 ms');
     expect(text).toContain('120x40 cells');
   });
@@ -157,7 +157,7 @@ describe('liveBench', () => {
   });
 });
 
-// RT-03: every hub error says "run `ducky doctor`", and doctor had nothing about the hub.
+// RT-03: every hub error says "run `sudocade doctor`", and doctor had nothing about the hub.
 const posix = process.platform !== 'win32';
 let tempHome: TempHome | undefined;
 const hubs: HubServer[] = [];
@@ -167,21 +167,21 @@ afterEach(async () => {
   tempHome = undefined;
 });
 
-const hubDeps = (h: TempHome) => ({ env: { DUCKY_HOME: h.dir }, platform: process.platform, version: '0.3.0', homedir: h.dir, ...(h.owner.uid !== undefined ? { uid: h.owner.uid } : {}), connectTimeoutMs: 300 });
+const hubDeps = (h: TempHome) => ({ env: { SUDOCADE_HOME: h.dir }, platform: process.platform, version: '0.3.0', homedir: h.dir, ...(h.owner.uid !== undefined ? { uid: h.owner.uid } : {}), connectTimeoutMs: 300 });
 
 describe('the Hub section', () => {
   it('reports a home with no hub', async () => {
-    const h = (tempHome = await makeTempHome('ducky-doctor-'));
+    const h = (tempHome = await makeTempHome('sudocade-doctor-'));
     const r = await collectHubDoctor(hubDeps(h));
     expect(r).toMatchObject({ home: { path: h.dir, source: 'env' }, endpoint: h.paths.endpoint.path, state: 'absent', hubInfo: { present: false }, launcher: { path: h.paths.launcher, present: false }, log: { path: h.paths.hubLog, present: false, lastLines: [] } });
     const text = formatHubDoctor(r).join('\n');
     expect(text).toMatch(/State\s+no hub running/);
     expect(text).toMatch(/hub\.json\s+none/);
-    expect(text).toContain('missing: `ducky open` writes it');
+    expect(text).toContain('missing: `sudocade open` writes it');
   });
 
   it.skipIf(!posix)('reports a running hub (hello), hub.json with a live pid, and the last log lines redacted', async () => {
-    const h = (tempHome = await makeTempHome('ducky-doctor-'));
+    const h = (tempHome = await makeTempHome('sudocade-doctor-'));
     await ensureHome(h.paths, h.owner);
     const started = await startHubServer({ paths: h.paths, platform: process.platform, version: '0.3.1', handler: fakeHandler('0.3.1'), ...(h.owner.uid !== undefined ? { uid: h.owner.uid } : {}) });
     if (started.kind !== 'started') throw new Error(started.kind);
@@ -203,7 +203,7 @@ describe('the Hub section', () => {
   });
 
   it.skipIf(!posix)('names a loose or symlinked socket directory with its fix, and changes nothing', async () => {
-    const h = (tempHome = await makeTempHome('ducky-doctor-'));
+    const h = (tempHome = await makeTempHome('sudocade-doctor-'));
     await ensureHome(h.paths, h.owner);
     await chmod(h.paths.run, 0o777);
     const loose = await collectHubDoctor(hubDeps(h));
@@ -222,13 +222,13 @@ describe('the Hub section', () => {
   });
 
   it('a hub.json whose pid is gone is reported as left over', () => {
-    const r: HubDoctorReport = { home: { path: '/h', source: 'default' }, endpoint: '/h/run/hub.sock', state: 'absent', dirs: [], hubInfo: { present: true, pid: 99, version: '0.3.0', alive: false }, launcher: { path: '/h/bin/ducky-hub', present: true }, log: { path: '/h/log/hub.log', present: true, lastLines: [] } };
+    const r: HubDoctorReport = { home: { path: '/h', source: 'default' }, endpoint: '/h/run/hub.sock', state: 'absent', dirs: [], hubInfo: { present: true, pid: 99, version: '0.3.0', alive: false }, launcher: { path: '/h/bin/sudocade-hub', present: true }, log: { path: '/h/log/hub.log', present: true, lastLines: [] } };
     expect(formatHubDoctor(r).join('\n')).toMatch(/pid 99, version 0\.3\.0, not running \(left over/);
   });
 });
 
 describe('runDoctor with the Hub section and the VT-input line', () => {
-  const HUB: HubDoctorReport = { home: { path: '/h', source: 'default' }, endpoint: '/h/run/hub.sock', state: 'absent', dirs: [], hubInfo: { present: false }, launcher: { path: '/h/bin/ducky-hub', present: true }, log: { path: '/h/log/hub.log', present: false, lastLines: [] } };
+  const HUB: HubDoctorReport = { home: { path: '/h', source: 'default' }, endpoint: '/h/run/hub.sock', state: 'absent', dirs: [], hubInfo: { present: false }, launcher: { path: '/h/bin/sudocade-hub', present: true }, log: { path: '/h/log/hub.log', present: false, lastLines: [] } };
 
   it('prints the Hub section after the terminal report, and under `hub` in JSON', async () => {
     const h = harness({ tty: true });
@@ -249,18 +249,18 @@ describe('runDoctor with the Hub section and the VT-input line', () => {
     const summary = await import('../hub/windows/doctor.js');
     const h = harness({ tty: true });
     expect(await runDoctor({ json: false, bench: false, topic: 'terminal' }, h.io, '9.9.9', { ...h.deps, summary, platform: 'darwin', env: { TERM_PROGRAM: 'ghostty' } })).toBe(0);
-    expect(h.out.slice(0, 3)).toEqual(['Shellduck 9.9.9 doctor', '', 'This terminal: Ghostty']);
+    expect(h.out.slice(0, 3)).toEqual(['Sudocade 9.9.9 doctor', '', 'This terminal: Ghostty']);
     expect(h.out).toContain('Details');
     const j = harness({ tty: true });
     await runDoctor({ json: true, bench: false }, j.io, '9.9.9', { ...j.deps, summary, platform: 'darwin', env: { TERM_PROGRAM: 'Hyper' } });
     expect(JSON.parse(j.out.join('\n')).summary).toMatchObject({ name: 'Hyper', hubWindow: 'elsewhere', jump: 'app' });
   });
 
-  it('`ducky doctor hub` reports the hub alone (no probe)', async () => {
+  it('`sudocade doctor hub` reports the hub alone (no probe)', async () => {
     const h = harness({ tty: true });
     expect(await runDoctor({ json: false, bench: false, topic: 'hub' }, h.io, '9.9.9', { ...h.deps, hub: async () => HUB })).toBe(0);
     expect(h.log).toEqual([]);
-    expect(h.out[0]).toBe('Shellduck 9.9.9 doctor');
+    expect(h.out[0]).toBe('Sudocade 9.9.9 doctor');
     expect(h.out).toContain('Hub');
     const j = harness({ tty: true });
     await runDoctor({ json: true, bench: false, topic: 'hub' }, j.io, '9.9.9', { ...j.deps, hub: async () => HUB });

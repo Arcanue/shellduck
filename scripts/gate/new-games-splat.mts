@@ -7,7 +7,7 @@
 // match card with somebody on two sets, restore the terminal, and leave no protocol violation.
 // The hub launch itself is checked by new-games-picker.mts.
 //
-//   npx tsx scripts/gate/new-games-splat.mts     -> $DUCKY_GATE_OUT/new-games-splat.json
+//   npx tsx scripts/gate/new-games-splat.mts     -> $SUDOCADE_GATE_OUT/new-games-splat.json
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { REPO, log, writeResult } from './lib.mts';
 
-const tmp = mkdtempSync(join(tmpdir(), 'ducky-ng-splat-'));
+const tmp = mkdtempSync(join(tmpdir(), 'sudocade-ng-splat-'));
 const json = join(tmp, 'vitest.json');
 const run = spawnSync('npx', ['vitest', 'run', 'src/games/splat-standoff/splat-standoff.harness.test.ts', '--maxWorkers=1', '--reporter=json', `--outputFile=${json}`], {
   cwd: REPO,

@@ -23,12 +23,12 @@ afterEach(() => {
 
 /** Fake CLIs on PATH, the way a machine has the real ones. */
 function machine(): { readonly fake: FakeAi; readonly cwd: string; readonly env: Record<string, string> } {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'ducky-builtin-')));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'sudocade-builtin-')));
   roots.push(root);
   const cwd = join(root, 'd', 'ai');
   mkdirSync(cwd, { recursive: true });
   const fake = installFakeAi(root);
-  return { fake, cwd, env: { PATH: fake.path, HOME: root, DUCKY_HOME: join(root, 'd') } };
+  return { fake, cwd, env: { PATH: fake.path, HOME: root, SUDOCADE_HOME: join(root, 'd') } };
 }
 
 describe('mayStartClis', () => {
@@ -37,12 +37,12 @@ describe('mayStartClis', () => {
   it('is true for a hub a player started', () => {
     expect(mayStartClis({ PATH: '/usr/bin' }, NO_RUNNER)).toBe(true);
     // Only "1" turns windows off, and an empty recording file is none (the hub's own rule for windows).
-    expect(mayStartClis({ DUCKY_NO_WINDOWS: '0', DUCKY_FAKE_RUNNER: '' }, NO_RUNNER)).toBe(true);
+    expect(mayStartClis({ SUDOCADE_NO_WINDOWS: '0', SUDOCADE_FAKE_RUNNER: '' }, NO_RUNNER)).toBe(true);
   });
 
   it.each([
-    ['the pty harness and CI (DUCKY_NO_WINDOWS=1)', { DUCKY_NO_WINDOWS: '1' }, NO_RUNNER],
-    ['a recorded run (DUCKY_FAKE_RUNNER)', { DUCKY_FAKE_RUNNER: '/tmp/run.ndjson' }, NO_RUNNER],
+    ['the pty harness and CI (SUDOCADE_NO_WINDOWS=1)', { SUDOCADE_NO_WINDOWS: '1' }, NO_RUNNER],
+    ['a recorded run (SUDOCADE_FAKE_RUNNER)', { SUDOCADE_FAKE_RUNNER: '/tmp/run.ndjson' }, NO_RUNNER],
     ['a child of a test runner (VITEST in its environment)', { VITEST: 'true' }, NO_RUNNER],
     ['a hub composed inside a test runner (VITEST in this process)', {}, { VITEST: 'true' }],
   ])('is false in %s', (_what, env, processEnv) => {
@@ -58,7 +58,7 @@ describe('the built-in providers in a run that fakes the machine', () => {
     const m = machine();
     const registry = createRegistry<OpponentProvider>('provider', (p) => p.id);
     // What the hub passes in the harness: its environment, without the fakes' own variable.
-    const off = registerBuiltinProviders(registry, { env: { ...m.env, DUCKY_NO_WINDOWS: '1' }, cwd: m.cwd });
+    const off = registerBuiltinProviders(registry, { env: { ...m.env, SUDOCADE_NO_WINDOWS: '1' }, cwd: m.cwd });
     try {
       expect(registry.list().map((p) => p.id)).toEqual(['local', 'claude', 'codex']);
       for (const [id, name] of [['claude', 'Claude Code'], ['codex', 'Codex']] as const) {
@@ -82,11 +82,11 @@ describe('the built-in providers in a run that fakes the machine', () => {
     }
   });
 
-  it('start them when the run brought its own (DUCKY_FAKE_AI_DIR)', async () => {
+  it('start them when the run brought its own (SUDOCADE_FAKE_AI_DIR)', async () => {
     const m = machine();
     const registry = createRegistry<OpponentProvider>('provider', (p) => p.id);
-    // `fake.env` is what a test adds to the hub it starts: the fakes' PATH and DUCKY_FAKE_AI_DIR.
-    const off = registerBuiltinProviders(registry, { env: { ...m.env, ...m.fake.env, DUCKY_NO_WINDOWS: '1' }, cwd: m.cwd });
+    // `fake.env` is what a test adds to the hub it starts: the fakes' PATH and SUDOCADE_FAKE_AI_DIR.
+    const off = registerBuiltinProviders(registry, { env: { ...m.env, ...m.fake.env, SUDOCADE_NO_WINDOWS: '1' }, cwd: m.cwd });
     try {
       expect(probeDetail(await registry.get('claude')!.probe())).toMatchObject({ ok: true, state: 'ready' });
       expect(probeDetail(await registry.get('codex')!.probe())).toMatchObject({ ok: true, state: 'ready' });

@@ -16,7 +16,7 @@ export interface HubCatalogOptions {
   readonly games?: Registry<GameCatalogEntry>;
   /** The terminal's capabilities now (they can improve after late probe replies). */
   readonly caps: () => TerminalCaps;
-  /** Classic games can run (the legacy CLI sits next to this ducky). */
+  /** Classic games can run (the legacy CLI sits next to this sudocade). */
   readonly classicAvailable: boolean;
 }
 
@@ -24,7 +24,7 @@ export interface HubCatalogOptions {
 export function unavailableReason(entry: HubGameEntry, caps: TerminalCaps, classicAvailable: boolean): string | undefined {
   const info = entry.info;
   if (entry.runtime.kind === 'classic') {
-    return classicAvailable ? undefined : `${info.title} is a classic game, and the classic games are not installed next to this ducky.`;
+    return classicAvailable ? undefined : `${info.title} is a classic game, and the classic games are not installed next to this sudocade.`;
   }
   const meta = entry.runtime.meta;
   if (!meetsTier(caps.tier, meta.minTier)) return `${info.title} needs a tier ${meta.minTier} terminal; ${caps.terminal.name} is tier ${caps.tier} here.`;

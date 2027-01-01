@@ -36,7 +36,7 @@ import { wakeTalk } from './talk.js';
 /** The local keyboard and mouse: one per process, like the keyboard itself. */
 const PAD = createWakePad();
 
-/** The keys of the setup and match-end cards, for the key bar of `ducky wake-riders`. */
+/** The keys of the setup and match-end cards, for the key bar of `sudocade wake-riders`. */
 const SETUP_KEYS: readonly ScreenKey[] = [
   { action: ACTION_BOOST, label: 'Start' },
   { action: ACTION_UP, label: 'Choose' },

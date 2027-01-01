@@ -6,11 +6,11 @@
 //
 //   npx tsx scripts/gate/c6-exits.mts [profiles] [repeats]   (default ghostty,kitty,wezterm,terminal-app 1)
 //     C6PATHS=q,ctrl+c,term,hup,crash picks the paths; C6TAG names the result
-//     -> $DUCKY_GATE_OUT/c6-exits-<tag>.json
+//     -> $SUDOCADE_GATE_OUT/c6-exits-<tag>.json
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { waitForHome, showInShelf, playGame, spawnPty, makeHome, DUCKY, GATE_DIR, sleep, log, cleanup, restoreCheck, echoCheck, violations, hubLog, writeResult } from './lib.mts';
+import { waitForHome, showInShelf, playGame, spawnPty, makeHome, SUDOCADE, GATE_DIR, sleep, log, cleanup, restoreCheck, echoCheck, violations, hubLog, writeResult } from './lib.mts';
 
 /** Throws 'gate: injected crash' in the hub's main thread after $GATE_CRASH_MS. */
 const PRELOAD = pathToFileURL(join(GATE_DIR, 'crash-preload.mjs')).href;
@@ -31,7 +31,7 @@ for (const profile of profiles) {
           env.GATE_CRASH_MS = state === 'idle' ? '2500' : '5000';
         }
         const r: any = { profile, state, how, rep };
-        const app = await spawnPty([...DUCKY, 'hub'], { cols: 120, rows: 40, profile: profile as any, env, timeoutMs: 60_000 });
+        const app = await spawnPty([...SUDOCADE, 'hub'], { cols: 120, rows: 40, profile: profile as any, env, timeoutMs: 60_000 });
         try {
           await waitForHome(app, 20_000);
           if (state === 'idle') {
@@ -49,7 +49,7 @@ for (const profile of profiles) {
           if (how === 'q') await app.key('q');
           else if (how === 'ctrl+c') {
             await app.key('ctrl+c');
-            await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
+            await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 });
             await app.key('ctrl+c');
           } else if (how === 'term') await app.signal('TERM');
           else if (how === 'hup') await app.run('hangup');
@@ -63,9 +63,9 @@ for (const profile of profiles) {
           if (!rc.ok) r.problems = rc.problems;
           r.echo = echoCheck(app) ?? null;
           r.viol = violations(app).length;
-          r.saved = existsSync(join(h.ducky, 'saves', 'cloud-hopper.json'));
-          r.hubJsonLeft = existsSync(join(h.ducky, 'run', 'hub.json'));
-          r.sockLeft = existsSync(join(h.ducky, 'run', 'hub.sock'));
+          r.saved = existsSync(join(h.sudocade, 'saves', 'cloud-hopper.json'));
+          r.hubJsonLeft = existsSync(join(h.sudocade, 'run', 'hub.json'));
+          r.sockLeft = existsSync(join(h.sudocade, 'run', 'hub.sock'));
           if (how === 'crash') r.crashLogged = /injected crash/.test(hubLog(h)) || /injected crash/.test(Buffer.from(app.output()).toString('latin1'));
         } catch (e) {
           r.error = String(e).slice(0, 300);

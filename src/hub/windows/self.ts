@@ -6,7 +6,7 @@
  * - the terminal's whitelisted variables (`pickTerminalEnv`) and, on Linux, the emulator pid;
  * - Ghostty ≥ 1.4 on macOS: the AppleScript id of the hub's own terminal, asked of Ghostty by the
  *   hub itself (Ghostty → Ghostty: never a prompt), so a later focus does not depend on a `whose` scan;
- * - Windows Terminal: the named window, when the wt adapter opened it (`DUCKY_WT_WINDOW`).
+ * - Windows Terminal: the named window, when the wt adapter opened it (`SUDOCADE_WT_WINDOW`).
  */
 
 import {
@@ -71,7 +71,7 @@ export async function resolveSelfTarget(o: SelfTargetOptions): Promise<SelfTarge
     target = { kind: 'wt', id: WT_WINDOW_NAME, precision: 'window', adapter: 'wt', resolvedAt: ctx.now() };
   }
   return {
-    agent: 'ducky',
+    agent: 'sudocade',
     id: 'hub',
     pid: o.pid,
     windowTitle: HUB_WINDOW_TITLE,

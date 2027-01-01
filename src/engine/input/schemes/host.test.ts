@@ -1,6 +1,6 @@
 /**
  * The controls runtime inside a real game session (engine host, manual clock, fakes): the host's
- * interruption count drops motion on a pause but not on a stall, and `ducky play`'s pause menu shows
+ * interruption count drops motion on a pause but not on a stall, and `sudocade play`'s pause menu shows
  * the active scheme's help.
  */
 

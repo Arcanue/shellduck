@@ -8,7 +8,7 @@
  *   can then never inject a command, and PowerShell's `;` cannot split a `wt` command line.
  * - **A timeout on every call.** osascript blocks while a macOS consent dialog is up; a hung
  *   compositor must not hang the hub. Timeouts kill the child and resolve with `timedOut: true`.
- * - **Injectable.** Adapters, session sources and `ducky open` take a CommandRunner, so tests run
+ * - **Injectable.** Adapters, session sources and `sudocade open` take a CommandRunner, so tests run
  *   against recorded fixtures (`createFakeRunner` in testing.ts) and never touch a real window,
  *   compositor or agent. The real runner lives in `src/hub/windows/runner.ts`.
  */
@@ -64,7 +64,7 @@ export interface CommandResult {
   readonly ms?: number;
 }
 
-/** Options for a detached child (a new terminal window that must outlive `ducky open`). */
+/** Options for a detached child (a new terminal window that must outlive `sudocade open`). */
 export interface DetachedOptions {
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly cleanEnv?: boolean;
@@ -89,7 +89,7 @@ export interface CommandRunner {
   run(argv: readonly string[], options: RunOptions): Promise<CommandResult>;
   /**
    * Starts a child that outlives this process: `detached: true`, stdio ignored, `unref()`ed, so a
-   * Claude mod's `$.process.run` waiting on `ducky open` returns at once (research 07 §6.2).
+   * Claude mod's `$.process.run` waiting on `sudocade open` returns at once (research 07 §6.2).
    */
   spawnDetached(argv: readonly string[], options?: DetachedOptions): Promise<DetachedResult>;
   /** The absolute path of `program` on PATH (PATHEXT on Windows), or undefined. Never runs it. */
@@ -131,7 +131,7 @@ export function cmdArgProblems(arg: string): string | undefined {
 }
 
 /**
- * One value quoted for a line of a `.cmd` file (the Windows launcher `bin\ducky-hub.cmd`): wrapped in
+ * One value quoted for a line of a `.cmd` file (the Windows launcher `bin\sudocade-hub.cmd`): wrapped in
  * double quotes (so `& | < > ^` are literal), with `%` doubled (inside a batch file `%%` is a literal
  * `%`). The launcher never enables delayed expansion, so `!` stays literal. Undefined when the value
  * cannot be quoted safely (a quote or a line break).
@@ -212,7 +212,7 @@ export function spawnFailure(error: SpawnError, stderr = ''): CommandResult {
   return { code: null, signal: null, stdout: '', stderr, timedOut: false, error };
 }
 
-/** A one-line description of a result for logs and `ducky doctor` (no output bodies). */
+/** A one-line description of a result for logs and `sudocade doctor` (no output bodies). */
 export function describeResult(argv: readonly string[], result: CommandResult): string {
   const what = argv[0] ?? '?';
   if (result.error !== undefined) return `${what}: ${result.error}`;

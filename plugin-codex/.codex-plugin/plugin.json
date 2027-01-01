@@ -1,13 +1,13 @@
 {
-  "name": "ducky-codex",
+  "name": "sudocade-codex",
   "version": "0.3.0-alpha.0",
-  "description": "Shellduck status for Codex: tiny hooks that tell the Shellduck hub when a session works, finishes or waits for you. Type !ducky to open the hub.",
-  "keywords": ["ducky", "games", "status", "hooks"],
+  "description": "Sudocade status for Codex: tiny hooks that tell the Sudocade hub when a session works, finishes or waits for you. Type !sudocade to open the hub.",
+  "keywords": ["sudocade", "games", "status", "hooks"],
   "hooks": "./hooks/codex-hooks.json",
   "interface": {
-    "displayName": "Shellduck (Codex status)",
-    "shortDescription": "Session status for the Shellduck hub",
-    "developerName": "Shellduck",
+    "displayName": "Sudocade (Codex status)",
+    "shortDescription": "Session status for the Sudocade hub",
+    "developerName": "Sudocade",
     "category": "entertainment",
     "brandColor": "#F6C744"
   }

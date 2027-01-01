@@ -1,5 +1,5 @@
 /**
- * The first lines of `ducky doctor` on macOS and Windows: which terminal this is, what works in it, and the one
+ * The first lines of `sudocade doctor` on macOS and Windows: which terminal this is, what works in it, and the one
  * setting that would improve it. Pure: the terminal's capabilities come from the probe, the rest from
  * the environment, with the same rules the hub uses (`matches` of the adapters, `expectedPrecision`).
  */
@@ -10,7 +10,7 @@ import { expectedPrecision, olderGhostty } from '../sessions/precision.js';
 import { builtinWindowAdapters } from './builtins.js';
 import { identifyTerminal, terminalDisplayName, type TerminalId } from './identify.js';
 
-/** What works in this terminal (also under `summary` in `ducky doctor --json`). */
+/** What works in this terminal (also under `summary` in `sudocade doctor --json`). */
 export interface TerminalSummary {
   /** "Ghostty", "Cursor", "tmux". */
   readonly name: string;
@@ -59,7 +59,7 @@ function bestSetting(id: TerminalId | undefined, env: Readonly<Record<string, st
         : '`"terminal.integrated.enableKittyKeyboardProtocol": true`: key releases, if this version has it';
     case 'warp':
       // https://docs.warp.dev/terminal/more-features/full-screen-apps
-      return 'Settings > Features > Terminal > "Enable Mouse Reporting", if the mouse does nothing in Shellduck';
+      return 'Settings > Features > Terminal > "Enable Mouse Reporting", if the mouse does nothing in Sudocade';
     case 'terminal-app':
       return caps.colorDepth === 'truecolor' ? HUB_ELSEWHERE : 'macOS 26 or later: 24-bit colour';
     case 'tabby':
@@ -73,7 +73,7 @@ function bestSetting(id: TerminalId | undefined, env: Readonly<Record<string, st
   }
 }
 
-const HUB_ELSEWHERE = 'Settings > Window in Shellduck: open the hub in Ghostty, kitty or iTerm2 for key releases';
+const HUB_ELSEWHERE = 'Settings > Window in Sudocade: open the hub in Ghostty, kitty or iTerm2 for key releases';
 
 /** Summarises the terminal of `env`. */
 export function terminalSummary(caps: TerminalCaps, env: Readonly<Record<string, string | undefined>>, platform = 'darwin'): TerminalSummary {

@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync, utimesSync } from 'node:
 import { promises as fsp } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { atomicTempPath, duckyPaths, type AtomicWriter, type DuckyPaths } from '../contracts/home.js';
+import { atomicTempPath, sudocadePaths, type AtomicWriter, type SudocadePaths } from '../contracts/home.js';
 import { formatInboxEvent, inboxFileName, type HookEvent, type InboxEvent } from '../contracts/inbox.js';
 import type { SessionRecord } from '../contracts/sessions.js';
 import type { ProcInfo, ProcessProbe } from './liveness.js';
@@ -16,13 +16,13 @@ import type { Scheduler } from './types.js';
 
 /** A fresh home under the OS temp dir with the directories the hub creates. */
 export interface TempHome {
-  readonly paths: DuckyPaths;
+  readonly paths: SudocadePaths;
   cleanup(): void;
 }
 
 export function tempHome(): TempHome {
-  const dir = mkdtempSync(join(tmpdir(), 'ducky-sessions-'));
-  const paths = duckyPaths({ env: { DUCKY_HOME: dir }, platform: process.platform, homedir: dir });
+  const dir = mkdtempSync(join(tmpdir(), 'sudocade-sessions-'));
+  const paths = sudocadePaths({ env: { SUDOCADE_HOME: dir }, platform: process.platform, homedir: dir });
   for (const d of [paths.sessions, paths.inbox, paths.pending, paths.run, paths.ai]) mkdirSync(d, { recursive: true, mode: 0o700 });
   return { paths, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
@@ -121,7 +121,7 @@ export function record(patch: Partial<SessionRecord> & Pick<SessionRecord, 'id'>
 }
 
 /** Writes a record file the way the mod would (whole file, then a chosen mtime). */
-export function writeRecordFile(paths: DuckyPaths, rec: SessionRecord | Record<string, unknown>, name?: string): string {
+export function writeRecordFile(paths: SudocadePaths, rec: SessionRecord | Record<string, unknown>, name?: string): string {
   const r = rec as { agent: string; id: string };
   const file = join(paths.sessions, name ?? `${r.agent}-${r.id}.json`);
   writeFileSync(file, `${JSON.stringify(rec)}\n`, { mode: 0o600 });
@@ -130,7 +130,7 @@ export function writeRecordFile(paths: DuckyPaths, rec: SessionRecord | Record<s
 
 /** Drops an inbox event file (as the sh shim would) and sets its mtime. */
 export function writeEventFile(
-  paths: DuckyPaths,
+  paths: SudocadePaths,
   ev: { readonly agent?: string; readonly event: HookEvent; readonly session?: string; readonly epochS: number; readonly pid?: number; readonly mtimeMs?: number; readonly payload?: Record<string, unknown> } & Partial<Pick<InboxEvent, 'ppid' | 'ts' | 'cwd' | 'env' | 'agentPid'>>,
   raw?: string,
 ): string {

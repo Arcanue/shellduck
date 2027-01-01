@@ -26,7 +26,7 @@ import { deserializeRunner, serializeRunner } from './module-save.js';
 import { CUES, CUE_KIT_FALLBACK, drainRunner, initRunner, runnerIdle, runnerXp, stepRunner, type RunnerGame } from './module-state.js';
 import { drawRunnerTitleCard, renderRunner } from './surface-render.js';
 
-/** The key of the first card and of the last, for the key bar of `ducky byte-runner`. */
+/** The key of the first card and of the last, for the key bar of `sudocade byte-runner`. */
 const START_KEYS: readonly ScreenKey[] = [{ action: ACTION_GO, label: 'Start' }];
 const AGAIN_KEYS: readonly ScreenKey[] = [{ action: ACTION_GO, label: 'Play again' }];
 

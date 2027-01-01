@@ -1,13 +1,13 @@
 /**
  * `readSessionSnapshot` (session-registry.ts `ReadSessionSnapshot`): the sessions without a hub, for
- * `ducky status` and `ducky doctor`. Read-only: it validates the record files, optionally folds the
+ * `sudocade status` and `sudocade doctor`. Read-only: it validates the record files, optionally folds the
  * inbox in memory, applies the timing rules the hub applies (a dead agent is gone, a session with no
  * agent pid and no event for SESSION_TIMING.pidlessStaleMs is gone, gone ones are listed last until
  * SESSION_TIMING.goneHideMs, stale ones dropped) and sorts. It never writes, deletes or runs a
  * program; the only process call is the optional `kill(pid, 0)` existence check (it sends no signal).
  */
 
-import { joinPath, TEMP_FILE_PATTERN, type DuckyPaths } from '../contracts/home.js';
+import { joinPath, TEMP_FILE_PATTERN, type SudocadePaths } from '../contracts/home.js';
 import { MAX_INBOX_EVENT_BYTES } from '../contracts/inbox.js';
 import type { ReadSessionSnapshot, SnapshotOptions } from '../contracts/session-registry.js';
 import {
@@ -43,8 +43,8 @@ export interface SnapshotDeps {
 /** `process.kill(pid, 0)`: true when it exists (EPERM: someone else's), false when it does not (fsutil's). */
 export { pidExists };
 
-/** Reads the sessions as `ducky status` shows them without a hub. */
-export const readSessionSnapshot: (paths: DuckyPaths, now: number, options?: SnapshotOptions, deps?: SnapshotDeps) => Promise<readonly SessionView[]> = async (
+/** Reads the sessions as `sudocade status` shows them without a hub. */
+export const readSessionSnapshot: (paths: SudocadePaths, now: number, options?: SnapshotOptions, deps?: SnapshotDeps) => Promise<readonly SessionView[]> = async (
   paths,
   now,
   options = {},
@@ -55,7 +55,7 @@ export const readSessionSnapshot: (paths: DuckyPaths, now: number, options?: Sna
   const internalDirs = internalAgentDirs(paths.ai, deps.env ?? process.env, platform, deps.homedir);
   const table = new Map<string, SessionRecord>();
   const offer = (rec: SessionRecord): void => {
-    // Shellduck's own opponents (<home>/ai, and the legacy classic games' ~/.claude-game/ai).
+    // Sudocade's own opponents (<home>/ai, and the legacy classic games' ~/.claude-game/ai).
     if (isInternalCwd(rec.cwd, internalDirs, platform)) return;
     const key = sessionKey(rec.agent, rec.id);
     const existing = table.get(key);

@@ -14,7 +14,7 @@ import { spawnPty, type PtySession, type TerminalProfileName } from '../../testi
 import type { ScreenSnapshot } from '../../testing/screen.js';
 
 const RUNNER = join(REPO_ROOT, 'src', 'engine', 'input', 'schemes', 'testing', 'mover-play.ts');
-const home = mkdtempSync(join(tmpdir(), 'ducky-mover-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-mover-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function mover(profile: TerminalProfileName, args: readonly string[] = []): Promise<PtySession> {
@@ -23,7 +23,7 @@ function mover(profile: TerminalProfileName, args: readonly string[] = []): Prom
     rows: 24,
     profile,
     cwd: REPO_ROOT,
-    env: { HOME: home, DUCKY_HOME: join(home, '.ducky'), DUCKY_NO_WINDOWS: '1' },
+    env: { HOME: home, SUDOCADE_HOME: join(home, '.sudocade'), SUDOCADE_NO_WINDOWS: '1' },
     timeoutMs: 40_000,
   });
 }

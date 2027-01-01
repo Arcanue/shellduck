@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Shellduck hook writer for Windows, and for any machine without /bin/sh:
-// `node ducky-report.mjs <agent> <event>`, with the hook's JSON on stdin.
+// Sudocade hook writer for Windows, and for any machine without /bin/sh:
+// `node sudocade-report.mjs <agent> <event>`, with the hook's JSON on stdin.
 //
-// It does what ducky-report (POSIX sh) does: it writes one event file to the Shellduck inbox
+// It does what sudocade-report (POSIX sh) does: it writes one event file to the Sudocade inbox
 // (<home>/inbox/<epoch-s>-<pid>-<agent>-<event>.evt, format in src/hub/contracts/inbox.ts) and
 // prints {} (nothing for `permission`). It never fails the agent: nothing on stderr, and every error
 // ends in exit 0. It imports only Node built-ins, so a plugin installed from the marketplace needs no
@@ -19,7 +19,7 @@
 // payload's, else CLAUDE_CODE_SESSION_ID / CODEX_THREAD_ID); permission sets the pending marker,
 // tool needs and consumes it, notify leaves it, the rest clear it; ppid is CLAUDE_PID for Claude.
 //
-// Windows only: Codex runs this through cmd.exe (ducky-report.cmd), so the parent is a short-lived
+// Windows only: Codex runs this through cmd.exe (sudocade-report.cmd), so the parent is a short-lived
 // cmd.exe, not the agent. On a session's start event the writer looks up the agent once (one
 // PowerShell Get-CimInstance walk up the parents, at most AGENT_PID_TIMEOUT_MS) and writes it as an
 // `agentpid=` header: the first codex/claude/node process above any shells and console hosts.
@@ -51,13 +51,13 @@ export const AGENT_NAMES = /^(?:codex|claude|node)(?:\.exe)?$/i;
 /** Shells and console hosts between a hook and its agent (liveness.ts WRAPPER_NAMES). */
 export const WRAPPER_NAMES = /^(?:cmd|conhost|openconsole|powershell|pwsh|sh|dash|bash|zsh|fish|ksh|tcsh|csh)(?:\.exe)?$/i;
 /**
- * The lookup script, a constant: the start pid arrives in $env:DUCKY_ARG_PID and is checked as an
+ * The lookup script, a constant: the start pid arrives in $env:SUDOCADE_ARG_PID and is checked as an
  * integer before it reaches the WQL filter. Output: `pid<TAB>ppid<TAB>name`, one line per parent.
  */
 export const AGENT_PID_SCRIPT = [
   "$ErrorActionPreference = 'SilentlyContinue'",
-  "if ($env:DUCKY_ARG_PID -notmatch '^[0-9]{1,10}$') { exit 0 }",
-  '$id = [uint32]$env:DUCKY_ARG_PID',
+  "if ($env:SUDOCADE_ARG_PID -notmatch '^[0-9]{1,10}$') { exit 0 }",
+  '$id = [uint32]$env:SUDOCADE_ARG_PID',
   `for ($i = 0; $i -lt ${AGENT_PID_MAX_DEPTH}; $i++) {`,
   "  $p = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId=' + $id) | Select-Object -First 1",
   '  if (-not $p) { break }',
@@ -89,9 +89,9 @@ function join(first, ...rest) {
   return out;
 }
 
-/** The Shellduck home (home.ts resolveDuckyHome). */
-function duckyHome() {
-  const override = env.DUCKY_HOME;
+/** The Sudocade home (home.ts resolveSudocadeHome). */
+function sudocadeHome() {
+  const override = env.SUDOCADE_HOME || env.DUCKY_HOME;
   if (override !== undefined && override !== '' && isAbsolute(override)) return join(override);
   let home;
   try {
@@ -99,13 +99,13 @@ function duckyHome() {
   } catch {
     home = env.HOME ?? env.USERPROFILE ?? '';
   }
-  if (platform === 'darwin') return join(home, '.ducky');
+  if (platform === 'darwin') return join(home, '.sudocade');
   if (platform === 'win32') {
     const local = env.LOCALAPPDATA;
-    return join(local !== undefined && isAbsolute(local) ? local : join(home, 'AppData', 'Local'), 'ducky');
+    return join(local !== undefined && isAbsolute(local) ? local : join(home, 'AppData', 'Local'), 'sudocade');
   }
   const state = env.XDG_STATE_HOME;
-  return join(state !== undefined && isAbsolute(state) ? state : join(home, '.local', 'state'), 'ducky');
+  return join(state !== undefined && isAbsolute(state) ? state : join(home, '.local', 'state'), 'sudocade');
 }
 
 /** Reads stdin: keeps the first `limit` bytes, drains the rest, gives up after STDIN_TIMEOUT_MS. */
@@ -249,7 +249,7 @@ function windowsProcessChain(startPid) {
   const exe = root !== undefined && /^[A-Za-z]:\\[^"]*$/.test(root) ? `${root.replace(/\\+$/, '')}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe` : 'powershell.exe';
   const encoded = Buffer.from(AGENT_PID_SCRIPT, 'utf16le').toString('base64');
   const r = spawnSync(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], {
-    env: { ...env, DUCKY_ARG_PID: String(startPid) },
+    env: { ...env, SUDOCADE_ARG_PID: String(startPid) },
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
     timeout: AGENT_PID_TIMEOUT_MS,
@@ -269,11 +269,11 @@ async function main() {
   const on = (v) => v !== undefined && v !== '' && v !== '0';
   const limit = Object.hasOwn(LIMITS, event) ? LIMITS[event] : 0;
   const skip =
-    on(env.DUCKY_INTERNAL) ||
+    on(env.SUDOCADE_INTERNAL) ||
     on(env.CLAUDE_GAME_INTERNAL) ||
     (agent !== 'claude' && agent !== 'codex') ||
     limit === 0 ||
-    (agent === 'claude' && env.DUCKY_CLAUDE_MOD !== undefined && env.DUCKY_CLAUDE_MOD !== '' && env.DUCKY_CLAUDE_MOD === env.CLAUDE_PID);
+    (agent === 'claude' && env.SUDOCADE_CLAUDE_MOD !== undefined && env.SUDOCADE_CLAUDE_MOD !== '' && env.SUDOCADE_CLAUDE_MOD === env.CLAUDE_PID);
   const body = await readStdin(skip ? 0 : limit);
   if (skip) return;
 
@@ -282,7 +282,7 @@ async function main() {
   // Without an id the hub could not key the event.
   if (sid === undefined) return;
 
-  const home = duckyHome();
+  const home = sudocadeHome();
   const pending = join(home, 'pending');
   const mark = join(pending, `${agent}-${sid}`);
   if (event === 'permission') {
@@ -327,8 +327,8 @@ async function main() {
   }
 }
 
-// Run as a hook (`node …/ducky-report.mjs <agent> <event>`); imported (tests), it only exports.
-if (/ducky-report\.mjs$/i.test(process.argv[1] ?? '')) {
+// Run as a hook (`node …/sudocade-report.mjs <agent> <event>`); imported (tests), it only exports.
+if (/sudocade-report\.mjs$/i.test(process.argv[1] ?? '')) {
   main()
     .catch(() => undefined)
     .finally(() => process.exit(0));

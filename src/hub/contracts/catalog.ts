@@ -6,7 +6,7 @@
  * - **engine** games are `GameModule`s (engine contracts/game.ts) run by the game host inside the
  *   hub's game viewport, beside the sessions sidebar; their picker preview is a live attract demo.
  * - **classic** games are the 0.2 Ink games. The hub runs one as a child process
- *   (`ducky classic <id>`) on the hub's own TTY: it suspends its terminal session
+ *   (`sudocade classic <id>`) on the hub's own TTY: it suspends its terminal session
  *   (`TerminalSession.suspend()`, the teardown), lets the child own the terminal until it exits,
  *   then `resume()`s and repaints. While a classic game runs there is no sidebar (the child owns
  *   the whole window) and the preview shows the title card only. A classic entry turns into an
@@ -116,7 +116,7 @@ export type HubGameRuntimeSpec =
     }
   | {
       readonly kind: 'classic';
-      /** The legacy `GameDef.id` (src/games/index.ts), run as `ducky classic <legacyId>`. */
+      /** The legacy `GameDef.id` (src/games/index.ts), run as `sudocade classic <legacyId>`. */
       readonly legacyId: string;
     };
 

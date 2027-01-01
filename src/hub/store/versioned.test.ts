@@ -66,8 +66,8 @@ const names = (d: string = join(home, 'store')): string[] => readdirSync(d).sort
 const read = (path: string = file): unknown => JSON.parse(readFileSync(path, 'utf8')) as unknown;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'ducky-store-'));
-  home = join(dir, 'ducky');
+  dir = mkdtempSync(join(tmpdir(), 'sudocade-store-'));
+  home = join(dir, 'sudocade');
   mkdirSync(join(home, 'store'), { recursive: true });
   file = join(home, 'store', 'counter.json');
 });
@@ -98,7 +98,7 @@ describe('a fresh store file', () => {
     store.update((c) => ({ ...c, count: 3 }));
     await store.flush();
     expect(read()).toEqual({ v: 2, count: 3, label: 'new' });
-    // No temp file is left behind, and the file ends with a newline like every Shellduck file.
+    // No temp file is left behind, and the file ends with a newline like every Sudocade file.
     expect(names()).toEqual(['counter.json']);
     expect(readFileSync(file, 'utf8').endsWith('\n')).toBe(true);
     if (process.platform !== 'win32') expect(statSync(file).mode & 0o777).toBe(0o600);
@@ -255,7 +255,7 @@ describe('a file that cannot be used is set aside, never a crash', () => {
   });
 });
 
-describe('a file from a newer Shellduck', () => {
+describe('a file from a newer Sudocade', () => {
   const newer = `${JSON.stringify({ v: 7, count: 500, label: 'from the future', invented: { later: true } })}\n`;
 
   it('is shown as far as this build understands it, and is never rewritten', async () => {
@@ -264,7 +264,7 @@ describe('a file from a newer Shellduck', () => {
     const store = await openCounter({ writer });
     expect(store.origin).toBe('newer');
     expect(store.get()).toEqual({ count: 500, label: 'from the future' });
-    expect(store.readOnly).toBe('counter.json was written by a newer Shellduck (v7): changes made here are not saved to it');
+    expect(store.readOnly).toBe('counter.json was written by a newer Sudocade (v7): changes made here are not saved to it');
     expect(store.problems()).toEqual([store.readOnly]);
     // Changes work in memory for this run.
     const seen: number[] = [];
@@ -440,7 +440,7 @@ describe('single writer', () => {
   });
 });
 
-describe('nothing is written outside the Shellduck home', () => {
+describe('nothing is written outside the Sudocade home', () => {
   it('refuses a file outside the root before touching anything', async () => {
     const outside = join(dir, 'elsewhere');
     mkdirSync(outside);
@@ -450,7 +450,7 @@ describe('nothing is written outside the Shellduck home', () => {
     for (const path of [stray, join(home, 'store', '..', '..', 'elsewhere', 'counter.json')]) {
       const store = await openCounter({ writer, path });
       expect(store.origin).toBe('outside');
-      expect(store.readOnly).toContain('outside the Shellduck home');
+      expect(store.readOnly).toContain('outside the Sudocade home');
       store.update((c) => ({ ...c, count: 1 }));
       await store.close();
     }

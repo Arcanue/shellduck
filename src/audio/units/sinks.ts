@@ -2,7 +2,7 @@
  * The OS sinks, behind the sink interfaces of the contract (src/engine/contracts/audio.ts): a child
  * process fed PCM on stdin (pw-cat, pacat, aplay, ffplay, mpv, the Windows waveOut helper), the macOS
  * clip helper (one long-lived `osascript` that plays clips with AVAudioPlayer), one process per clip
- * (afplay), and a sink that records what it is asked to a file (tests, and DUCKY_FAKE_AUDIO).
+ * (afplay), and a sink that records what it is asked to a file (tests, and SUDOCADE_FAKE_AUDIO).
  *
  * A sink is opened from a `SinkSpec`, which is plain data: the provider that chose it lives on the
  * main thread, the sink lives wherever the engine runs (the audio worker).

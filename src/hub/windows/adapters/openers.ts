@@ -2,7 +2,7 @@
  * Terminals that can open the hub window but have no focus API of their own (research 07 §3.1 and
  * §6.2): Alacritty (`alacritty msg create-window`, else a new process), Rio on macOS, foot (`footclient` when a
  * server runs, else `foot`), GNOME Terminal, Ptyxis, xterm, and the Linux defaults
- * `xdg-terminal-exec --app-id=dev.ducky.hub --title="Shellduck"` (Omarchy's own launcher path),
+ * `xdg-terminal-exec --app-id=dev.sudocade.hub --title="Sudocade"` (Omarchy's own launcher path),
  * `$TERMINAL` and `x-terminal-emulator`. Their windows are raised by the compositor layer. Konsole
  * also selects a session over D-Bus (an in-window step; KWin raises the window).
  */
@@ -11,7 +11,7 @@ import { HUB_APP_ID, terminalEnvArg, type AdapterContext, type FocusResult, type
 import { identifyTerminal, type TerminalId } from '../identify.js';
 import { detachedOptions, envPrefixedArgv, findProgram, spawnWindow } from '../launch.js';
 import { hubWindowSize, macDefaultUsable, openMacApp } from '../mac-open.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, type SudocadeWindowAdapter } from '../types.js';
 
 const LINUX = ['linux', 'freebsd', 'openbsd', 'netbsd'];
 
@@ -25,12 +25,12 @@ interface OpenerSpec {
   readonly terminal?: TerminalId;
   /** Candidates for the program (names on PATH or absolute paths). */
   readonly programs: (ctx: AdapterContext) => readonly string[];
-  /** Platform default order ('auto' when `ducky open` ran elsewhere); undefined: only when invoked from it. */
+  /** Platform default order ('auto' when `sudocade open` ran elsewhere); undefined: only when invoked from it. */
   readonly defaultOrder?: number;
   open(program: string, spec: OpenWindowSpec, ctx: AdapterContext): Promise<OpenWindowResult>;
 }
 
-function opener(o: OpenerSpec): DuckyWindowAdapter {
+function opener(o: OpenerSpec): SudocadeWindowAdapter {
   const find = (ctx: AdapterContext) => findProgram(ctx, o.programs(ctx));
   return {
     id: o.id,
@@ -61,7 +61,7 @@ function opener(o: OpenerSpec): DuckyWindowAdapter {
 const appId = (spec: OpenWindowSpec): string => spec.appId || HUB_APP_ID;
 
 /** Alacritty: a window in the running instance over its IPC socket, else a new process. */
-export function createAlacrittyAdapter(): DuckyWindowAdapter {
+export function createAlacrittyAdapter(): SudocadeWindowAdapter {
   return opener({
     id: 'alacritty',
     label: 'Alacritty',
@@ -92,7 +92,7 @@ export function createAlacrittyAdapter(): DuckyWindowAdapter {
  * its own at the user's size. Only `--working-dir` and `-e` are passed: `--title` changed its name
  * between releases (raphamorim/rio CHANGELOG.md), and the hub sets its title itself.
  */
-export function createRioAdapter(): DuckyWindowAdapter {
+export function createRioAdapter(): SudocadeWindowAdapter {
   return opener({
     id: 'rio',
     label: 'Rio',
@@ -106,7 +106,7 @@ export function createRioAdapter(): DuckyWindowAdapter {
 }
 
 /** foot: `footclient` when `foot --server` runs (it passes our environment with -E), else `foot`. */
-export function createFootAdapter(): DuckyWindowAdapter {
+export function createFootAdapter(): SudocadeWindowAdapter {
   return opener({
     id: 'foot',
     label: 'foot',
@@ -130,7 +130,7 @@ export function createFootAdapter(): DuckyWindowAdapter {
 }
 
 /** GNOME Terminal (a new window; its server keeps the window's environment from our call). */
-export function createGnomeTerminalAdapter(): DuckyWindowAdapter {
+export function createGnomeTerminalAdapter(): SudocadeWindowAdapter {
   return opener({
     id: 'gnome-terminal',
     label: 'GNOME Terminal',
@@ -144,7 +144,7 @@ export function createGnomeTerminalAdapter(): DuckyWindowAdapter {
 }
 
 /** Ptyxis (GNOME's newer terminal). */
-export function createPtyxisAdapter(): DuckyWindowAdapter {
+export function createPtyxisAdapter(): SudocadeWindowAdapter {
   return opener({
     id: 'ptyxis',
     label: 'Ptyxis',
@@ -158,7 +158,7 @@ export function createPtyxisAdapter(): DuckyWindowAdapter {
 }
 
 /** xterm. */
-export function createXtermAdapter(): DuckyWindowAdapter {
+export function createXtermAdapter(): SudocadeWindowAdapter {
   return opener({
     id: 'xterm',
     label: 'xterm',
@@ -171,7 +171,7 @@ export function createXtermAdapter(): DuckyWindowAdapter {
 }
 
 /** `xdg-terminal-exec`: the desktop's default terminal (Omarchy defaults it to Alacritty). */
-export function createXdgTerminalExecAdapter(): DuckyWindowAdapter {
+export function createXdgTerminalExecAdapter(): SudocadeWindowAdapter {
   return opener({
     id: 'xdg-terminal-exec',
     label: 'Default terminal (xdg-terminal-exec)',
@@ -209,7 +209,7 @@ export function terminalVarArgv(value: string, command: readonly string[]): stri
 }
 
 /** `$TERMINAL`. */
-export function createEnvTerminalAdapter(): DuckyWindowAdapter {
+export function createEnvTerminalAdapter(): SudocadeWindowAdapter {
   return opener({
     id: 'env-terminal',
     label: '$TERMINAL',
@@ -229,7 +229,7 @@ export function createEnvTerminalAdapter(): DuckyWindowAdapter {
 }
 
 /** Debian's `x-terminal-emulator` alternative. */
-export function createXTerminalEmulatorAdapter(): DuckyWindowAdapter {
+export function createXTerminalEmulatorAdapter(): SudocadeWindowAdapter {
   return opener({
     id: 'x-terminal-emulator',
     label: 'x-terminal-emulator',
@@ -244,7 +244,7 @@ export function createXTerminalEmulatorAdapter(): DuckyWindowAdapter {
 // ─── Konsole ─────────────────────────────────────────────────────────────────────────────────────
 
 /** Konsole: select the session over D-Bus (`setCurrentSession`), then KWin raises the window. */
-export function createKonsoleAdapter(): DuckyWindowAdapter {
+export function createKonsoleAdapter(): SudocadeWindowAdapter {
   const base = opener({
     id: 'konsole',
     label: 'Konsole',

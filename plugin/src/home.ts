@@ -1,10 +1,10 @@
 /**
- * Where the mod finds the Shellduck home, resolved as every other Shellduck writer does
- * (src/hub/contracts/home.ts `resolveDuckyHome`), from the session's own environment.
+ * Where the mod finds the Sudocade home, resolved as every other Sudocade writer does
+ * (src/hub/contracts/home.ts `resolveSudocadeHome`), from the session's own environment.
  */
 
 import type { ModIo } from './api.js';
-import { isAbsolutePath, joinPath, resolveDuckyHome } from './contracts.js';
+import { isAbsolutePath, joinPath, resolveSudocadeHome } from './contracts.js';
 
 /** The paths the mod uses. */
 export interface ModHome {
@@ -34,6 +34,8 @@ export function nodePlatform(platform: string | undefined): string | undefined {
 
 /** The variables home resolution reads (each read by a literal name, as `$.env.get` requires). */
 export interface HomeVars {
+  readonly SUDOCADE_HOME?: string | undefined;
+  /** The name from before the rename. */
   readonly DUCKY_HOME?: string | undefined;
   readonly HOME?: string | undefined;
   readonly USERPROFILE?: string | undefined;
@@ -44,10 +46,11 @@ export interface HomeVars {
 /** The home for `platform` and `vars`, or undefined when no absolute home can be found. */
 export function modHomeFor(platform: string, vars: HomeVars): ModHome | undefined {
   const user = platform === 'win32' ? (vars.USERPROFILE ?? vars.HOME) : vars.HOME;
-  const override = vars.DUCKY_HOME !== undefined && isAbsolutePath(vars.DUCKY_HOME, platform);
+  const explicit = vars.SUDOCADE_HOME || vars.DUCKY_HOME;
+  const override = explicit !== undefined && isAbsolutePath(explicit, platform);
   if (!override && (user === undefined || !isAbsolutePath(user, platform))) return undefined;
-  const env: Record<string, string | undefined> = { DUCKY_HOME: vars.DUCKY_HOME, LOCALAPPDATA: vars.LOCALAPPDATA, XDG_STATE_HOME: vars.XDG_STATE_HOME };
-  const home = resolveDuckyHome({ env, platform, homedir: user ?? '/' }).path;
+  const env: Record<string, string | undefined> = { SUDOCADE_HOME: explicit, LOCALAPPDATA: vars.LOCALAPPDATA, XDG_STATE_HOME: vars.XDG_STATE_HOME };
+  const home = resolveSudocadeHome({ env, platform, homedir: user ?? '/' }).path;
   return { platform, home, sessions: joinPath(platform, home, 'sessions'), raise: joinPath(platform, home, 'run', 'raise') };
 }
 

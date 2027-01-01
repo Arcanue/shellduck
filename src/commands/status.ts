@@ -1,5 +1,5 @@
 /**
- * `ducky status [--json]`: the hub and every agent session, at a glance (docs/architecture/hub.md
+ * `sudocade status [--json]`: the hub and every agent session, at a glance (docs/architecture/hub.md
  * §10). Works without a hub: then it reads the session files read-only (the sessions module's
  * `readSessionSnapshot`). `--json` prints the contract's `StatusReport` on one line (notes go to
  * stderr so stdout stays parseable); no token or payload ever appears in either form.
@@ -8,7 +8,7 @@
  */
 
 import type { ReadSessionSnapshot } from '../hub/contracts/session-registry.js';
-import { duckyPaths } from '../hub/contracts/home.js';
+import { sudocadePaths } from '../hub/contracts/home.js';
 import { currentUid, homeEnvOf, homeWarningOf, type HomeHost } from '../hub/home/index.js';
 import { collectStatus, formatStatus, wantsUnicode } from '../hub/ipc/index.js';
 import type { CommandContext } from './io.js';
@@ -26,7 +26,7 @@ export interface StatusCommandDeps {
 /**
  * The read-only session snapshot (src/hub/sessions `readSessionSnapshot`: reads the record files,
  * folds the inbox in memory, writes nothing). Loaded lazily; undefined if the module cannot load,
- * and then `ducky status` without a hub reports the hub only.
+ * and then `sudocade status` without a hub reports the hub only.
  */
 export async function loadSnapshotReader(): Promise<ReadSessionSnapshot | undefined> {
   try {
@@ -38,12 +38,12 @@ export async function loadSnapshotReader(): Promise<ReadSessionSnapshot | undefi
   }
 }
 
-/** Runs `ducky status`; resolves to the exit code. */
+/** Runs `sudocade status`; resolves to the exit code. */
 export async function runStatus(args: { readonly json: boolean }, ctx: CommandContext, deps: StatusCommandDeps = {}): Promise<number> {
   const uid = deps.uid ?? currentUid();
   const host: HomeHost = { env: ctx.env, platform: ctx.platform, ...(deps.homedir !== undefined ? { homedir: deps.homedir } : {}), ...(uid !== undefined ? { uid } : {}) };
   const homeEnv = homeEnvOf(host);
-  const paths = duckyPaths(homeEnv);
+  const paths = sudocadePaths(homeEnv);
   const warning = homeWarningOf(homeEnv);
   if (warning !== undefined) ctx.io.err(warning);
   const now = deps.now ?? Date.now;

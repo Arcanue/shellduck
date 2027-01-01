@@ -1,6 +1,6 @@
 /**
  * Plays the engine Block Drop straight from source, for the pty harness and for development before
- * the catalog lists it (then `ducky play block-drop` does the same):
+ * the catalog lists it (then `sudocade play block-drop` does the same):
  *
  *   node --import tsx src/games/block-drop/dev-play.ts [--seed N] [--sidebar] [--attract]
  *

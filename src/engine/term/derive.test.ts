@@ -74,7 +74,7 @@ describe('deriveCaps: tiers', () => {
   });
 
   it('caps mosh at Tier C', () => {
-    expect(derive({ ...GHOSTTY, DUCKY_MOSH: '1' }, facts()).tier).toBe('C');
+    expect(derive({ ...GHOSTTY, SUDOCADE_MOSH: '1' }, facts()).tier).toBe('C');
   });
 
   it('uses sync when the terminal does not answer DECRQM only on GPU terminals', () => {

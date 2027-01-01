@@ -39,7 +39,7 @@ import type { Quantizer } from './color.js';
 import type { Size } from './geometry.js';
 import type { RootSurface } from './surface.js';
 
-/** What one `present()` call did. Feeds the fps ladder, `--perf` and `ducky doctor --bench`. */
+/** What one `present()` call did. Feeds the fps ladder, `--perf` and `sudocade doctor --bench`. */
 export interface FrameStats {
   /** Monotonic frame id (0 when the frame was skipped before getting one). */
   readonly frameId: number;
@@ -196,7 +196,7 @@ export interface PresenterOptions {
   readonly fd: number;
   /**
    * 'worker' (default): a writer worker writes fd 1. 'inline': write synchronously on the calling
-   * thread, for tests, `ducky doctor --bench` baselines and runtimes without workers.
+   * thread, for tests, `sudocade doctor --bench` baselines and runtimes without workers.
    */
   readonly writer?: 'worker' | 'inline';
   /** Sink used instead of fd in 'inline' mode (tests capture bytes here). */

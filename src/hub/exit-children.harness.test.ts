@@ -1,4 +1,4 @@
-// No child of the hub outlives it (`ducky hub` from source in the harness pty, windows faked).
+// No child of the hub outlives it (`sudocade hub` from source in the harness pty, windows faked).
 //
 // The hub starts two kinds of long-lived children: the audio player (the osascript clip helper on
 // macOS; pw-cat, pacat or aplay on Linux; ffplay anywhere) and, during a match against an AI, the warm
@@ -19,14 +19,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { REPO_ROOT, ptySupported } from '../engine/testing/paths.js';
 import type { PtySession } from '../engine/testing/pty.js';
 import { installFakeAi, type FakeAi } from '../../tests/providers/fakes.js';
-import { makeHubHome, playAgainstClaude, startDucky, waitForHome, type HubHome } from './testing/hub-harness.js';
+import { makeHubHome, playAgainstClaude, startSudocade, waitForHome, type HubHome } from './testing/hub-harness.js';
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const FAKES = join(REPO_ROOT, 'src', 'audio', 'testing');
 
 /** The player each platform's first choice runs, as a fake shim on PATH. */
 interface Player {
-  /** DUCKY_AUDIO_BACKEND. */
+  /** SUDOCADE_AUDIO_BACKEND. */
   readonly backend: string;
   /** The program the sink looks for on PATH. */
   readonly command: string;
@@ -92,7 +92,7 @@ function setup(player: Player): { readonly h: HubHome; readonly fake: FakeAi; re
   writeFileSync(join(runtime, 'pipewire-0'), '');
   writeFileSync(join(runtime, 'pulse', 'native'), '');
   // Built-in music: the run does not depend on an installed pack.
-  writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: 1, audio: { musicSource: 'procedural' } }));
+  writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: 1, audio: { musicSource: 'procedural' } }));
   const pids = (): number[] =>
     existsSync(pidFile)
       ? readFileSync(pidFile, 'utf8')
@@ -100,14 +100,14 @@ function setup(player: Player): { readonly h: HubHome; readonly fake: FakeAi; re
           .filter((l) => l.trim() !== '')
           .map(Number)
       : [];
-  // DUCKY_FAKE_AUDIO lets sound start under a test runner; DUCKY_AUDIO_BACKEND then insists on the player.
-  const env = { ...fake.env, DUCKY_FAKE_AUDIO: join(h.dir, 'record.ndjson'), DUCKY_AUDIO_BACKEND: player.backend, XDG_RUNTIME_DIR: runtime };
+  // SUDOCADE_FAKE_AUDIO lets sound start under a test runner; SUDOCADE_AUDIO_BACKEND then insists on the player.
+  const env = { ...fake.env, SUDOCADE_FAKE_AUDIO: join(h.dir, 'record.ndjson'), SUDOCADE_AUDIO_BACKEND: player.backend, XDG_RUNTIME_DIR: runtime };
   return { h, fake, pids, env };
 }
 
 function hubPid(h: HubHome): number | undefined {
   try {
-    return (JSON.parse(readFileSync(join(h.ducky, 'run', 'hub.json'), 'utf8')) as { pid: number }).pid;
+    return (JSON.parse(readFileSync(join(h.sudocade, 'run', 'hub.json'), 'utf8')) as { pid: number }).pid;
   } catch {
     return undefined;
   }
@@ -140,7 +140,7 @@ describe.skipIf(!ptySupported() || players.length === 0)('no child of the hub ou
   ];
   it.each(cases)('after %s of the hub mid-match: the %s player and the warm Claude are gone', async (exit, _name, player) => {
     const { h, fake, pids, env } = setup(player);
-    const app = await startDucky(h, ['hub'], { cols: 120, rows: 40, env });
+    const app = await startSudocade(h, ['hub'], { cols: 120, rows: 40, env });
     try {
       await waitForHome(app);
       // The player is up (the hello quack goes through it).
@@ -155,9 +155,9 @@ describe.skipIf(!ptySupported() || players.length === 0)('no child of the hub ou
       strays.push(...pids(), ...ai);
 
       if (exit === 'quit') {
-        // The player quits the hub from inside the match: Ctrl+C asks "Quit Shellduck?", a second confirms.
+        // The player quits the hub from inside the match: Ctrl+C asks "Quit Sudocade?", a second confirms.
         await app.key('ctrl+c');
-        await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
+        await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 });
         await app.key('ctrl+c');
         await app.waitForExit({ timeoutMs: 15_000 });
       } else {

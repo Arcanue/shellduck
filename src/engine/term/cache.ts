@@ -1,5 +1,5 @@
 /**
- * The per-terminal probe cache, `$DUCKY_HOME/terminals.json` (synthesis §3.2, report 02 §3.1 #3):
+ * The per-terminal probe cache, `$SUDOCADE_HOME/terminals.json` (synthesis §3.2, report 02 §3.1 #3):
  * the next launch in the same terminal paints at the right tier on frame 0 and only confirms in the
  * background. A probe that went unanswered is *not* cached: one slow first answer would otherwise
  * lock the terminal out of every game until the file was deleted by hand. Such a terminal is simply
@@ -30,7 +30,7 @@ export const CAPS_CACHE_MAX_ENTRIES = 32;
 export interface CachedTerminal {
   /** Environment key (see `cacheKey`). */
   readonly key: string;
-  /** Wall-clock ms when the facts were saved (for eviction and `ducky doctor`). */
+  /** Wall-clock ms when the facts were saved (for eviction and `sudocade doctor`). */
   readonly savedAt: number;
   readonly facts: ProbeFacts;
   /** Per-terminal overrides from Settings › Display. */
@@ -224,7 +224,7 @@ export function createMemoryCapsCache(now: () => number = Date.now): CapsCache {
   };
 }
 
-/** The file-backed cache at `path` (normally `terminalsCachePath(duckyHome(…))`). */
+/** The file-backed cache at `path` (normally `terminalsCachePath(sudocadeHome(…))`). */
 export function createFileCapsCache(path: string, options: FileCapsCacheOptions = {}): CapsCache {
   const fs: CacheFs = options.fs ?? nodeFs;
   const now = options.now ?? Date.now;

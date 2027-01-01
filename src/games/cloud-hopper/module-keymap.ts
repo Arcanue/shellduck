@@ -26,7 +26,7 @@ export const ACTION_RESTART: ActionId = `${CLOUD_HOPPER_ID}.restart`;
 /**
  * The quit key. It carries the host's own quit id (game/host-keymap.ts `ACTION_QUIT`) on purpose:
  * a game cannot end its session itself, but the host resolves host action ids found in the game's
- * keymap (`gameHostActionFor`) before `input()` ever sees the key. `ducky play` quits on it; the hub
+ * keymap (`gameHostActionFor`) before `input()` ever sees the key. `sudocade play` quits on it; the hub
  * opens its pause menu instead (session `quitKey: 'menu'`), so one stray key never ends a run.
  */
 export const ACTION_QUIT: ActionId = 'game.quit';
@@ -50,7 +50,7 @@ export const CLOUD_HOPPER_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_FLAP, label: 'Flap', description: 'Flap once. Starts a run and flies again after a crash.', group: 'primary' as const, priority: 10 }),
     Object.freeze({ id: ACTION_PAUSE, label: 'Pause', description: 'Pause or resume the run', group: 'context' as const, priority: 20 }),
     Object.freeze({ id: ACTION_RESTART, label: 'Restart', description: 'Start a new run', group: 'context' as const, priority: 30 }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     Object.freeze({ action: ACTION_FLAP, chords: FLAP_CHORDS }),

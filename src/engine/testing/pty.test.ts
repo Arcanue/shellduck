@@ -15,7 +15,7 @@ import { HarnessTimeoutError, dslQuote, ptyrunArgs, spawnPty, type PtySession, t
 import { parseRecording, type RecordingEvent, type StateEvent } from './recording.js';
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/probe-app.mjs', import.meta.url));
-const dir = mkdtempSync(join(tmpdir(), 'ducky-pty-test-'));
+const dir = mkdtempSync(join(tmpdir(), 'sudocade-pty-test-'));
 const sessions: PtySession[] = [];
 let n = 0;
 

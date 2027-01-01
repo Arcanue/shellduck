@@ -1,9 +1,9 @@
-// What the `ducky` binary prints, end to end from source (no pty: none of these draw a screen).
+// What the `sudocade` binary prints, end to end from source (no pty: none of these draw a screen).
 // One product name (CL-04): no "claude-game" or "Claude Game" in help, errors or the retired
 // commands' messages; the version is package.json's; `<command> --help` exits 0 (CL-05); unknown
-// --game ids fail with a pointer to `ducky list` (CL-06); `ducky list` prints the hub catalog (CL-03).
+// --game ids fail with a pointer to `sudocade list` (CL-06); `sudocade list` prints the hub catalog (CL-03).
 //
-// Every run gets a temporary HOME / CLAUDE_GAME_HOME / DUCKY_HOME and a PATH whose only `claude` is
+// Every run gets a temporary HOME / CLAUDE_GAME_HOME / SUDOCADE_HOME and a PATH whose only `claude` is
 // a stand-in that prints an empty plugin list (the legacy `status` asks it), so nothing touches the
 // real install and no model runs.
 import { spawnSync } from 'node:child_process';
@@ -21,7 +21,7 @@ const MAIN = join(REPO_ROOT, 'src', 'main.ts');
 const CLI = join(REPO_ROOT, 'src', 'cli.tsx');
 const VERSION = (JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as { version: string }).version;
 
-const root = mkdtempSync(join(tmpdir(), 'ducky-cli-output-'));
+const root = mkdtempSync(join(tmpdir(), 'sudocade-cli-output-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 const bin = join(root, 'bin');
 const ranMarker = join(root, 'claude-ran');
@@ -46,37 +46,37 @@ function run(entry: string, ...args: string[]): Run {
       PATH: `${bin}${delimiter}/usr/bin${delimiter}/bin`,
       HOME: home,
       CLAUDE_GAME_HOME: join(home, '.claude-game'),
-      DUCKY_HOME: join(home, '.ducky'),
-      DUCKY_NO_WINDOWS: '1',
+      SUDOCADE_HOME: join(home, '.sudocade'),
+      SUDOCADE_NO_WINDOWS: '1',
       NO_COLOR: '1',
     },
   });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
-const ducky = (...args: string[]) => run(MAIN, ...args);
+const sudocade = (...args: string[]) => run(MAIN, ...args);
 
 /** No old product name anywhere in what a command printed. */
 function expectOneName(r: Run, what: string): void {
   expect(`${r.out}\n${r.err}`, what).not.toMatch(/claude-game|claude game/i);
 }
 
-describe('ducky output (from source)', () => {
+describe('sudocade output (from source)', () => {
   it('prints the package version', () => {
-    for (const r of [ducky('--version'), run(CLI, '--version')]) {
+    for (const r of [sudocade('--version'), run(CLI, '--version')]) {
       expect(r.code).toBe(0);
       expect(r.out.trim()).toBe(VERSION);
     }
   });
 
-  it('prints one Shellduck help, from both entry points, with a short legacy section', () => {
-    const top = ducky('--help');
+  it('prints one Sudocade help, from both entry points, with a short legacy section', () => {
+    const top = sudocade('--help');
     expect(top.code).toBe(0);
-    expectOneName(top, 'ducky --help');
-    expect(top.out).toContain(`Shellduck ${VERSION}`);
+    expectOneName(top, 'sudocade --help');
+    expect(top.out).toContain(`Sudocade ${VERSION}`);
     expect(top.out).toContain('Legacy (the 0.2 install');
-    expect(top.out).toContain('ducky list');
+    expect(top.out).toContain('sudocade list');
     // One help, not the engine help followed by the legacy one.
-    expect(top.out.match(/Shellduck \d/g)).toHaveLength(1);
+    expect(top.out.match(/Sudocade \d/g)).toHaveLength(1);
     expect(top.out).not.toContain('F2: sessions sidebar');
     const legacy = run(CLI, 'help');
     expect(legacy.code).toBe(0);
@@ -86,41 +86,41 @@ describe('ducky output (from source)', () => {
   it('prints usage with exit 0 for `<command> --help` (CL-05)', () => {
     for (const topic of HELP_TOPICS) {
       for (const flag of ['--help', '-h']) {
-        const r = ducky(topic, flag);
+        const r = sudocade(topic, flag);
         expect(r.code, `${topic} ${flag}: ${r.err}`).toBe(0);
-        expect(r.out, `${topic} ${flag}`).toMatch(new RegExp(`^Usage: ducky ${topic}\\b`));
+        expect(r.out, `${topic} ${flag}`).toMatch(new RegExp(`^Usage: sudocade ${topic}\\b`));
         expectOneName(r, `${topic} ${flag}`);
       }
     }
   }, 120_000);
 
-  // Regression (CR-20): `ducky settings --help` answered 'Unknown option --help', `ducky config
-  // --help` 'Unknown key "--help"', `ducky chess --help` printed the usage of `ducky play`, and
-  // `ducky uninstall --help` ran the uninstall.
+  // Regression (CR-20): `sudocade settings --help` answered 'Unknown option --help', `sudocade config
+  // --help` 'Unknown key "--help"', `sudocade chess --help` printed the usage of `sudocade play`, and
+  // `sudocade uninstall --help` ran the uninstall.
   it('answers --help for the classic games\' commands and for a game id, and runs none of them', () => {
-    const settings = ducky('settings', '--help');
+    const settings = sudocade('settings', '--help');
     expect(settings.code, settings.err).toBe(0);
-    expect(settings.out).toMatch(/^Usage: ducky settings\n/);
+    expect(settings.out).toMatch(/^Usage: sudocade settings\n/);
     expect(settings.err).toBe('');
 
-    const config = ducky('config', '--help');
+    const config = sudocade('config', '--help');
     expect(config.code, config.err).toBe(0);
-    expect(config.out).toMatch(/^Usage: ducky config \[key\] \[value\]\n/);
+    expect(config.out).toMatch(/^Usage: sudocade config \[key\] \[value\]\n/);
     expect(config.out).toContain('Keys: terminalCommand, bell, desktopNotify, realClaudeModel, fontSize');
     expect(config.err).toBe('');
 
-    const chess = ducky('chess', '--help');
+    const chess = sudocade('chess', '--help');
     expect(chess.code, chess.err).toBe(0);
-    expect(chess.out).toMatch(/^Usage: ducky chess \[--seed N\]/);
+    expect(chess.out).toMatch(/^Usage: sudocade chess \[--seed N\]/);
     expect(chess.out).toContain('Plays Chess in this terminal');
-    const snake = ducky('snake', '-h');
-    expect(snake.out).toMatch(/^Usage: ducky snake \[--seed N\]/);
+    const snake = sudocade('snake', '-h');
+    expect(snake.out).toMatch(/^Usage: sudocade snake \[--seed N\]/);
 
     const before = existsSync(ranMarker) ? readFileSync(ranMarker, 'utf8') : '';
     for (const args of [['uninstall', '--help'], ['uninstall', '-h'], ['plugin', 'remove', '--help'], ['desktop', 'remove', '-h'], ['launcher', '--help']]) {
-      const r = ducky(...args);
+      const r = sudocade(...args);
       expect(r.code, `${args.join(' ')}: ${r.err}`).toBe(0);
-      expect(r.out, args.join(' ')).toMatch(/^Usage: ducky (uninstall|desktop remove)\n/);
+      expect(r.out, args.join(' ')).toMatch(/^Usage: sudocade (uninstall|desktop remove)\n/);
       expect(r.out, args.join(' ')).not.toContain('removed');
       expectOneName(r, args.join(' '));
     }
@@ -129,40 +129,40 @@ describe('ducky output (from source)', () => {
     for (const r of [settings, config, chess, snake]) expect(`${r.out}${r.err}`).not.toMatch(/\x1b/);
   }, 120_000);
 
-  it('rejects an unknown --game for open and hub with exit 2 and a pointer to ducky list (CL-06)', () => {
+  it('rejects an unknown --game for open and hub with exit 2 and a pointer to sudocade list (CL-06)', () => {
     for (const args of [['open', '--game', 'nosuchgame'], ['hub', '--game', 'nosuchgame'], ['open', 'nosuchgame']]) {
-      const r = ducky(...args);
+      const r = sudocade(...args);
       expect(r.code, args.join(' ')).toBe(2);
-      expect(r.err).toContain('Unknown game "nosuchgame". Run `ducky list`.');
+      expect(r.err).toContain('Unknown game "nosuchgame". Run `sudocade list`.');
     }
   });
 
   it('says where the old commands went, without the old name (CL-04)', () => {
-    // Exit 2, like `ducky open --game nosuchgame` (CL-06 nit: the bare form used to exit 1).
-    const unknown = ducky('nosuchgame');
+    // Exit 2, like `sudocade open --game nosuchgame` (CL-06 nit: the bare form used to exit 1).
+    const unknown = sudocade('nosuchgame');
     expect(unknown.code).toBe(2);
-    expect(ducky('play', 'nosuchgame').code).toBe(2);
-    expect(unknown.err).toContain('Unknown game "nosuchgame". Run `ducky list`.');
+    expect(sudocade('play', 'nosuchgame').code).toBe(2);
+    expect(unknown.err).toContain('Unknown game "nosuchgame". Run `sudocade list`.');
     expectOneName(unknown, 'unknown game');
 
-    const setup = ducky('setup');
+    const setup = sudocade('setup');
     expect(setup.code).toBe(1);
-    expect(setup.out).toContain('ducky setup claude');
+    expect(setup.out).toContain('sudocade setup claude');
     expectOneName(setup, 'setup');
-    expectOneName(ducky('install'), 'install');
-    expectOneName(ducky('plugin'), 'plugin');
+    expectOneName(sudocade('install'), 'install');
+    expectOneName(sudocade('plugin'), 'plugin');
 
     for (const cmd of ['desktop', 'launcher']) {
-      const r = ducky(cmd);
+      const r = sudocade(cmd);
       expect(r.code, cmd).toBe(1);
-      expect(r.out).toContain('`ducky open`');
+      expect(r.out).toContain('`sudocade open`');
       expect(r.out.trim().split('\n')).toHaveLength(1);
       expectOneName(r, cmd);
     }
     // Nothing was installed by asking.
     expect(existsSync(join(home, '.local', 'share', 'applications'))).toBe(false);
 
-    const removed = ducky('desktop', 'remove');
+    const removed = sudocade('desktop', 'remove');
     expect(removed.code).toBe(0);
     expectOneName(removed, 'desktop remove');
 
@@ -172,7 +172,7 @@ describe('ducky output (from source)', () => {
   });
 
   it('lists the hub catalog (CL-03)', () => {
-    const r = ducky('list');
+    const r = sudocade('list');
     expect(r.code).toBe(0);
     for (const g of HUB_GAMES) {
       const row = r.out.split('\n').find((l) => l.includes(` ${g.info.id} `));
@@ -180,7 +180,7 @@ describe('ducky output (from source)', () => {
       expect(row!).toContain(g.info.tagline);
       expect(row!.trimStart().startsWith('◦')).toBe(g.runtime.kind === 'classic');
     }
-    const json = ducky('list', '--json');
+    const json = sudocade('list', '--json');
     expect(json.code).toBe(0);
     const parsed = JSON.parse(json.out) as Array<{ id: string; kind: string }>;
     expect(parsed.map((g) => g.id)).toEqual(HUB_GAMES.map((g) => g.info.id));

@@ -3,7 +3,7 @@
  * the running server (server.ts implements them).
  */
 
-import type { AtomicWriter, DuckyPaths, HubEndpoint } from '../contracts/home.js';
+import type { AtomicWriter, SudocadePaths, HubEndpoint } from '../contracts/home.js';
 import { IPC_LIMITS, IPC_TIMEOUTS, type FocusReply, type HubCloseReason, type HubEvent, type HubInfo, type HubRequest, type HubResults, type IpcErrorCode, type RestartReply, type StatusReport } from '../contracts/ipc.js';
 
 /** Server limits: the contract's IPC_LIMITS plus the per-connection rate limits and timings. */
@@ -81,7 +81,7 @@ export type ServerLogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 /** Options of `startHubServer`. */
 export interface HubServerOptions {
-  readonly paths: DuckyPaths;
+  readonly paths: SudocadePaths;
   readonly platform: string;
   /** This hub's package version. */
   readonly version: string;

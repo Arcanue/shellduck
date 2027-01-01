@@ -3,13 +3,13 @@
 // 15 min shows as idle. DEC-1: a gone row stays listed, dimmed and last, for 10 min; this script
 // reports what the screen shows (`goneAfterMs`: until the live row loses its live glyph or leaves).
 //
-//   npx tsx scripts/gate/c4-gone.mts     -> $DUCKY_GATE_OUT/c4-gone.json
+//   npx tsx scripts/gate/c4-gone.mts     -> $SUDOCADE_GATE_OUT/c4-gone.json
 import { execFile, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { waitForHome, spawnPty, makeHome, DUCKY, sleep, log, cleanup, hubLog, dump, writeResult, type ScreenSnapshot } from './lib.mts';
+import { waitForHome, spawnPty, makeHome, SUDOCADE, sleep, log, cleanup, hubLog, dump, writeResult, type ScreenSnapshot } from './lib.mts';
 const h = makeHome('c4g');
-const dir = join(h.ducky, 'sessions'); mkdirSync(dir, { recursive: true, mode: 0o700 });
+const dir = join(h.sudocade, 'sessions'); mkdirSync(dir, { recursive: true, mode: 0o700 });
 const now = Date.now();
 const seed = (id: string, state: string, cwd: string, sinceAgo: number, extra: object = {}) => writeFileSync(join(dir, `claude-${id}.json`), JSON.stringify({ v: 1, agent: 'claude', id, seq: now - sinceAgo, state, since: now - sinceAgo, cwd, env: {}, source: 'mod', ...extra }));
 const results: any[] = [];
@@ -18,7 +18,7 @@ for (let run = 0; run < 3; run++) {
   const lstart = await new Promise<string>((r) => execFile('ps', ['-o', 'lstart=', '-p', String(sleeper.pid)], { env: { ...process.env, TZ: 'UTC' } }, (_e, out) => r(out.trim())));
   seed(`live${run}`, 'working', `/work/live-${run}`, 0, { agentPid: sleeper.pid, agentStart: lstart });
   if (run === 0) { seed('goneold', 'gone', '/work/gone-old', 11 * 60_000); seed('donestale', 'done', '/work/done-stale', 16 * 60_000); seed('donefresh', 'done', '/work/done-fresh', 60_000); }
-  const app = await spawnPty([...DUCKY, 'hub'], { cols: 120, rows: 40, env: h.env, timeoutMs: 120_000 });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols: 120, rows: 40, env: h.env, timeoutMs: 120_000 });
   try {
     await waitForHome(app, 20_000);
     await app.key('2');

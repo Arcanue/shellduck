@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
 async function setup(): Promise<TempHome> {
-  home = await makeTempHome('ducky-atomic-');
+  home = await makeTempHome('sudocade-atomic-');
   await mkdir(home.paths.store, { recursive: true });
   return home;
 }

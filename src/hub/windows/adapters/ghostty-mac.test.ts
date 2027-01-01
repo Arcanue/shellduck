@@ -25,7 +25,7 @@ describe('ghostty-mac adapter', () => {
     expect(runner.commands().some((c) => c.startsWith('osascript'))).toBe(false);
   });
 
-  // macOS pgrep leaves its own ancestors out unless -a is given. `ducky open` run from a session
+  // macOS pgrep leaves its own ancestors out unless -a is given. `sudocade open` run from a session
   // inside Ghostty has Ghostty as an ancestor: without -a the user's own Ghostty counted as "not
   // running", and the hub opened in a second Ghostty process (with that process's restored tabs)
   // instead of a new window. Seen on a real Mac; the fake runner could not show it.
@@ -103,10 +103,10 @@ describe('ghostty-mac adapter', () => {
     const r = await createGhosttyMacAdapter().openWindow!(openSpec(GHOSTTY_ENV), ctx);
     expect(r).toMatchObject({ ok: true });
     const args = runner.calls.find((c) => c.argv[0] === 'osascript')!.argv.slice(3);
-    expect(args[0]).toBe("'/usr/local/bin/node' '/opt/ducky/dist/main.js' 'hub'");
-    expect(args.slice(1, 3)).toEqual(['/home/u', 'Shellduck']);
-    expect(args).toContain('DUCKY_HOME=/home/u/.ducky');
-    expect(args).toContain('DUCKY_HUB=1');
+    expect(args[0]).toBe("'/usr/local/bin/node' '/opt/sudocade/dist/main.js' 'hub'");
+    expect(args.slice(1, 3)).toEqual(['/home/u', 'Sudocade']);
+    expect(args).toContain('SUDOCADE_HOME=/home/u/.sudocade');
+    expect(args).toContain('SUDOCADE_HUB=1');
     expect(args.join(' ')).not.toContain('sk-secret');
   });
 
@@ -116,10 +116,10 @@ describe('ghostty-mac adapter', () => {
     expect(r).toMatchObject({ ok: true, detail: 'new Ghostty process (open -n)' });
     const open = runner.calls.find((c) => c.argv[0] === 'open')!.argv;
     expect(open.slice(0, 5)).toEqual(['open', '-n', '-b', 'com.mitchellh.ghostty', '--args']);
-    expect(open).toContain('--title=Shellduck');
+    expect(open).toContain('--title=Sudocade');
     const e = open.indexOf('-e');
     expect(open.slice(e + 1, e + 2)).toEqual(['/usr/bin/env']);
-    expect(open.slice(-3)).toEqual(['/usr/local/bin/node', '/opt/ducky/dist/main.js', 'hub']);
+    expect(open.slice(-3)).toEqual(['/usr/local/bin/node', '/opt/sudocade/dist/main.js', 'hub']);
     expect(open.join(' ')).not.toContain('sk-secret');
   });
 

@@ -94,7 +94,7 @@ function shots(): Shot[] {
   ];
 }
 
-/** The three sizes the brief names, the game areas `ducky play` gives them, the minimum, and odd ones. */
+/** The three sizes the brief names, the game areas `sudocade play` gives them, the minimum, and odd ones. */
 const SIZES: readonly (readonly [number, number])[] = [
   [80, 24],
   [120, 40],

@@ -14,7 +14,7 @@ import { automationHint, FIT_HANDLER, isProcessRunning, posixCommandLine, posixQ
 import { identifyTerminal, TERMINALS } from '../identify.js';
 import { envPrefixedArgv } from '../launch.js';
 import { hubWindowSize, sizeArgs } from '../mac-open.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, type SudocadeWindowAdapter } from '../types.js';
 
 const PROCESS = TERMINALS['terminal-app'].macProcess!;
 const BUNDLE = TERMINALS['terminal-app'].bundleId!;
@@ -75,7 +75,7 @@ ${FIT_HANDLER}`;
 
 /** $1: the command. Writes a file only the user can read, which deletes itself when it runs. Prints its path. */
 export const TERMINAL_WRITE_SCRIPT = `umask 077
-f=$(mktemp -t ducky-window) && printf 'rm -f "$0"\\n%s\\n' "$1" > "$f" && printf %s "$f"`;
+f=$(mktemp -t sudocade-window) && printf 'rm -f "$0"\\n%s\\n' "$1" > "$f" && printf %s "$f"`;
 
 /** The command that starts the hub, with every word single-quoted. */
 export function terminalAppCommand(cwd: string, argv: readonly string[]): string {
@@ -83,7 +83,7 @@ export function terminalAppCommand(cwd: string, argv: readonly string[]): string
 }
 
 /** The Terminal.app adapter. */
-export function createTerminalAppAdapter(): DuckyWindowAdapter {
+export function createTerminalAppAdapter(): SudocadeWindowAdapter {
   const run = async (target: Pick<FocusTarget, 'tty'>, ctx: AdapterContext): Promise<FocusResult> => {
     const tty = target.tty;
     if (tty === undefined || !isSafeTtyPath(tty)) return failed('no known tty');

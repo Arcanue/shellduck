@@ -1,6 +1,6 @@
 /**
  * Plays Wake Riders straight from source, for the pty harness and for development before the catalog
- * lists it (then `ducky play wake-riders` does the same):
+ * lists it (then `sudocade play wake-riders` does the same):
  *
  *   node --import tsx src/games/wake-riders/dev-play.ts [--seed N] [--sidebar] [--attract]
  *        [--scheme latch|cruise] [--autopilot easy|normal|hard]

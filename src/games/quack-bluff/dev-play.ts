@@ -6,7 +6,7 @@
  *
  * `--bots N` seats you and N bots at the level the host gives them (`playGame` seats `players.min`
  * players, so the module is wrapped with that minimum and the table size option). Everything else is
- * the real module, the way `ducky play` and the hub run it. Never run it on a terminal you are using
+ * the real module, the way `sudocade play` and the hub run it. Never run it on a terminal you are using
  * for something else (the harness gives it its own pty).
  */
 

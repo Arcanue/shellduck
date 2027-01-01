@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 async function setup(content?: unknown): Promise<TempHome> {
-  const home = await makeTempHome('ducky-settings-');
+  const home = await makeTempHome('sudocade-settings-');
   homes.push(home);
   await mkdir(home.paths.home, { recursive: true });
   if (content !== undefined) await writeFile(home.paths.config, typeof content === 'string' ? content : JSON.stringify(content));
@@ -30,7 +30,7 @@ describe('readSettingsOnce', () => {
     expect(r.settings).toEqual(DEFAULT_SETTINGS);
   });
 
-  it('reads hub.terminal for ducky open', async () => {
+  it('reads hub.terminal for sudocade open', async () => {
     const h = await setup({ v: 1, hub: { terminal: { kind: 'adapter', id: 'kitty' } } });
     expect((await readSettingsOnce(h.paths.config)).settings.hub.terminal).toEqual({ kind: 'adapter', id: 'kitty' });
   });
@@ -109,7 +109,7 @@ describe('the file-backed store', () => {
 
     const newer = await setup({ v: 3, theme: 'duck' });
     const ro = await openSettingsStore({ path: newer.paths.config, writer: createAtomicWriter(), debounceMs: 1 });
-    expect(ro.problems()).toEqual(['config.json was written by a newer Shellduck (settings v3): changes made here are not saved to it']);
+    expect(ro.problems()).toEqual(['config.json was written by a newer Sudocade (settings v3): changes made here are not saved to it']);
     await ro.close();
 
     const broken = await setup('{not json');

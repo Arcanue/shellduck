@@ -55,7 +55,7 @@ describe('readSessionSnapshot', () => {
     expect([readdirSync(home.paths.sessions).sort(), readdirSync(home.paths.inbox).sort()]).toEqual(before);
   });
 
-  // DEC-1: `ducky status` lists a session that ended less than goneHideMs ago, last, as gone, and
+  // DEC-1: `sudocade status` lists a session that ended less than goneHideMs ago, last, as gone, and
   // promises no jump precision for it (there is no window left to go to).
   it('lists a gone session last with state gone and no jump precision', async () => {
     const env = { TMUX_PANE: '%3' };

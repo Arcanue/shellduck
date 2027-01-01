@@ -16,7 +16,7 @@ scripts/harness/run.sh --cols 100 --rows 34 --name snake \
 ```
 
 That prints the screen (framed, with row numbers), the paths of `snake.ndjson` (the recording),
-`snake.txt`, `snake.html` and `snake.png` (in `$TMPDIR/ducky-harness/` unless you pass `--out`),
+`snake.txt`, `snake.html` and `snake.png` (in `$TMPDIR/sudocade-harness/` unless you pass `--out`),
 then the numbers and the restore check:
 
 ```text
@@ -78,7 +78,7 @@ test.
 
 ```text
 scripts/harness/run.sh [options] -- <command…>
-scripts/harness/run.sh [options] --ducky "<args>"     (node <dist>/main.js <args>)
+scripts/harness/run.sh [options] --sudocade "<args>"     (node <dist>/main.js <args>)
 
   --cols N --rows N      terminal size in cells (default 120x40)
   --px WxH               text-area size in pixels (default: cells x the profile's cell size)
@@ -87,10 +87,10 @@ scripts/harness/run.sh [options] --ducky "<args>"     (node <dist>/main.js <args
                          windows-terminal (as seen from WSL), xterm-256, dumb
   --keys DSL             input script, e.g. "wait 1s; key down; key enter; wait 500ms"
   --keys-file FILE       input script from a file
-  --out DIR --name NAME  where the outputs go (default $TMPDIR/ducky-harness/<from the command>)
+  --out DIR --name NAME  where the outputs go (default $TMPDIR/sudocade-harness/<from the command>)
   --env KEY=VALUE        extra environment (repeatable)
-  --no-isolate           use the real DUCKY_HOME / CLAUDE_GAME_HOME (default: a fresh temp dir)
-  --dist DIR             build output for --ducky (default ./dist)
+  --no-isolate           use the real SUDOCADE_HOME / CLAUDE_GAME_HOME (default: a fresh temp dir)
+  --dist DIR             build output for --sudocade (default ./dist)
   --at POINT             screen to show: auto (default), end, mark:<label>, frame:<n>, time:<ms>
   --end HOW              after the script: term (default), wait, hangup, kill
   --timeout SECONDS      hard limit (default 120)
@@ -108,25 +108,25 @@ just before the run ended, not the main screen after teardown. Then `--end` stop
 SIGTERM by default, then SIGKILL after 3 s. The exit status is ptyrun's (see below), or 1 when
 `--expect` or `--check-restore` fails.
 
-Isolation is on by default. The app gets an empty temp `DUCKY_HOME` and `CLAUDE_GAME_HOME`, plus
-`DUCKY_NO_WINDOWS=1`, so a run never touches real progress or opens, focuses or queries desktop
-windows (the hub's window commands go to a recording fake runner; `DUCKY_FAKE_RUNNER=<file>` also
+Isolation is on by default. The app gets an empty temp `SUDOCADE_HOME` and `CLAUDE_GAME_HOME`, plus
+`SUDOCADE_NO_WINDOWS=1`, so a run never touches real progress or opens, focuses or queries desktop
+windows (the hub's window commands go to a recording fake runner; `SUDOCADE_FAKE_RUNNER=<file>` also
 writes what it would have run to that file, one JSON line each). The temp home is deleted
 afterwards. (`CLAUDE_GAME_NO_LAUNCH` is no longer set: nothing has read it since the legacy
 launcher, `src/core/launcher.ts`, was removed.) The whole-hub vitest scenarios use
-`src/hub/testing/hub-harness.ts` (`makeHubHome`, `startDucky`, `expectCleanExit`), which sets the
-same variables plus a temp `HOME` and `DUCKY_INTRO=0`. How a test gets from screen to screen (the
+`src/hub/testing/hub-harness.ts` (`makeHubHome`, `startSudocade`, `expectCleanExit`), which sets the
+same variables plus a temp `HOME` and `SUDOCADE_INTRO=0`. How a test gets from screen to screen (the
 search, a game's page, the pause menu) is in `src/hub/testing/hub-nav.ts`, shared with `scripts/gate/`.
 
-A fresh home makes the hub open with the splash and the egg. To start on Home, set `DUCKY_INTRO=0`
-(`--env DUCKY_INTRO=0`).
+A fresh home makes the hub open with the splash and the egg. To start on Home, set `SUDOCADE_INTRO=0`
+(`--env SUDOCADE_INTRO=0`).
 
 A Tier D terminal (`--profile dumb`, `TERM=dumb`: Emacs shell, IDE consoles) prints escape
 sequences as text, so with that profile every output chunk that carries an ESC byte is recorded as
 an `escape` violation and the run exits 5. Use it to prove a command degrades to plain lines:
 
 ```sh
-scripts/harness/run.sh --profile dumb --no-png --end wait --ducky hub    # exit 1, one plain line, no ESC
+scripts/harness/run.sh --profile dumb --no-png --end wait --sudocade hub    # exit 1, one plain line, no ESC
 ```
 
 More examples with the current Ink app:
@@ -145,11 +145,11 @@ scripts/harness/run.sh --cols 100 --rows 34 --end hangup \
   --keys "wait 1s; resize 60x20; wait 500ms; mark small" --at mark:small -- node dist/cli.js snake
 
 # The new engine, once built: node dist/main.js play cloud-hopper
-scripts/harness/run.sh --ducky "play cloud-hopper" --keys "wait 2s; key space; wait 1s"
+scripts/harness/run.sh --sudocade "play cloud-hopper" --keys "wait 2s; key space; wait 1s"
 
-# The Phase 1 hub, isolated (temp DUCKY_HOME, DUCKY_NO_WINDOWS): open on Snake, play, pause
+# The Phase 1 hub, isolated (temp SUDOCADE_HOME, SUDOCADE_NO_WINDOWS): open on Snake, play, pause
 # (the pause menu at mark:paused), Ctrl+C asks, Ctrl+C confirms; exit 0 and the restore checked.
-scripts/harness/run.sh --cols 120 --rows 36 --check-restore --ducky "hub --game snake" \
+scripts/harness/run.sh --cols 120 --rows 36 --check-restore --sudocade "hub --game snake" \
   --keys "wait 2s; key space; wait 1s; key esc; wait 500ms; mark paused; key ctrl+c; wait 300ms; key ctrl+c; expect-exit 5s"
 ```
 
@@ -159,7 +159,7 @@ A recording holds everything, so any moment can be looked at later without runni
 again:
 
 ```sh
-R=$TMPDIR/ducky-harness/snake.ndjson
+R=$TMPDIR/sudocade-harness/snake.ndjson
 node scripts/harness/screen.mjs $R --at mark:final --box     # the screen as text, framed
 node scripts/harness/screen.mjs $R --at frame:-1 --json      # lines, cursor, buffer as JSON
 node scripts/harness/screen.mjs $R --stats --frames          # numbers, then one line per frame
@@ -185,7 +185,7 @@ import { expectRegion, expectRestored, expectNoViolations, spawnPty, replay } fr
 
 const app = await spawnPty(['node', 'dist/cli.js', 'snake'], {
   cols: 100, rows: 34, profile: 'ghostty',
-  env: { CLAUDE_GAME_HOME: tmpHome, DUCKY_HOME: tmpHome, DUCKY_NO_WINDOWS: '1' },
+  env: { CLAUDE_GAME_HOME: tmpHome, SUDOCADE_HOME: tmpHome, SUDOCADE_NO_WINDOWS: '1' },
 });
 try {
   const screen = await app.waitForText('STATS');            // ScreenSnapshot

@@ -5,5 +5,5 @@ import { useId } from 'react';
 /** `focusId` when given, else a stable id unique within the root. */
 export function useFocusId(focusId: string | undefined): string {
   const generated = useId();
-  return focusId ?? `ducky${generated}`;
+  return focusId ?? `sudocade${generated}`;
 }

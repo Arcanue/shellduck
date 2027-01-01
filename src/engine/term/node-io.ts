@@ -18,7 +18,7 @@
  *   focus, paste and kitty reports never reach stdin (report 02 §7 #10), and pushing kitty flags
  *   would garble keys under ConPTY. Windows Terminal (WT_SESSION set) passes VT input through, so
  *   `vtInput` is on there; the classic console host (conhost) stays on Tier C input unless
- *   `DUCKY_VT_INPUT=1`; `DUCKY_VT_INPUT=0` turns it off anywhere (DEC-21, `vtInputState`).
+ *   `SUDOCADE_VT_INPUT=1`; `SUDOCADE_VT_INPUT=0` turns it off anywhere (DEC-21, `vtInputState`).
  * - Windows output: opening stdout makes libuv enable VT processing, so escape sequences work. But
  *   `fs.writeSync` (here and in the writer worker) hands the console raw bytes, which it decodes in
  *   its output code page, usually 437 or 1252, not UTF-8: every `▀`, box line and emoji would come
@@ -179,7 +179,7 @@ export function parseCodePage(output: string | undefined): number | undefined {
 /**
  * Switches the console to UTF-8 and back (see the file comment). `enter` remembers the code page it
  * replaced; `leave` restores it. Failures leave the console as it was: the game still runs, with
- * mojibake, and `ducky doctor` is where that shows.
+ * mojibake, and `sudocade doctor` is where that shows.
  */
 export function windowsCodePage(chcp: ChcpRunner): { enter(): void; leave(): void } {
   let saved: number | undefined;
@@ -226,7 +226,7 @@ export function writeFully(writeSync: (fd: number, data: Uint8Array) => number, 
   }
 }
 
-/** Parses `DUCKY_VT_INPUT`: '1'/'true'/'yes' or '0'/'false'/'no'; anything else is undefined. */
+/** Parses `SUDOCADE_VT_INPUT`: '1'/'true'/'yes' or '0'/'false'/'no'; anything else is undefined. */
 function vtInputOverride(value: string | undefined): boolean | undefined {
   const v = value?.trim().toLowerCase();
   if (v === '1' || v === 'true' || v === 'yes') return true;
@@ -240,10 +240,10 @@ export type VtInputSource = 'posix' | 'windows-terminal' | 'conhost' | 'env-on' 
 /**
  * Whether stdin carries VT input (mouse, focus, paste and kitty reports), per DEC-21: always on POSIX
  * terminals; on Windows on under Windows Terminal (WT_SESSION) and off under the classic console;
- * `DUCKY_VT_INPUT=1` turns it on and `DUCKY_VT_INPUT=0` off on every platform.
+ * `SUDOCADE_VT_INPUT=1` turns it on and `SUDOCADE_VT_INPUT=0` off on every platform.
  */
 export function vtInputState(platform: string, env: Readonly<Record<string, string | undefined>>): { readonly on: boolean; readonly source: VtInputSource } {
-  const override = vtInputOverride(env['DUCKY_VT_INPUT']);
+  const override = vtInputOverride(env['SUDOCADE_VT_INPUT']);
   if (override !== undefined) return { on: override, source: override ? 'env-on' : 'env-off' };
   if (platform !== 'win32') return { on: true, source: 'posix' };
   return (env['WT_SESSION'] ?? '') !== '' ? { on: true, source: 'windows-terminal' } : { on: false, source: 'conhost' };

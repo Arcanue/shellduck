@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { TYPE, decodeMessage, nameEquals, parseName, txtToMap } from './dns.js';
-import { readDuckyPeer } from './service.js';
+import { readSudocadePeer } from './service.js';
 
 /** Bytes from numbers and ASCII strings, a string `"s"` writing its characters. */
 function bytes(...parts: (number | string)[]): Uint8Array {
@@ -18,7 +18,7 @@ function bytes(...parts: (number | string)[]): Uint8Array {
   return new Uint8Array(out);
 }
 
-const DUCKY_UDP_LOCAL = [6, '_ducky', 4, '_udp', 5, 'local', 0]; // 19 bytes
+const SUDOCADE_UDP_LOCAL = [6, '_ducky', 4, '_udp', 5, 'local', 0]; // 19 bytes
 
 /**
  * An announcement as `dns-sd -R "Dock Pond" _ducky._udp local 47777 v=1 n=Dock` makes mDNSResponder
@@ -28,7 +28,7 @@ const DUCKY_UDP_LOCAL = [6, '_ducky', 4, '_udp', 5, 'local', 0]; // 19 bytes
 const ANNOUNCEMENT = bytes(
   0, 0, 0x84, 0, 0, 0, 0, 4, 0, 0, 0, 2,
   // @12 _ducky._udp.local PTR, TTL 4500 → "Dock Pond" @41 + pointer to @12
-  ...DUCKY_UDP_LOCAL, 0, 12, 0, 1, 0, 0, 0x11, 0x94, 0, 12, 9, 'Dock Pond', 0xc0, 12,
+  ...SUDOCADE_UDP_LOCAL, 0, 12, 0, 1, 0, 0, 0x11, 0x94, 0, 12, 9, 'Dock Pond', 0xc0, 12,
   // @53 instance TXT, cache flush, TTL 4500: "v=1" "n=Dock"
   0xc0, 41, 0, 16, 0x80, 1, 0, 0, 0x11, 0x94, 0, 11, 3, 'v=1', 6, 'n=Dock',
   // @76 instance SRV, cache flush, TTL 120: 0 0 47777 → "pond-host" @94 + pointer to "local" @24
@@ -44,14 +44,14 @@ const ANNOUNCEMENT = bytes(
 /** A continuous query with the QU bit (§5.4) and one known answer (§7.1), TTL 4000. */
 const QUERY_WITH_KNOWN_ANSWER = bytes(
   0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0,
-  ...DUCKY_UDP_LOCAL, 0, 12, 0x80, 1,
+  ...SUDOCADE_UDP_LOCAL, 0, 12, 0x80, 1,
   0xc0, 12, 0, 12, 0, 1, 0, 0, 0x0f, 0xa0, 0, 12, 9, 'Dock Pond', 0xc0, 12,
 );
 
 /** Avahi's goodbye when the service is withdrawn (§10.1): the PTR again with TTL 0. */
 const GOODBYE = bytes(
   0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-  ...DUCKY_UDP_LOCAL, 0, 12, 0, 1, 0, 0, 0, 0, 0, 12, 9, 'Dock Pond', 0xc0, 12,
+  ...SUDOCADE_UDP_LOCAL, 0, 12, 0, 1, 0, 0, 0, 0, 0, 12, 9, 'Dock Pond', 0xc0, 12,
 );
 
 /** A reply to the service type enumeration query of RFC 6763 §9. */
@@ -84,10 +84,10 @@ describe('packets in the shape of a system responder', () => {
     expect('types' in nsec2! && nsec2.types).toEqual([TYPE.A, TYPE.AAAA]);
   });
 
-  it('turns that announcement into a Shellduck peer', () => {
+  it('turns that announcement into a Sudocade peer', () => {
     const r = decodeMessage(ANNOUNCEMENT);
     if (!r.ok) throw new Error(r.error);
-    const peer = readDuckyPeer(['Dock Pond', '_ducky', '_udp', 'local'], [...r.value.answers, ...r.value.additionals]);
+    const peer = readSudocadePeer(['Dock Pond', '_ducky', '_udp', 'local'], [...r.value.answers, ...r.value.additionals]);
     expect(peer).toMatchObject({ instance: 'Dock Pond', port: 47777, protocol: 1, displayName: 'Dock', addresses: ['192.168.1.42'] });
   });
 

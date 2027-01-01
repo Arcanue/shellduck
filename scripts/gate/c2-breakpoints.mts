@@ -3,8 +3,8 @@
 // every size: the screen is whole (its bar, every button, the key row, no row wider than the window),
 // the demo on the page moves, and a window that is too small says so and comes back. A PNG per size.
 //
-//   npx tsx scripts/gate/c2-breakpoints.mts [profile]     -> $DUCKY_GATE_OUT/bp-<profile>.json + PNGs; exits 1 when a size fails
-import { atHome, demoText, openGamePage, settled, waitForHome, lineWords, spawnPty, makeHome, DUCKY, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type ScreenSnapshot } from './lib.mts';
+//   npx tsx scripts/gate/c2-breakpoints.mts [profile]     -> $SUDOCADE_GATE_OUT/bp-<profile>.json + PNGs; exits 1 when a size fails
+import { atHome, demoText, openGamePage, settled, waitForHome, lineWords, spawnPty, makeHome, SUDOCADE, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type ScreenSnapshot } from './lib.mts';
 
 const SIZES: readonly (readonly [number, number])[] = [
   [59, 19], [60, 20], [70, 22], [80, 24], [99, 36], [100, 35], [100, 36], [100, 44], [120, 35], [120, 40], [160, 44], [200, 60], [59, 40], [120, 40],
@@ -20,7 +20,7 @@ const SCREENS = {
 const h = makeHome('c2bp');
 const out: any[] = [];
 let clean = false;
-const app = await spawnPty([...DUCKY, 'hub'], { cols: 120, rows: 40, profile, env: h.env, timeoutMs: 180_000 });
+const app = await spawnPty([...SUDOCADE, 'hub'], { cols: 120, rows: 40, profile, env: h.env, timeoutMs: 180_000 });
 try {
   await waitForHome(app, 20_000);
   for (const screen of ['home', 'page'] as const) {

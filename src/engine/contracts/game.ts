@@ -22,7 +22,7 @@
  *   whole window. A view cannot reach outside itself (surface.ts).
  * - **Games never import the engine's implementations**, only `contracts/`. Sound goes out as cue
  *   events (GameEvents), colours come from `ctx.theme`, randomness from rng.ts, so a game runs the
- *   same in the hub, `ducky play`, the picker preview, a replay and a headless test.
+ *   same in the hub, `sudocade play`, the picker preview, a replay and a headless test.
  * - The session drives the game, never the other way round: the host calls `step` at `meta.simHz`.
  */
 
@@ -393,7 +393,7 @@ export interface RenderCtx extends DrawCtx {
   readonly seats?: readonly SeatInfo[];
   /**
    * What the game's own quit key (a keymap binding of the host action 'game.quit', `q`) does here, so
-   * cards label it honestly: 'end' (default) leaves the game at once (`ducky play`); 'menu' opens the
+   * cards label it honestly: 'end' (default) leaves the game at once (`sudocade play`); 'menu' opens the
    * host's pause menu (the hub, whose Exit game keeps the run).
    */
   readonly quitKey?: 'end' | 'menu';
@@ -639,7 +639,7 @@ export interface GameModule<S, I> {
   readonly keymap?: Keymap;
   /**
    * The keys of the screen that is open, where they do something else than in play: a setup card, a
-   * menu, the end of a match. For the key bar of `ducky <game>`, which shows these in place of the
+   * menu, the end of a match. For the key bar of `sudocade <game>`, which shows these in place of the
    * play keys. Undefined while the play keys work. Called for every frame: return a constant.
    */
   screenKeys?(state: S): readonly ScreenKey[] | undefined;
@@ -771,7 +771,7 @@ export type AnyGameModule = GameModule<any, any>;
  */
 export interface GameCatalogEntry {
   readonly meta: GameMeta;
-  /** Loads the module (a dynamic import, so `ducky --help` never pays for game code). */
+  /** Loads the module (a dynamic import, so `sudocade --help` never pays for game code). */
   load(): Promise<AnyGameModule>;
   /**
    * Loads the game's LAN spec, for a game that plays over LAN (`meta.net` says which model): for

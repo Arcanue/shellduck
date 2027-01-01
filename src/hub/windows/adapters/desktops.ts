@@ -11,7 +11,7 @@
 
 import { escapeRegex, HUB_APP_ID, terminalEnvArg, type AdapterContext, type FocusResult, type FocusTarget, type SelfTarget } from '../../contracts/index.js';
 import { identifyTerminal, TERMINALS } from '../identify.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, type SudocadeWindowAdapter } from '../types.js';
 import { chooseSelfWindow, chooseSessionWindow, int, isObject, parseJson, str, type CompositorWindow } from './compositor-common.js';
 
 const TIMEOUT_MS = 2_000;
@@ -32,7 +32,7 @@ export function isKwinId(id: string): boolean {
 }
 
 /** The KDE (kdotool) adapter. */
-export function createKdeAdapter(): DuckyWindowAdapter {
+export function createKdeAdapter(): SudocadeWindowAdapter {
   const kdotool = (ctx: AdapterContext, args: readonly string[]) => ctx.runner.run(['kdotool', ...args], { timeoutMs: TIMEOUT_MS, cleanEnv: true });
   const search = async (ctx: AdapterContext, flag: '--class' | '--name', value: string): Promise<string[]> => {
     const r = await kdotool(ctx, ['search', flag, value]);
@@ -73,7 +73,7 @@ export function createKdeAdapter(): DuckyWindowAdapter {
     async focusSelf(self: SelfTarget, ctx) {
       const ids = [...(await search(ctx, '--class', self.appId)), ...(await search(ctx, '--name', `^${escapeRegex(self.windowTitle)}$`))];
       const id = ids[0];
-      if (id === undefined) return failed('no window titled "Shellduck"');
+      if (id === undefined) return failed('no window titled "Sudocade"');
       return (await activate(ctx, id)) ? ok('kde', id, 'the hub window') : failed('kdotool windowactivate failed');
     },
   };
@@ -111,7 +111,7 @@ export function parseWindowCalls(stdout: string): CompositorWindow[] {
 }
 
 /** The GNOME Shell (Window Calls) adapter. */
-export function createGnomeShellAdapter(): DuckyWindowAdapter {
+export function createGnomeShellAdapter(): SudocadeWindowAdapter {
   const call = (ctx: AdapterContext, method: string, args: readonly string[] = []) =>
     ctx.runner.run(['gdbus', 'call', ...WINDOWS_DEST, '--method', `org.gnome.Shell.Extensions.Windows.${method}`, ...args], { timeoutMs: TIMEOUT_MS, cleanEnv: true });
   const list = async (ctx: AdapterContext): Promise<CompositorWindow[] | undefined> => {
@@ -143,7 +143,7 @@ export function createGnomeShellAdapter(): DuckyWindowAdapter {
     async focusSelf(self, ctx) {
       const windows = await list(ctx);
       const mine = windows === undefined ? undefined : chooseSelfWindow(windows, self);
-      if (mine === undefined) return failed('no window titled "Shellduck"');
+      if (mine === undefined) return failed('no window titled "Sudocade"');
       return (await activate(ctx, mine.id)) ? ok('gnome-shell', mine.id, 'the hub window') : failed('Window Calls Activate failed');
     },
   };
@@ -152,7 +152,7 @@ export function createGnomeShellAdapter(): DuckyWindowAdapter {
 // ─── X11 ──────────────────────────────────────────────────────────────────────────────────────────
 
 /** The X11 (xdotool / wmctrl) adapter. */
-export function createX11Adapter(): DuckyWindowAdapter {
+export function createX11Adapter(): SudocadeWindowAdapter {
   const run = (ctx: AdapterContext, argv: readonly string[]) => ctx.runner.run(argv, { timeoutMs: TIMEOUT_MS, cleanEnv: true });
   const tools = async (ctx: AdapterContext) => ({ xdotool: await ctx.runner.which('xdotool'), wmctrl: await ctx.runner.which('wmctrl') });
   const activate = async (ctx: AdapterContext, id: string, t: { xdotool: string | undefined; wmctrl: string | undefined }): Promise<boolean> => {
@@ -198,7 +198,7 @@ export function createX11Adapter(): DuckyWindowAdapter {
       if (t.xdotool !== undefined) {
         const found = [...ids((await run(ctx, ['xdotool', 'search', '--class', self.appId || HUB_APP_ID])).stdout), ...ids((await run(ctx, ['xdotool', 'search', '--name', `^${escapeRegex(self.windowTitle)}$`])).stdout)];
         if (found[0] !== undefined && (await activate(ctx, found[0], t))) return ok('x11', found[0], 'the hub window');
-        return failed('no window titled "Shellduck"');
+        return failed('no window titled "Sudocade"');
       }
       if (t.wmctrl !== undefined && (await run(ctx, ['wmctrl', '-F', '-a', self.windowTitle])).code === 0) return { ok: true, precision: 'window', detail: 'focused the hub window (wmctrl)' };
       return failed('no X11 tool could focus the hub');

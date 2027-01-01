@@ -1,5 +1,5 @@
 /**
- * Classic games from the hub: a legacy Ink game run as `ducky classic <id>` on the hub's terminal
+ * Classic games from the hub: a legacy Ink game run as `sudocade classic <id>` on the hub's terminal
  * (hub.md §9.4). The integrator wires `ClassicRunner` into src/hub/main.ts with the hub's terminal
  * session, its stdin, and quiesce/afterResume hooks around the presenter:
  *

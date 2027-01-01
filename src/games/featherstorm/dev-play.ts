@@ -1,6 +1,6 @@
 /**
  * Plays Featherstorm straight from source, for the pty harness and for development before the
- * catalog lists it (then `ducky play featherstorm` does the same):
+ * catalog lists it (then `sudocade play featherstorm` does the same):
  *
  *   node --import tsx src/games/featherstorm/dev-play.ts [--seed N] [--sidebar] [--attract] [--debug] [--drag]
  *

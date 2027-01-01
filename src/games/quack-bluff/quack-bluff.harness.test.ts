@@ -13,7 +13,7 @@ import { REPO_ROOT, ptySupported } from '../../engine/testing/paths.js';
 import { qbLayout } from './layout.js';
 import { spawnPty, type PtyOptions } from '../../engine/testing/pty.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-qb-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-qb-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const MY_TURN = /Your turn: (open the bidding|raise, or call Bluff!)/;
@@ -27,7 +27,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 280_000,
   });
 }

@@ -9,7 +9,7 @@
 // 70/30. Easy and Normal bots have habits (Normal Quill out-zones Normal Mandy about 7 to 3), so
 // their bands are wider. Fewer rounds than 50 are noise: 40 matches per pairing swing by 8 points.
 //
-//   npx tsx scripts/gate/fighter-sim.mts [roundsPerPairing=50]   -> $DUCKY_GATE_OUT/fighter-sim.json
+//   npx tsx scripts/gate/fighter-sim.mts [roundsPerPairing=50]   -> $SUDOCADE_GATE_OUT/fighter-sim.json
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO, log, writeResult } from './lib.mts';

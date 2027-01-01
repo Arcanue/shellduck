@@ -98,7 +98,7 @@ describe('Cloud Hopper in a game session', () => {
 });
 
 describe('Cloud Hopper on Tier B input (legacy keys, no release events)', () => {
-  /** A session with the real held-key inference behind the action tracker, as `ducky play` builds it. */
+  /** A session with the real held-key inference behind the action tracker, as `sudocade play` builds it. */
   function legacySetup() {
     const clock = manualClock();
     const surface = createSurface({ size: { width: 80, height: 24 }, caps: { glyphTier: 1, pixelModes: ['cell', 'half'], colorDepth: '256' }, measure: defaultMeasure });

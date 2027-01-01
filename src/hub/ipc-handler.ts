@@ -1,6 +1,6 @@
 /**
- * The hub's answers to IPC requests (hub.md §10): `ducky open`, `/play`, `!ducky`, hooks and
- * `ducky status` talk to the running hub through these.
+ * The hub's answers to IPC requests (hub.md §10): `sudocade open`, `/play`, `!sudocade`, hooks and
+ * `sudocade status` talk to the running hub through these.
  *
  * - `focus` / `open`: raise the hub's own window (the window chain's `focusSelf`), tell the shell
  *   (`ipc.focus`: with a game in the slot it shows the play screen, so `/play` from any session
@@ -53,7 +53,7 @@ export function slotSummary(slot: GameSlot): GameSlotSummary {
 /** The status report of a running hub. */
 export function hubStatusReport(deps: Pick<IpcHandlerDeps, 'version' | 'pid' | 'startedAt' | 'games' | 'sessions' | 'terminal'>): StatusReport {
   // Sessions that ended less than 10 min ago are listed too (state gone, ranked last), exactly as
-  // `ducky status` lists them when no hub runs (DEC-1); `counts()` leaves them out of the totals.
+  // `sudocade status` lists them when no hub runs (DEC-1); `counts()` leaves them out of the totals.
   const capped = capSessionSummaries(deps.sessions.list({ includeGone: true }).map(toSessionSummary));
   return {
     v: 1,
@@ -85,7 +85,7 @@ export function createIpcHandler(deps: IpcHandlerDeps): HubRequestHandler {
 
   const raise = async (from: string, session: string | undefined, game: string | undefined) => {
     const entry = game !== undefined ? deps.catalog.get(game) : undefined;
-    if (game !== undefined && entry === undefined) throw new HubOpError('unknown-game', `There is no game "${game}". Run \`ducky list\` to see them.`);
+    if (game !== undefined && entry === undefined) throw new HubOpError('unknown-game', `There is no game "${game}". Run \`sudocade list\` to see them.`);
     const gameTitle = entry?.info?.title;
     deps.bus.notify({ type: 'ipc.focus', from, ...(game !== undefined ? { gameId: game } : {}), ...(session !== undefined ? { session } : {}) });
     seen(from, session);

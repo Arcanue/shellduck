@@ -36,14 +36,14 @@ describe('notification sequences', () => {
   });
 
   it('sends kitty OSC 99 as base64 chunks shown only when unfocused', () => {
-    const seq = encodeNotification('osc99', 'Shellduck', 'Claude in api needs input.');
+    const seq = encodeNotification('osc99', 'Sudocade', 'Claude in api needs input.');
     expect(seq).toContain('o=unfocused');
     const b64 = /p=body:e=1;([^\x1b]+)/.exec(seq)![1]!;
     expect(Buffer.from(b64, 'base64').toString('utf8')).toBe('Claude in api needs input.');
   });
 
   it('never starts OSC 9 with digits (that is a progress report)', () => {
-    expect(encodeNotification('osc9', '4', '50')).toMatch(/^\x1b\]9;Shellduck 4: 50/);
+    expect(encodeNotification('osc9', '4', '50')).toMatch(/^\x1b\]9;Sudocade 4: 50/);
     expect(encodeNotification('osc777', 'a;b', 'c;d')).toBe('\x1b]777;notify;a,b;c,d\x1b\\');
   });
 });
@@ -93,7 +93,7 @@ describe('a terminal without notifications (Windows Terminal)', () => {
   const plan = { views: [view('api', 'needs-permission')], osNotify: true, focused: false, protocols: ['bel'] as NotificationProtocol[], now: NOW, limited: false, level: 'loud' as const };
 
   it('names the notice the system should show, only when a notification is due', () => {
-    expect(planNeedsYouAlert(plan)).toEqual({ sequence: '\x07', notice: { title: 'Shellduck', body: 'Claude in api needs permission.' } });
+    expect(planNeedsYouAlert(plan)).toEqual({ sequence: '\x07', notice: { title: 'Sudocade', body: 'Claude in api needs permission.' } });
     expect(planNeedsYouAlert({ ...plan, focused: true })).toEqual({ sequence: '\x07' });
     expect(planNeedsYouAlert({ ...plan, osNotify: false })).toEqual({ sequence: '\x07' });
     expect(planNeedsYouAlert({ ...plan, protocols: ['osc9', 'bel'] })).not.toHaveProperty('notice');
@@ -107,7 +107,7 @@ describe('a terminal without notifications (Windows Terminal)', () => {
     const deps = { registry: { subscribe: (l: typeof listener) => ((listener = l), () => undefined), get: () => v }, settings: () => ({ ...DEFAULT_SETTINGS.notifications, needsYou: 'loud' as const, osNotify: true }), protocols: () => plan.protocols, focused: () => false, playing: () => undefined, writeRaw: (b: string) => void raw.push(b), now: () => NOW };
     createAlertDispatcher({ ...deps, desktop: (title, body) => void shown.push(`${title}: ${body}`) });
     listener({ alerts: [v.key] } as unknown as SessionChange);
-    expect({ raw, shown }).toEqual({ raw: [], shown: ['Shellduck: Claude in api needs permission.'] });
+    expect({ raw, shown }).toEqual({ raw: [], shown: ['Sudocade: Claude in api needs permission.'] });
   });
 });
 

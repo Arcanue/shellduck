@@ -1,5 +1,5 @@
 /**
- * The hub's composition root (`ducky hub`, hub.md §14): builds every service, binds the socket (the
+ * The hub's composition root (`sudocade hub`, hub.md §14): builds every service, binds the socket (the
  * bind is the singleton check, before the terminal is touched), opens the terminal and runs the
  * shell with the game slot, the preview, the session registry and the IPC server until the user
  * quits, a client asks for a quit or restart, or a signal arrives. The terminal always comes back.
@@ -32,7 +32,7 @@ import type { DuckFace, Theme, ThemeTokens } from '../engine/contracts/index.js'
 import { frameClock } from '../engine/loop/index.js';
 import { signalExitCode } from '../engine/app/index.js';
 import { DEFAULT_KEYMAPS, controlsFor, withGameScheme } from '../engine/input/index.js';
-import { createNodeTermIO, exitSignals, fingerprintEnvironment, nodeProcess, openTerminal, passiveReason, type DuckyTerminalSession, type ExitSignal, type OpenTerminalOptions, type ProcessLike } from '../engine/term/index.js';
+import { createNodeTermIO, exitSignals, fingerprintEnvironment, nodeProcess, openTerminal, passiveReason, type SudocadeTerminalSession, type ExitSignal, type OpenTerminalOptions, type ProcessLike } from '../engine/term/index.js';
 import type { TermIO } from '../engine/contracts/index.js';
 import { legacyCliPath } from '../commands/classic.js';
 import type { CommandContext } from '../commands/io.js';
@@ -55,7 +55,7 @@ import { runnerForEnv } from './fake-runner.js';
 import { createDuckLink, createDuckProgress, type DuckFile, type DuckProgress } from './duck/index.js';
 import { createGameHost, type GameHost } from './game-host.js';
 import { matchGame } from './match.js';
-import { cleanupTempFiles, createAtomicWriter, createLogWriter, currentUid, ensureHome, homeEnvOf, homeWarningOf, openSettingsStore, pathsFor, writeCrashLineSync, type FileSettingsStore } from './home/index.js';
+import { cleanupTempFiles, createAtomicWriter, createLogWriter, currentUid, ensureHome, homeEnvOf, homeWarningOf, importOldHome, openSettingsStore, pathsFor, writeCrashLineSync, type FileSettingsStore } from './home/index.js';
 import { createIpcHandler, slotSummary, terminalNameOf } from './ipc-handler.js';
 import { HubOpError, callHub, startHubServer, type CallHubOptions, type HubRequestHandler } from './ipc/index.js';
 import { openGameLibrary, type HubGameLibrary } from './library.js';
@@ -188,8 +188,8 @@ export function createPlayClock(now: () => number): PlayClock {
 }
 
 /**
- * A second `ducky hub` found one running: asks it to come to the front, with the time a focus may
- * take (osascript, or a first Automation prompt: IPC_TIMEOUTS.focusMs, as `ducky open` allows).
+ * A second `sudocade hub` found one running: asks it to come to the front, with the time a focus may
+ * take (osascript, or a first Automation prompt: IPC_TIMEOUTS.focusMs, as `sudocade open` allows).
  * 0 when it answered, and also when it took the request but is still busy raising its window (a
  * timeout after a connect: the hub is there, so this window has nothing to show); 1 when it could
  * not be reached or refused.
@@ -203,10 +203,10 @@ export async function focusRunningHub(
   const call = await callHub('focus', body, { ...target, timeoutMs });
   if (call.kind === 'ok') return 0;
   if (call.kind === 'error' && call.code === 'timeout') {
-    err('ducky hub: another hub is running; it is still bringing its window to the front.');
+    err('sudocade hub: another hub is running; it is still bringing its window to the front.');
     return 0;
   }
-  err(`ducky hub: another hub is running but did not answer (${call.kind === 'error' ? call.message : call.reason}).`);
+  err(`sudocade hub: another hub is running but did not answer (${call.kind === 'error' ? call.message : call.reason}).`);
   return 1;
 }
 
@@ -224,7 +224,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
   const io = options.io ?? createNodeTermIO();
   const passive = passiveReason(fingerprintEnvironment(io));
   if (passive === 'not-a-tty') {
-    ctx.io.err('ducky hub needs an interactive terminal (stdin and stdout must be a TTY). Run `ducky open` to open it in a window.');
+    ctx.io.err('sudocade hub needs an interactive terminal (stdin and stdout must be a TTY). Run `sudocade open` to open it in a window.');
     return 1;
   }
   const refused = fullTerminalProblem(passive);
@@ -232,14 +232,20 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
     ctx.io.err(refused);
     return 1;
   }
+  const imported = await importOldHome(homeEnvOf(host));
+  if (imported.kind === 'failed') {
+    ctx.io.err(imported.message);
+    return 1;
+  }
   const home = await ensureHome(paths, owner);
   if (!home.ok) {
-    ctx.io.err(`ducky hub: ${paths.home} is not usable:\n  ${home.problems.join('\n  ')}`);
+    ctx.io.err(`sudocade hub: ${paths.home} is not usable:\n  ${home.problems.join('\n  ')}`);
     return 1;
   }
   const log = createLogWriter({ path: paths.hubLog });
   const logLine = (message: string): void => log.info(message);
   if (homeWarning !== undefined) log.warn(homeWarning);
+  if (imported.kind === 'imported') log.info(`the duck, saves and settings were copied from ${imported.from}`);
   const proc = options.process ?? nodeProcess();
 
   const runner = options.runner ?? runnerForEnv(ctx.env, () => createNodeRunner({ platform }));
@@ -248,7 +254,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
   const chain = createWindowChain({ platform, env: ctx.env, runner, now: Date.now, log: logLine, adapters: registries.windowAdapters, builtins: { raise: { dir: paths.raise, writer } } });
   // The hub's own window before anything is resolved: the bind (the singleton check) must not wait for
   // `ps` or osascript, and a duplicate hub must not run them at all.
-  const envSelf: SelfTarget = { agent: 'ducky', id: 'hub', pid: process.pid, windowTitle: HUB_WINDOW_TITLE, appId: HUB_APP_ID, env: pickTerminalEnv(ctx.env), cwd: ctx.cwd };
+  const envSelf: SelfTarget = { agent: 'sudocade', id: 'hub', pid: process.pid, windowTitle: HUB_WINDOW_TITLE, appId: HUB_APP_ID, env: pickTerminalEnv(ctx.env), cwd: ctx.cwd };
 
   // The socket first: binding it is the singleton check, and nothing may touch the terminal before.
   let impl: HubRequestHandler | undefined;
@@ -312,13 +318,13 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
     const status = await focusRunningHub(body, { paths, owner }, (line) => ctx.io.err(line));
     dropHooks();
     await log.close();
-    // Handed over: `ducky open` running this hub inline reports "open in another window" for it. A
+    // Handed over: `sudocade open` running this hub inline reports "open in another window" for it. A
     // hub window just closes (0).
     return status === 0 && !args.window ? HUB_DUPLICATE_EXIT_CODE : status;
   }
   if (start.kind === 'failed') {
     dropHooks();
-    ctx.io.err(`ducky hub: ${start.message}${start.problems !== undefined && start.problems.length > 0 ? `\n  ${start.problems.join('\n  ')}` : ''}`);
+    ctx.io.err(`sudocade hub: ${start.message}${start.problems !== undefined && start.problems.length > 0 ? `\n  ${start.problems.join('\n  ')}` : ''}`);
     await log.close();
     return 1;
   }
@@ -360,7 +366,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
   let sessions: HubSessionRegistry | undefined;
   /** LAN play leaving (set when the shell is torn down): goodbyes sent, the UDP port closed. */
   let lanClosed: Promise<void> | undefined;
-  let term: DuckyTerminalSession | undefined;
+  let term: SudocadeTerminalSession | undefined;
   let display: HubDisplay | undefined;
   let shutdownGames: (() => Promise<{ readonly saved: boolean }>) | undefined;
   let providerUsage: UsageStore | undefined;
@@ -370,7 +376,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
   let code = 0;
 
   /** Builds the display, the shell and the game slot on the open terminal; runs until an exit. */
-  const runShell = async (session: DuckyTerminalSession, settingsStore: FileSettingsStore, gameLibrary: HubGameLibrary, sessionRegistry: HubSessionRegistry, clock: ReturnType<typeof frameClock>, duck: DuckProgress, achievementsStore: StoreFile<AchievementsFile>, imported: LegacyImportResult): Promise<void> => {
+  const runShell = async (session: SudocadeTerminalSession, settingsStore: FileSettingsStore, gameLibrary: HubGameLibrary, sessionRegistry: HubSessionRegistry, clock: ReturnType<typeof frameClock>, duck: DuckProgress, achievementsStore: StoreFile<AchievementsFile>, imported: LegacyImportResult): Promise<void> => {
     session.enter();
     const theme = (): Theme => registries.themes.get(settingsStore.get().theme) ?? builtinTheme(settingsStore.get().theme);
     const keymaps = new Map([...DEFAULT_KEYMAPS, ...SHELL_KEYMAPS].map((m) => [m.context, m]));
@@ -472,7 +478,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
     classic = classicRunner;
     // AI opponents (O1, D9): the built-in providers join the registry the way a plugin's would, and
     // one service feeds the Providers section, a game's Options and the seats of a new match. Their
-    // CLIs run in the empty `ai/` directory, marked DUCKY_INTERNAL; nothing is started until a
+    // CLIs run in the empty `ai/` directory, marked SUDOCADE_INTERNAL; nothing is started until a
     // screen asks for a check or a match against a provider begins.
     cleanups.push(registerBuiltinProviders(registries.providers, { env: ctx.env, cwd: paths.ai, platform, version: ctx.version, log: logLine }));
     const usage = await openUsageStore({ file: usageFilePath(paths.store, platform), writer, now: Date.now, log: logLine });
@@ -740,7 +746,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
       else preview.resume('overlay');
     };
     options.onComposed?.({ bus, games, preview, sessions: sessionRegistry, settings: settingsStore, display: d, pauseStatus: status, duck, achievements });
-    d.ui.render(h(HubShell, { services, providers, progress: duck, audio: audio.shell, onOverlayChange, intro: args.game === undefined && ctx.env['DUCKY_INTRO'] !== '0', ...(args.section !== undefined ? { section: args.section } : {}) }));
+    d.ui.render(h(HubShell, { services, providers, progress: duck, audio: audio.shell, onOverlayChange, intro: args.game === undefined && ctx.env['SUDOCADE_INTRO'] !== '0', ...(args.section !== undefined ? { section: args.section } : {}) }));
     d.request(true);
     // What earlier games had already earned: part of the import's summary, or a line of its own.
     const credited = achievements.credited;
@@ -867,7 +873,7 @@ export async function runHubMain(args: HubArgs, ctx: CommandContext, options: Hu
     await drainWithin([{ name: 'log', run: () => log.close() }], Math.max(HUB_EXIT_SLOW_STEP_MS, limitMs - drain.ms));
     dropHooks();
   }
-  if (code === 1) ctx.io.err(`ducky hub stopped with an error. Details are in ${paths.hubLog}.`);
+  if (code === 1) ctx.io.err(`sudocade hub stopped with an error. Details are in ${paths.hubLog}.`);
   return code;
 }
 

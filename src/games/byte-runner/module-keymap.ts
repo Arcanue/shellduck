@@ -88,7 +88,7 @@ export const BYTE_RUNNER_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_POINT, label: 'Mouse', description: 'Hold to run towards the pointer; click above the robot to jump, below it to drop', group: 'nav' as const, priority: 30, hint: false }),
     Object.freeze({ id: ACTION_PAUSE, label: 'Pause', description: 'Pause or resume', group: 'context' as const, priority: 20 }),
     Object.freeze({ id: ACTION_RESTART, label: 'Restart', description: 'Start a new run from level 1', group: 'context' as const, priority: 30 }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     // Arrows, WASD by position (AZERTY and Dvorak keep the shape) and vi keys, as the legacy game.

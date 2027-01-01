@@ -18,7 +18,7 @@
  * - It runs programs through the injected CommandRunner (argv, timeout), never a shell string, and
  *   passes every value to AppleScript through `on run argv`, never by splicing it into the script.
  *   PowerShell scripts are constants too: values travel in environment variables (`RunOptions.env`,
- *   read as `$env:DUCKY_ARG_…`), never inside `-Command` text. `wt` splits its own command line at
+ *   read as `$env:SUDOCADE_ARG_…`), never inside `-Command` text. `wt` splits its own command line at
  *   `;` whatever the shell, so every argument after `wt` goes through `escapeWtArgs`.
  * - Every value taken from a session record is untrusted (any process of the user can write
  *   `sessions/`): terminal variables go through `terminalEnvArg`, ttys through `isSafeTtyPath`,
@@ -32,7 +32,7 @@
 
 import type { Registry, TieredGlyph } from '../../engine/contracts/index.js';
 import type { CommandRunner } from './runner.js';
-import { DUCKY_INTERNAL_ENV, LEGACY_INTERNAL_ENV, TERMINAL_ENV_KEYS, type TerminalEnv } from './sessions.js';
+import { SUDOCADE_INTERNAL_ENV, LEGACY_INTERNAL_ENV, TERMINAL_ENV_KEYS, type TerminalEnv } from './sessions.js';
 
 /** How precisely a focus landed, best first (synthesis §3.4). */
 export type Precision = 'exact' | 'tab' | 'window' | 'app' | 'none';
@@ -59,7 +59,7 @@ export const PRECISION_GLYPHS: Readonly<Record<Precision, TieredGlyph>> = Object
   none: Object.freeze({ g0: '?' }),
 });
 
-/** Words for the same levels (help, tooltips, `ducky doctor windows`). */
+/** Words for the same levels (help, tooltips, `sudocade doctor windows`). */
 export const PRECISION_LABELS: Readonly<Record<Precision, string>> = Object.freeze({
   exact: 'exact pane',
   tab: 'tab',
@@ -69,16 +69,16 @@ export const PRECISION_LABELS: Readonly<Record<Precision, string>> = Object.free
 });
 
 /** The hub window's forced title: compositors and AppleScript find the hub by it. */
-export const HUB_WINDOW_TITLE = 'Shellduck';
+export const HUB_WINDOW_TITLE = 'Sudocade';
 /**
  * The size a new hub window asks for where its terminal takes one: the hub's widest layout. The macOS
  * adapters ask for less when the screen is smaller (windows/mac-open.ts).
  */
 export const HUB_WINDOW_CELLS = Object.freeze({ columns: 160, rows: 48 });
 /** The hub window's app id / class where the terminal sets one per window. */
-export const HUB_APP_ID = 'dev.ducky.hub';
-/** The Windows Terminal window name (`wt -w shellduck`); dispatching to it summons it. */
-export const WT_WINDOW_NAME = 'shellduck';
+export const HUB_APP_ID = 'dev.sudocade.hub';
+/** The Windows Terminal window name (`wt -w sudocade`); dispatching to it summons it. */
+export const WT_WINDOW_NAME = 'sudocade';
 /** Timeout for one osascript call (a longer wait means a consent dialog is up). */
 export const OSASCRIPT_TIMEOUT_MS = 5_000;
 /** The whole focus chain gives up after this long and shows directions. */
@@ -237,7 +237,7 @@ export interface FocusResult {
 
 /** What opening the hub window needs. */
 export interface OpenWindowSpec {
-  /** The command the new window runs: `[<home>/bin/ducky-hub, 'hub', '--window', …]`. */
+  /** The command the new window runs: `[<home>/bin/sudocade-hub, 'hub', '--window', …]`. */
   readonly argv: readonly string[];
   /** HUB_WINDOW_TITLE. */
   readonly title: string;
@@ -246,12 +246,12 @@ export interface OpenWindowSpec {
   readonly cwd: string;
   /**
    * The hub window's environment, built with `hubWindowEnv` (agent and invoking-window variables
-   * removed, DUCKY_HUB=1, DUCKY_HOME kept when overridden). Adapters whose terminal takes an
+   * removed, SUDOCADE_HUB=1, SUDOCADE_HOME kept when overridden). Adapters whose terminal takes an
    * environment (`spawnDetached`, Ghostty's `environment variables`) pass it whole; the rest pass at
-   * least DUCKY_HOME and DUCKY_HUB.
+   * least SUDOCADE_HOME and SUDOCADE_HUB.
    */
   readonly env: Readonly<Record<string, string>>;
-  /** The terminal `ducky open` was typed in (whitelisted env), so the window opens in the same app. */
+  /** The terminal `sudocade open` was typed in (whitelisted env), so the window opens in the same app. */
   readonly invoking: TerminalEnv;
 }
 
@@ -262,7 +262,7 @@ export interface OpenWindowResult {
   readonly permission?: PermissionHint;
 }
 
-/** What 'auto' opening needs to use an adapter when `ducky open` ran in some other terminal. */
+/** What 'auto' opening needs to use an adapter when `sudocade open` ran in some other terminal. */
 export interface DefaultOpener {
   /** Lower runs first among the platform defaults. */
   readonly order: number;
@@ -317,7 +317,7 @@ export interface WindowAdapter {
   readonly defaultOpen?: DefaultOpener;
 }
 
-/** One step of a chain run, for the Sessions screen and `ducky doctor windows`. */
+/** One step of a chain run, for the Sessions screen and `sudocade doctor windows`. */
 export interface FocusAttempt {
   readonly adapter: string;
   readonly layer: AdapterLayer;
@@ -347,7 +347,7 @@ export interface JumpResult {
 /**
  * The window service the hub runs (implemented in `src/hub/windows`): the adapter registry plus the
  * chain runner. The session registry calls `focus` for jumps, the hub host calls `focusSelf` when an
- * IPC `focus` arrives, `ducky open` calls `openWindow`, and Settings / `ducky doctor windows` show
+ * IPC `focus` arrives, `sudocade open` calls `openWindow`, and Settings / `sudocade doctor windows` show
  * `detectAll`. Every method resolves (never rejects) and stays inside FOCUS_CHAIN_BUDGET_MS.
  */
 export interface WindowChain {
@@ -408,10 +408,10 @@ export function summarizeJump(
 
 /**
  * The `hub.terminal` setting (DECISIONS.md D3): which terminal a new hub window opens in.
- * - 'auto': the terminal `ducky open` was typed in, then the platform's defaults (research 07 §6.2).
+ * - 'auto': the terminal `sudocade open` was typed in, then the platform's defaults (research 07 §6.2).
  * - 'adapter': a specific adapter's `openWindow` ('ghostty-mac', 'kitty', …).
  * - 'argv': a command template; the single element '{}' is replaced by the launcher argv, spread:
- *   `["alacritty", "--class", "dev.ducky.hub", "-e", "{}"]`.
+ *   `["alacritty", "--class", "dev.sudocade.hub", "-e", "{}"]`.
  */
 export type HubTerminalSetting =
   | { readonly kind: 'auto' }
@@ -434,7 +434,7 @@ export function expandTerminalArgv(template: readonly string[], command: readonl
 // ─── Launching the hub window ────────────────────────────────────────────────────────────────────
 
 /** Set to '1' in the hub window's environment (OpenWindowSpec.env): "this process is the hub's window". */
-export const DUCKY_HUB_ENV = 'DUCKY_HUB';
+export const SUDOCADE_HUB_ENV = 'SUDOCADE_HUB';
 
 /**
  * Variables that describe the agent session or terminal that ran `/play`, not the new hub window
@@ -450,11 +450,11 @@ export const HUB_ENV_SCRUB: readonly string[] = Object.freeze([
   'CLAUDE_CODE_ENTRYPOINT',
   'CLAUDE_PID',
   'CLAUDE_PROJECT_DIR',
-  'DUCKY_CLAUDE_MOD',
+  'SUDOCADE_CLAUDE_MOD',
   'CODEX_THREAD_ID',
   'CODEX_SANDBOX',
   'CODEX_SANDBOX_NETWORK_DISABLED',
-  DUCKY_INTERNAL_ENV,
+  SUDOCADE_INTERNAL_ENV,
   LEGACY_INTERNAL_ENV,
   // Window identity of the invoking terminal (the new window's terminal sets its own).
   ...TERMINAL_ENV_KEYS.filter((k) => k !== 'DISPLAY' && k !== 'WAYLAND_DISPLAY' && k !== 'HYPRLAND_INSTANCE_SIGNATURE' && k !== 'TERM'),
@@ -473,7 +473,7 @@ export const HUB_ENV_SCRUB_PREFIXES: readonly string[] = Object.freeze(['CLAUDE_
  * environment): the AI opponents (Providers) start those CLIs from the hub and need them to work as they do in the
  * player's terminal.
  */
-export const HUB_ENV_KEEP: readonly string[] = Object.freeze(['CODEX_HOME', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX', 'CLAUDE_CODE_USE_FOUNDRY', 'CLAUDE_CODE_OAUTH_TOKEN', 'CODEX_API_KEY', 'PATH', 'HOME', 'USERPROFILE', 'DUCKY_HOME', 'TERM', 'COLORTERM', 'DISPLAY', 'WAYLAND_DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE']);
+export const HUB_ENV_KEEP: readonly string[] = Object.freeze(['CODEX_HOME', 'CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX', 'CLAUDE_CODE_USE_FOUNDRY', 'CLAUDE_CODE_OAUTH_TOKEN', 'CODEX_API_KEY', 'PATH', 'HOME', 'USERPROFILE', 'SUDOCADE_HOME', 'TERM', 'COLORTERM', 'DISPLAY', 'WAYLAND_DISPLAY', 'HYPRLAND_INSTANCE_SIGNATURE']);
 
 /**
  * True when a new hub window must not inherit `name` (DEC-24). Names compare case-insensitively on
@@ -497,10 +497,10 @@ export function scrubHubEnv(env: Readonly<Record<string, string | undefined>>, p
 
 /**
  * The environment for a new hub window: `base` without the agent session's and the invoking
- * window's variables (isHubEnvScrubbed), plus `extra`, plus DUCKY_HUB=1. Undefined values are dropped.
+ * window's variables (isHubEnvScrubbed), plus `extra`, plus SUDOCADE_HUB=1. Undefined values are dropped.
  */
 export function hubWindowEnv(base: Readonly<Record<string, string | undefined>>, platform: string, extra: Readonly<Record<string, string>> = {}): Record<string, string> {
-  return { ...scrubHubEnv(base, platform), ...extra, [DUCKY_HUB_ENV]: '1' };
+  return { ...scrubHubEnv(base, platform), ...extra, [SUDOCADE_HUB_ENV]: '1' };
 }
 
 /**

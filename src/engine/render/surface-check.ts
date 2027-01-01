@@ -2,7 +2,7 @@
  * An invariant checker for surface storage (contracts/surface.ts "Invariants every writer keeps").
  *
  * Used by the surface's own fuzz tests, by presenter replay tests that want to know a frame was
- * well formed before blaming the encoder, and by `ducky doctor`-style debug builds. It reads only
+ * well formed before blaming the encoder, and by `sudocade doctor`-style debug builds. It reads only
  * the public `SurfaceStorage`, so it works on any implementation of the layout.
  */
 

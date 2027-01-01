@@ -174,7 +174,7 @@ export function createFakeIo(options: FakeIoOptions = {}): FakeIo {
   return io;
 }
 
-/** Creates `<home>/sessions` and `<home>/run/raise` (what `ducky setup` / the hub create). */
+/** Creates `<home>/sessions` and `<home>/run/raise` (what `sudocade setup` / the hub create). */
 export async function makeHomeDirs(home: string): Promise<void> {
   await mkdir(`${home}/sessions`, { recursive: true, mode: 0o700 });
   await mkdir(`${home}/run/raise`, { recursive: true, mode: 0o700 });

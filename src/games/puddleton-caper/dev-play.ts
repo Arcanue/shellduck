@@ -1,6 +1,6 @@
 /**
  * Plays Puddleton Caper straight from source, for the pty harness and for development
- * (`ducky play puddleton-caper` is the player's way in):
+ * (`sudocade play puddleton-caper` is the player's way in):
  *
  *   node --import tsx src/games/puddleton-caper/dev-play.ts [--seed N] [--story N] [--clock MINUTES]
  *        [--at PLACE] [--drive KIND] [--heat N] [--crumbs N] [--auto] [--debug] [--sidebar] [--attract]

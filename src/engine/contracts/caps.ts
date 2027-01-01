@@ -57,7 +57,7 @@ export interface TerminalIdentity {
   readonly version?: string;
   /** How the identity was learned. Environment fingerprints are lost over SSH (report 02 §2.4). */
   readonly via: 'xtversion' | 'env' | 'da' | 'none';
-  /** Raw XTVERSION reply, for `ducky doctor` and bug reports. */
+  /** Raw XTVERSION reply, for `sudocade doctor` and bug reports. */
   readonly xtversion?: string;
   /** Raw DA1 attributes (`CSI ? 62;22;52 c` → [62, 22, 52]); 4 means sixel. */
   readonly da1?: readonly number[];
@@ -302,7 +302,7 @@ export interface TerminalCaps {
   readonly budget: FrameBudget;
   /**
    * How the presenter must paint: 'full' repaints every row each frame (ConPTY, where diffs leave
-   * stale fragments; a profile's `fullRepaint` quirk; `CapsOverrides.repaint`, `DUCKY_FULL_REPAINT`),
+   * stale fragments; a profile's `fullRepaint` quirk; `CapsOverrides.repaint`, `SUDOCADE_FULL_REPAINT`),
    * 'diff' sends changed cells only. Absent means 'diff' (records built before this field existed).
    */
   readonly repaint?: 'diff' | 'full';
@@ -442,7 +442,7 @@ export interface TerminalQuirks {
   readonly notifications?: readonly NotificationProtocol[];
   /** OSC 9;4 progress is understood (and not shown as a notification). */
   readonly progress?: boolean;
-  /** One-line fix-it tips `ducky doctor` shows ("Set enable_kitty_keyboard = true for Tier A controls"). */
+  /** One-line fix-it tips `sudocade doctor` shows ("Set enable_kitty_keyboard = true for Tier A controls"). */
   readonly tips?: readonly string[];
   /** OSC 8 hyperlinks render (and are on by default). */
   readonly hyperlinks?: boolean;
@@ -463,7 +463,7 @@ export interface TerminalQuirks {
    */
   readonly maxTier?: Tier;
   /**
-   * What an environment-only estimate (no probe: `ducky doctor --json` off a TTY, CI) may assume
+   * What an environment-only estimate (no probe: `sudocade doctor --json` off a TTY, CI) may assume
    * about the terminal this profile names.
    */
   readonly expect?: { readonly kittyKeyboard?: boolean; readonly sync?: boolean };

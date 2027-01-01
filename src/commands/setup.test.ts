@@ -7,16 +7,16 @@ import type { CommandResult } from '../hub/contracts/runner.js';
 import { createFakeRunner, type FakeRunner, type RunnerFixture } from '../hub/contracts/testing.js';
 import { createAtomicWriter } from '../hub/home/index.js';
 import type { CommandContext } from './io.js';
-import { agentArgv, CODEX_PLUGIN_FILES, codexCopyState, codexPluginEnabled, isLegacyHookCommand, isNpxCache, LEGACY, parseSetupOptions, PATH_MARKER, PLUGIN_IDS, rcFileFor, setupWith, stripLegacyHooks, USER_PATH_SCRIPT } from './setup.js';
+import { agentArgv, CODEX_PLUGIN_FILES, codexCopyState, codexPluginEnabled, isLegacyHookCommand, isNpxCache, LEGACY_IDS, LEGACY_MARKETPLACES, parseSetupOptions, PATH_MARKER, PLUGIN_IDS, rcFileFor, setupWith, stripLegacyHooks, USER_PATH_SCRIPT } from './setup.js';
 
 /**
  * The platform the real-file tests run as: this machine's kind of paths. (macOS and Linux both run
- * as darwin, as they always have: the Shellduck home is then `~/.ducky` on either.)
+ * as darwin, as they always have: the Sudocade home is then `~/.sudocade` on either.)
  */
 const PLATFORM = process.platform === 'win32' ? 'win32' : 'darwin';
 const WIN = PLATFORM === 'win32';
-/** The Shellduck home under HOME, `/`-separated as `tree` lists it. */
-const DUCKY_REL = WIN ? 'AppData/Local/ducky' : '.ducky';
+/** The Sudocade home under HOME, `/`-separated as `tree` lists it. */
+const SUDOCADE_REL = WIN ? 'AppData/Local/sudocade' : '.sudocade';
 /** The variable the agent CLIs get HOME through. */
 const HOME_VAR = WIN ? 'USERPROFILE' : 'HOME';
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -26,13 +26,13 @@ let home: string;
 let pkg: string;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'ducky-setup-'));
+  dir = await mkdtemp(join(tmpdir(), 'sudocade-setup-'));
   home = join(dir, 'home');
   pkg = join(dir, 'pkg');
   await mkdir(home);
   await mkdir(join(pkg, '.claude-plugin'), { recursive: true });
   await mkdir(join(pkg, 'dist'));
-  await writeFile(join(pkg, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: 'shellduck', plugins: [] }));
+  await writeFile(join(pkg, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: 'sudocade', plugins: [] }));
 });
 
 afterEach(async () => {
@@ -56,7 +56,7 @@ function context(env: Record<string, string> = {}, platform: string = PLATFORM, 
 
 const ok = (stdout = ''): Partial<CommandResult> => ({ code: 0, stdout });
 
-function runner(fixtures: RunnerFixture[] = [], programs: Record<string, string> = { claude: '/opt/bin/claude', codex: '/opt/bin/codex', ducky: '/opt/bin/ducky' }): FakeRunner {
+function runner(fixtures: RunnerFixture[] = [], programs: Record<string, string> = { claude: '/opt/bin/claude', codex: '/opt/bin/codex', sudocade: '/opt/bin/sudocade' }): FakeRunner {
   return createFakeRunner(
     [
       { match: ['/opt/bin/claude', '--version'], result: ok('2.1.353 (Claude Code)\n') },
@@ -90,8 +90,8 @@ async function tree(root: string): Promise<string[]> {
 describe('parseSetupOptions', () => {
   it('reads every option and refuses unknown ones', () => {
     expect(parseSetupOptions([])).toEqual({ ok: true, options: { help: false, dryRun: false, scope: 'user', addToPath: false, keepLegacy: false, pet: false } });
-    const all = parseSetupOptions(['--print', '--marketplace', 'me/ducky', '--scope=project', '--add-to-path', '--keep-legacy']);
-    expect(all).toMatchObject({ ok: true, options: { dryRun: true, marketplace: 'me/ducky', scope: 'project', addToPath: true, keepLegacy: true } });
+    const all = parseSetupOptions(['--print', '--marketplace', 'me/sudocade', '--scope=project', '--add-to-path', '--keep-legacy']);
+    expect(all).toMatchObject({ ok: true, options: { dryRun: true, marketplace: 'me/sudocade', scope: 'project', addToPath: true, keepLegacy: true } });
     expect(parseSetupOptions(['--scope', 'world']).ok).toBe(false);
     expect(parseSetupOptions(['--marketplace']).ok).toBe(false);
     expect(parseSetupOptions(['--marketplace', '--dry-run']).ok).toBe(false);
@@ -99,8 +99,8 @@ describe('parseSetupOptions', () => {
   });
 });
 
-describe('ducky setup claude', () => {
-  it('prepares the Shellduck home, retires nothing that is not there, and installs the plugin from this package', async () => {
+describe('sudocade setup claude', () => {
+  it('prepares the Sudocade home, retires nothing that is not there, and installs the plugin from this package', async () => {
     const r = runner();
     const ctx = context();
     expect(await setupWith({ agent: 'claude', args: [] }, ctx, deps(r))).toBe(0);
@@ -115,14 +115,14 @@ describe('ducky setup claude', () => {
     for (const call of r.calls.filter((c) => c.kind === 'run')) expect(call.options).toMatchObject({ env: { [HOME_VAR]: home } });
     expect(ctx.lines.join('\n')).toContain('/play');
     expect(ctx.errors).toEqual([]);
-    // Only the Shellduck home was written, all of it under HOME, privately.
+    // Only the Sudocade home was written, all of it under HOME, privately.
     const files = await tree(home);
     expect(files.length).toBeGreaterThan(0);
-    expect(files.every((f) => f.startsWith(`${DUCKY_REL}/`))).toBe(true);
+    expect(files.every((f) => f.startsWith(`${SUDOCADE_REL}/`))).toBe(true);
     if (!WIN) {
-      expect(files).toContain('.ducky/bin/ducky-hub');
-      expect((await stat(join(home, '.ducky'))).mode & 0o777).toBe(0o700);
-      expect((await stat(join(home, '.ducky', 'bin', 'ducky-hub'))).mode & 0o777).toBe(0o700);
+      expect(files).toContain('.sudocade/bin/sudocade-hub');
+      expect((await stat(join(home, '.sudocade'))).mode & 0o777).toBe(0o700);
+      expect((await stat(join(home, '.sudocade', 'bin', 'sudocade-hub'))).mode & 0o777).toBe(0o700);
     }
   });
 
@@ -150,19 +150,25 @@ describe('ducky setup claude', () => {
     await writeFile(join(home, '.claude', 'settings.json'), original);
     const legacy = createFakeRunner(
       [
-        { match: ['/opt/bin/claude', 'plugin', 'list', '--json'], result: ok(JSON.stringify([{ id: LEGACY.plugin, scope: 'user' }, { id: 'other@x' }])) },
-        { match: ['/opt/bin/claude', 'plugin', 'marketplace', 'list', '--json'], result: ok(JSON.stringify([{ name: LEGACY.marketplace }, { name: 'x' }])) },
+        { match: ['/opt/bin/claude', 'plugin', 'list', '--json'], result: ok(JSON.stringify([...LEGACY_IDS.claude.map((id) => ({ id, scope: 'user' })), { id: 'other@x' }])) },
+        { match: ['/opt/bin/claude', 'plugin', 'marketplace', 'list', '--json'], result: ok(JSON.stringify([...LEGACY_MARKETPLACES.map((name) => ({ name })), { name: 'x' }])) },
         { match: ['/opt/bin/claude', '…'], result: ok('{"outcome":"ok","message":"ok"}') },
       ],
-      { programs: { claude: '/opt/bin/claude', ducky: '/opt/bin/ducky' }, strict: true },
+      { programs: { claude: '/opt/bin/claude', sudocade: '/opt/bin/sudocade' }, strict: true },
     );
     const ctx = context();
     expect(await setupWith({ agent: 'claude', args: [] }, ctx, deps(legacy))).toBe(0);
-    expect(legacy.commands()).toContain(`/opt/bin/claude plugin uninstall ${LEGACY.plugin} --scope user --json`);
-    expect(legacy.commands()).toContain(`/opt/bin/claude plugin marketplace remove ${LEGACY.marketplace}`);
+    expect(legacy.commands().filter((c) => / (uninstall|remove) /.test(c))).toEqual([
+      '/opt/bin/claude plugin uninstall ducky@shellduck --scope user --json',
+      '/opt/bin/claude plugin uninstall ducky@ducky-games --scope user --json',
+      '/opt/bin/claude plugin uninstall arcade@claude-game-arcade --scope user --json',
+      '/opt/bin/claude plugin marketplace remove shellduck',
+      '/opt/bin/claude plugin marketplace remove ducky-games',
+      '/opt/bin/claude plugin marketplace remove claude-game-arcade',
+    ]);
     const now = JSON.parse(await readFile(join(home, '.claude', 'settings.json'), 'utf8'));
     expect(now).toEqual({ theme: 'dark', hooks: { Stop: [{ hooks: [{ type: 'command', command: 'say done' }] }] } });
-    expect(await readFile(join(home, '.claude', 'settings.json.ducky-setup.bak'), 'utf8')).toBe(original);
+    expect(await readFile(join(home, '.claude', 'settings.json.sudocade-setup.bak'), 'utf8')).toBe(original);
   });
 
   it.skipIf(process.platform === 'win32')('keeps a symlinked settings.json (a dotfile manager) a symlink, with its mode', async () => {
@@ -221,10 +227,10 @@ describe('ducky setup claude', () => {
 
   it('uses --marketplace, and refuses npx caches and unknown folders without it', async () => {
     const r = runner();
-    await setupWith({ agent: 'claude', args: ['--marketplace', 'someone/shellduck'] }, context(), deps(r));
-    expect(r.commands()).toContain('/opt/bin/claude plugin marketplace add someone/shellduck --scope user --json');
+    await setupWith({ agent: 'claude', args: ['--marketplace', 'someone/sudocade'] }, context(), deps(r));
+    expect(r.commands()).toContain('/opt/bin/claude plugin marketplace add someone/sudocade --scope user --json');
 
-    const npx = context({}, PLATFORM, ['/usr/bin/node', '/Users/me/.npm/_npx/abc/node_modules/shellduck/dist/main.js']);
+    const npx = context({}, PLATFORM, ['/usr/bin/node', '/Users/me/.npm/_npx/abc/node_modules/sudocade/dist/main.js']);
     expect(await setupWith({ agent: 'claude', args: [] }, npx, deps(runner()))).toBe(1);
     expect(npx.errors.join('\n')).toContain('npx');
     expect(npx.errors.join('\n')).toContain('npm link');
@@ -239,16 +245,34 @@ describe('ducky setup claude', () => {
   });
 });
 
-describe('ducky setup codex', () => {
-  it('adds the marketplace and the hooks plugin, then explains /hooks trust and !ducky', async () => {
+describe('sudocade setup codex', () => {
+  it('adds the marketplace and the hooks plugin, then explains /hooks trust and !sudocade', async () => {
     const r = runner();
     const ctx = context();
     expect(await setupWith({ agent: 'codex', args: [] }, ctx, deps(r))).toBe(0);
     expect(r.commands()).toEqual(['/opt/bin/codex --version', `/opt/bin/codex plugin marketplace add ${pkg}`, `/opt/bin/codex plugin add ${PLUGIN_IDS.codex}`]);
     const text = ctx.lines.join('\n');
     expect(text).toContain('/hooks');
-    expect(text).toContain('!ducky');
+    expect(text).toContain('!sudocade');
     expect(text).not.toContain('not on your PATH');
+  });
+
+  it('removes its plugins and marketplaces under the older names, after the new one is in', async () => {
+    await mkdir(join(home, '.codex'), { recursive: true });
+    const config = '[marketplaces.shellduck]\nsource_type = "git"\n\n[plugins."ducky-codex@shellduck"]\nenabled = true\n\n[plugins."other@x"]\nenabled = true\n';
+    await writeFile(join(home, '.codex', 'config.toml'), config);
+    const old = ['/opt/bin/codex plugin remove ducky-codex@shellduck', '/opt/bin/codex plugin marketplace remove shellduck'];
+    const r = runner();
+    expect(await setupWith({ agent: 'codex', args: [] }, context(), deps(r))).toBe(0);
+    expect(r.commands().slice(-3)).toEqual([`/opt/bin/codex plugin add ${PLUGIN_IDS.codex}`, ...old]);
+
+    const kept = runner();
+    expect(await setupWith({ agent: 'codex', args: ['--keep-legacy'] }, context(), deps(kept))).toBe(0);
+    expect(kept.commands().some((c) => c.includes(' remove '))).toBe(false);
+
+    const dry = context();
+    await setupWith({ agent: 'codex', args: ['--dry-run'] }, dry, deps(runner()));
+    expect(dry.lines.join('\n')).toContain('would remove the old plugin ducky-codex@shellduck');
   });
 
   it('re-points the marketplace when Codex has it from another source', async () => {
@@ -258,33 +282,33 @@ describe('ducky setup codex', () => {
         { match: ['/opt/bin/codex', '--version'], result: ok('codex-cli 0.175.0') },
         {
           match: (argv) => argv[2] === 'marketplace' && argv[3] === 'add' && added++ === 0,
-          result: { code: 1, stderr: "Error: marketplace 'shellduck' is already added from a different source; remove it before adding this source\n" },
+          result: { code: 1, stderr: "Error: marketplace 'sudocade' is already added from a different source; remove it before adding this source\n" },
         },
         { match: ['/opt/bin/codex', '…'], result: ok('ok') },
       ],
-      { programs: { codex: '/opt/bin/codex', ducky: '/opt/bin/ducky' }, strict: true },
+      { programs: { codex: '/opt/bin/codex', sudocade: '/opt/bin/sudocade' }, strict: true },
     );
     const ctx = context();
     expect(await setupWith({ agent: 'codex', args: [] }, ctx, deps(r))).toBe(0);
     expect(r.commands()).toEqual([
       '/opt/bin/codex --version',
       `/opt/bin/codex plugin marketplace add ${pkg}`,
-      '/opt/bin/codex plugin marketplace remove shellduck',
+      '/opt/bin/codex plugin marketplace remove sudocade',
       `/opt/bin/codex plugin marketplace add ${pkg}`,
       `/opt/bin/codex plugin add ${PLUGIN_IDS.codex}`,
     ]);
     expect(ctx.errors).toEqual([]);
   });
 
-  it('points out when ducky is not on PATH, with a way that works (the npm package is not published)', async () => {
+  it('points out when sudocade is not on PATH, with a way that works (the npm package is not published)', async () => {
     const ctx = context();
     await setupWith({ agent: 'codex', args: [] }, ctx, deps(runner([], { codex: '/opt/bin/codex' })));
     const text = ctx.lines.join('\n');
-    expect(text).toContain('`ducky` is not on your PATH');
+    expect(text).toContain('`sudocade` is not on your PATH');
     expect(text).toContain('npm link');
   });
 
-  it('never tells anyone to `npm i -g shellduck`', async () => {
+  it('never tells anyone to `npm i -g sudocade`', async () => {
     const outputs: string[] = [];
     for (const [agent, args, programs] of [
       ['codex', [], { codex: '/opt/bin/codex' }],
@@ -295,7 +319,7 @@ describe('ducky setup codex', () => {
       await setupWith({ agent, args: [...args] }, ctx, deps(runner([], programs)));
       outputs.push(...ctx.lines, ...ctx.errors);
     }
-    const npx = context({}, PLATFORM, ['/usr/bin/node', '/Users/me/.npm/_npx/abc/node_modules/shellduck/dist/main.js']);
+    const npx = context({}, PLATFORM, ['/usr/bin/node', '/Users/me/.npm/_npx/abc/node_modules/sudocade/dist/main.js']);
     await setupWith({ agent: 'codex', args: [] }, npx, deps(runner()));
     const win = context({ USERPROFILE: 'C:\\Users\\me' }, 'win32', ['C:\\node\\node.exe', 'C:\\pkg\\dist\\main.js']);
     await setupWith({ agent: 'codex', args: ['--dry-run', '--add-to-path', '--marketplace', 'C:\\pkg'] }, win, deps(createFakeRunner([], { programs: { codex: 'C:\\bin\\codex.exe' }, platform: 'win32', strict: true })));
@@ -304,10 +328,10 @@ describe('ducky setup codex', () => {
   });
 });
 
-describe('ducky setup codex: the copy Codex installed', () => {
+describe('sudocade setup codex: the copy Codex installed', () => {
   let codexHome: string;
-  const cache = (version: string) => join(codexHome, 'plugins', 'cache', 'shellduck', 'ducky-codex', version);
-  const enabled = `[marketplaces.shellduck]\nsource_type = "local"\n\n[plugins."ducky-codex@shellduck"]\nenabled = true\n`;
+  const cache = (version: string) => join(codexHome, 'plugins', 'cache', 'sudocade', 'sudocade-codex', version);
+  const enabled = `[marketplaces.sudocade]\nsource_type = "local"\n\n[plugins."sudocade-codex@sudocade"]\nenabled = true\n`;
   let version: string;
 
   beforeEach(async () => {
@@ -325,7 +349,7 @@ describe('ducky setup codex: the copy Codex installed', () => {
         { match: ['/opt/bin/codex', '--version'], result: ok('codex-cli 0.175.0\n') },
         { match: ['/opt/bin/codex', '…'], result: ok('Added.\n') },
       ],
-      { programs: { codex: '/opt/bin/codex', ducky: '/opt/bin/ducky' }, strict: true },
+      { programs: { codex: '/opt/bin/codex', sudocade: '/opt/bin/sudocade' }, strict: true },
     );
   }
 
@@ -353,10 +377,10 @@ describe('ducky setup codex: the copy Codex installed', () => {
     for (const call of r.calls.filter((c) => c.kind === 'run')) expect(call.options).toMatchObject({ env: { CODEX_HOME: codexHome } });
   });
 
-  it('adds it again when this package has a newer ducky-codex than the cached copy, and says to re-trust', async () => {
+  it('adds it again when this package has a newer sudocade-codex than the cached copy, and says to re-trust', async () => {
     await install();
     // The cached copy is an older build: its writer differs.
-    await writeFile(join(cache(version), 'bin', 'ducky-report'), '#!/bin/sh\n# an older writer\n');
+    await writeFile(join(cache(version), 'bin', 'sudocade-report'), '#!/bin/sh\n# an older writer\n');
     expect((await codexCopyState(pkg, codexHome, PLATFORM)).state).toBe('stale');
     const r = codex();
     const { code, text } = await setup(r);
@@ -382,7 +406,7 @@ describe('ducky setup codex: the copy Codex installed', () => {
 
   it('adds a copy that is cached but not enabled', async () => {
     await install();
-    await writeFile(join(codexHome, 'config.toml'), '[plugins."ducky-codex@shellduck"]\nenabled = false\n');
+    await writeFile(join(codexHome, 'config.toml'), '[plugins."sudocade-codex@sudocade"]\nenabled = false\n');
     expect((await codexCopyState(pkg, codexHome, PLATFORM)).state).toBe('missing');
     const r = codex();
     await setup(r);
@@ -398,18 +422,18 @@ describe('ducky setup codex: the copy Codex installed', () => {
   });
 
   it('cannot compare a remote marketplace, so leaves it to `codex plugin add`', async () => {
-    expect(await codexCopyState('someone/shellduck', codexHome, PLATFORM)).toEqual({ state: 'unknown' });
+    expect(await codexCopyState('someone/sudocade', codexHome, PLATFORM)).toEqual({ state: 'unknown' });
     const r = codex();
     const ctx = context({ CODEX_HOME: codexHome });
-    expect(await setupWith({ agent: 'codex', args: ['--marketplace', 'someone/shellduck'] }, ctx, deps(r))).toBe(0);
+    expect(await setupWith({ agent: 'codex', args: ['--marketplace', 'someone/sudocade'] }, ctx, deps(r))).toBe(0);
     expect(r.commands()).toContain(`/opt/bin/codex plugin add ${PLUGIN_IDS.codex}`);
   });
 
   it('reads the enabled flag from config.toml', () => {
     expect(codexPluginEnabled(enabled, PLUGIN_IDS.codex)).toBe(true);
-    expect(codexPluginEnabled('[plugins."ducky-codex@shellduck"]\nenabled = false\n', PLUGIN_IDS.codex)).toBe(false);
-    expect(codexPluginEnabled('[plugins."other@x"]\nenabled = true\n[plugins."ducky-codex@shellduck"]\n', PLUGIN_IDS.codex)).toBe(false);
-    expect(codexPluginEnabled("[plugins.'ducky-codex@shellduck']\r\nenabled=true # on\r\n", PLUGIN_IDS.codex)).toBe(true);
+    expect(codexPluginEnabled('[plugins."sudocade-codex@sudocade"]\nenabled = false\n', PLUGIN_IDS.codex)).toBe(false);
+    expect(codexPluginEnabled('[plugins."other@x"]\nenabled = true\n[plugins."sudocade-codex@sudocade"]\n', PLUGIN_IDS.codex)).toBe(false);
+    expect(codexPluginEnabled("[plugins.'sudocade-codex@sudocade']\r\nenabled=true # on\r\n", PLUGIN_IDS.codex)).toBe(true);
     expect(CODEX_PLUGIN_FILES).toContain('hooks/codex-hooks.json');
   });
 });
@@ -423,9 +447,9 @@ describe('--add-to-path', () => {
     const rc = await readFile(real, 'utf8');
     expect(rc.startsWith('alias ll="ls -l"\n')).toBe(true);
     expect(rc.split(PATH_MARKER)).toHaveLength(2);
-    expect(rc).toContain(`export PATH='${join(home, '.ducky', 'bin')}':"$PATH"`);
+    expect(rc).toContain(`export PATH='${join(home, '.sudocade', 'bin')}':"$PATH"`);
     expect((await lstat(join(home, '.zshrc'))).isSymbolicLink()).toBe(true);
-    const shim = join(home, '.ducky', 'bin', 'ducky');
+    const shim = join(home, '.sudocade', 'bin', 'sudocade');
     expect((await stat(shim)).mode & 0o777).toBe(0o700);
     expect(await readFile(shim, 'utf8')).toContain(`exec '/usr/local/bin/node' '${join(pkg, 'dist', 'main.js')}' "$@"`);
   });
@@ -439,22 +463,22 @@ describe('--add-to-path', () => {
       await setupWith({ agent: 'codex', args: ['--add-to-path'] }, ctx, deps(r));
       seen.push(ctx.lines.find((l) => l.includes('user PATH'))!.trim());
       const call = r.calls.find((c) => c.argv[0] === 'powershell.exe')!;
-      expect(call.options).toMatchObject({ env: { DUCKY_ARG_BIN: join(home, 'AppData', 'Local', 'ducky', 'bin'), DUCKY_ARG_KEY: 'Environment' } });
+      expect(call.options).toMatchObject({ env: { SUDOCADE_ARG_BIN: join(home, 'AppData', 'Local', 'sudocade', 'bin'), SUDOCADE_ARG_KEY: 'Environment' } });
       expect(Buffer.from(call.argv.at(-1)!, 'base64').toString('utf16le')).toBe(USER_PATH_SCRIPT);
     }
-    expect(seen[0]).toMatch(/^added ducky to your user PATH/);
-    expect(seen[1]).toBe('your user PATH already has ducky');
+    expect(seen[0]).toMatch(/^added sudocade to your user PATH/);
+    expect(seen[1]).toBe('your user PATH already has sudocade');
     expect(seen[2]).toMatch(/^could not change your user PATH\. Add /);
-    const bin = join(home, 'AppData', 'Local', 'ducky', 'bin');
-    expect(await readFile(join(bin, 'ducky.cmd'), 'utf8')).toMatch(/^@echo off\r\n[\s\S]*main\.js" %\*\r\n$/);
-    expect(await readFile(join(bin, 'ducky'), 'utf8')).not.toContain('\\');
+    const bin = join(home, 'AppData', 'Local', 'sudocade', 'bin');
+    expect(await readFile(join(bin, 'sudocade.cmd'), 'utf8')).toMatch(/^@echo off\r\n[\s\S]*main\.js" %\*\r\n$/);
+    expect(await readFile(join(bin, 'sudocade'), 'utf8')).not.toContain('\\');
   });
 
   // The script runs for real, on a throwaway key instead of the user's own Environment.
   it.runIf(WIN)('puts the folder first in the stored PATH once and keeps %variables% as they are', async () => {
     const { spawnSync } = await import('node:child_process');
-    const key = `Software\\ShellduckTest-${process.pid}`;
-    const ps = (script: string) => spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { encoding: 'utf8', env: { ...process.env, DUCKY_ARG_BIN: 'C:\\duck pond\\bin', DUCKY_ARG_KEY: key } }).stdout.trim();
+    const key = `Software\\SudocadeTest-${process.pid}`;
+    const ps = (script: string) => spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { encoding: 'utf8', env: { ...process.env, SUDOCADE_ARG_BIN: 'C:\\duck pond\\bin', SUDOCADE_ARG_KEY: key } }).stdout.trim();
     try {
       ps(`New-Item 'HKCU:\\${key}' -Force | Out-Null; New-ItemProperty 'HKCU:\\${key}' Path -PropertyType ExpandString -Value '%USERPROFILE%\\x;C:\\y' | Out-Null`);
       expect([ps(USER_PATH_SCRIPT), ps(USER_PATH_SCRIPT)]).toEqual(['added', 'already']);
@@ -474,8 +498,8 @@ describe('--add-to-path', () => {
     const ctx = context({ USERPROFILE: 'C:\\Users\\me' }, 'win32', ['C:\\node\\node.exe', 'C:\\pkg\\dist\\main.js']);
     expect(await setupWith({ agent: 'codex', args: ['--dry-run', '--add-to-path', '--marketplace', 'C:\\pkg'] }, ctx, deps(r))).toBe(0);
     const text = ctx.lines.join('\n');
-    expect(text).toContain('would add to your user PATH: C:\\Users\\me\\AppData\\Local\\ducky\\bin');
-    expect(text).toContain('would prepare C:\\Users\\me\\AppData\\Local\\ducky');
+    expect(text).toContain('would add to your user PATH: C:\\Users\\me\\AppData\\Local\\sudocade\\bin');
+    expect(text).toContain('would prepare C:\\Users\\me\\AppData\\Local\\sudocade');
   });
 });
 
@@ -502,7 +526,7 @@ describe('helpers', () => {
     expect(pet.lines.join('\n')).toContain('not available yet');
     const help = context();
     expect(await setupWith({ agent: 'codex', args: ['--help'] }, help, deps(runner()))).toBe(0);
-    expect(help.lines.join('\n')).toContain('usage: ducky setup');
+    expect(help.lines.join('\n')).toContain('usage: sudocade setup');
     const bad = context();
     expect(await setupWith({ agent: 'codex', args: ['--bogus'] }, bad, deps(runner()))).toBe(2);
     expect(await tree(home)).toEqual([]);

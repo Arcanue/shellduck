@@ -51,7 +51,7 @@ function setup(slot: GameSlot = { status: 'idle' }, canSuspend = true, saves: bo
       refresh: async () => undefined,
       get: (key) => (key === 'claude-abc' ? ({ key } as SessionView) : undefined),
     },
-    focusSelf: async (): Promise<JumpResult> => ({ ok: false, precision: 'none', attempts: [], directions: 'Switch to the window titled "Shellduck".' }),
+    focusSelf: async (): Promise<JumpResult> => ({ ok: false, precision: 'none', attempts: [], directions: 'Switch to the window titled "Sudocade".' }),
     terminal: 'ghostty',
     requestExit: (r) => {
       exits.push(r);
@@ -66,7 +66,7 @@ describe('the hub’s IPC answers', () => {
   it('focus tells the shell, marks the asking session seen and raises the window', async () => {
     const t = setup({ status: 'paused', gameId: 'snake', runtime: 'engine', startedAt: 1, pausedBy: 'session-jump', menuOpen: true });
     const reply = await t.handler.focus({ v: 1, id: 1, op: 'focus', token: 'x', from: 'claude', session: 'abc' } as never, INFO);
-    expect(reply).toEqual({ hubVersion: '0.3.0', precision: 'none', game: { status: 'paused', gameId: 'snake', runtime: 'engine' }, directions: 'Switch to the window titled "Shellduck".' });
+    expect(reply).toEqual({ hubVersion: '0.3.0', precision: 'none', game: { status: 'paused', gameId: 'snake', runtime: 'engine' }, directions: 'Switch to the window titled "Sudocade".' });
     expect(t.notices).toContainEqual({ type: 'ipc.focus', from: 'claude', session: 'abc' });
     expect(t.seen).toEqual(['claude-abc']);
     // A paused game stays paused: the user resumes it with one key.
@@ -140,7 +140,7 @@ describe('the hub’s IPC answers', () => {
     expect(slotSummary({ status: 'paused', gameId: 'x', runtime: 'classic', startedAt: 0, pausedBy: 'menu' })).toEqual({ status: 'paused', gameId: 'x', runtime: 'classic' });
   });
 
-  // SE-05 / DEC-1: with a hub running, `ducky status` left out sessions that ended less than 10 min
+  // SE-05 / DEC-1: with a hub running, `sudocade status` left out sessions that ended less than 10 min
   // ago (the handler asked the registry for its default list, which hides them), although the same
   // command lists them when no hub runs.
   it('status lists a session that just ended, last and as gone, without counting it', () => {

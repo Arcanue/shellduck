@@ -83,7 +83,7 @@ describe('routeCommand()', () => {
 });
 
 describe('ported games and random (DEC-16, CL-08)', () => {
-  it('runs a ported game by its bare id on the engine, like `ducky play <id>`', () => {
+  it('runs a ported game by its bare id on the engine, like `sudocade play <id>`', () => {
     expect(routeCommand(['snake'], full)).toEqual({ kind: 'play', gameId: 'snake', args: [] });
     expect(routeCommand(['tic-tac-toe'], full)).toEqual({ kind: 'play', gameId: 'tic-tac-toe', args: [] });
     expect(routeCommand(['cloud-hopper', '--seed', '7'], full)).toEqual({ kind: 'play', gameId: 'cloud-hopper', args: ['--seed', '7'] });
@@ -92,7 +92,7 @@ describe('ported games and random (DEC-16, CL-08)', () => {
     expect(routeCommand(['chess'], full)).toEqual({ kind: 'legacy' });
   });
 
-  it('picks `ducky random` from the hub catalog: engine games play, classic games run as classic', () => {
+  it('picks `sudocade random` from the hub catalog: engine games play, classic games run as classic', () => {
     const at = (r: number): RouterContext => ({ ...full, random: () => r });
     expect(routeCommand(['random'], at(0))).toEqual({ kind: 'play', gameId: 'cloud-hopper', args: [] });
     expect(routeCommand(['random'], at(0.45))).toEqual({ kind: 'classic', gameId: 'chess', args: [] });
@@ -110,7 +110,7 @@ describe('ported games and random (DEC-16, CL-08)', () => {
   });
 });
 
-describe('ducky list (CL-03)', () => {
+describe('sudocade list (CL-03)', () => {
   it('is routed here, with its formats', () => {
     expect(routeCommand(['list'], ctx)).toEqual({ kind: 'list', format: 'table' });
     expect(routeCommand(['list', '--json'], ctx)).toEqual({ kind: 'list', format: 'json' });
@@ -155,7 +155,7 @@ describe('<command> --help (CL-05)', () => {
     expect(routeCommand(['install', '--help'], full)).toEqual({ kind: 'help', topic: 'setup' });
   });
 
-  // Regression (CR-20): `ducky chess --help` printed the usage of `ducky play`.
+  // Regression (CR-20): `sudocade chess --help` printed the usage of `sudocade play`.
   it('gives a game id the usage of that game', () => {
     const snake = full.hubGames!.find((g) => g.id === 'snake')!;
     const chess = full.hubGames!.find((g) => g.id === 'chess')!;
@@ -170,8 +170,8 @@ describe('<command> --help (CL-05)', () => {
     expect(routeCommand(['snake', '--help'], { engineGames: new Set(['snake']) })).toEqual({ kind: 'help', topic: 'play', game: { id: 'snake', engine: true } });
   });
 
-  // Regression (CR-20): `ducky settings --help` answered 'Unknown option --help', `ducky config --help`
-  // 'Unknown key "--help"', and `ducky uninstall --help` went to the legacy CLI, which uninstalled.
+  // Regression (CR-20): `sudocade settings --help` answered 'Unknown option --help', `sudocade config --help`
+  // 'Unknown key "--help"', and `sudocade uninstall --help` went to the legacy CLI, which uninstalled.
   it('never hands a request for help to the legacy CLI', () => {
     expect(routeCommand(['settings', '--help'], full)).toEqual({ kind: 'help', topic: 'settings' });
     expect(routeCommand(['config', '-h'], full)).toEqual({ kind: 'help', topic: 'config' });
@@ -181,7 +181,7 @@ describe('<command> --help (CL-05)', () => {
       expect(routeCommand([cmd, 'remove', '-h'], full), cmd).toEqual({ kind: 'help', topic: 'desktop' });
     }
     expect(routeCommand(['help', 'uninstall'], full)).toEqual({ kind: 'help', topic: 'uninstall' });
-    // A command nobody knows that asks for help gets the Shellduck help.
+    // A command nobody knows that asks for help gets the Sudocade help.
     expect(routeCommand(['nonsense', '--help'], full)).toEqual({ kind: 'help' });
     expect(routeCommand(['version', '-h'], full)).toEqual({ kind: 'help' });
   });
@@ -204,8 +204,8 @@ describe('<command> --help (CL-05)', () => {
 });
 
 describe('--game ids are checked against the catalog (CL-06)', () => {
-  it('rejects an unknown id for open and hub with a pointer to ducky list', () => {
-    const message = 'Unknown game "nosuchgame". Run `ducky list`.';
+  it('rejects an unknown id for open and hub with a pointer to sudocade list', () => {
+    const message = 'Unknown game "nosuchgame". Run `sudocade list`.';
     expect(routeCommand(['open', '--game', 'nosuchgame'], full)).toEqual({ kind: 'usage-error', message });
     expect(routeCommand(['open', 'nosuchgame'], full)).toEqual({ kind: 'usage-error', message });
     expect(routeCommand(['--game=nosuchgame'], full)).toEqual({ kind: 'usage-error', message });
@@ -223,7 +223,7 @@ describe('--game ids are checked against the catalog (CL-06)', () => {
 });
 
 describe('hub routes', () => {
-  it('opens the hub for a bare ducky, inferring who asks', () => {
+  it('opens the hub for a bare sudocade, inferring who asks', () => {
     expect(routeCommand([], ctx)).toEqual({ kind: 'open', args: { from: 'shell', here: false, json: false } });
     expect(routeCommand([], { ...ctx, env: { CODEX_THREAD_ID: 'th_7' } })).toEqual({ kind: 'open', args: { from: 'codex', session: 'th_7', here: false, json: false } });
     expect(routeCommand([], { ...ctx, env: { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'c-2' } })).toEqual({ kind: 'open', args: { from: 'claude', session: 'c-2', here: false, json: false } });
@@ -253,8 +253,8 @@ describe('hub routes', () => {
   it('routes achievements: all, one game, the hub-wide set; an unknown game or option is a usage error', () => {
     expect(routeCommand(['achievements'], full)).toEqual({ kind: 'achievements', json: false });
     expect(routeCommand(['achievements', '--json', 'snake'], full)).toEqual({ kind: 'achievements', json: true, game: 'snake' });
-    expect(routeCommand(['achievements', 'ducky'], full)).toEqual({ kind: 'achievements', json: false, game: 'ducky' });
-    expect(routeCommand(['achievements', 'nosuchgame'], full)).toEqual({ kind: 'usage-error', message: 'Unknown game "nosuchgame". Run `ducky list`.' });
+    expect(routeCommand(['achievements', 'sudocade'], full)).toEqual({ kind: 'achievements', json: false, game: 'sudocade' });
+    expect(routeCommand(['achievements', 'nosuchgame'], full)).toEqual({ kind: 'usage-error', message: 'Unknown game "nosuchgame". Run `sudocade list`.' });
     for (const bad of [['--all'], ['snake', 'chess']]) expect(routeCommand(['achievements', ...bad], full).kind, bad.join(' ')).toBe('usage-error');
   });
 

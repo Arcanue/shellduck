@@ -7,7 +7,7 @@ import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { duckyPaths, TEMP_FILE_PATTERN, type AtomicWriter, type DuckyPaths } from '../../hub/contracts/home.js';
+import { sudocadePaths, TEMP_FILE_PATTERN, type AtomicWriter, type SudocadePaths } from '../../hub/contracts/home.js';
 import { fromHex, toHex } from '../crypto/bytes.js';
 import { testIdentity } from '../crypto/testing.js';
 import { fingerprintOf } from './fingerprint.js';
@@ -16,10 +16,10 @@ import { MAX_FRIENDS, openFriendsStore, SEEN_WRITE_INTERVAL_MS, type FriendsFile
 const posix = process.platform !== 'win32';
 const dirs: string[] = [];
 
-async function tempPaths(): Promise<DuckyPaths> {
-  const dir = await mkdtemp(join(tmpdir(), 'ducky-friends-'));
+async function tempPaths(): Promise<SudocadePaths> {
+  const dir = await mkdtemp(join(tmpdir(), 'sudocade-friends-'));
   dirs.push(dir);
-  return duckyPaths({ env: { DUCKY_HOME: dir }, platform: process.platform, homedir: dir });
+  return sudocadePaths({ env: { SUDOCADE_HOME: dir }, platform: process.platform, homedir: dir });
 }
 
 afterEach(async () => {
@@ -31,13 +31,13 @@ const sam = testIdentity('sam').publicKey;
 const kim = testIdentity('kim').publicKey;
 const T0 = Date.UTC(2026, 11, 20, 16, 0, 0);
 
-async function open(paths: DuckyPaths, extra: { readonly writer?: AtomicWriter } = {}): Promise<FriendsStore> {
+async function open(paths: SudocadePaths, extra: { readonly writer?: AtomicWriter } = {}): Promise<FriendsStore> {
   const opened = await openFriendsStore({ paths, self: me, now: () => T0, ...extra });
   if (!opened.ok) throw new Error(opened.message);
   return opened.store;
 }
 
-const readFileJson = async (paths: DuckyPaths): Promise<FriendsFile> => JSON.parse(await readFile(paths.friends, 'utf8')) as FriendsFile;
+const readFileJson = async (paths: SudocadePaths): Promise<FriendsFile> => JSON.parse(await readFile(paths.friends, 'utf8')) as FriendsFile;
 
 describe('the friends list', () => {
   it('starts empty and writes nothing until something changes', async () => {
@@ -290,13 +290,13 @@ describe('damaged friends files', () => {
     ]);
   });
 
-  it('a file from a newer Shellduck is left untouched and the store does not open', async () => {
+  it('a file from a newer Sudocade is left untouched and the store does not open', async () => {
     const paths = await tempPaths();
     const newer = '{"v":7,"people":{}}';
     await writeFile(paths.friends, newer);
     const opened = await openFriendsStore({ paths });
     expect(opened).toMatchObject({ ok: false, reason: 'newer-version' });
-    expect(!opened.ok && opened.message).toContain('newer Shellduck (version 7 of the file; this build reads version 1)');
+    expect(!opened.ok && opened.message).toContain('newer Sudocade (version 7 of the file; this build reads version 1)');
     expect(await readFile(paths.friends, 'utf8')).toBe(newer);
   });
 });

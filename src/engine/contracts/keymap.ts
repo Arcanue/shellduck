@@ -453,7 +453,7 @@ export interface InputReceiver {
  * events go after the decoder when several receivers share the screen (the hub). Replies go to a
  * reply sink, focus/visibility/resize to a system sink and the receiver, clicks are synthesized
  * (MouseChord) with hit targets consulted first, and switching receivers releases the old one's
- * holds. `ducky play` has a single receiver (the game host) and feeds it the session's events
+ * holds. `sudocade play` has a single receiver (the game host) and feeds it the session's events
  * directly; the hub puts this router in front of the same game host.
  */
 export interface InputRouter {

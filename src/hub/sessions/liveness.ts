@@ -8,7 +8,7 @@
  *   new), ~5 ms;
  * - Linux: `/proc/<pid>/stat` (ppid, tty_nr, start ticks, comm), no process at all;
  * - Windows: one PowerShell `Get-CimInstance Win32_Process` call (a constant script; the pids travel
- *   in `$env:DUCKY_ARG_PIDS`), 0.3 s to over 2 s. Its answers are kept for `WINDOWS_FACTS_MS`; in between, signal 0
+ *   in `$env:SUDOCADE_ARG_PIDS`), 0.3 s to over 2 s. Its answers are kept for `WINDOWS_FACTS_MS`; in between, signal 0
  *   says whether a pid still runs, so the registry polls as often as elsewhere.
  * Start times are only compared with values from the same kind of probe (`compareStart`), and two
  * lstart texts a whole number of quarter hours apart count as one instant seen in two time zones.
@@ -160,12 +160,12 @@ export function createProcProbe(read: ProcReader = readProcFile): ProcessProbe {
 // ─── Windows ─────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * The PowerShell probe script: a constant. Pids arrive in `$env:DUCKY_ARG_PIDS` and are re-checked
+ * The PowerShell probe script: a constant. Pids arrive in `$env:SUDOCADE_ARG_PIDS` and are re-checked
  * as integers before they reach the WQL filter. Output: `pid<TAB>ppid<TAB>start-ISO<TAB>name`.
  */
 export const WINDOWS_PROBE_SCRIPT = [
   "$ErrorActionPreference = 'SilentlyContinue'",
-  "$ids = @($env:DUCKY_ARG_PIDS -split ',' | Where-Object { $_ -match '^[0-9]{1,10}$' } | ForEach-Object { [uint32]$_ })",
+  "$ids = @($env:SUDOCADE_ARG_PIDS -split ',' | Where-Object { $_ -match '^[0-9]{1,10}$' } | ForEach-Object { [uint32]$_ })",
   'if ($ids.Count -eq 0) { exit 0 }',
   "$filter = ($ids | ForEach-Object { 'ProcessId=' + $_ }) -join ' OR '",
   'Get-CimInstance -ClassName Win32_Process -Filter $filter | ForEach-Object {',
@@ -229,7 +229,7 @@ export function createWindowsProbe(runner: CommandRunner, timeoutMs = 4_000, ali
       const r = await runner.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], {
         timeoutMs,
         cleanEnv: true,
-        env: { DUCKY_ARG_PIDS: list.join(',') },
+        env: { SUDOCADE_ARG_PIDS: list.join(',') },
       });
       if (r.error !== undefined || r.timedOut || r.code !== 0) return undefined;
       const table = parseWindowsProbeOutput(r.stdout);

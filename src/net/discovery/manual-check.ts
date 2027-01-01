@@ -13,7 +13,7 @@
  */
 
 import { firstRunExplainer, statusMessage, terminalAppName } from './explainer.js';
-import { DuckyDiscovery } from './discovery.js';
+import { SudocadeDiscovery } from './discovery.js';
 import { openMdnsSocket } from './node-socket.js';
 import type { SocketError } from './socket.js';
 import { cleanUntrustedText } from '../../hub/contracts/text.js';
@@ -48,7 +48,7 @@ async function main(): Promise<void> {
   out(`mode: ${opened.mode}; interfaces: ${opened.plan.v4.map((i) => i.name).join(', ') || '(none)'}; IPv6: ${opened.plan.v6.map((i) => i.name).join(', ') || '(none)'}; skipped: ${opened.plan.skipped.join(', ') || '(none)'}`);
   out(`announcing addresses: ${opened.plan.announce.join(', ')}`);
 
-  const d = new DuckyDiscovery({ socket: opened.socket, protocol: 1 });
+  const d = new SudocadeDiscovery({ socket: opened.socket, protocol: 1 });
   const showStatus = (s: typeof d.status): void => out(`status: ${s.state}${'detail' in s ? ` (${s.detail})` : ''} ${statusMessage(s, process.platform, terminal) ?? ''}`);
   if (d.status.state !== 'idle') showStatus(d.status);
   d.onStatus(showStatus);

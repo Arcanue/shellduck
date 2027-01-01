@@ -19,7 +19,7 @@ import { walker } from '../engine/game/testing/toy-games.js';
 import { manualClock } from '../engine/loop/index.js';
 import { createGlyphMeasure, createSurface } from '../engine/index.js';
 import { testCaps } from '../engine/render/present-fixture.js';
-import type { DuckyTerminalSession } from '../engine/term/index.js';
+import type { SudocadeTerminalSession } from '../engine/term/index.js';
 import { Box, Slot, builtinTheme, h } from '../tui/index.js';
 import { createHubPauseOverlay } from './app/index.js';
 import { SLOT_GAME, createHubBus, engineHubEntry, type GameSlot, type HubGameEntry } from './contracts/index.js';
@@ -71,7 +71,7 @@ describe('createQualityLink', () => {
 
   /** A game host over a real ladder whose every frame is reported `bytes` large (so only fewer colours can help). */
   async function hostOver(o: { root: () => RootSurface; present: () => FrameStats | undefined; apply: (rung: QualityStep | undefined) => void; bytes: number }) {
-    const dir = await mkdtemp(join(tmpdir(), 'ducky-quality-'));
+    const dir = await mkdtemp(join(tmpdir(), 'sudocade-quality-'));
     const library = await openGameLibrary({ paths: { store: dir, saves: dir }, writer: createAtomicWriter(), now: () => 1_000, debounceMs: 0 });
     cleanups.push(async () => {
       await library.close().catch(() => undefined);
@@ -182,7 +182,7 @@ describe('createQualityLink', () => {
         return () => listeners.delete(l);
       },
       onCaps: () => () => undefined,
-    } as unknown as DuckyTerminalSession;
+    } as unknown as SudocadeTerminalSession;
     const wall = { now: 10_000 };
     const answerFence = (): void => [...listeners].forEach((l) => l({ type: 'reply', kind: 'dsr', status: 0, time: wall.now } as DecodedEvent));
     const written: string[] = [];

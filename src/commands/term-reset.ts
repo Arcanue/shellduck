@@ -1,5 +1,5 @@
 /**
- * `ducky term-reset [--print | --powershell | --launcher]`: puts a terminal back after a hub or game
+ * `sudocade term-reset [--print | --powershell | --launcher]`: puts a terminal back after a hub or game
  * was killed without a chance to restore it (`kill -9`, the OOM killer).
  *
  * - no flag: writes the canonical teardown (main screen, cursor shown, mouse and paste reporting off,
@@ -10,12 +10,12 @@
  *   flags pushed, so the shell receives `CSI 100 u` for `d` and `CSI 13 u` for Enter: nothing can
  *   be typed. There, use the terminal's own Reset (its menu or command palette) or close the tab, or
  *   run games through the launcher (`--launcher`), which restores after a hard kill by itself. The
- *   CLI help (dispatch.ts `duckyHelp`) says the same.
+ *   CLI help (dispatch.ts `sudocadeHelp`) says the same.
  * - `--print`: prints the POSIX `sh` command that does the same, for scripts and launchers.
  * - `--powershell`: the PowerShell equivalent.
- * - `--launcher`: prints the POSIX hub launcher for this ducky (src/hub/home/launcher.ts, the `self`
+ * - `--launcher`: prints the POSIX hub launcher for this sudocade (src/hub/home/launcher.ts, the `self`
  *   kind: absolute paths of this runtime and entry script, so it runs from any directory). It runs
- *   `ducky` with its arguments, restarts a hub that asks to, and restores after a hard kill.
+ *   `sudocade` with its arguments, restarts a hub that asks to, and restores after a hard kill.
  */
 
 import { closeSync } from 'node:fs';
@@ -23,7 +23,7 @@ import type { TermIO } from '../engine/index.js';
 import { processHost, type CommandIO } from './io.js';
 
 
-/** What `ducky term-reset` should do. */
+/** What `sudocade term-reset` should do. */
 export type TermResetMode = 'reset' | 'print' | 'powershell' | 'launcher';
 
 /** What the command needs from the world (tests inject fakes). */

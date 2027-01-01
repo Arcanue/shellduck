@@ -11,7 +11,7 @@ let dir: string;
 const env = { PATH: [dirname(process.execPath)].join(delimiter), PATHEXT: '.EXE;.CMD' };
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'ducky-shim-'));
+  dir = mkdtempSync(join(tmpdir(), 'sudocade-shim-'));
   mkdirSync(join(dir, 'pkg'));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));

@@ -28,9 +28,9 @@ const bench: BenchReport = {
 
 describe('doctorReport', () => {
   it('carries identity, tiers, caps and probe facts', () => {
-    const r = doctorReport({ caps, duckyVersion: '1.2.3', size: { width: 120, height: 40 }, repaint: 'diff', facts: { ...NO_FACTS, modes: { 2026: 2 } } });
+    const r = doctorReport({ caps, sudocadeVersion: '1.2.3', size: { width: 120, height: 40 }, repaint: 'diff', facts: { ...NO_FACTS, modes: { 2026: 2 } } });
     expect(r.version).toBe(DOCTOR_REPORT_VERSION);
-    expect(r.duckyVersion).toBe('1.2.3');
+    expect(r.sudocadeVersion).toBe('1.2.3');
     expect(r.terminal.name).toBe(caps.terminal.name);
     expect(r.tier).toBe(caps.tier);
     expect(r.glyphTier).toBe(caps.glyphTier);
@@ -45,7 +45,7 @@ describe('doctorReport', () => {
 
   it('names the profile and includes the bench when given', () => {
     const profile: TerminalProfile = { id: 'ghostty', matches: () => true, quirks: { tips: ['Use the latest Ghostty.'] } };
-    const r = doctorReport({ caps, duckyVersion: '1', profile, bench });
+    const r = doctorReport({ caps, sudocadeVersion: '1', profile, bench });
     expect(r.terminal.profile).toBe('ghostty');
     expect(r.tips).toContain('Use the latest Ghostty.');
     expect(r.bench).toBe(bench);
@@ -83,8 +83,8 @@ describe('doctorTips', () => {
 
 describe('formatDoctorReport', () => {
   it('prints the sections people look for', () => {
-    const text = formatDoctorReport(doctorReport({ caps, duckyVersion: '1.2.3', size: { width: 120, height: 40 }, bench })).join('\n');
-    for (const label of ['Shellduck 1.2.3 doctor', 'Terminal', 'Tier', 'Glyph tier', 'Size', 'Keyboard', 'Mouse', 'Sync output', 'Probe', 'Time', 'Render benchmark', 'Frame rate', 'Encode', 'Bytes per frame', 'Process CPU', 'Fence latency']) {
+    const text = formatDoctorReport(doctorReport({ caps, sudocadeVersion: '1.2.3', size: { width: 120, height: 40 }, bench })).join('\n');
+    for (const label of ['Sudocade 1.2.3 doctor', 'Terminal', 'Tier', 'Glyph tier', 'Size', 'Keyboard', 'Mouse', 'Sync output', 'Probe', 'Time', 'Render benchmark', 'Frame rate', 'Encode', 'Bytes per frame', 'Process CPU', 'Fence latency']) {
       expect(text).toContain(label);
     }
     expect(text).toContain(`Tier              ${caps.tier} (`);
@@ -93,12 +93,12 @@ describe('formatDoctorReport', () => {
   });
 
   it('is ASCII apart from the terminal name, so it reads anywhere', () => {
-    const text = formatDoctorReport(doctorReport({ caps, duckyVersion: '1' })).join('\n');
+    const text = formatDoctorReport(doctorReport({ caps, sudocadeVersion: '1' })).join('\n');
     expect(/^[\x20-\x7e\n]*$/.test(text)).toBe(true);
   });
 
   it('wraps tips under their bullet', () => {
-    const lines = formatDoctorReport(doctorReport({ caps: { ...caps, env: { ...caps.env, isTty: false } }, duckyVersion: '1' }));
+    const lines = formatDoctorReport(doctorReport({ caps: { ...caps, env: { ...caps.env, isTty: false } }, sudocadeVersion: '1' }));
     const at = lines.indexOf('Tips');
     expect(at).toBeGreaterThan(0);
     for (const line of lines.slice(at + 1)) {
@@ -116,18 +116,18 @@ describe('hangingWrap', () => {
   });
 });
 
-// RT-05 (DEC-21): users were never told about VT input or DUCKY_VT_INPUT.
+// RT-05 (DEC-21): users were never told about VT input or SUDOCADE_VT_INPUT.
 describe('the VT-input line', () => {
   it('says whether VT input is on, why, and how to change it', () => {
-    const line = (platform: string, env: Record<string, string>) => formatDoctorReport(doctorReport({ caps, duckyVersion: '1', vtInput: vtInputReport(platform, env) })).find((l) => l.includes('VT input'));
+    const line = (platform: string, env: Record<string, string>) => formatDoctorReport(doctorReport({ caps, sudocadeVersion: '1', vtInput: vtInputReport(platform, env) })).find((l) => l.includes('VT input'));
     expect(line('darwin', {})).toMatch(/VT input\s+yes$/);
-    expect(line('win32', { WT_SESSION: 'x' })).toMatch(/yes \(Windows Terminal; DUCKY_VT_INPUT=0 turns it off\)/);
-    expect(line('win32', {})).toMatch(/no \(classic console: no mouse, focus or paste; DUCKY_VT_INPUT=1 turns it on\)/);
-    expect(line('linux', { DUCKY_VT_INPUT: '0' })).toMatch(/no \(DUCKY_VT_INPUT=0/);
-    const conhost = doctorReport({ caps, duckyVersion: '1', vtInput: vtInputReport('win32', {}) });
+    expect(line('win32', { WT_SESSION: 'x' })).toMatch(/yes \(Windows Terminal; SUDOCADE_VT_INPUT=0 turns it off\)/);
+    expect(line('win32', {})).toMatch(/no \(classic console: no mouse, focus or paste; SUDOCADE_VT_INPUT=1 turns it on\)/);
+    expect(line('linux', { SUDOCADE_VT_INPUT: '0' })).toMatch(/no \(SUDOCADE_VT_INPUT=0/);
+    const conhost = doctorReport({ caps, sudocadeVersion: '1', vtInput: vtInputReport('win32', {}) });
     expect(conhost.vtInput).toEqual({ on: false, source: 'conhost' });
-    expect(conhost.tips.some((t) => t.includes('DUCKY_VT_INPUT=1'))).toBe(true);
+    expect(conhost.tips.some((t) => t.includes('SUDOCADE_VT_INPUT=1'))).toBe(true);
     // Without the input (an old caller) there is no line and no field.
-    expect(doctorReport({ caps, duckyVersion: '1' }).vtInput).toBeUndefined();
+    expect(doctorReport({ caps, sudocadeVersion: '1' }).vtInput).toBeUndefined();
   });
 });

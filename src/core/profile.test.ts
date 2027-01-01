@@ -39,7 +39,7 @@ describe('liveStreak', () => {
 
 describe('recentAward in a classic game the hub runs (CL-01)', () => {
   it('records the XP but never shows it: the hub has its own progression', async () => {
-    const home = mkdtempSync(join(tmpdir(), 'ducky-profile-'));
+    const home = mkdtempSync(join(tmpdir(), 'sudocade-profile-'));
     vi.stubEnv('CLAUDE_GAME_HOME', home);
     vi.resetModules();
     try {
@@ -48,8 +48,8 @@ describe('recentAward in a classic game the hub runs (CL-01)', () => {
       expect(award.gained).toBeGreaterThan(0);
       // Run straight from the legacy CLI: the result screen shows it.
       expect(profile.recentAward(8000, {})).toEqual(award);
-      // Run by the hub (DUCKY_CLASSIC=1): nothing to show, but the XP is kept for the Phase 2 import.
-      expect(profile.recentAward(8000, { DUCKY_CLASSIC: '1' })).toBeUndefined();
+      // Run by the hub (SUDOCADE_CLASSIC=1): nothing to show, but the XP is kept for the Phase 2 import.
+      expect(profile.recentAward(8000, { SUDOCADE_CLASSIC: '1' })).toBeUndefined();
       expect(profile.loadProfile().xp).toBe(award.gained);
     } finally {
       vi.unstubAllEnvs();

@@ -3,10 +3,10 @@
 // page and Enter there plays it over the key row, inputs change the game, Esc opens the pause menu,
 // `s` saves and returns, and Continue on Home has it.
 //
-//   npx tsx scripts/gate/c3-engine.mts [profile] [WxH]   -> $DUCKY_GATE_OUT/c3-engine-<profile>-<WxH>.json
+//   npx tsx scripts/gate/c3-engine.mts [profile] [WxH]   -> $SUDOCADE_GATE_OUT/c3-engine-<profile>-<WxH>.json
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { demoText, inGame, leaveGame, openGamePage, pauseGame, showContinue, waitForHome, settled, spawnPty, makeHome, DUCKY, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type PtySession } from './lib.mts';
+import { demoText, inGame, leaveGame, openGamePage, pauseGame, showContinue, waitForHome, settled, spawnPty, makeHome, SUDOCADE, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type PtySession } from './lib.mts';
 
 const profile = (process.argv[2] ?? 'ghostty') as any;
 const [cols, rows] = (process.argv[3] ?? '120x40').split('x').map(Number) as [number, number];
@@ -35,7 +35,7 @@ const GAMES = [
 const h = makeHome('c3e');
 const results: any[] = [];
 let clean = false;
-const app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 300_000 });
+const app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 300_000 });
 try {
   await waitForHome(app, 20_000);
   for (const [n, g] of GAMES.entries()) {
@@ -73,7 +73,7 @@ try {
     await leaveGame(app, g.title, 'save');
     r.back = await settled(app, (s) => s.contains('How to play'), { timeoutMs: 5000 }).then(() => true, () => false);
     await app.key('1');
-    r.saved = existsSync(join(h.ducky, 'saves', `${g.saves}.json`));
+    r.saved = existsSync(join(h.sudocade, 'saves', `${g.saves}.json`));
     r.continue = await showContinue(app, n === 0 ? g.title : `${n + 1} saved games`);
     r.ok = r.previewDistinct >= 3 && r.previewFps >= 4 && r.keyRow && r.changed && r.pauseMenu && r.back && r.saved && r.continue;
     results.push(r);

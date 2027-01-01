@@ -25,11 +25,11 @@ function memoryWriter(fail = false): AtomicWriter & { files: Map<string, unknown
 describe('claude-notify (session layer)', () => {
   it('writes a raise request and reports notified without precision', async () => {
     const writer = memoryWriter();
-    const adapter = createSessionRaiseAdapter({ dir: '/home/u/.ducky/run/raise', writer, nonce: () => 'n0nce' });
+    const adapter = createSessionRaiseAdapter({ dir: '/home/u/.sudocade/run/raise', writer, nonce: () => 'n0nce' });
     const { ctx } = fakeContext();
     const r = await adapter.focusTarget!(target({}), ctx);
     expect(r).toMatchObject({ ok: true, precision: 'none', notified: true, stop: false });
-    const written = writer.files.get(join('/home/u/.ducky/run/raise', 'claude-abc123.json'));
+    const written = writer.files.get(join('/home/u/.sudocade/run/raise', 'claude-abc123.json'));
     expect(written).toEqual(makeRaiseRequest('claude', 'abc123', NOW, 'n0nce'));
     expect(parseRaiseRequest(written, NOW + 1000, { agent: 'claude', id: 'abc123' })).toBeDefined();
   });
@@ -52,7 +52,7 @@ describe('claude-notify (session layer)', () => {
 describe('pruneRaiseRequests', () => {
   let dir: string;
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'ducky-raise-'));
+    dir = await mkdtemp(join(tmpdir(), 'sudocade-raise-'));
   });
   afterEach(async () => {
     await rm(dir, { recursive: true, force: true });

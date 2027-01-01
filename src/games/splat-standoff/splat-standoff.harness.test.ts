@@ -20,7 +20,7 @@ import { spawnPty, type PtyOptions, type PtySession } from '../../engine/testing
 import type { ScreenSnapshot } from '../../engine/testing/screen.js';
 import { splatLayout } from './surface-layout.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-splat-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-splat-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 type Level = 'easy' | 'normal' | 'hard';
@@ -34,13 +34,13 @@ function start(profile: Profile, cols: number, rows: number, level: Level, seed:
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home, ...extra },
+    env: { SUDOCADE_HOME: home, HOME: home, ...extra },
     timeoutMs: 240_000,
     ...(RECORD !== '' && name !== '' ? { record: join(RECORD, `${name}.ndjson`) } : {}),
   });
 }
 
-/** The play view `ducky play` gives the game: the window less the hint bar and the sidebar strip. */
+/** The play view `sudocade play` gives the game: the window less the hint bar and the sidebar strip. */
 const viewOf = (app: PtySession) => splatLayout(app.cols - 3, app.rows - 1);
 
 interface Played {
@@ -304,7 +304,7 @@ describe.skipIf(!ptySupported())('Splat Standoff under the harness', () => {
       rows: 24,
       profile: 'terminal-app',
       cwd: REPO_ROOT,
-      env: { DUCKY_HOME: home, HOME: home, NO_COLOR: '1' },
+      env: { SUDOCADE_HOME: home, HOME: home, NO_COLOR: '1' },
       timeoutMs: 60_000,
     });
     try {

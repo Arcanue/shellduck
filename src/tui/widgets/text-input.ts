@@ -1,6 +1,6 @@
 /**
  * TextInput: a labelled one-line field. Typing, cursor keys (←/→, Home/End, Ctrl+A/E/W/U), word
- * jumps and bracketed paste are handled by the host's 'ducky-input' (pastes are cleaned: no control
+ * jumps and bracketed paste are handled by the host's 'sudocade-input' (pastes are cleaned: no control
  * characters, line breaks become spaces); Enter submits, Esc cancels (Back).
  */
 

@@ -31,7 +31,7 @@ const OUTER_SESSION = {
   CLAUDE_CODE_MESSAGING_SOCKET: '/outer/cc.sock',
   CLAUDE_CODE_MESSAGING_TOKEN: 'outer-messaging-token',
   CLAUDE_CODE_CHILD_SESSION: '1',
-  DUCKY_CLAUDE_MOD: 'outer-mod',
+  SUDOCADE_CLAUDE_MOD: 'outer-mod',
   CODEX_THREAD_ID: 'outer-thread',
   CODEX_SANDBOX: 'seatbelt',
 };
@@ -57,11 +57,11 @@ afterEach(async () => {
 });
 
 function rig(which: { claude?: boolean; codex?: boolean } = {}): Rig {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'ducky-prov-')));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'sudocade-prov-')));
   const ai = join(root, 'd', 'ai');
   mkdirSync(ai, { recursive: true });
   const fake = installFakeAi(root, which);
-  const env = { ...fake.env, HOME: root, DUCKY_HOME: join(root, 'd'), ...OUTER_SESSION, ...PLAYER_SETTINGS, CODEX_HOME: join(root, 'codex-home') };
+  const env = { ...fake.env, HOME: root, SUDOCADE_HOME: join(root, 'd'), ...OUTER_SESSION, ...PLAYER_SETTINGS, CODEX_HOME: join(root, 'codex-home') };
   const r = { root, ai, fake, env };
   rigs.push(r);
   return r;
@@ -150,7 +150,7 @@ describe.skipIf(process.platform === 'win32')('provider probes (fake CLIs)', () 
     const withEnv = log.filter((x) => x.env !== undefined);
     expect(withEnv.map((e) => `${e.cli} ${e.event}`)).toEqual(['claude version', 'claude auth-status', 'codex version', 'codex login-status', 'codex models']);
     for (const e of withEnv) {
-      expect(e.env, e.event).toMatchObject({ DUCKY_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
+      expect(e.env, e.event).toMatchObject({ SUDOCADE_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1' });
       for (const name of Object.keys(OUTER_SESSION)) expect(e.env![name], `${e.cli} ${e.event}: ${name}`).toBeUndefined();
       // The player's own settings reach the CLI as they are: the backend, a sign-in kept in the
       // environment, where the CLIs keep their config (CODEX_HOME among them).
@@ -164,7 +164,7 @@ describe.skipIf(process.platform === 'win32')('provider probes (fake CLIs)', () 
     const session = await open(make(r));
     await session.decide(REQUEST, never());
     const start = r.fake.log().find((e) => e.cli === name && e.event === 'start')!;
-    expect(start.env).toMatchObject({ DUCKY_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1', ...PLAYER_SETTINGS_SEEN, CODEX_HOME: join(r.root, 'codex-home') });
+    expect(start.env).toMatchObject({ SUDOCADE_INTERNAL: '1', CLAUDE_GAME_INTERNAL: '1', ...PLAYER_SETTINGS_SEEN, CODEX_HOME: join(r.root, 'codex-home') });
     for (const outer of Object.keys(OUTER_SESSION)) expect(start.env![outer], outer).toBeUndefined();
     // No value of a secret ever reaches the fakes' log, and none is in a prompt or an argument.
     const all = JSON.stringify(r.fake.log());
@@ -330,7 +330,7 @@ describe.skipIf(process.platform === 'win32')('a match against a fake CLI', () =
     expect(argv).not.toContain('--bare');
     expect(argv.join(' ')).not.toMatch(/dangerously/);
     expect(start.cwd).toBe(r.ai);
-    expect(start.env).toMatchObject({ DUCKY_INTERNAL: '1' });
+    expect(start.env).toMatchObject({ SUDOCADE_INTERNAL: '1' });
     expect(start.env!.CLAUDECODE).toBeUndefined();
     // Starting the process asked nothing.
     expect(r.fake.log().some((e) => e.event === 'ask')).toBe(false);
@@ -342,7 +342,7 @@ describe.skipIf(process.platform === 'win32')('a match against a fake CLI', () =
     await session.decide(REQUEST, never());
     const log = r.fake.log();
     expect(log.find((e) => e.event === 'start')!.argv).toEqual(['app-server']);
-    expect(log.find((e) => e.event === 'start')!.env).toMatchObject({ DUCKY_INTERNAL: '1' });
+    expect(log.find((e) => e.event === 'start')!.env).toMatchObject({ SUDOCADE_INTERNAL: '1' });
     expect(log.find((e) => e.event === 'start')!.env!.CODEX_THREAD_ID).toBeUndefined();
     const thread = log.find((e) => e.event === 'thread')!;
     expect(thread.params).toMatchObject({ model: 'gpt-fake-luna', cwd: r.ai, approvalPolicy: 'never', sandbox: 'read-only', ephemeral: true });

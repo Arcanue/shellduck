@@ -83,7 +83,7 @@ describe('playGame', () => {
     const outcome = await p.done;
     expect(outcome).toMatchObject({ exitCode: 1, refused: 'tier' });
     expect(outcome.message).toContain('tier A');
-    expect(outcome.message).toContain('ducky doctor');
+    expect(outcome.message).toContain('sudocade doctor');
     expect(p.rig.terminal.screen).toBe('main');
     expect(p.rig.terminal.pristine).toBe(true);
   });
@@ -246,7 +246,7 @@ describe('playGame', () => {
 
   // CR-07 / SH-16: the pause menu picks a row on a 'click', but a terminal only reports presses and
   // releases, and the standalone runner sent the game nothing else: the rows could not be picked
-  // with the mouse (the hub's router synthesised the click, `ducky play` did not).
+  // with the mouse (the hub's router synthesised the click, `sudocade play` did not).
   it('a click on a pause-menu row picks it: Resume resumes, Quit quits', async () => {
     const p = await start();
     await p.run(100);
@@ -353,7 +353,7 @@ describe('playGame', () => {
   });
 
   // O5: a game that repaints its whole picture needs about 9 bytes a cell, so in a large window one
-  // such frame was over the budget's bytes per frame. `ducky play` sets the frame cap like the hub.
+  // such frame was over the budget's bytes per frame. `sudocade play` sets the frame cap like the hub.
   it('holds every frame to the budget’s byte target in a large window: a whole-picture change goes out in parts', async () => {
     /** A game that paints every cell in colours of its own, and the whole picture anew twice a second. */
     const loud = defineGame<WalkerState, WalkerInput>({

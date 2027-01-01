@@ -11,9 +11,9 @@
 //     reps      default 5 (Ctrl+C runs once per profile and game: it is not a race)
 //     games     default block-drop,hangman
 //     hows      default term,hup,term-hub,hup-hub,ctrl+c
-//     -> $DUCKY_GATE_OUT/c6-classic.json   { rows, summary }; exit 1 when any run was not restored
+//     -> $SUDOCADE_GATE_OUT/c6-classic.json   { rows, summary }; exit 1 when any run was not restored
 import { execFileSync } from 'node:child_process';
-import { atHome, waitForHome, playGame, spawnPty, makeHome, DUCKY, sleep, log, cleanup, restoreCheck, echoCheck, violations, hubPid, writeResult, alive } from './lib.mts';
+import { atHome, waitForHome, playGame, spawnPty, makeHome, SUDOCADE, sleep, log, cleanup, restoreCheck, echoCheck, violations, hubPid, writeResult, alive } from './lib.mts';
 
 const profiles = (process.argv[2] ?? 'ghostty,terminal-app').split(',');
 const reps = Math.max(1, Number(process.argv[3] ?? 5) || 5);
@@ -37,8 +37,8 @@ for (const profile of profiles) {
      for (let rep = 0; rep < (how === 'ctrl+c' ? 1 : reps); rep++) {
       const h = makeHome('c6c');
       const r: any = { profile, id, how, rep };
-      // Both games run on the engine now: DUCKY_CLASSIC_IDS lists their old Ink versions as classic entries.
-      const app = await spawnPty([...DUCKY, 'hub'], { cols: 100, rows: 34, profile: profile as any, env: { ...h.env, DUCKY_CLASSIC_IDS: games.join(',') }, timeoutMs: 60_000 });
+      // Both games run on the engine now: SUDOCADE_CLASSIC_IDS lists their old Ink versions as classic entries.
+      const app = await spawnPty([...SUDOCADE, 'hub'], { cols: 100, rows: 34, profile: profile as any, env: { ...h.env, SUDOCADE_CLASSIC_IDS: games.join(',') }, timeoutMs: 60_000 });
       try {
         await waitForHome(app, 20_000);
         await playGame(app, title);

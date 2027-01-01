@@ -1,6 +1,6 @@
 /**
  * The 'hook-inbox' source: folds `inbox/*.evt` (Codex hooks through the sh shim, Claude's fallback
- * hooks and Windows through `ducky report`) into session records, then deletes the files. The hub is
+ * hooks and Windows through `sudocade report`) into session records, then deletes the files. The hub is
  * the inbox's only consumer; `readSessionSnapshot` folds it read-only.
  *
  * One scan: list the directory (lstat, symlinks skipped), sort oldest first (mtime, then name), read

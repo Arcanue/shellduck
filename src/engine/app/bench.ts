@@ -1,9 +1,9 @@
 /**
- * `ducky doctor --bench`: how fast this machine and this terminal run a real game frame.
+ * `sudocade doctor --bench`: how fast this machine and this terminal run a real game frame.
  *
  * The live bench runs Cloud Hopper in attract mode (the bot flies; nothing waits for a player) in
  * the actual terminal at its current size for 5 s at a fixed 30 fps, through the same writer worker
- * and fence pacing as `ducky play`, and reports what the synthesis gates are written in (§3.8):
+ * and fence pacing as `sudocade play`, and reports what the synthesis gates are written in (§3.8):
  * achieved fps, encode ms per frame, bytes per frame and process CPU (main thread plus the writer
  * worker; Node's `process.cpuUsage()` covers every thread). Off a terminal it runs the same game
  * headless into a discarding sink, as an estimate for a Ghostty-class terminal.
@@ -49,7 +49,7 @@ export interface Spread {
   readonly max: number;
 }
 
-/** What the bench measured. Field names are part of `ducky doctor --json`. */
+/** What the bench measured. Field names are part of `sudocade doctor --json`. */
 export interface BenchReport {
   /** 'live': in this terminal; 'headless': no terminal, bytes discarded. */
   readonly kind: 'live' | 'headless';

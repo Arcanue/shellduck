@@ -1,16 +1,16 @@
 // The first run of the built hub, as a new player meets it: a fresh home, and the only gate without
-// DUCKY_INTRO=0. The splash stands alone and goes by itself; an egg follows, opens after three taps, the
+// SUDOCADE_INTRO=0. The splash stands alone and goes by itself; an egg follows, opens after three taps, the
 // duckling gets its name, and the last question leads to Home. A second start shows the splash and goes
 // straight to Home; on a third, a key skips the splash and does nothing else. The same at 60x20 (the
 // smallest window), and with animations off: there the splash does not wait and the egg holds still.
 //
 //   npx tsx scripts/gate/first-run.mts [profile] [WxH,WxH]    (default ghostty 120x40,60x20)
-//     -> $DUCKY_GATE_OUT/first-run-<profile>.json and first-run-*.txt/.png. Exits 1 when a check fails.
+//     -> $SUDOCADE_GATE_OUT/first-run-<profile>.json and first-run-*.txt/.png. Exits 1 when a check fails.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SETTINGS_VERSION } from '../../src/hub/contracts/index.ts';
-import { DUCKY, cleanup, dump, echoCheck, hatchDuck, lineWords, log, makeHome, quitHub, restoreCheck, settled, sleep, spawnPty, until, violations, waitForHome, writeResult, type Home, type PtySession, type ScreenSnapshot } from './lib.mts';
+import { SUDOCADE, cleanup, dump, echoCheck, hatchDuck, lineWords, log, makeHome, quitHub, restoreCheck, settled, sleep, spawnPty, until, violations, waitForHome, writeResult, type Home, type PtySession, type ScreenSnapshot } from './lib.mts';
 
 const profile = (process.argv[2] ?? 'ghostty') as 'ghostty';
 const sizes = (process.argv[3] ?? '120x40,60x20').split(',').map((s) => s.split('x').map(Number) as [number, number]);
@@ -21,11 +21,11 @@ const results: Record<string, unknown>[] = [];
 const failures: string[] = [];
 
 /** The splash: a drawn screen (the name of the game is a picture) without a word on it. */
-const isSplash = (s: ScreenSnapshot): boolean => /[▀▄█]/u.test(s.text()) && !/\p{L}/u.test(lineWords(s).replace(/shellduck/i, ''));
+const isSplash = (s: ScreenSnapshot): boolean => /[▀▄█]/u.test(s.text()) && !/\p{L}/u.test(lineWords(s).replace(/sudocade/i, ''));
 /** Frames written since `from`. */
 const framesSince = (app: PtySession, from: number): number => app.events.slice(from).filter((e) => e.type === 'out' && Buffer.from(e.bytes).includes('\x1b[?2026l')).length;
 const duckOf = (h: Home): { duck?: { name?: string; breed?: string } } => {
-  const file = join(h.ducky, 'store', 'duck.json');
+  const file = join(h.sudocade, 'store', 'duck.json');
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as { duck?: { name?: string; breed?: string } }) : {};
 };
 
@@ -37,9 +37,9 @@ async function scenario([cols, rows]: [number, number], motion: boolean): Promis
     if (!ok) failures.push(`${tag}: ${what}`);
   };
   const h = makeHome('first');
-  delete h.env.DUCKY_INTRO;
-  if (!motion) writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, reduceMotion: true }));
-  const start = (): Promise<PtySession> => spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 60_000 });
+  delete h.env.SUDOCADE_INTRO;
+  if (!motion) writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, reduceMotion: true }));
+  const start = (): Promise<PtySession> => spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 60_000 });
   const leave = async (app: PtySession, run: string): Promise<void> => {
     await quitHub(app, 'q');
     must(app.exit?.code === 0 && restoreCheck(app).ok && echoCheck(app) === undefined && violations(app).length === 0, `${run}: a clean exit`);

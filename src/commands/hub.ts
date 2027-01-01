@@ -1,6 +1,6 @@
 /**
- * `ducky hub`: runs the hub in this terminal (src/hub/main.ts). `ducky open` starts it in a window
- * (through the launcher, with `--window`) or inline; a second `ducky hub` hands its request to the
+ * `sudocade hub`: runs the hub in this terminal (src/hub/main.ts). `sudocade open` starts it in a window
+ * (through the launcher, with `--window`) or inline; a second `sudocade hub` hands its request to the
  * running hub and exits 0. The hub is loaded lazily, so other commands never pay for React.
  *
  * Once the hub has stopped, the process must end: a handle something forgot to release (a child, a
@@ -84,7 +84,7 @@ export function exitBackstop(code: number, deps: ExitBackstopDeps = processBacks
   timer.unref?.();
 }
 
-/** Runs `ducky hub`; resolves to the exit code (75 asks the launcher to restart it). */
+/** Runs `sudocade hub`; resolves to the exit code (75 asks the launcher to restart it). */
 export async function runHub(args: HubArgs, ctx: CommandContext, backstop: ExitBackstopDeps = processBackstop): Promise<number> {
   const { runHubMain } = await import('../hub/main.js');
   const code = await runHubMain(args, ctx);

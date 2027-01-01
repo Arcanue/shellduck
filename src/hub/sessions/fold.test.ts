@@ -33,10 +33,10 @@ describe('judgeInboxFile', () => {
     expect(judgeInboxFile({ name, mtimeMs: NOW - INBOX_LIMITS.maxAgeMs - 1 }, good, NOW)).toMatchObject({ kind: 'drop' });
   });
 
-  it("drops events of Shellduck's own agents, mismatched headers and events without a session", () => {
-    const internal = good.replace('event=stop\n', 'event=stop\nDUCKY_INTERNAL=1\n');
+  it("drops events of Sudocade's own agents, mismatched headers and events without a session", () => {
+    const internal = good.replace('event=stop\n', 'event=stop\nSUDOCADE_INTERNAL=1\n');
     expect(isInternalEventText(internal)).toBe(true);
-    expect(isInternalEventText(good.replace('event=stop\n', 'event=stop\nDUCKY_INTERNAL=0\n'))).toBe(false);
+    expect(isInternalEventText(good.replace('event=stop\n', 'event=stop\nSUDOCADE_INTERNAL=0\n'))).toBe(false);
     expect(judgeInboxFile({ name, mtimeMs: NOW }, internal, NOW)).toMatchObject({ kind: 'drop', why: 'internal agent' });
     expect(judgeInboxFile({ name: inboxFileName(S, 1, 'codex', 'start'), mtimeMs: NOW }, good, NOW)).toMatchObject({ kind: 'drop' });
     const noSession = formatInboxEvent({ agent: 'codex', event: 'stop', env: {}, payload: { cwd: '/p' } });

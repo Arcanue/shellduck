@@ -24,8 +24,8 @@ afterEach(() => {
 
 /** A fake program run out of a new temporary directory, as the launcher tests run their fake hub. */
 function startFake(body: string): { dir: string; pid: number } {
-  dir = mkdtempSync(join(tmpdir(), 'ducky-leftover-'));
-  const fake = join(dir, 'fake-ducky');
+  dir = mkdtempSync(join(tmpdir(), 'sudocade-leftover-'));
+  const fake = join(dir, 'fake-sudocade');
   writeFileSync(fake, `#!/bin/sh\n${body}\n`);
   chmodSync(fake, 0o755);
   const child = spawn('/bin/sh', [fake, 'hub'], { stdio: 'ignore', detached: true });
@@ -41,7 +41,7 @@ describe('processes a test left running', () => {
     // Still there after the wait: this is what the launcher tests' afterAll reports.
     const left = await waitForNoneUnder([fake.dir], 300);
     expect(left.length).toBeGreaterThanOrEqual(1);
-    expect(left.some((line) => line.startsWith(`${fake.pid} `) && line.includes(join(fake.dir, 'fake-ducky')))).toBe(true);
+    expect(left.some((line) => line.startsWith(`${fake.pid} `) && line.includes(join(fake.dir, 'fake-sudocade')))).toBe(true);
     process.kill(-fake.pid, 'SIGKILL');
     expect(await waitForNoneUnder([fake.dir])).toEqual([]);
   });

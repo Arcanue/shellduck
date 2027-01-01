@@ -19,9 +19,9 @@
  *
  * Writes are atomic (temp file + rename, home.ts `atomicTempPath`) and serialized in event order.
  * The mod writes only when `<home>/sessions` already exists: `$.fs.write` creates missing folders
- * with modes the mod cannot choose, and the home must stay private (0700). `ducky setup`,
- * `ducky open` and the hub create it. A missing folder is looked for again at most every
- * HOME_RECHECK_MS, and after a `/play` (whose `ducky open` may be what creates the home) at once and
+ * with modes the mod cannot choose, and the home must stay private (0700). `sudocade setup`,
+ * `sudocade open` and the hub create it. A missing folder is looked for again at most every
+ * HOME_RECHECK_MS, and after a `/play` (whose `sudocade open` may be what creates the home) at once and
  * then every HOME_WATCH_MS for up to HOME_WATCH_FOR_MS (`watchHome`), so the session shows in the
  * hub that `/play` opened within about a second. Every failure is swallowed: status must never
  * disturb Claude.
@@ -163,7 +163,7 @@ export class StatusReporter {
   }
 
   /**
-   * After a `/play` that started `ducky open`: when `<home>/sessions` was missing, looks for it now and
+   * After a `/play` that started `sudocade open`: when `<home>/sessions` was missing, looks for it now and
    * every HOME_WATCH_MS for HOME_WATCH_FOR_MS, and writes the current record as soon as it is there.
    * Does nothing once the folder is known to exist.
    */

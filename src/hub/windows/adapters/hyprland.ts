@@ -11,7 +11,7 @@
 
 import type { AdapterContext, FocusResult, FocusTarget, SelfTarget } from '../../contracts/index.js';
 import { versionAtLeast } from '../applescript.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, type SudocadeWindowAdapter } from '../types.js';
 import { chooseSelfWindow, chooseSessionWindow, int, isObject, parseJson, str, type CompositorWindow } from './compositor-common.js';
 
 const TIMEOUT_MS = 2_000;
@@ -45,7 +45,7 @@ export function parseHyprClients(stdout: string): CompositorWindow[] {
 }
 
 /** The Hyprland adapter. */
-export function createHyprlandAdapter(): DuckyWindowAdapter {
+export function createHyprlandAdapter(): SudocadeWindowAdapter {
   let versionMemo: string | undefined;
 
   const hyprctl = (ctx: AdapterContext, args: readonly string[]) => ctx.runner.run(['hyprctl', ...args], { timeoutMs: TIMEOUT_MS, cleanEnv: true });
@@ -129,7 +129,7 @@ export function createHyprlandAdapter(): DuckyWindowAdapter {
       const windows = await clients(ctx);
       if (windows === undefined) return failed('hyprctl clients failed');
       const mine = chooseSelfWindow(windows, self);
-      if (mine === undefined) return failed('no window titled "Shellduck"');
+      if (mine === undefined) return failed('no window titled "Sudocade"');
       if (mine.focused === true) return focused(mine, 'already in front');
       return (await focusAddress(ctx, mine.id)) ? focused(mine, 'the hub window') : failed('hyprctl dispatch was refused');
     },

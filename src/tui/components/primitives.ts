@@ -80,59 +80,59 @@ function inRow<P extends { readonly fg?: unknown; readonly bg?: unknown }>(props
   return rest as P;
 }
 
-/** A flex container ('ducky-box'). Lays out in a row unless `flexDirection` says otherwise. */
+/** A flex container ('sudocade-box'). Lays out in a row unless `flexDirection` says otherwise. */
 export function Box(props: BoxElementProps): ReactElement {
-  return h('ducky-box', inRow(props, useContext(SelectedRowContext)));
+  return h('sudocade-box', inRow(props, useContext(SelectedRowContext)));
 }
 
-/** A column ('ducky-box' with `flexDirection: 'column'`). */
+/** A column ('sudocade-box' with `flexDirection: 'column'`). */
 export function Column(props: BoxElementProps): ReactElement {
-  return h('ducky-box', { flexDirection: 'column', ...inRow(props, useContext(SelectedRowContext)) });
+  return h('sudocade-box', { flexDirection: 'column', ...inRow(props, useContext(SelectedRowContext)) });
 }
 
-/** A run of text ('ducky-text'); nested Text elements are styled spans. */
+/** A run of text ('sudocade-text'); nested Text elements are styled spans. */
 export function Text(props: TextElementProps): ReactElement {
   const selected = useContext(SelectedRowContext);
   if (props.keepFg !== undefined) return h(KeptFgText, { props, selected });
-  return h('ducky-text', inRow(props, selected));
+  return h('sudocade-text', inRow(props, selected));
 }
 
 /** Text with `keepFg` (a component of its own so only these spans follow the theme). */
 function KeptFgText({ props, selected }: { readonly props: TextElementProps; readonly selected: boolean }): ReactElement {
   const theme = useTheme();
   const { keepFg, ...rest } = props;
-  if (keepFg !== true || !selected || rest.fg === undefined || rest.bg !== undefined) return h('ducky-text', inRow(rest, selected));
+  if (keepFg !== true || !selected || rest.fg === undefined || rest.bg !== undefined) return h('sudocade-text', inRow(rest, selected));
   const fg = resolveColorRef(rest.fg, theme);
   const kept = fg === undefined ? undefined : readableOn(fg, theme.focus.selectionBg, theme.focus.selectionFg, GLYPH_CONTRAST);
-  return h('ducky-text', kept === undefined ? inRow(rest, selected) : { ...rest, fg: kept });
+  return h('sudocade-text', kept === undefined ? inRow(rest, selected) : { ...rest, fg: kept });
 }
 
-/** A vertically scrolling, clipped column ('ducky-scroll'). */
+/** A vertically scrolling, clipped column ('sudocade-scroll'). */
 export function Scroll(props: ScrollElementProps): ReactElement {
-  return h('ducky-scroll', { flexDirection: 'column', ...props });
+  return h('sudocade-scroll', { flexDirection: 'column', ...props });
 }
 
-/** A rect reserved for a slot owner ('ducky-surface'): React never paints inside it. */
+/** A rect reserved for a slot owner ('sudocade-surface'): React never paints inside it. */
 export function Slot(props: SlotElementProps): ReactElement {
-  return h('ducky-surface', props);
+  return h('sudocade-surface', props);
 }
 
 /** Draws a picture; `p.width × p.height` are its pixels (two per cell row). */
 export type DrawPicture = (p: PixelPainter, ctx: CanvasContext) => void;
 export type CanvasElementProps = Omit<CanvasProps, 'draw'> & HostExtraProps & { readonly draw: DrawPicture; readonly key?: Key };
 
-/** A pixel picture ('ducky-canvas'). Later siblings paint over it. */
+/** A pixel picture ('sudocade-canvas'). Later siblings paint over it. */
 export function Canvas(props: CanvasElementProps): ReactElement {
-  return h('ducky-canvas', props);
+  return h('sudocade-canvas', props);
 }
 
-/** A one-line text field ('ducky-input'). */
+/** A one-line text field ('sudocade-input'). */
 export function Input(props: InputElementProps): ReactElement {
-  return h('ducky-input', props);
+  return h('sudocade-input', props);
 }
 
 /** A flexible gap that pushes siblings apart. */
 export function Spacer(props: { readonly size?: number }): ReactElement {
-  return h('ducky-box', props.size === undefined ? { flexGrow: 1 } : { flexBasis: props.size, flexGrow: 0, flexShrink: 0 });
+  return h('sudocade-box', props.size === undefined ? { flexGrow: 1 } : { flexBasis: props.size, flexGrow: 0, flexShrink: 0 });
 }
 

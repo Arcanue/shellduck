@@ -1,4 +1,4 @@
-// What `ducky open` launches: the hub arguments, the window spec (through the launcher) and inline runs.
+// What `sudocade open` launches: the hub arguments, the window spec (through the launcher) and inline runs.
 // The launcher is this platform's: the sh script on POSIX, the .cmd run through cmd.exe on Windows
 // (`expectedArgv`).
 //
@@ -10,7 +10,7 @@ import { EventEmitter } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { constants } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
-import { duckyPaths } from '../contracts/home.js';
+import { sudocadePaths } from '../contracts/home.js';
 import type { OpenArgs } from '../contracts/open.js';
 import { createAtomicWriter, ensureHome, launcherArgv } from '../home/index.js';
 import { hubArgsFor, hubCommand, hubHomeEnv, hubWindowSpec, runInline, type InlineProcess, type LaunchContext } from './launch.js';
@@ -30,8 +30,8 @@ function ctx(h: TempHome, over: Partial<LaunchContext> = {}): LaunchContext {
   return {
     paths: h.paths,
     platform: process.platform,
-    env: { PATH: '/usr/bin', TERM: 'xterm-ghostty', TERM_PROGRAM: 'ghostty', CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'abc', DUCKY_HOME: h.dir },
-    self: ['/opt/node', '/opt/ducky/main.js'],
+    env: { PATH: '/usr/bin', TERM: 'xterm-ghostty', TERM_PROGRAM: 'ghostty', CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'abc', SUDOCADE_HOME: h.dir },
+    self: ['/opt/node', '/opt/sudocade/main.js'],
     writer: createAtomicWriter(),
     cwd: '/home/d',
     ...over,
@@ -40,12 +40,12 @@ function ctx(h: TempHome, over: Partial<LaunchContext> = {}): LaunchContext {
 
 /**
  * The command a launch uses on this platform (launch.ts `hubCommand`). POSIX: the launcher itself
- * for a window, through sh when it runs inline. Windows: cmd.exe on the launcher, or ducky itself
+ * for a window, through sh when it runs inline. Windows: cmd.exe on the launcher, or sudocade itself
  * when the temp home's path is not safe on a cmd.exe line.
  */
 function expectedArgv(h: TempHome, hubArgs: readonly string[], inline: boolean): string[] {
   if (posix) return inline ? ['/bin/sh', h.paths.launcher, ...hubArgs] : [h.paths.launcher, ...hubArgs];
-  return launcherArgv(h.paths, 'win32', hubArgs, ctx(h).env) ?? ['/opt/node', '/opt/ducky/main.js', ...hubArgs];
+  return launcherArgv(h.paths, 'win32', hubArgs, ctx(h).env) ?? ['/opt/node', '/opt/sudocade/main.js', ...hubArgs];
 }
 
 describe('hubArgsFor', () => {
@@ -57,14 +57,14 @@ describe('hubArgsFor', () => {
 });
 
 describe('hubHomeEnv', () => {
-  it('passes DUCKY_HOME on only when it was set', () => {
-    expect(hubHomeEnv(duckyPaths({ env: { DUCKY_HOME: '/h' }, platform: 'linux', homedir: '/home/d', uid: 1 }))).toEqual({ DUCKY_HOME: '/h' });
-    expect(hubHomeEnv(duckyPaths({ env: { XDG_RUNTIME_DIR: '/run/user/1' }, platform: 'linux', homedir: '/home/d', uid: 1 }))).toEqual({});
+  it('passes SUDOCADE_HOME on only when it was set', () => {
+    expect(hubHomeEnv(sudocadePaths({ env: { SUDOCADE_HOME: '/h' }, platform: 'linux', homedir: '/home/d', uid: 1 }))).toEqual({ SUDOCADE_HOME: '/h' });
+    expect(hubHomeEnv(sudocadePaths({ env: { XDG_RUNTIME_DIR: '/run/user/1' }, platform: 'linux', homedir: '/home/d', uid: 1 }))).toEqual({});
   });
 });
 
 describe('hubCommand and hubWindowSpec', () => {
-  it('runs the hub through the installed launcher, which carries DUCKY_HOME', async () => {
+  it('runs the hub through the installed launcher, which carries SUDOCADE_HOME', async () => {
     const h = (home = await makeTempHome());
     await ensureHome(h.paths, h.owner);
     const window = await hubCommand(ctx(h), ['hub', '--window'], false);
@@ -74,21 +74,21 @@ describe('hubCommand and hubWindowSpec', () => {
     expect(inline.argv).toEqual(expectedArgv(h, ['hub'], true));
     const script = await readFile(h.paths.launcher, 'utf8');
     if (posix) {
-      expect(script).toContain(`'/opt/node' '/opt/ducky/main.js' "$@"`);
-      expect(script).toContain(`DUCKY_HOME='${h.dir}'`);
+      expect(script).toContain(`'/opt/node' '/opt/sudocade/main.js' "$@"`);
+      expect(script).toContain(`SUDOCADE_HOME='${h.dir}'`);
     } else {
       // The .cmd: the same command with cmd.exe quoting, its arguments as %*, and the home.
-      expect(script).toContain('"/opt/node" "/opt/ducky/main.js" %*');
-      expect(script).toContain('DUCKY_HOME=');
+      expect(script).toContain('"/opt/node" "/opt/sudocade/main.js" %*');
+      expect(script).toContain('SUDOCADE_HOME=');
       expect(script).toContain('\r\n');
     }
   });
 
-  it('runs ducky directly when the launcher cannot be written', async () => {
+  it('runs sudocade directly when the launcher cannot be written', async () => {
     const h = (home = await makeTempHome());
     const r = await hubCommand(ctx(h), ['hub', '--window'], false);
     expect(r.launcher.ok).toBe(false);
-    expect(r.argv).toEqual(['/opt/node', '/opt/ducky/main.js', 'hub', '--window']);
+    expect(r.argv).toEqual(['/opt/node', '/opt/sudocade/main.js', 'hub', '--window']);
   });
 
   it('builds the window spec: title, app id, clean env, the invoking terminal', async () => {
@@ -96,8 +96,8 @@ describe('hubCommand and hubWindowSpec', () => {
     await ensureHome(h.paths, h.owner);
     const r = await hubWindowSpec(ctx(h), args({ session: 's-1', game: 'snake' }));
     if (!r.ok) throw new Error(r.reason);
-    expect(r.spec).toMatchObject({ argv: expectedArgv(h, ['hub', '--window', '--from', 'claude', '--session', 's-1'], false), title: 'Shellduck', appId: 'dev.ducky.hub', cwd: '/home/d' });
-    expect(r.spec.env).toMatchObject({ PATH: '/usr/bin', DUCKY_HUB: '1', DUCKY_HOME: h.dir, TERM: 'xterm-ghostty' });
+    expect(r.spec).toMatchObject({ argv: expectedArgv(h, ['hub', '--window', '--from', 'claude', '--session', 's-1'], false), title: 'Sudocade', appId: 'dev.sudocade.hub', cwd: '/home/d' });
+    expect(r.spec.env).toMatchObject({ PATH: '/usr/bin', SUDOCADE_HUB: '1', SUDOCADE_HOME: h.dir, TERM: 'xterm-ghostty' });
     expect(r.spec.env).not.toHaveProperty('CLAUDECODE');
     expect(r.spec.env).not.toHaveProperty('CLAUDE_CODE_SESSION_ID');
     expect(r.spec.env).not.toHaveProperty('TERM_PROGRAM');
@@ -121,7 +121,7 @@ describe('runInline', () => {
     const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot };
     expect(await runInline([process.execPath, '-e', 'process.exit(3)'], env, proc)).toBe(3);
     expect(await runInline([process.execPath, '-e', ''], env, proc)).toBe(0);
-    expect(await runInline([posix ? '/nonexistent/ducky' : 'C:\\nonexistent\\ducky.exe'], {}, proc)).toBe(127);
+    expect(await runInline([posix ? '/nonexistent/sudocade' : 'C:\\nonexistent\\sudocade.exe'], {}, proc)).toBe(127);
     expect(await runInline([], {}, proc)).toBe(1);
     expect(proc.eventNames()).toEqual([]);
     // While the hub runs, the keyboard signals are this process's to ignore; they are gone afterwards.
@@ -141,7 +141,7 @@ describe('runInline', () => {
     for (const sig of ['PIPE', 'USR1', 'XCPU', 'BUS'] as const) {
       expect(await runInline(['/bin/sh', '-c', `kill -${sig} $$`], { PATH: '/usr/bin:/bin' }, proc), sig).toBe(128 + constants.signals[`SIG${sig}`]);
     }
-    expect(await runInline(['/nonexistent/ducky'], {}, proc)).toBe(127);
+    expect(await runInline(['/nonexistent/sudocade'], {}, proc)).toBe(127);
     expect(await runInline([], {}, proc)).toBe(1);
     expect(proc.eventNames()).toEqual([]);
   });
@@ -159,7 +159,7 @@ describe('runInline', () => {
   });
 
   // RT-06: catches a revert that drops the SIGTSTP handler (a Ctrl+Z in a classic hand-over gap then
-  // stops `ducky open --here` and leaves the hub in a stopped job).
+  // stops `sudocade open --here` and leaves the hub in a stopped job).
   it.skipIf(!posix)('ignores SIGTSTP (Ctrl+Z) for as long as the hub runs, on POSIX', async () => {
     const proc = new FakeProc();
     const running = runInline(['/bin/sh', '-c', 'trap "exit 7" TERM; while :; do sleep 0.05; done'], { PATH: '/usr/bin:/bin' }, proc);

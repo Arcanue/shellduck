@@ -7,7 +7,7 @@
 // present() calls, bytes per frame (average, p95, max), present() timing (perf-preload.mjs wraps
 // CellPresenter.prototype.present in the build under test), and how often the hub would have run
 // `claude agents --json` (the reconciliation child process, counted from the fake runner's log: with
-// DUCKY_NO_WINDOWS nothing is spawned, so the child's own CPU is not in these numbers).
+// SUDOCADE_NO_WINDOWS nothing is spawned, so the child's own CPU is not in these numbers).
 //
 // What a phase is held to (a broken rule is listed in `failures` and the tool exits 1):
 //   - a preview: FRAME_BUDGETS.hubIdle (4 KB) is the AVERAGE frame of the window; one frame may carry
@@ -28,7 +28,7 @@
 // Phases, for each game: the demo on its page, and the game in play while its keys are pressed.
 //
 //   npx tsx scripts/gate/ports-g6.mts [profile] [WxH] [game,game]    (default ghostty 120x40; C7_WINDOW_MS=15000)
-//     -> $DUCKY_GATE_OUT/ports-g6-<profile>-<WxH>.json   (needs a build: present() is timed in dist)
+//     -> $SUDOCADE_GATE_OUT/ports-g6-<profile>-<WxH>.json   (needs a build: present() is timed in dist)
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -37,7 +37,7 @@ import { demoSlot } from '../../src/hub/app/ui/sizes.ts';
 import { FRAME_BUDGETS } from '../../src/engine/contracts/index.ts';
 import { PREVIEW_PEAK_BYTES_PER_CELL, previewByteBudget } from '../../src/hub/preview.ts';
 import { readWorkCounters, workBetween } from '../../src/engine/testing/work-counters.ts';
-import { inGame, leaveGame, openGamePage, quitHub, waitForHome, spawnPty, makeHome, DUCKY, GATE_DIR, GATE_ENV, USE_SOURCE, sleep, log, cleanup, restoreCheck, echoCheck, hubPid, cpuOver, fakeRuns, writeResult, type PtySession } from './lib.mts';
+import { inGame, leaveGame, openGamePage, quitHub, waitForHome, spawnPty, makeHome, SUDOCADE, GATE_DIR, GATE_ENV, USE_SOURCE, sleep, log, cleanup, restoreCheck, echoCheck, hubPid, cpuOver, fakeRuns, writeResult, type PtySession } from './lib.mts';
 
 const WINDOW = Number(process.env.C7_WINDOW_MS ?? 15_000);
 const only = process.argv[4]?.split(',');
@@ -59,7 +59,7 @@ const MOVING: Rule = { kind: 'preview', moving: true };
 const PLAY: Rule = { kind: 'play', moving: true };
 const failures: string[] = [];
 
-if (USE_SOURCE) log('note: DUCKY_GATE_SOURCE=1 runs the hub from source, so present() is not timed (CPU, frames and agent polls still are)');
+if (USE_SOURCE) log('note: SUDOCADE_GATE_SOURCE=1 runs the hub from source, so present() is not timed (CPU, frames and agent polls still are)');
 let h = makeHome('portsg6');
 let perfOut = join(h.dir, 'perf.json');
 let env: Record<string, string> = { ...GATE_ENV, ...h.env, NODE_OPTIONS: `--import ${pathToFileURL(join(GATE_DIR, 'perf-preload.mjs')).href}`, GATE_PERF_OUT: perfOut };
@@ -76,7 +76,7 @@ const spawnFor = async (): Promise<void> => {
   h = makeHome('portsg6');
   perfOut = join(h.dir, 'perf.json');
   env = { ...GATE_ENV, ...h.env, NODE_OPTIONS: `--import ${pathToFileURL(join(GATE_DIR, 'perf-preload.mjs')).href}`, GATE_PERF_OUT: perfOut };
-  app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env, timeoutMs: 120_000 });
+  app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env, timeoutMs: 120_000 });
 };
 
 /** [startMs, durationMs, bytes, skipped, cellsChanged, fullRepaint, frameCap (0: none), deferredRows] (perf-hooks.mjs). */

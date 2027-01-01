@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DUCKY_HUB_ENV, escapeWtArgs, HUB_ENV_SCRUB, hubWindowEnv, isHubEnvScrubbed, scrubHubEnv } from './windows.js';
+import { SUDOCADE_HUB_ENV, escapeWtArgs, HUB_ENV_SCRUB, hubWindowEnv, isHubEnvScrubbed, scrubHubEnv } from './windows.js';
 import { pickGlyph } from '../../engine/contracts/index.js';
 import {
   adaptersFor,
@@ -66,7 +66,7 @@ describe('adapter chain', () => {
 
 describe('expandTerminalArgv', () => {
   it('spreads the command at the placeholder or appends it', () => {
-    expect(expandTerminalArgv(['alacritty', '-e', '{}', '--hold'], ['/h/bin/ducky-hub', 'hub'])).toEqual(['alacritty', '-e', '/h/bin/ducky-hub', 'hub', '--hold']);
+    expect(expandTerminalArgv(['alacritty', '-e', '{}', '--hold'], ['/h/bin/sudocade-hub', 'hub'])).toEqual(['alacritty', '-e', '/h/bin/sudocade-hub', 'hub', '--hold']);
     expect(expandTerminalArgv(['foot'], ['x'])).toEqual(['foot', 'x']);
     expect(expandTerminalArgv([], ['x'])).toBeUndefined();
     expect(expandTerminalArgv([' '], ['x'])).toBeUndefined();
@@ -76,11 +76,11 @@ describe('expandTerminalArgv', () => {
 describe('the hub window environment', () => {
   it('drops the agent session and the invoking window, keeps the display', () => {
     const env = hubWindowEnv(
-      { PATH: '/bin', CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'c', CODEX_THREAD_ID: 't', TMUX: '/t,1,0', TMUX_PANE: '%1', KITTY_WINDOW_ID: '3', WAYLAND_DISPLAY: 'wayland-1', DUCKY_HOME: '/tmp/h', X: undefined },
+      { PATH: '/bin', CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'c', CODEX_THREAD_ID: 't', TMUX: '/t,1,0', TMUX_PANE: '%1', KITTY_WINDOW_ID: '3', WAYLAND_DISPLAY: 'wayland-1', SUDOCADE_HOME: '/tmp/h', X: undefined },
       'linux',
     );
-    expect(env).toEqual({ PATH: '/bin', WAYLAND_DISPLAY: 'wayland-1', DUCKY_HOME: '/tmp/h', [DUCKY_HUB_ENV]: '1' });
-    expect(HUB_ENV_SCRUB).toContain('DUCKY_INTERNAL');
+    expect(env).toEqual({ PATH: '/bin', WAYLAND_DISPLAY: 'wayland-1', SUDOCADE_HOME: '/tmp/h', [SUDOCADE_HUB_ENV]: '1' });
+    expect(HUB_ENV_SCRUB).toContain('SUDOCADE_INTERNAL');
   });
 
   // SE-03 / DEC-24: an agent session's variables never reach a hub window, whatever new ones appear.
@@ -96,19 +96,19 @@ describe('the hub window environment', () => {
       CLAUDE_PLUGIN_ROOT: '/p/root',
       CLAUDE_PLUGIN_DATA: '/p/data',
       CLAUDE_PROJECT_DIR: '/w',
-      DUCKY_CLAUDE_MOD: 'other-session',
+      SUDOCADE_CLAUDE_MOD: 'other-session',
       CODEX_THREAD_ID: 't1',
       CODEX_SANDBOX: 'seatbelt',
       CODEX_MANAGED_BY_NPM: '1',
-      DUCKY_INTERNAL: '1',
+      SUDOCADE_INTERNAL: '1',
       CLAUDE_GAME_INTERNAL: '1',
       TERM_PROGRAM: 'ghostty',
       TMUX: '/t,1,0',
     };
-    const keep = { CODEX_HOME: '/h/.codex', PATH: '/bin', HOME: '/h', DUCKY_HOME: '/h/.ducky', XDG_RUNTIME_DIR: '/run/u', XDG_CONFIG_HOME: '/h/.config', TERM: 'xterm-256color', COLORTERM: 'truecolor', DISPLAY: ':0', CLAUDE_CONFIG_DIR: '/h/.claude', LANG: 'en_US.UTF-8' };
+    const keep = { CODEX_HOME: '/h/.codex', PATH: '/bin', HOME: '/h', SUDOCADE_HOME: '/h/.sudocade', XDG_RUNTIME_DIR: '/run/u', XDG_CONFIG_HOME: '/h/.config', TERM: 'xterm-256color', COLORTERM: 'truecolor', DISPLAY: ':0', CLAUDE_CONFIG_DIR: '/h/.claude', LANG: 'en_US.UTF-8' };
     for (const platform of ['linux', 'darwin', 'win32']) {
       const env = hubWindowEnv({ ...agent, ...keep }, platform);
-      expect(env, platform).toEqual({ ...keep, [DUCKY_HUB_ENV]: '1' });
+      expect(env, platform).toEqual({ ...keep, [SUDOCADE_HUB_ENV]: '1' });
     }
     // Windows names compare case-insensitively, both ways.
     expect(scrubHubEnv({ Claude_Code_Messaging_Token: 'x', codex_home: 'C:\\c', Codex_Thread_Id: 't' }, 'win32')).toEqual({ codex_home: 'C:\\c' });
@@ -118,17 +118,17 @@ describe('the hub window environment', () => {
 
   it("keeps the player's own CLI settings (backend, sign-in) for the AI opponents", () => {
     const own = { CLAUDE_CODE_USE_BEDROCK: '1', CLAUDE_CODE_USE_VERTEX: '0', CLAUDE_CODE_OAUTH_TOKEN: 't', CODEX_API_KEY: 'k', CLAUDE_CODE_MESSAGING_TOKEN: 'session-only' };
-    expect(hubWindowEnv(own, 'darwin')).toEqual({ CLAUDE_CODE_USE_BEDROCK: '1', CLAUDE_CODE_USE_VERTEX: '0', CLAUDE_CODE_OAUTH_TOKEN: 't', CODEX_API_KEY: 'k', [DUCKY_HUB_ENV]: '1' });
+    expect(hubWindowEnv(own, 'darwin')).toEqual({ CLAUDE_CODE_USE_BEDROCK: '1', CLAUDE_CODE_USE_VERTEX: '0', CLAUDE_CODE_OAUTH_TOKEN: 't', CODEX_API_KEY: 'k', [SUDOCADE_HUB_ENV]: '1' });
   });
 
   it('matches Windows names case-insensitively and adds extras', () => {
-    expect(hubWindowEnv({ Path: 'C:\\w', wt_session: 'abc' }, 'win32', { DUCKY_HOME: 'C:\\h' })).toEqual({ Path: 'C:\\w', DUCKY_HOME: 'C:\\h', DUCKY_HUB: '1' });
+    expect(hubWindowEnv({ Path: 'C:\\w', wt_session: 'abc' }, 'win32', { SUDOCADE_HOME: 'C:\\h' })).toEqual({ Path: 'C:\\w', SUDOCADE_HOME: 'C:\\h', SUDOCADE_HUB: '1' });
   });
 });
 
 describe('escapeWtArgs', () => {
   it('escapes the separator wt splits on', () => {
-    expect(escapeWtArgs(['new-tab', '--title', 'a;b', 'C:\\x;y\\ducky-hub.cmd'])).toEqual(['new-tab', '--title', 'a\\;b', 'C:\\x\\;y\\ducky-hub.cmd']);
+    expect(escapeWtArgs(['new-tab', '--title', 'a;b', 'C:\\x;y\\sudocade-hub.cmd'])).toEqual(['new-tab', '--title', 'a\\;b', 'C:\\x\\;y\\sudocade-hub.cmd']);
   });
 });
 

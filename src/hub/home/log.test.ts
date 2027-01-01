@@ -50,7 +50,7 @@ describe('formatLogLine', () => {
 
 describe('createLogWriter', () => {
   it('appends lines in order with mode 0600 and filters by level', async () => {
-    home = await makeTempHome('ducky-log-');
+    home = await makeTempHome('sudocade-log-');
     await mkdir(home.paths.log, { recursive: true });
     let t = 0;
     const log = createLogWriter({ path: home.paths.hubLog, now: () => ++t, minLevel: 'info' });
@@ -73,7 +73,7 @@ describe('createLogWriter', () => {
   });
 
   it('rotates past maxBytes and keeps `keep` old files', async () => {
-    home = await makeTempHome('ducky-log-');
+    home = await makeTempHome('sudocade-log-');
     await mkdir(home.paths.log, { recursive: true });
     const log = createLogWriter({ path: home.paths.hubLog, now: () => 0, maxBytes: 400, keep: 2 });
     for (let i = 0; i < 60; i++) {
@@ -90,7 +90,7 @@ describe('createLogWriter', () => {
   });
 
   it('never throws when the directory is missing (lines are dropped and counted)', async () => {
-    home = await makeTempHome('ducky-log-');
+    home = await makeTempHome('sudocade-log-');
     const log = createLogWriter({ path: home.paths.hubLog });
     log.info('lost');
     await log.flush();

@@ -22,8 +22,8 @@ const GOLDEN_WORKLOAD_HEX = '9e4d0602f039c47e';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
 const SCRIPT = join(ROOT, 'scripts/gate/realtime-hash.mts');
-const home = mkdtempSync(join(tmpdir(), 'ducky-fixed-'));
-const env = { ...process.env, HOME: home, DUCKY_HOME: join(home, '.ducky') };
+const home = mkdtempSync(join(tmpdir(), 'sudocade-fixed-'));
+const env = { ...process.env, HOME: home, SUDOCADE_HOME: join(home, '.sudocade') };
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 interface GateLine {

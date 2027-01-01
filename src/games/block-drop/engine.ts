@@ -27,7 +27,7 @@ import { deserializeBlockDrop, serializeBlockDrop } from './module-save.js';
 import { CUES, CUE_KIT_FALLBACK, blockDropIdle, blockDropXp, drainBlockDrop, initBlockDrop, stepBlockDrop, type BlockDropGame } from './module-state.js';
 import { drawBlockDropTitleCard, renderBlockDrop } from './surface-render.js';
 
-/** The key of the first card and of the last, for the key bar of `ducky block-drop`. */
+/** The key of the first card and of the last, for the key bar of `sudocade block-drop`. */
 const START_KEYS: readonly ScreenKey[] = [{ action: ACTION_GO, label: 'Start' }];
 const AGAIN_KEYS: readonly ScreenKey[] = [{ action: ACTION_GO, label: 'Play again' }];
 

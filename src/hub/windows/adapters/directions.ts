@@ -6,7 +6,7 @@
 
 import { cleanUntrustedText, projectName, terminalEnvArg, type FocusTarget } from '../../contracts/index.js';
 import { EDITOR_TERMINALS, identifyTerminal, terminalDisplayName } from '../identify.js';
-import type { DuckyWindowAdapter } from '../types.js';
+import type { SudocadeWindowAdapter } from '../types.js';
 
 /** Longest directions text. */
 export const DIRECTIONS_MAX = 200;
@@ -49,7 +49,7 @@ export function sessionDirections(target: FocusTarget, platform: string): string
 }
 
 /** The directions adapter (every platform, last in the chain). */
-export function createDirectionsAdapter(platform: string): DuckyWindowAdapter {
+export function createDirectionsAdapter(platform: string): SudocadeWindowAdapter {
   return {
     id: 'directions',
     label: 'Written directions',

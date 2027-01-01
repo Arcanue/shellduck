@@ -68,7 +68,7 @@ function plannedGame(id: string, title: string, plan: Plan, xpFor?: () => number
 }
 
 async function setup(entries: readonly HubGameEntry[], onResult: GameHostDeps['onResult']) {
-  const dir = await mkdtemp(join(tmpdir(), 'ducky-duck-host-'));
+  const dir = await mkdtemp(join(tmpdir(), 'sudocade-duck-host-'));
   dirs.push(dir);
   const library = await openGameLibrary({ paths: { store: dir, saves: dir }, writer: createAtomicWriter(), now: () => 1_000, debounceMs: 0 });
   libraries.push(library);

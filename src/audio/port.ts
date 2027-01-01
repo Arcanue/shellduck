@@ -75,7 +75,7 @@ export interface HubAudioPort extends AudioPort {
   settings(): AudioSettings;
   /** Plays a jingle once over the music. */
   jingle(name: keyof typeof JINGLES): void;
-  /** Plays the test tone, whatever the mode (`ducky doctor audio-test`). False when there is no sink to play it. */
+  /** Plays the test tone, whatever the mode (`sudocade doctor audio-test`). False when there is no sink to play it. */
   testTone(): boolean;
   /** Called on every status change. */
   onStatus(listener: (status: AudioStatus) => void): () => void;
@@ -298,7 +298,7 @@ export function createAudioPort(options: AudioPortOptions): HubAudioPort {
     if (old !== undefined) void old.close().catch(() => {});
     publish();
     const candidates = selection?.candidates.filter((c) => c.ok && c.priority > 0 && c.id !== 'bell') ?? [];
-    const pinned = (options.environment.env.DUCKY_AUDIO_BACKEND ?? '').trim();
+    const pinned = (options.environment.env.SUDOCADE_AUDIO_BACKEND ?? '').trim();
     const pool = pinned === '' ? candidates : candidates.filter((c) => c.id === pinned);
     const at = pool.findIndex((c) => c.id === id);
     const again = at >= 0 && (attempts.get(id) ?? 0) < MAX_ATTEMPTS ? pool[at] : undefined;

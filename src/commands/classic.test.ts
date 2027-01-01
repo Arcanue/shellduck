@@ -26,7 +26,7 @@ function deps(over: Partial<ClassicCommandDeps> = {}) {
   return { d, ran };
 }
 
-describe('ducky classic', () => {
+describe('sudocade classic', () => {
   it('finds the legacy CLI beside the entry script, built or from source', () => {
     const exists = (p: string) => [CLI, CLI_TSX].includes(p);
     expect(legacyCliPath(['/usr/bin/node', '/app/dist/main.js'], exists)).toBe(CLI);

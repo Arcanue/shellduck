@@ -19,7 +19,7 @@ export interface LineStream {
 }
 
 /**
- * CommandIO over two streams. A reader that goes away (`ducky status | head -1`: head exits after
+ * CommandIO over two streams. A reader that goes away (`sudocade status | head -1`: head exits after
  * one line) makes the next write fail with EPIPE, emitted as an 'error' event that, unhandled, kills
  * the process with a stack trace. Here it only marks that stream gone: later lines to it are
  * dropped and the command ends normally with its own exit code. Any other stream error is dropped
@@ -57,9 +57,9 @@ export interface CommandHost {
   readonly platform: string;
   readonly cwd: string;
   /**
-   * How to run this same `ducky` again: the runtime, its flags and the entry script
+   * How to run this same `sudocade` again: the runtime, its flags and the entry script
    * (`[process.execPath, ...process.execArgv, process.argv[1]]`). Launchers and child processes
-   * (`ducky classic`, `ducky hub` in a new window) start from it, so a dev build runs the dev build.
+   * (`sudocade classic`, `sudocade hub` in a new window) start from it, so a dev build runs the dev build.
    */
   readonly self: readonly string[];
 }
@@ -72,10 +72,10 @@ export interface CommandContext extends CommandHost {
 }
 
 /**
- * The entry script with symlinks resolved. An npm bin (`…/bin/ducky`, from `npm link` or a global
+ * The entry script with symlinks resolved. An npm bin (`…/bin/sudocade`, from `npm link` or a global
  * install) is a link to `dist/main.js`, and `process.argv[1]` keeps the link's path. Everything
  * that looks beside the script needs the real file: the classic games' CLI (`cli.js`), the
- * marketplace `ducky setup` installs from, and the launcher that runs this same ducky again.
+ * marketplace `sudocade setup` installs from, and the launcher that runs this same sudocade again.
  * A path that cannot be resolved is kept as it is.
  */
 export function realEntryScript(script: string, realpath: (path: string) => string = realpathSync): string {

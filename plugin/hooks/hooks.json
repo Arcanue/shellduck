@@ -8,7 +8,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/ducky-report\" claude start",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/sudocade-report\" claude start",
             "timeout": 5,
             "async": true
           }
@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/ducky-report\" claude prompt",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/sudocade-report\" claude prompt",
             "timeout": 5,
             "async": true
           }
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/ducky-report\" claude permission",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/sudocade-report\" claude permission",
             "timeout": 5,
             "async": true
           }
@@ -44,7 +44,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/ducky-report\" claude tool",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/sudocade-report\" claude tool",
             "timeout": 5,
             "async": true
           }
@@ -57,7 +57,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/ducky-report\" claude notify",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/sudocade-report\" claude notify",
             "timeout": 5,
             "async": true
           }
@@ -69,7 +69,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/ducky-report\" claude stop",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/sudocade-report\" claude stop",
             "timeout": 5,
             "async": true
           }
@@ -81,7 +81,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/ducky-report\" claude error",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/sudocade-report\" claude error",
             "timeout": 5,
             "async": true
           }
@@ -93,7 +93,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/ducky-report\" claude interrupt",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/sudocade-report\" claude interrupt",
             "timeout": 3,
             "async": true
           }
@@ -105,7 +105,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/ducky-report\" claude end",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/libexec/sudocade-report\" claude end",
             "timeout": 2
           }
         ]

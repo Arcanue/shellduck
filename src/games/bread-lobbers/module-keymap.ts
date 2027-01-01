@@ -90,7 +90,7 @@ export const LOB_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_SETUP, label: 'Setup', description: 'After a round: back to the match setup', group: 'context' as const, priority: 35, hint: false }),
     Object.freeze({ id: ACTION_HELP, label: 'How to play', description: 'Show or hide the how-to-play card', group: 'help' as const, priority: 10 }),
     Object.freeze({ id: ACTION_PAUSE, label: 'Pause', description: 'Pause or resume (the turn timer stops)', group: 'context' as const, priority: 40, hint: false }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     Object.freeze({ action: ACTION_FIRE, chords: keys('space', 'enter', 'kpenter') }),

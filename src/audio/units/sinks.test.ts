@@ -16,7 +16,7 @@ import type { OpenClipSink, OpenPcmSink } from './sinks.js';
 const units = loadUnits();
 const host = units.nodeHost(childProcess, fs, () => {});
 const sinks = units.sinksFor(host);
-const dir = mkdtempSync(join(tmpdir(), 'ducky-audio-sinks-'));
+const dir = mkdtempSync(join(tmpdir(), 'sudocade-audio-sinks-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 let n = 0;
 const file = (name: string): string => join(dir, `${name}-${n++}`);
@@ -256,7 +256,7 @@ describe('the clip helper', () => {
 describe('one process per clip', () => {
   it('writes the clips to files and starts the player with the file and the volume', async () => {
     const log = file('player');
-    process.env.DUCKY_FAKE_PLAYER_LOG = log;
+    process.env.SUDOCADE_FAKE_PLAYER_LOG = log;
     try {
       const failures: string[] = [];
       const sink = sinks.open({ kind: 'clip-spawn', id: 'fake-afplay', command: process.execPath, args: [FAKE_CLIP_PLAYER, '-v', '{volume}', '{file}'], dir: join(dir, 'clips') }, { onFail: (reason) => failures.push(reason) }) as OpenClipSink;
@@ -273,7 +273,7 @@ describe('one process per clip', () => {
       expect(failures).toEqual([]);
       await sink.close();
     } finally {
-      delete process.env.DUCKY_FAKE_PLAYER_LOG;
+      delete process.env.SUDOCADE_FAKE_PLAYER_LOG;
     }
   });
 });

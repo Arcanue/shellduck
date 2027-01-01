@@ -14,9 +14,9 @@ export const HARNESS_DIR: string = fileURLToPath(new URL('../../../scripts/harne
 /** The Python pty host. */
 export const PTYRUN_PATH: string = fileURLToPath(new URL('../../../scripts/harness/ptyrun.py', import.meta.url));
 
-/** Interpreter for ptyrun.py: $DUCKY_HARNESS_PYTHON or python3 (3.9+, stdlib only). */
+/** Interpreter for ptyrun.py: $SUDOCADE_HARNESS_PYTHON or python3 (3.9+, stdlib only). */
 export function pythonCommand(env: Readonly<Record<string, string | undefined>> = process.env): string {
-  return env['DUCKY_HARNESS_PYTHON'] ?? 'python3';
+  return env['SUDOCADE_HARNESS_PYTHON'] ?? 'python3';
 }
 
 /** Whether live pty runs can work here (POSIX with python3; Windows waits for a ConPTY host). */

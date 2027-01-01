@@ -141,7 +141,7 @@ export async function lanGamesFromCatalog(entries: readonly GameCatalogEntry[], 
   return out;
 }
 
-/** How many games can be played with a friend, without loading any (for `ducky doctor`). */
+/** How many games can be played with a friend, without loading any (for `sudocade doctor`). */
 export function lanGameCount(entries: readonly GameCatalogEntry[]): number {
   return entries.filter(playsWithFriends).length;
 }

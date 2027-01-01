@@ -25,7 +25,7 @@ import { deserializeSweep, serializeSweep } from './module-save.js';
 import { CUES, CUE_KIT_FALLBACK, drainSweep, initSweep, stepSweep, sweepIdle, sweepViewport, sweepXp, type SweepGame, type SweepInput } from './module-state.js';
 import { drawSweepTitleCard, renderSweep } from './surface-render.js';
 
-/** The keys of the list of boards, for the key bar of `ducky bug-sweeper`. */
+/** The keys of the list of boards, for the key bar of `sudocade bug-sweeper`. */
 const MENU_KEYS: readonly ScreenKey[] = [
   { action: ACTION_REVEAL, label: 'Start' },
   { action: ACTION_UP, label: 'Choose' },

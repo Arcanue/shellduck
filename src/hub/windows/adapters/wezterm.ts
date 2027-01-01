@@ -16,7 +16,7 @@ import { HUB_APP_ID, isSafeTtyPath, terminalEnvArg, type AdapterContext, type Fo
 import { identifyTerminal } from '../identify.js';
 import { envPrefixedArgv, findProgram, spawnWindow } from '../launch.js';
 import { hubWindowSize, macDefaultUsable, openMacApp } from '../mac-open.js';
-import { failed, type ChainTarget, type DuckyWindowAdapter } from '../types.js';
+import { failed, type ChainTarget, type SudocadeWindowAdapter } from '../types.js';
 import { isObject, parseJson, str } from './compositor-common.js';
 
 /** The environment that names the GUI of `env`. */
@@ -56,7 +56,7 @@ export function parseWeztermList(stdout: string): WeztermPane[] {
 }
 
 /** The WezTerm adapter. */
-export function createWeztermAdapter(): DuckyWindowAdapter {
+export function createWeztermAdapter(): SudocadeWindowAdapter {
   const program = (ctx: AdapterContext) => findProgram(ctx, ['wezterm', ...(ctx.platform === 'darwin' ? [MAC_WEZTERM] : [])]);
 
   const focus = async (target: FocusTarget, ctx: AdapterContext): Promise<FocusResult> => {

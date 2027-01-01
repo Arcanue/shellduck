@@ -1,6 +1,6 @@
 /**
  * Plays Splash Arena straight from source, for the pty harness and for development before the
- * catalog lists it (then `ducky play splash-arena` does the same):
+ * catalog lists it (then `sudocade play splash-arena` does the same):
  *
  *   node --import tsx src/games/splash-arena/dev-play.ts [--seed N] [--level easy|normal|hard]
  *     [--rivals 1..3] [--mode classic|party] [--best-of 1|3|5] [--arena 0..5] [--round-seconds 20..300]

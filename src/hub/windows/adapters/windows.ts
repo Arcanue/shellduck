@@ -1,11 +1,11 @@
 /**
  * Windows (research 07 §3.4, hub.md §13):
- * - Windows Terminal: the hub lives in the named window `wt -w shellduck`; dispatching any command
+ * - Windows Terminal: the hub lives in the named window `wt -w sudocade`; dispatching any command
  *   line to it summons it (`focus-tab -t 0`), so raising the hub is window-precise. `wt` splits its
  *   own command line at `;` in any shell, so every argument after `wt` goes through `escapeWtArgs`.
  *   When wt hands the new tab to a window that is already running, the tab gets that window's
- *   environment, not the one wt.exe was started with: so the tab's own command line sets DUCKY_HUB
- *   and DUCKY_WT_WINDOW (`cmd.exe /d /c set "DUCKY_HUB=1" && set "DUCKY_WT_WINDOW=shellduck" &&
+ *   environment, not the one wt.exe was started with: so the tab's own command line sets SUDOCADE_HUB
+ *   and SUDOCADE_WT_WINDOW (`cmd.exe /d /c set "SUDOCADE_HUB=1" && set "SUDOCADE_WT_WINDOW=sudocade" &&
  *   <launcher> …`), and the launcher's arguments must pass `cmdArgProblems`.
  *   A new window is asked for at the hub's size (`--size`, as on macOS); wt ignores it for a window
  *   that is already there. A session's `WT_SESSION` cannot be addressed: win-window finds its tab.
@@ -13,7 +13,7 @@
  *   passes `cmdArgProblems` (cmd.exe expands % and ! even inside quotes).
  * - win-window: the window (and the Windows Terminal tab) a session's process runs in, by its pid
  *   (win-window.ts), the counterpart of the macOS adapters that go by tty.
- * - AppActivate: when the pid is not known. A constant PowerShell script that reads the title from `$env:DUCKY_ARG_TITLE`, so a
+ * - AppActivate: when the pid is not known. A constant PowerShell script that reads the title from `$env:SUDOCADE_ARG_TITLE`, so a
  *   session title can never become PowerShell code. It matches the exact title, then a prefix, then a
  *   suffix (Claude adds a spinner glyph in front of its title).
  */
@@ -30,15 +30,15 @@ import {
 } from '../../contracts/index.js';
 import { identifyTerminal } from '../identify.js';
 import { detachedOptions } from '../launch.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, type SudocadeWindowAdapter } from '../types.js';
 import { powershellOf, raiseWindowOf, winHubWindowSize } from '../win-window.js';
 import type { HubWindowSize } from '../mac-open.js';
 
 /** Set in the hub window's environment when the wt adapter opened it (self-registration reads it). */
-export const WT_WINDOW_ENV = 'DUCKY_WT_WINDOW';
+export const WT_WINDOW_ENV = 'SUDOCADE_WT_WINDOW';
 
 /** What the hub tab must find in its environment, whichever wt window process starts it. */
-export const WT_TAB_ENV: Readonly<Record<string, string>> = Object.freeze({ DUCKY_HUB: '1', [WT_WINDOW_ENV]: WT_WINDOW_NAME });
+export const WT_TAB_ENV: Readonly<Record<string, string>> = Object.freeze({ SUDOCADE_HUB: '1', [WT_WINDOW_ENV]: WT_WINDOW_NAME });
 
 type Cells = Pick<HubWindowSize, 'columns' | 'rows'>;
 
@@ -66,11 +66,11 @@ export function wtTabArgs(spec: OpenWindowSpec, cmd: string, size: Cells = HUB_W
 }
 
 /** The Windows Terminal adapter. `screenFile`: the screen the last hub saw (win-window.ts). */
-export function createWindowsTerminalAdapter(screenFile?: string): DuckyWindowAdapter {
+export function createWindowsTerminalAdapter(screenFile?: string): SudocadeWindowAdapter {
   const wt = (ctx: AdapterContext) => ctx.runner.which('wt');
   return {
     id: 'wt',
-    label: 'Windows Terminal (wt -w shellduck)',
+    label: 'Windows Terminal (wt -w sudocade)',
     layer: 'terminal',
     order: 10,
     platforms: ['win32'],
@@ -87,7 +87,7 @@ export function createWindowsTerminalAdapter(screenFile?: string): DuckyWindowAd
       const program = await wt(ctx);
       if (program === undefined) return failed('wt.exe is missing');
       const r = await ctx.runner.run([program, ...escapeWtArgs(['-w', WT_WINDOW_NAME, 'focus-tab', '-t', '0'])], { timeoutMs: 3_000, cleanEnv: true });
-      return r.code === 0 ? { ok: true, precision: 'window', detail: 'summoned the shellduck window' } : failed('wt focus-tab failed');
+      return r.code === 0 ? { ok: true, precision: 'window', detail: 'summoned the sudocade window' } : failed('wt focus-tab failed');
     },
     async openWindow(spec, ctx) {
       const program = await wt(ctx);
@@ -100,7 +100,7 @@ export function createWindowsTerminalAdapter(screenFile?: string): DuckyWindowAd
       const args = typeof tab === 'string' ? wtOpenArgs(spec, size) : tab;
       const r = await ctx.runner.spawnDetached([program, ...args], detachedOptions(spec, ctx.platform, WT_TAB_ENV));
       const note = typeof tab === 'string' ? ` (the tab's own command line could not set its variables: ${tab})` : '';
-      return r.ok ? { ok: true, detail: `Windows Terminal window shellduck${note}` } : { ok: false, detail: `wt: ${r.error}` };
+      return r.ok ? { ok: true, detail: `Windows Terminal window sudocade${note}` } : { ok: false, detail: `wt: ${r.error}` };
     },
   };
 }
@@ -119,7 +119,7 @@ export function conhostArgv(cmd: string, spec: OpenWindowSpec): string[] | strin
 }
 
 /** The console-host fallback (a plain console window; the hub sets its title once it runs). */
-export function createConhostAdapter(): DuckyWindowAdapter {
+export function createConhostAdapter(): SudocadeWindowAdapter {
   const cmd = async (ctx: AdapterContext) => (await ctx.runner.which('cmd')) ?? (await ctx.runner.which('cmd.exe'));
   return {
     id: 'conhost',
@@ -144,7 +144,7 @@ export function createConhostAdapter(): DuckyWindowAdapter {
 }
 
 /** The window a process runs in, by pid (and its tab in Windows Terminal). */
-export function createWinWindowAdapter(): DuckyWindowAdapter {
+export function createWinWindowAdapter(): SudocadeWindowAdapter {
   const raise = async (pid: number | undefined, ctx: AdapterContext, self: boolean): Promise<FocusResult> => {
     const r = await raiseWindowOf(ctx, pid);
     if (!r.ok) return r;
@@ -171,22 +171,22 @@ export function createWinWindowAdapter(): DuckyWindowAdapter {
   };
 }
 
-/** The constant AppActivate script; the title arrives in $env:DUCKY_ARG_TITLE. */
+/** The constant AppActivate script; the title arrives in $env:SUDOCADE_ARG_TITLE. */
 export const APP_ACTIVATE_SCRIPT =
-  "$ErrorActionPreference='Stop'; $s = New-Object -ComObject WScript.Shell; if ($s.AppActivate($env:DUCKY_ARG_TITLE)) { 'ok' } else { 'missing' }";
+  "$ErrorActionPreference='Stop'; $s = New-Object -ComObject WScript.Shell; if ($s.AppActivate($env:SUDOCADE_ARG_TITLE)) { 'ok' } else { 'missing' }";
 
 /** Shortest session title AppActivate may look for (shorter ones match too much). */
 const MIN_TITLE = 4;
 
 /** The AppActivate adapter (window by title). */
-export function createAppActivateAdapter(): DuckyWindowAdapter {
+export function createAppActivateAdapter(): SudocadeWindowAdapter {
   const activate = async (title: string, ctx: AdapterContext, stop: boolean): Promise<FocusResult> => {
     const program = await powershellOf(ctx);
     if (program === undefined) return failed('PowerShell is missing');
     const r = await ctx.runner.run([program, '-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', APP_ACTIVATE_SCRIPT], {
       timeoutMs: 5_000,
       cleanEnv: true,
-      env: { DUCKY_ARG_TITLE: title },
+      env: { SUDOCADE_ARG_TITLE: title },
     });
     if (r.code === 0 && r.stdout.trim() === 'ok') return { ok: true, precision: 'window', detail: 'activated the window by its title', stop };
     return failed(r.timedOut ? 'PowerShell timed out' : 'no window with that title');

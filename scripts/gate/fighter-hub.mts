@@ -4,16 +4,16 @@
 // the hub's key row, Esc pauses, and the hub is restored on exit; bytes per frame of
 // the preview are counted.
 //
-//   DUCKY_GATE_SOURCE=1 npx tsx scripts/gate/fighter-hub.mts [profile=ghostty] [WxH=120x40]
-//   -> $DUCKY_GATE_OUT/fighter-hub-<profile>-<WxH>.json
-import { DUCKY, clickText, demoText, inGame, leaveGame, openGamePage, pauseGame, quitHub, waitForHome, cleanup, dump, echoCheck, log, makeHome, restoreCheck, sleep, spawnPty, violations, writeResult } from './lib.mts';
+//   SUDOCADE_GATE_SOURCE=1 npx tsx scripts/gate/fighter-hub.mts [profile=ghostty] [WxH=120x40]
+//   -> $SUDOCADE_GATE_OUT/fighter-hub-<profile>-<WxH>.json
+import { SUDOCADE, clickText, demoText, inGame, leaveGame, openGamePage, pauseGame, quitHub, waitForHome, cleanup, dump, echoCheck, log, makeHome, restoreCheck, sleep, spawnPty, violations, writeResult } from './lib.mts';
 import { frameStats } from './fighter-lib.mts';
 
 const profile = (process.argv[2] ?? 'ghostty') as any;
 const [cols, rows] = (process.argv[3] ?? '120x40').split('x').map(Number) as [number, number];
 const r: any = { profile, size: `${cols}x${rows}` };
 const h = makeHome('fighter-hub');
-const app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 200_000 });
+const app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 200_000 });
 try {
   await waitForHome(app);
   r.listed = await openGamePage(app, 'Beak Brawl').then(() => true, () => false);

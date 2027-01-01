@@ -1,7 +1,7 @@
 /**
- * LAN discovery for Shellduck (synthesis §3.10, research 05 §4.2-4.3, DECISIONS O5/O6).
+ * LAN discovery for Sudocade (synthesis §3.10, research 05 §4.2-4.3, DECISIONS O5/O6).
  *
- * - `DuckyDiscovery` (discovery.ts): announce, browse, update, goodbye, join intents.
+ * - `SudocadeDiscovery` (discovery.ts): announce, browse, update, goodbye, join intents.
  * - `openMdnsSocket` / `openUdpPort` (node-socket.ts): the real sockets; tests use `MemoryNetwork`.
  * - `parseJoinAddress`, `parseManualJoin`, `Knocker` (manual.ts): the manual join and the double knock.
  * - explainer.ts: every message the Multiplayer section shows about discovery.
@@ -10,8 +10,8 @@
  * Imports only node built-ins and `hub/contracts/text.ts` (cleaning untrusted text).
  */
 
-export { DuckyDiscovery, JOINER_BURST, JOINER_SOURCE_GAP_MS, JOINER_WINDOW_MS, type AnnounceOptions, type DiscoveryOptions, type DiscoveryStatus, type PeerChange } from './discovery.js';
-export { type DuckyJoiner, type DuckyPeer, ALLOWED_TXT_KEYS, DISPLAY_NAME_MAX, SERVICE_TYPE, cleanDisplayName } from './service.js';
+export { SudocadeDiscovery, JOINER_BURST, JOINER_SOURCE_GAP_MS, JOINER_WINDOW_MS, type AnnounceOptions, type DiscoveryOptions, type DiscoveryStatus, type PeerChange } from './discovery.js';
+export { type SudocadeJoiner, type SudocadePeer, ALLOWED_TXT_KEYS, DISPLAY_NAME_MAX, SERVICE_TYPE, cleanDisplayName } from './service.js';
 export {
   type JoinTarget,
   type KnockFailure,

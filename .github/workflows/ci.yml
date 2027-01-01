@@ -72,14 +72,14 @@ jobs:
           version="$(node -p "require('./package.json').version")"
           test "$(node dist/main.js --version)" = "$version"
           node dist/main.js list > /dev/null
-          # The plugin bundles a marketplace install runs: ducky (hub, open, status) and the classic games.
-          test "$(node plugin/game/ducky.mjs --version)" = "$version"
-          node plugin/game/ducky.mjs list > /dev/null
+          # The plugin bundles a marketplace install runs: sudocade (hub, open, status) and the classic games.
+          test "$(node plugin/game/sudocade.mjs --version)" = "$version"
+          node plugin/game/sudocade.mjs list > /dev/null
           node plugin/game/cli.mjs list > /dev/null
       # The built bundles in a real pseudo-terminal (scripts/harness: Python 3 stdlib, a temp
-      # DUCKY_HOME, DUCKY_NO_WINDOWS): the tests above run from source, so this is what proves the
+      # SUDOCADE_HOME, SUDOCADE_NO_WINDOWS): the tests above run from source, so this is what proves the
       # shipped files start, draw, play, quit and put the terminal back. POSIX only (no pty on Windows).
-      - name: Smoke-test the built hub and `ducky play` (pty harness)
+      - name: Smoke-test the built hub and `sudocade play` (pty harness)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
@@ -90,30 +90,30 @@ jobs:
           scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
             --out "$RUNNER_TEMP/harness" --name node-first-run --timeout 60 --expect "Tap the egg" \
             --keys "waitfor egg 20s; wait 1s; mark egg; key ctrl+c; wait 500ms; key ctrl+c; expect-exit 8s" --at mark:egg \
-            --ducky hub
+            --sudocade hub
           scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
-            --out "$RUNNER_TEMP/harness" --name node-hub --timeout 60 --env DUCKY_INTRO=0 --expect "Next tab" \
+            --out "$RUNNER_TEMP/harness" --name node-hub --timeout 60 --env SUDOCADE_INTRO=0 --expect "Next tab" \
             --keys "waitfor Search 20s; wait 1s; mark hub; key q; expect-exit 8s" --at mark:hub \
-            --ducky hub
+            --sudocade hub
           scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
             --out "$RUNNER_TEMP/harness" --name node-play --timeout 60 --expect "GET READY" \
             --keys "waitfor READY 20s; wait 500ms; mark ready; key space; wait 500ms; key ctrl+c; expect-exit 8s" --at mark:ready \
-            --ducky "play cloud-hopper --seed 7"
+            --sudocade "play cloud-hopper --seed 7"
           scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
-            --out "$RUNNER_TEMP/harness" --name plugin-hub --timeout 60 --env DUCKY_INTRO=0 --expect "Next tab" \
+            --out "$RUNNER_TEMP/harness" --name plugin-hub --timeout 60 --env SUDOCADE_INTRO=0 --expect "Next tab" \
             --keys "waitfor Search 20s; wait 1s; mark hub; key q; expect-exit 8s" --at mark:hub \
-            -- node plugin/game/ducky.mjs hub
+            -- node plugin/game/sudocade.mjs hub
       # The hub's endpoint (a Unix socket, or a named pipe on Windows) from a temp home, with the fake
-      # window runner (DUCKY_NO_WINDOWS: nothing opens, focuses or queries a window). `status` finds
+      # window runner (SUDOCADE_NO_WINDOWS: nothing opens, focuses or queries a window). `status` finds
       # no hub; `open` from Codex has no terminal to run one in, so it fails with its fixed message
       # (exit 1) or, where a window runner succeeds, reports what it opened (exit 0).
       - name: Smoke-test status and open (socket / named pipe, no windows)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         env:
-          DUCKY_NO_WINDOWS: '1'
+          SUDOCADE_NO_WINDOWS: '1'
         run: |
-          export DUCKY_HOME="$RUNNER_TEMP/ducky-home"
+          export SUDOCADE_HOME="$RUNNER_TEMP/sudocade-home"
           status="$(node dist/main.js status --json)"
           STATUS_JSON="$status" node -e '
             const s = JSON.parse(process.env.STATUS_JSON);
@@ -126,7 +126,7 @@ jobs:
           OPEN_JSON="$out" OPEN_CODE="$code" node -e '
             const code = Number(process.env.OPEN_CODE);
             const r = JSON.parse(process.env.OPEN_JSON);
-            if (code === 1 && r.outcome === "failed" && r.exitCode === 1 && /ducky doctor/.test(r.message)) process.exit(0);
+            if (code === 1 && r.outcome === "failed" && r.exitCode === 1 && /sudocade doctor/.test(r.message)) process.exit(0);
             if (code === 0 && r.outcome !== "failed") process.exit(0);
             throw new Error(`open: unexpected exit ${code} with ${process.env.OPEN_JSON}`);'
 
@@ -147,15 +147,15 @@ jobs:
         run: |
           bun dist/main.js --version
           bun dist/main.js list > /dev/null
-          bun plugin/game/ducky.mjs --version
+          bun plugin/game/sudocade.mjs --version
           bun plugin/game/cli.mjs list > /dev/null
       # Every simulation must compute bit for bit what it computes under Node: the same pinned replay
       # hashes vitest checks (src/games/*/golden.ts: Cloud Hopper, Snake, Tic-Tac-Toe), now under
       # JavaScriptCore.
       - name: Golden replays of every engine game under Bun
         run: bun scripts/harness/sim-golden.ts
-      # The built hub under Bun in the pty harness (scripts/harness: Python 3 stdlib, temp DUCKY_HOME,
-      # DUCKY_NO_WINDOWS): open the hub, find a game and play it, leave it, quit with q,
+      # The built hub under Bun in the pty harness (scripts/harness: Python 3 stdlib, temp SUDOCADE_HOME,
+      # SUDOCADE_NO_WINDOWS): open the hub, find a game and play it, leave it, quit with q,
       # and check the terminal was restored.
       - name: Hub smoke under Bun (pty harness)
         run: |
@@ -164,7 +164,7 @@ jobs:
             exit 0
           fi
           scripts/harness/run.sh --cols 120 --rows 36 --no-png --check-restore --end wait \
-            --out "$RUNNER_TEMP/harness" --name bun-hub --timeout 60 --env DUCKY_INTRO=0 \
+            --out "$RUNNER_TEMP/harness" --name bun-hub --timeout 60 --env SUDOCADE_INTRO=0 \
             --keys "waitfor Search 20s; wait 500ms; key ctrl+k; wait 500ms; type cloud; wait 500ms; key enter; waitfor READY 10s; key q; wait 800ms; key q; wait 1s; key q; expect-exit 8s" \
             -- bun dist/main.js hub
 
@@ -181,7 +181,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm run build
-      # The only run of the win32-only suites (named-pipe IPC, ducky-hub.cmd under cmd.exe, the hook
+      # The only run of the win32-only suites (named-pipe IPC, sudocade-hub.cmd under cmd.exe, the hook
       # .cmd writer, the console code page). There is no pty on Windows, so no window tests.
       - run: npx vitest run --exclude '**/*.harness.test.ts'
 

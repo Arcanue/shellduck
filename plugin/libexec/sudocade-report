@@ -1,7 +1,7 @@
 #!/bin/sh
-# Shellduck hook writer: `ducky-report <agent> <event>`, with the hook's JSON on stdin.
+# Sudocade hook writer: `sudocade-report <agent> <event>`, with the hook's JSON on stdin.
 #
-# Writes one event file to the Shellduck inbox (<home>/inbox/<epoch-s>-<pid>-<agent>-<event>.evt; the
+# Writes one event file to the Sudocade inbox (<home>/inbox/<epoch-s>-<pid>-<agent>-<event>.evt; the
 # format is in src/hub/contracts/inbox.ts) for the hub to fold into its session list, then exits 0.
 # It prints {} (nothing for `permission`, so it never makes an allow/deny decision). It never blocks
 # the agent and never fails it: an error only means "no status", stderr stays empty and the exit
@@ -13,9 +13,9 @@
 # The prompt, the tool input and output and the assistant's last message never reach the disk. With
 # more than 1000 events waiting (no hub has run for a long while) it writes nothing more.
 #
-# The rules are the same in all three writers (this file, ducky-report.mjs and `ducky report`):
-# - nothing at all for DUCKY_INTERNAL / CLAUDE_GAME_INTERNAL, an unknown agent or event, a Claude
-#   session its mod reports (DUCKY_CLAUDE_MOD = CLAUDE_PID), or no file-safe session id (the
+# The rules are the same in all three writers (this file, sudocade-report.mjs and `sudocade report`):
+# - nothing at all for SUDOCADE_INTERNAL / CLAUDE_GAME_INTERNAL, an unknown agent or event, a Claude
+#   session its mod reports (SUDOCADE_CLAUDE_MOD = CLAUDE_PID), or no file-safe session id (the
 #   payload's top-level session_id, else CLAUDE_CODE_SESSION_ID / CODEX_THREAD_ID);
 # - permission sets the marker pending/<agent>-<id>; tool is written only while a marker exists and
 #   consumes it; notify leaves it alone; every other event clears it;
@@ -36,10 +36,10 @@ exec 2>/dev/null
 agent=${1:-}
 event=${2:-}
 
-# Windows (Git Bash): there the home is %LOCALAPPDATA%\ducky, and only the Node writer resolves it.
+# Windows (Git Bash): there the home is %LOCALAPPDATA%\sudocade, and only the Node writer resolves it.
 case ${OS:-} in
   Windows_NT)
-    if command -v node >/dev/null 2>&1; then exec node "${0%[\\/]*}/ducky-report.mjs" "$@"; fi
+    if command -v node >/dev/null 2>&1; then exec node "${0%[\\/]*}/sudocade-report.mjs" "$@"; fi
     [ "$event" = permission ] || printf '{}\n'
     [ -t 0 ] || cat >/dev/null 2>&1
     exit 0 ;;
@@ -53,9 +53,9 @@ finish() {
   exit 0
 }
 
-# Agent processes Shellduck starts itself (AI opponents) never report (sessions.ts isInternalAgentEnv:
-# DUCKY_INTERNAL, or CLAUDE_GAME_INTERNAL from the legacy classic games).
-case ${DUCKY_INTERNAL:-} in '' | 0) ;; *) finish ;; esac
+# Agent processes Sudocade starts itself (AI opponents) never report (sessions.ts isInternalAgentEnv:
+# SUDOCADE_INTERNAL, or CLAUDE_GAME_INTERNAL from the legacy classic games).
+case ${SUDOCADE_INTERNAL:-} in '' | 0) ;; *) finish ;; esac
 case ${CLAUDE_GAME_INTERNAL:-} in '' | 0) ;; *) finish ;; esac
 
 case $agent in claude | codex) ;; *) finish ;; esac
@@ -68,23 +68,23 @@ case $event in
   *) finish ;;
 esac
 
-# Claude: the Shellduck mod reports this session itself. It sets DUCKY_CLAUDE_MOD to its CLAUDE_PID.
-if [ "$agent" = claude ] && [ -n "${DUCKY_CLAUDE_MOD:-}" ] && [ "$DUCKY_CLAUDE_MOD" = "${CLAUDE_PID:-}" ]; then
+# Claude: the Sudocade mod reports this session itself. It sets SUDOCADE_CLAUDE_MOD to its CLAUDE_PID.
+if [ "$agent" = claude ] && [ -n "${SUDOCADE_CLAUDE_MOD:-}" ] && [ "$SUDOCADE_CLAUDE_MOD" = "${CLAUDE_PID:-}" ]; then
   finish
 fi
 
-# The canonical home resolution (src/hub/contracts/home.ts DUCKY_HOME_SH), pasted unchanged.
-case "${DUCKY_HOME:-}" in
-  /*) ducky_home=$DUCKY_HOME ;;
+# The canonical home resolution (src/hub/contracts/home.ts SUDOCADE_HOME_SH), pasted unchanged.
+case "${SUDOCADE_HOME:-${DUCKY_HOME:-}}" in
+  /*) sudocade_home=${SUDOCADE_HOME:-$DUCKY_HOME} ;;
   *) case "$(uname -s)" in
-       Darwin) ducky_home=${HOME%/}/.ducky ;;
-       *) case "${XDG_STATE_HOME:-}" in /*) ducky_home=$XDG_STATE_HOME ;; *) ducky_home=${HOME%/}/.local/state ;; esac
-          while [ "${ducky_home%/}" != "$ducky_home" ] && [ "$ducky_home" != / ]; do ducky_home=${ducky_home%/}; done
-          ducky_home=${ducky_home%/}/ducky ;;
+       Darwin) sudocade_home=${HOME%/}/.sudocade ;;
+       *) case "${XDG_STATE_HOME:-}" in /*) sudocade_home=$XDG_STATE_HOME ;; *) sudocade_home=${HOME%/}/.local/state ;; esac
+          while [ "${sudocade_home%/}" != "$sudocade_home" ] && [ "$sudocade_home" != / ]; do sudocade_home=${sudocade_home%/}; done
+          sudocade_home=${sudocade_home%/}/sudocade ;;
      esac ;;
 esac
-while [ "${ducky_home%/}" != "$ducky_home" ] && [ "$ducky_home" != / ]; do ducky_home=${ducky_home%/}; done
-case $ducky_home in /?*) ;; *) finish ;; esac
+while [ "${sudocade_home%/}" != "$sudocade_home" ] && [ "$sudocade_home" != / ]; do sudocade_home=${sudocade_home%/}; done
+case $sudocade_home in /?*) ;; *) finish ;; esac
 
 # The hook's JSON, cut to the event's limit and only ever searched. The rest is drained unread.
 body=
@@ -132,7 +132,7 @@ sid=$v
 # Permission markers. A tool event matters only after a permission request, because then it means
 # the person said yes and the session is working again. Without a marker it writes nothing.
 # (`true`, not `:`: a failed redirection on a special built-in would end the shell with an error.)
-pending=$ducky_home/pending
+pending=$sudocade_home/pending
 mark=$pending/$agent-$sid
 case $event in
   permission)
@@ -180,7 +180,7 @@ if [ "$agent" = claude ]; then
   case ${CLAUDE_PID:-} in '' | *[!0-9]*) ;; *) [ ${#CLAUDE_PID} -le 10 ] && [ "$CLAUDE_PID" -gt 0 ] && ppid=$CLAUDE_PID ;; esac
 fi
 
-inbox=$ducky_home/inbox
+inbox=$sudocade_home/inbox
 [ -d "$inbox" ] || mkdir -p "$inbox" 2>/dev/null || exit 0
 # No hub has emptied the inbox for a long while: stop adding to it (inbox.ts INBOX_LIMITS.writerMaxFiles).
 set -- "$inbox"/*.evt

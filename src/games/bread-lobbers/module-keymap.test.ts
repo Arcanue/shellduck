@@ -12,7 +12,7 @@ import { MAP_H, MAP_W, MATCH_ROUNDS, NEXT_DELAY, WEAPON_COUNT } from './rules.js
 import { breadsLayout, cellOfMap, inRect, lobLayout, mapAt, overLayout, pauseLayout } from './surface-layout.js';
 import { CARD_HELP, CARD_PAUSED, type LobGame, type LobInput } from './types.js';
 
-/** Views the game is played in: the smallest allowed, `ducky play` inside 80×24, and the larger windows. */
+/** Views the game is played in: the smallest allowed, `sudocade play` inside 80×24, and the larger windows. */
 const VIEWS = [
   { width: 56, height: 17 },
   { width: 57, height: 19 },

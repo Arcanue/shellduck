@@ -1,6 +1,6 @@
 # Third-party licenses
 
-`plugin/game/ducky.mjs` and `plugin/game/cli.mjs` are bundles that contain code from these packages.
+`plugin/game/sudocade.mjs` and `plugin/game/cli.mjs` are bundles that contain code from these packages.
 
 ## @alcalzone/ansi-tokenize 0.2.5 (MIT)
 

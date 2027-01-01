@@ -50,7 +50,7 @@ describe('the list', () => {
   it('Enter jumps to the chosen one, a click chooses, a click on the chosen one jumps', () => {
     const s = open();
     s.keys('enter', 'down', 'enter');
-    expect(s.sent('session.jump').map((c) => c.key)).toEqual(['codex-s-web', 'claude-s-ducky']);
+    expect(s.sent('session.jump').map((c) => c.key)).toEqual(['codex-s-web', 'claude-s-sudocade']);
     s.press('infra');
     expect(s.sent('session.jump')).toHaveLength(2);
     expect(s.text()).toContain('Running terraform plan');
@@ -80,7 +80,7 @@ describe('the list', () => {
     s.ui.paint();
     expect(yOf(s, 'api-server')).toBeLessThan(yOf(s, 'duck-camera'));
     s.keys('enter');
-    expect(s.sent('session.jump').map((c) => c.key)).toEqual(['claude-s-ducky']);
+    expect(s.sent('session.jump').map((c) => c.key)).toEqual(['claude-s-sudocade']);
   });
 
   it('follows the registry: a new question shows without a key', () => {
@@ -98,7 +98,7 @@ describe('the list', () => {
     vi.advanceTimersByTime(SEEN_AFTER_MS - 50);
     expect(s.sent('session.seen')).toEqual([]);
     vi.advanceTimersByTime(60);
-    expect(s.sent('session.seen')).toEqual([{ type: 'session.seen', key: 'claude-s-ducky' }]);
+    expect(s.sent('session.seen')).toEqual([{ type: 'session.seen', key: 'claude-s-sudocade' }]);
   });
 });
 
@@ -110,7 +110,7 @@ describe('hiding', () => {
     expect(rowOf(s, 'web-app')).toBe('');
     // The next one is chosen now.
     s.keys('enter');
-    expect(s.sent('session.jump').map((c) => c.key)).toEqual(['claude-s-ducky']);
+    expect(s.sent('session.jump').map((c) => c.key)).toEqual(['claude-s-sudocade']);
     s.keys('u');
     expect(rowOf(s, 'web-app')).toContain('hidden');
     s.press('web-app');

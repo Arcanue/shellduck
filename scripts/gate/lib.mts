@@ -1,14 +1,14 @@
 /**
  * Shared helpers for the Phase 1 gate measurements (scripts/gate/README.md). Every run goes through
- * the pty harness with a throwaway home: HOME, DUCKY_HOME and CLAUDE_GAME_HOME inside one temp dir,
- * DUCKY_NO_WINDOWS=1 and DUCKY_FAKE_RUNNER=<file> (no window is ever opened, focused or queried;
- * only `ps` runs for real), DUCKY_INTRO=0 (no splash, no egg). Nothing here starts an agent or
+ * the pty harness with a throwaway home: HOME, SUDOCADE_HOME and CLAUDE_GAME_HOME inside one temp dir,
+ * SUDOCADE_NO_WINDOWS=1 and SUDOCADE_FAKE_RUNNER=<file> (no window is ever opened, focused or queried;
+ * only `ps` runs for real), SUDOCADE_INTRO=0 (no splash, no egg). Nothing here starts an agent or
  * spends model tokens.
  *
  * Environment:
- *   DUCKY_GATE_OUT     where results and screenshots go (default $TMPDIR/ducky-gate)
- *   DUCKY_GATE_DIST    the build to measure (default <repo>/dist; `npm run build` first)
- *   DUCKY_GATE_SOURCE  =1: run `ducky` from source (node --import tsx src/main.ts) instead of dist
+ *   SUDOCADE_GATE_OUT     where results and screenshots go (default $TMPDIR/sudocade-gate)
+ *   SUDOCADE_GATE_DIST    the build to measure (default <repo>/dist; `npm run build` first)
+ *   SUDOCADE_GATE_SOURCE  =1: run `sudocade` from source (node --import tsx src/main.ts) instead of dist
  */
 
 import { execFile } from 'node:child_process';
@@ -33,40 +33,40 @@ export const REPO = fileURLToPath(new URL('../../', import.meta.url));
 /** This directory (the other gate files are resolved from it). */
 export const GATE_DIR = fileURLToPath(new URL('./', import.meta.url));
 /** The build under test. */
-export const DIST = resolve(process.env.DUCKY_GATE_DIST ?? join(REPO, 'dist'));
-export const OUT = resolve(process.env.DUCKY_GATE_OUT ?? join(tmpdir(), 'ducky-gate'));
+export const DIST = resolve(process.env.SUDOCADE_GATE_DIST ?? join(REPO, 'dist'));
+export const OUT = resolve(process.env.SUDOCADE_GATE_OUT ?? join(tmpdir(), 'sudocade-gate'));
 mkdirSync(OUT, { recursive: true });
 
-export const USE_SOURCE = process.env.DUCKY_GATE_SOURCE === '1';
-/** argv of `ducky`. */
-export const DUCKY: readonly string[] = USE_SOURCE ? [process.execPath, '--import', 'tsx', join(REPO, 'src', 'main.ts')] : [process.execPath, join(DIST, 'main.js')];
+export const USE_SOURCE = process.env.SUDOCADE_GATE_SOURCE === '1';
+/** argv of `sudocade`. */
+export const SUDOCADE: readonly string[] = USE_SOURCE ? [process.execPath, '--import', 'tsx', join(REPO, 'src', 'main.ts')] : [process.execPath, join(DIST, 'main.js')];
 /** The gate settings, for gate entries started as children (open-entry.mts, hub-scripted.mts). */
-export const GATE_ENV: Readonly<Record<string, string>> = { DUCKY_GATE_DIST: DIST, DUCKY_GATE_OUT: OUT, ...(USE_SOURCE ? { DUCKY_GATE_SOURCE: '1' } : {}) };
+export const GATE_ENV: Readonly<Record<string, string>> = { SUDOCADE_GATE_DIST: DIST, SUDOCADE_GATE_OUT: OUT, ...(USE_SOURCE ? { SUDOCADE_GATE_SOURCE: '1' } : {}) };
 if (!USE_SOURCE && !existsSync(join(DIST, 'main.js'))) {
-  console.error(`gate: ${join(DIST, 'main.js')} is missing: run \`npm run build\` (or set DUCKY_GATE_SOURCE=1)`);
+  console.error(`gate: ${join(DIST, 'main.js')} is missing: run \`npm run build\` (or set SUDOCADE_GATE_SOURCE=1)`);
   process.exit(2);
 }
 
 /** A throwaway home for one run. */
 export interface Home {
   readonly dir: string;
-  /** DUCKY_HOME. */
-  readonly ducky: string;
+  /** SUDOCADE_HOME. */
+  readonly sudocade: string;
   /** The fake runner's log (one JSON line per window command the hub would have run). */
   readonly runs: string;
   readonly env: Record<string, string>;
 }
 
 export function makeHome(tag: string): Home {
-  const dir = mkdtempSync(join(tmpdir(), `ducky-gate-${tag}-`));
-  const ducky = join(dir, 'd');
-  mkdirSync(ducky, { recursive: true, mode: 0o700 });
+  const dir = mkdtempSync(join(tmpdir(), `sudocade-gate-${tag}-`));
+  const sudocade = join(dir, 'd');
+  mkdirSync(sudocade, { recursive: true, mode: 0o700 });
   const runs = join(dir, 'runs.ndjson');
   writeFileSync(runs, '');
-  const env = { HOME: dir, DUCKY_HOME: ducky, CLAUDE_GAME_HOME: join(dir, 'cg'), DUCKY_NO_WINDOWS: '1', DUCKY_FAKE_RUNNER: runs,
+  const env = { HOME: dir, SUDOCADE_HOME: sudocade, CLAUDE_GAME_HOME: join(dir, 'cg'), SUDOCADE_NO_WINDOWS: '1', SUDOCADE_FAKE_RUNNER: runs,
     // No splash and no egg: the hub opens on Home. first-run.mts is the gate that leaves this out.
-    DUCKY_INTRO: '0' };
-  return { dir, ducky, runs, env };
+    SUDOCADE_INTRO: '0' };
+  return { dir, sudocade, runs, env };
 }
 
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -116,20 +116,20 @@ export function fakeRuns(h: Home): RunEntry[] {
 }
 
 export function hubLog(h: Home): string {
-  const p = join(h.ducky, 'log', 'hub.log');
+  const p = join(h.sudocade, 'log', 'hub.log');
   return existsSync(p) ? readFileSync(p, 'utf8') : '';
 }
 
 export function inboxFiles(h: Home): string[] {
-  const p = join(h.ducky, 'inbox');
+  const p = join(h.sudocade, 'inbox');
   return existsSync(p) ? readdirSync(p) : [];
 }
 
-/** `ducky open …` as a non-interactive child (what /play and !ducky run). */
-export function duckyOpen(h: Home, args: readonly string[], extraEnv: Record<string, string> = {}): Promise<{ code: number; out: string; err: string; ms: number }> {
+/** `sudocade open …` as a non-interactive child (what /play and !sudocade run). */
+export function sudocadeOpen(h: Home, args: readonly string[], extraEnv: Record<string, string> = {}): Promise<{ code: number; out: string; err: string; ms: number }> {
   const t0 = Date.now();
   return new Promise((resolveRun) => {
-    const child = execFile(DUCKY[0]!, [...DUCKY.slice(1), 'open', ...args], { cwd: REPO, env: { PATH: process.env.PATH ?? '', ...h.env, ...extraEnv }, timeout: 30_000 }, (error, stdout, stderr) => {
+    const child = execFile(SUDOCADE[0]!, [...SUDOCADE.slice(1), 'open', ...args], { cwd: REPO, env: { PATH: process.env.PATH ?? '', ...h.env, ...extraEnv }, timeout: 30_000 }, (error, stdout, stderr) => {
       const code = error === null ? 0 : typeof (error as { code?: unknown }).code === 'number' ? ((error as { code: number }).code) : 1;
       resolveRun({ code, out: stdout, err: stderr, ms: Date.now() - t0 });
     });
@@ -176,7 +176,7 @@ export function cpuSeconds(pid: number): Promise<number | undefined> {
 
 /** The hub's pid from <home>/run/hub.json. */
 export function hubPid(h: Home): number | undefined {
-  const p = join(h.ducky, 'run', 'hub.json');
+  const p = join(h.sudocade, 'run', 'hub.json');
   if (!existsSync(p)) return undefined;
   try {
     return (JSON.parse(readFileSync(p, 'utf8')) as { pid: number }).pid;
@@ -215,10 +215,10 @@ export function alive(pid: number | undefined): boolean {
  */
 export function cleanup(h: Home): void {
   try {
-    const path = join(h.ducky, 'log', 'hub.log');
+    const path = join(h.sudocade, 'log', 'hub.log');
     if (existsSync(path)) {
       const text = readFileSync(path, 'utf8');
-      const tag = /ducky-gate-(.+)-[A-Za-z0-9]{6}$/.exec(h.dir)?.[1] ?? 'run';
+      const tag = /sudocade-gate-(.+)-[A-Za-z0-9]{6}$/.exec(h.dir)?.[1] ?? 'run';
       const kind = /exit waited/.test(text) ? 'slow-exit' : /hub started/.test(text) && !/hub stopped/.test(text) ? 'unfinished' : undefined;
       if (kind !== undefined) {
         const kept = join(OUT, `hub-${tag}-${kind}.log`);

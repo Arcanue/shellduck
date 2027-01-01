@@ -1,13 +1,13 @@
 {
-  "name": "ducky",
+  "name": "sudocade",
   "version": "0.3.0-alpha.0",
-  "description": "Shellduck. In Codex, type !ducky to open the hub; install ducky-codex@shellduck for session status.",
-  "keywords": ["games", "arcade", "terminal", "ducky"],
+  "description": "Sudocade. In Codex, type !sudocade to open the hub; install sudocade-codex@sudocade for session status.",
+  "keywords": ["games", "arcade", "terminal", "sudocade"],
   "hooks": {},
   "interface": {
-    "displayName": "Shellduck",
-    "shortDescription": "Terminal games and a session hub; type !ducky to open it",
-    "developerName": "Shellduck",
+    "displayName": "Sudocade",
+    "shortDescription": "Terminal games and a session hub; type !sudocade to open it",
+    "developerName": "Sudocade",
     "category": "entertainment",
     "brandColor": "#F6C744"
   }

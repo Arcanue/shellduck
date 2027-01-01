@@ -91,7 +91,7 @@ export async function runAppleScript(ctx: AdapterContext, script: string, args: 
 
 /**
  * `pgrep` for a process named exactly `name`, on macOS. `-a` includes pgrep's own ancestors, which
- * macOS's pgrep leaves out by default: `ducky open` run from a session inside Ghostty has Ghostty
+ * macOS's pgrep leaves out by default: `sudocade open` run from a session inside Ghostty has Ghostty
  * as an ancestor, so without `-a` the terminal the user is sitting in counted as "not running" and
  * the hub opened in a second Ghostty process instead of a new window of theirs. (This module is
  * macOS-only; on Linux `-a` means something else.)
@@ -124,7 +124,7 @@ export function automationHint(ctx: Pick<AdapterContext, 'env'>, target: string,
   if (outcome.kind === 'denied') {
     return {
       app: `${sender} → ${target}`,
-      message: `macOS does not let ${sender} switch ${target} windows for Shellduck.`,
+      message: `macOS does not let ${sender} switch ${target} windows for Sudocade.`,
       fix: `Open System Settings › Privacy & Security › Automation › ${sender} and turn on ${target}, then jump again.`,
     };
   }
@@ -132,7 +132,7 @@ export function automationHint(ctx: Pick<AdapterContext, 'env'>, target: string,
     return {
       app: `${sender} → ${target}`,
       message: `macOS may be asking whether ${sender} may control ${target}.`,
-      fix: `Answer the macOS prompt (Shellduck only uses it to switch windows), then jump again.`,
+      fix: `Answer the macOS prompt (Sudocade only uses it to switch windows), then jump again.`,
     };
   }
   return undefined;

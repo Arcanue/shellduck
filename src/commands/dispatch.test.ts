@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BORROWED_NAME_PATTERN } from '../hub/contracts/catalog.js';
 import { DEFAULT_CONFIG } from '../core/config.js';
-import { CONFIG_KEYS, commandHelp, dispatch, duckyHelp, formatGameList, gameHelp, loadEngineCommands, type DispatchDeps, type EngineCommands, type ListedGame } from './dispatch.js';
+import { CONFIG_KEYS, commandHelp, dispatch, sudocadeHelp, formatGameList, gameHelp, loadEngineCommands, type DispatchDeps, type EngineCommands, type ListedGame } from './dispatch.js';
 import type { CommandContext } from './io.js';
 import { HELP_TOPICS, routeCommand } from './router.js';
 
@@ -52,15 +52,15 @@ describe('dispatch()', () => {
     expect(h.legacyCalls()).toBe(0);
   });
 
-  it('prints one Shellduck help and never hands over to the legacy CLI (CL-04)', async () => {
+  it('prints one Sudocade help and never hands over to the legacy CLI (CL-04)', async () => {
     const h = harness();
     expect(await dispatch({ kind: 'help' }, h.deps)).toBe(0);
     const text = h.out.join('\n');
-    for (const cmd of ['ducky open', 'ducky hub', 'ducky status', 'ducky setup claude|codex', 'ducky list', 'ducky random', 'ducky play', 'ducky doctor', 'ducky term-reset', 'ducky settings', 'ducky config']) {
+    for (const cmd of ['sudocade open', 'sudocade hub', 'sudocade status', 'sudocade setup claude|codex', 'sudocade list', 'sudocade random', 'sudocade play', 'sudocade doctor', 'sudocade term-reset', 'sudocade settings', 'sudocade config']) {
       expect(text, cmd).toContain(cmd);
     }
-    expect(text).toBe(duckyHelp('0.3.0-test'));
-    expect(text).toContain('Shellduck 0.3.0-test');
+    expect(text).toBe(sudocadeHelp('0.3.0-test'));
+    expect(text).toContain('Sudocade 0.3.0-test');
     expect(text).toContain('Legacy (the 0.2 install');
     // CR-10: no classic game is listed any more, so the help does not advertise a classic games section.
     expect(text).not.toContain('Classic games');
@@ -78,7 +78,7 @@ describe('dispatch()', () => {
       const h = harness();
       expect(await dispatch({ kind: 'help', topic }, h.deps), topic).toBe(0);
       const text = h.out.join('\n');
-      expect(text, topic).toMatch(new RegExp(`^Usage: ducky ${topic}\\b`));
+      expect(text, topic).toMatch(new RegExp(`^Usage: sudocade ${topic}\\b`));
       expect(text, topic).toBe(commandHelp(topic));
       expect(text, topic).not.toMatch(/claude-game/i);
       expect(h.legacyCalls()).toBe(0);
@@ -107,7 +107,7 @@ describe('dispatch()', () => {
     ]) {
       const h = harness();
       expect(await dispatch(routeCommand(argv, ctx), h.deps), argv.join(' ')).toBe(0);
-      expect(h.out.join('\n'), argv.join(' ')).toMatch(new RegExp(`^Usage: ducky ${argv[0]}`));
+      expect(h.out.join('\n'), argv.join(' ')).toMatch(new RegExp(`^Usage: sudocade ${argv[0]}`));
       expect(h.err, argv.join(' ')).toEqual([]);
       expect(h.legacyCalls()).toBe(0);
     }
@@ -124,17 +124,17 @@ describe('dispatch()', () => {
       expect(h.err).toEqual([]);
       return h.out.join('\n');
     };
-    expect(await run(['settings', '--help'])).toContain('ducky config [key] [value]');
+    expect(await run(['settings', '--help'])).toContain('sudocade config [key] [value]');
     const config = await run(['config', '--help']);
     for (const key of Object.keys(DEFAULT_CONFIG)) expect(config, key).toContain(key);
     expect([...CONFIG_KEYS].sort()).toEqual(Object.keys(DEFAULT_CONFIG).sort());
-    expect(await run(['uninstall', '--help'])).toMatch(/^Usage: ducky uninstall\n {2}Removes what an old 0\.2 install left behind/);
-    for (const cmd of ['launcher', 'plugin']) expect(await run([cmd, '--help']), cmd).toMatch(/^Usage: ducky desktop remove/);
+    expect(await run(['uninstall', '--help'])).toMatch(/^Usage: sudocade uninstall\n {2}Removes what an old 0\.2 install left behind/);
+    for (const cmd of ['launcher', 'plugin']) expect(await run([cmd, '--help']), cmd).toMatch(/^Usage: sudocade desktop remove/);
     // Nothing printable but text: no escape bytes in any usage.
     for (const topic of HELP_TOPICS) expect(commandHelp(topic), topic).not.toMatch(/[\x00-\x09\x0b-\x1f\x7f]/);
   });
 
-  // Regression (CR-20): `ducky chess --help` printed the usage of `ducky play`.
+  // Regression (CR-20): `sudocade chess --help` printed the usage of `sudocade play`.
   it('prints a game\'s own usage for `<game> --help`', async () => {
     const ctx = {
       engineGames: new Set(['snake']),
@@ -146,13 +146,13 @@ describe('dispatch()', () => {
     const chess = harness();
     expect(await dispatch(routeCommand(['chess', '--help'], ctx), chess.deps)).toBe(0);
     expect(chess.out.join('\n')).toBe(gameHelp({ id: 'chess', engine: false, title: 'Chess' }));
-    expect(chess.out.join('\n')).toMatch(/^Usage: ducky chess\n {2}Plays Chess in this terminal \(`ducky play chess` is the same\)\. A classic game/);
+    expect(chess.out.join('\n')).toMatch(/^Usage: sudocade chess\n {2}Plays Chess in this terminal \(`sudocade play chess` is the same\)\. A classic game/);
     expect(chess.out.join('\n')).not.toContain('--seed');
     expect(chess.legacyCalls()).toBe(0);
     const snake = harness();
     expect(await dispatch(routeCommand(['play', 'snake', '-h'], ctx), snake.deps)).toBe(0);
-    expect(snake.out.join('\n')).toMatch(/^Usage: ducky snake \[--seed N\] \[--sidebar\] \[--writer worker\|inline\]\n {2}Plays Snake in this terminal, without the hub/);
-    expect(snake.out.join('\n')).toContain('`ducky open snake` opens the hub on it');
+    expect(snake.out.join('\n')).toMatch(/^Usage: sudocade snake \[--seed N\] \[--sidebar\] \[--writer worker\|inline\]\n {2}Plays Snake in this terminal, without the hub/);
+    expect(snake.out.join('\n')).toContain('`sudocade open snake` opens the hub on it');
     // A game the catalog gave no title for is named by its id.
     expect(gameHelp({ id: 'snake', engine: true })).toContain('Plays snake in this terminal');
   });
@@ -268,7 +268,7 @@ describe('dispatch()', () => {
     expect(h.legacyCalls()).toBe(0);
   });
 
-  it('prints `ducky list --json` as one valid JSON array and --ids one id per line', async () => {
+  it('prints `sudocade list --json` as one valid JSON array and --ids one id per line', async () => {
     const games: ListedGame[] = [
       { id: 'snake', title: 'Snake', tagline: 'Eat, grow.', kind: 'engine' },
       { id: 'chess', title: 'Chess', tagline: 'Full rules.', kind: 'classic' },

@@ -4,13 +4,14 @@
  * file and the hub launcher. Everything that writes under the home goes through here.
  *
  * Module map:
- * - `host.ts`            process facts → HomeEnv → DuckyPaths
+ * - `host.ts`            process facts → HomeEnv → SudocadePaths
  * - `dirs.ts`            private directory checks (`lstat` + `privateDirProblems`), `ensureHome`
  * - `atomic.ts`          `createAtomicWriter`, `readJsonFile`, `cleanupTempFiles`
  * - `claim.ts`           the launch claim (`claimLaunch`, `releaseLaunch`, `clearLaunchClaim`)
  * - `log.ts`             `createLogWriter` (rotation, redaction, line caps)
  * - `settings-store.ts`  `readSettingsOnce`, `createSettingsStore`, `openSettingsStore`
- * - `launcher.ts`        `bin/ducky-hub` (sh) and `bin\ducky-hub.cmd`, `installLauncher`
+ * - `import-old.ts`     `importOldHome`: a player's files from the home under the old name, once
+ * - `launcher.ts`        `bin/sudocade-hub` (sh) and `bin\sudocade-hub.cmd`, `installLauncher`
  */
 
 export { currentUid, homeEnvOf, homeWarningOf, pathsFor, type HomeHost } from './host.js';
@@ -18,6 +19,7 @@ export { checkPrivateDir, ensureHome, ensurePrivateDir, tightenOwnedDir, type Di
 export { cleanupTempFiles, createAtomicWriter, isVersioned, MAX_JSON_FILE_BYTES, readJsonFile, type AtomicWriterOptions, type JsonRead, type JsonReadFailure } from './atomic.js';
 export { BREAK_STALE_MS, claimLaunch, clearLaunchClaim, isProcessAlive, parseLaunchClaim, readLaunchClaim, releaseLaunch, type ClaimOptions, type ClaimOutcome } from './claim.js';
 export { CRASH_LINE_MAX_BYTES, createLogWriter, cutUtf8, formatLogLine, writeCrashLineSync, type HubLog, type LogLevel, type LogWriterOptions } from './log.js';
+export { importOldHome, type ImportOutcome } from './import-old.js';
 export {
   createSettingsStore,
   DEFAULT_SETTINGS_DEBOUNCE_MS,

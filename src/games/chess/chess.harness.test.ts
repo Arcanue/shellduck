@@ -22,7 +22,7 @@ import { turnSeat } from './module-state.js';
 import { cellRect, chessLayout, setupLayout } from './surface-layout.js';
 import { glyphCol, glyphRow } from './surface-render.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-chess-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-chess-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const SEED = 3;
@@ -33,7 +33,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 90_000,
   });
 }

@@ -1,8 +1,8 @@
 /**
- * Shellduck discovery: announce this machine's game, browse for others, and the join intent that
+ * Sudocade discovery: announce this machine's game, browse for others, and the join intent that
  * lets a host knock back through a one-way firewall (research 05 §4.3 "double knock", step 1).
  *
- * One `DuckyDiscovery` per hub. Its instance id is random per session (service.ts explains what is
+ * One `SudocadeDiscovery` per hub. Its instance id is random per session (service.ts explains what is
  * announced and what never is). Everything runs over an `MdnsSocket`, so tests use the in-memory
  * network and the clock is injected.
  *
@@ -38,13 +38,13 @@ import { randomBytes } from 'node:crypto';
 import { type Clock, realClock } from './clock.js';
 import { type CacheEntry, MdnsNode, type BrowseHandle, type PublishHandle, indexByName } from './mdns.js';
 import {
-  type DuckyJoiner,
-  type DuckyPeer,
+  type SudocadeJoiner,
+  type SudocadePeer,
   JOIN_SERVICE_TYPE,
   SERVICE_TYPE,
   instanceIdFrom,
   joinRecords,
-  readDuckyPeer,
+  readSudocadePeer,
   readJoiner,
   serviceRecords,
 } from './service.js';
@@ -61,9 +61,9 @@ export type DiscoveryStatus =
   | { readonly state: 'blocked' | 'failed' | 'no-network' | 'port-in-use'; readonly problem: SocketProblem; readonly detail: string };
 
 export interface PeerChange {
-  readonly up: readonly DuckyPeer[];
-  readonly down: readonly DuckyPeer[];
-  readonly updated: readonly DuckyPeer[];
+  readonly up: readonly SudocadePeer[];
+  readonly down: readonly SudocadePeer[];
+  readonly updated: readonly SudocadePeer[];
 }
 
 export interface DiscoveryOptions {
@@ -80,7 +80,7 @@ export interface AnnounceOptions {
   readonly displayName: string;
 }
 
-export class DuckyDiscovery {
+export class SudocadeDiscovery {
   private readonly node: MdnsNode;
   private readonly socket: MdnsSocket;
   private readonly bytes: (n: number) => Uint8Array;
@@ -95,10 +95,10 @@ export class DuckyDiscovery {
   private joinTarget: { to: string; port: number } | undefined;
   private peerBrowse: BrowseHandle | undefined;
   private joinBrowse: BrowseHandle | undefined;
-  private known = new Map<string, DuckyPeer>();
-  private knownJoiners = new Map<string, DuckyJoiner>();
-  private readonly peerHandlers = new Set<(peers: readonly DuckyPeer[], change: PeerChange) => void>();
-  private readonly joinerHandlers = new Set<(joiner: DuckyJoiner) => void>();
+  private known = new Map<string, SudocadePeer>();
+  private knownJoiners = new Map<string, SudocadeJoiner>();
+  private readonly peerHandlers = new Set<(peers: readonly SudocadePeer[], change: PeerChange) => void>();
+  private readonly joinerHandlers = new Set<(joiner: SudocadeJoiner) => void>();
   private readonly statusHandlers = new Set<(s: DiscoveryStatus) => void>();
   private currentStatus: DiscoveryStatus = { state: 'idle' };
   private closed = false;
@@ -241,12 +241,12 @@ export class DuckyDiscovery {
     this.peerBrowse = undefined;
   }
 
-  /** Other Shellduck machines, sorted by display name. Our own announcement is never listed. */
-  peers(): DuckyPeer[] {
+  /** Other Sudocade machines, sorted by display name. Our own announcement is never listed. */
+  peers(): SudocadePeer[] {
     return [...this.known.values()].sort((a, b) => a.displayName.localeCompare(b.displayName) || a.instance.localeCompare(b.instance));
   }
 
-  onPeers(handler: (peers: readonly DuckyPeer[], change: PeerChange) => void): () => void {
+  onPeers(handler: (peers: readonly SudocadePeer[], change: PeerChange) => void): () => void {
     this.peerHandlers.add(handler);
     return () => this.peerHandlers.delete(handler);
   }
@@ -276,7 +276,7 @@ export class DuckyDiscovery {
   }
 
   /** Calls `handler` for each joiner that names this machine as its host (needs `announce` first). */
-  onJoiner(handler: (joiner: DuckyJoiner) => void): () => void {
+  onJoiner(handler: (joiner: SudocadeJoiner) => void): () => void {
     this.joinerHandlers.add(handler);
     if (!this.joinBrowse && !this.closed) this.joinBrowse = this.node.browse(JOIN_SERVICE_TYPE);
     return () => {
@@ -305,8 +305,8 @@ export class DuckyDiscovery {
       }
       return { records, source };
     };
-    const next = new Map<string, DuckyPeer>();
-    const joiners = new Map<string, { joiner: DuckyJoiner; source: string }>();
+    const next = new Map<string, SudocadePeer>();
+    const joiners = new Map<string, { joiner: SudocadeJoiner; source: string }>();
     if (this.peerBrowse) {
       for (const e of named(SERVICE_TYPE)) {
         const r = e.record;
@@ -314,7 +314,7 @@ export class DuckyDiscovery {
         const instance = r.target;
         if (instance.length !== SERVICE_TYPE.length + 1 || !nameEquals(instance.slice(1), SERVICE_TYPE)) continue;
         const { records, source } = about(instance);
-        const peer = readDuckyPeer(instance, records, source ? [source] : []);
+        const peer = readSudocadePeer(instance, records, source ? [source] : []);
         if (peer && peer.id !== this.ownId && !(peer.id && this.pastIds.has(peer.id))) next.set(peer.instance.toLowerCase(), peer);
       }
     }
@@ -331,9 +331,9 @@ export class DuckyDiscovery {
         if (j && j.to === this.ownId && j.id !== this.joinId) joiners.set(j.id, { joiner: { ...j, addresses: [source] }, source });
       }
     }
-    const up: DuckyPeer[] = [];
-    const updated: DuckyPeer[] = [];
-    const down: DuckyPeer[] = [];
+    const up: SudocadePeer[] = [];
+    const updated: SudocadePeer[] = [];
+    const down: SudocadePeer[] = [];
     for (const [k, p] of next) {
       const old = this.known.get(k);
       if (!old) up.push(p);
@@ -345,7 +345,7 @@ export class DuckyDiscovery {
       const list = this.peers();
       for (const h of [...this.peerHandlers]) h(list, { up, down, updated });
     }
-    const kept = new Map<string, DuckyJoiner>();
+    const kept = new Map<string, SudocadeJoiner>();
     for (const [k, { joiner, source }] of joiners) {
       const old = this.knownJoiners.get(k);
       if (old && JSON.stringify(old) === JSON.stringify(joiner)) {

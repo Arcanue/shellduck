@@ -12,7 +12,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { duckyPaths } from '../../hub/contracts/home.js';
+import { sudocadePaths } from '../../hub/contracts/home.js';
 import { toHex } from '../crypto/bytes.js';
 import { createHandshakeResponder, type HandshakeResponder } from '../crypto/handshake.js';
 import { LINK_FAIL_BYTE, REFUSAL_BYTE, refusalFromLinkCode, sessionInitiatorDriver, sessionResponderDriver, type FriendLink, type LinkDriver, type LinkProtector } from '../crypto/link.js';
@@ -45,7 +45,7 @@ afterEach(async () => {
   for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
 });
 
-/** One install: an identity and a friends list in its own temporary Shellduck home. */
+/** One install: an identity and a friends list in its own temporary Sudocade home. */
 interface Install {
   readonly identity: Identity;
   readonly friends: FriendsStore;
@@ -53,9 +53,9 @@ interface Install {
 }
 
 async function install(name: string): Promise<Install> {
-  const dir = await mkdtemp(join(tmpdir(), 'ducky-link-'));
+  const dir = await mkdtemp(join(tmpdir(), 'sudocade-link-'));
   dirs.push(dir);
-  const paths = duckyPaths({ env: { DUCKY_HOME: dir }, platform: process.platform, homedir: dir });
+  const paths = sudocadePaths({ env: { SUDOCADE_HOME: dir }, platform: process.platform, homedir: dir });
   const loaded = await loadOrCreateIdentity({ paths, random: seededRandom(`install ${name}`) });
   if (!loaded.ok) throw new Error(loaded.message);
   const opened = await openFriendsStore({ paths, self: loaded.identity.publicKey });

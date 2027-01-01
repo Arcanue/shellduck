@@ -12,7 +12,7 @@ import { createAudioPort, startAudioThread, type AudioPortOptions, type AudioWor
 import type { BuiltinSinkProvider } from './providers.js';
 import { fakeHelperSpec, readLines, sleep, until } from './testing/fakes.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'ducky-audio-port-'));
+const dir = mkdtempSync(join(tmpdir(), 'sudocade-audio-port-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 let n = 0;
 const file = (name: string): string => join(dir, `${name}-${n++}`);
@@ -26,7 +26,7 @@ const open = (options: Partial<AudioPortOptions> = {}, env: Record<string, strin
   const log = file('record');
   const messages: string[] = [];
   const clock = { now: 1000 };
-  const port = createAudioPort({ providers: [], environment: { env: { DUCKY_FAKE_AUDIO: log, ...env }, platform: 'linux', isTTY: true }, now: () => clock.now, log: (m) => messages.push(m), ...options });
+  const port = createAudioPort({ providers: [], environment: { env: { SUDOCADE_FAKE_AUDIO: log, ...env }, platform: 'linux', isTTY: true }, now: () => clock.now, log: (m) => messages.push(m), ...options });
   ports.push(port);
   const lines = (): Line[] => readLines<Line>(log);
   return { port, log, lines, plays: () => lines().filter((l) => l.t === 'play').map((l) => l.clip), messages, clock };
@@ -307,7 +307,7 @@ describe('when things go wrong', () => {
   }, 20_000);
 
   it('makes no sound and starts no worker under a test runner, in CI, or when turned off', async () => {
-    for (const env of [{ VITEST: 'true' }, { CI: 'true' }, { DUCKY_AUDIO: 'off' }]) {
+    for (const env of [{ VITEST: 'true' }, { CI: 'true' }, { SUDOCADE_AUDIO: 'off' }]) {
       let started = 0;
       const port = createAudioPort({ providers: [{ id: 'real', priority: 100, probe: async () => ({ ok: true }), open: () => Promise.reject(new Error('must not open')) }], environment: { env, platform: 'darwin', isTTY: true }, startWorker: (init) => (started++, startAudioThread(init)) });
       ports.push(port);

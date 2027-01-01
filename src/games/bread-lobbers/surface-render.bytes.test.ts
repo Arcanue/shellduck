@@ -31,8 +31,8 @@ interface Screen {
   readonly window: { readonly width: number; readonly height: number };
   readonly view: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
 }
-/** `ducky play` in the smallest terminal, and the hub's play view in the two windows the gate measures. */
-const PLAY_80: Screen = { name: '80×24 (ducky play)', window: { width: 80, height: 24 }, view: { x: 0, y: 0, width: 77, height: 23 } };
+/** `sudocade play` in the smallest terminal, and the hub's play view in the two windows the gate measures. */
+const PLAY_80: Screen = { name: '80×24 (sudocade play)', window: { width: 80, height: 24 }, view: { x: 0, y: 0, width: 77, height: 23 } };
 const HUB_160: Screen = { name: '160×48 (hub)', window: { width: 160, height: 48 }, view: { x: 0, y: 2, width: 124, height: 44 } };
 const HUB_200: Screen = { name: '200×60 (hub)', window: { width: 200, height: 60 }, view: { x: 0, y: 0, width: 168, height: 59 } };
 

@@ -4,7 +4,7 @@
  *
  * ## Seats
  *
- * `defaultSeats(meta)` is the quick match (`ducky play`, attract demos, Enter on a game with nothing
+ * `defaultSeats(meta)` is the quick match (`sudocade play`, attract demos, Enter on a game with nothing
  * chosen): solo, or the player against bots.
  *
  * - attract mode: a bot in every seat the game needs (at least one), all at 'hard';

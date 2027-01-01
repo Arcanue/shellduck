@@ -4,7 +4,7 @@
 // the real machine. A kit test imports only 'claude-code/testing' and relative files: no Node.
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-const HOME = '/ducky-kit-home'
+const HOME = '/sudocade-kit-home'
 const SESSIONS = `${HOME}/sessions`
 const START = { cwd: '/work', surface: 'terminal', isInteractive: true } as const
 const RUN = (command: string, args = '') =>
@@ -47,13 +47,13 @@ function world(on: any, options: Options = {}): World {
     toasts: [],
     runs: [],
     envSet: [],
-    hookEnv: { CLAUDE_CODE_SESSION_ID: 'sess-1', CLAUDE_PID: '4242', CLAUDE_PLUGIN_DATA: '/ducky-kit-data' },
+    hookEnv: { CLAUDE_CODE_SESSION_ID: 'sess-1', CLAUDE_PID: '4242', CLAUDE_PLUGIN_DATA: '/sudocade-kit-data' },
     record(id) {
       const text = files.get(`${SESSIONS}/claude-${id}.json`)
       return text === undefined ? undefined : (JSON.parse(text) as Record_)
     },
   }
-  mock.env(on, { DUCKY_HOME: HOME, HOME: '/ducky-kit-user', TERM_PROGRAM: 'ghostty', ...options.env })
+  mock.env(on, { SUDOCADE_HOME: HOME, HOME: '/sudocade-kit-user', TERM_PROGRAM: 'ghostty', ...options.env })
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
   on('session.state', (_: unknown, e: { status: string }) => ({ status: e.status }))
   on('turn.complete', (_: unknown, e: { answer: string }) => ({ text: e.answer }))
@@ -114,10 +114,10 @@ describe('session status', () => {
     mock.clock(on, { now: NOW })
     const w = world(on)
     await $.session.start(START)
-    expect(w.envSet).toEqual([['DUCKY_CLAUDE_MOD', '4242']])
+    expect(w.envSet).toEqual([['SUDOCADE_CLAUDE_MOD', '4242']])
     expect(w.record('sess-1')).toMatchObject({ agent: 'claude', id: 'sess-1', state: 'idle', source: 'mod', agentPid: 4242, env: { TERM_PROGRAM: 'ghostty' } })
     expect(w.writes.length).toBeGreaterThan(0)
-    for (const { path } of w.writes) expect(path).toMatch(/^\/ducky-kit-home\/sessions\/\.claude-sess-1\.json\.4242\.[a-z0-9]+\.tmp$/)
+    for (const { path } of w.writes) expect(path).toMatch(/^\/sudocade-kit-home\/sessions\/\.claude-sess-1\.json\.4242\.[a-z0-9]+\.tmp$/)
     expect(w.renames.at(-1)?.to).toBe(`${SESSIONS}/claude-sess-1.json`)
     // No temp file is left behind.
     expect([...w.files.keys()].filter((p) => p.endsWith('.tmp'))).toEqual([])
@@ -199,8 +199,8 @@ describe('session status', () => {
     await $.session.end({ reason: 'unload', sessionId: 'sess-1', resume: { id: 'sess-1' } } as never)
     await clock.settle()
     expect(w.envSet).toEqual([
-      ['DUCKY_CLAUDE_MOD', '4242'],
-      ['DUCKY_CLAUDE_MOD', undefined],
+      ['SUDOCADE_CLAUDE_MOD', '4242'],
+      ['SUDOCADE_CLAUDE_MOD', undefined],
     ])
     expect(w.record('sess-1')?.state).toBe('working')
   })
@@ -212,7 +212,7 @@ describe('session status', () => {
     await $.session.state({ status: 'busy' })
     await clock.advance(20_000)
     expect(w.writes).toEqual([])
-    expect(w.envSet).toEqual([['DUCKY_CLAUDE_MOD', '4242']])
+    expect(w.envSet).toEqual([['SUDOCADE_CLAUDE_MOD', '4242']])
     // /play answers there with a toast and starts nothing.
     expect((await $.command.run(RUN('play'))).text ?? '').toBe('')
     expect(w.runs).toEqual([])
@@ -230,7 +230,7 @@ describe('session status', () => {
   })
 })
 
-describe('the Shellduck home', () => {
+describe('the Sudocade home', () => {
   test('writes nothing into a missing home, and finds it within a second after the /play that creates it', async ($, on) => {
     const clock = mock.clock(on, { now: NOW })
     const w = world(on, { home: false })
@@ -240,7 +240,7 @@ describe('the Shellduck home', () => {
     expect(w.writes).toEqual([])
     await $.command.run(RUN('play'))
     expect(w.runs).toHaveLength(1)
-    // `ducky open` makes the home a few seconds later; no session event follows.
+    // `sudocade open` makes the home a few seconds later; no session event follows.
     await clock.advance(3_000)
     expect(w.writes).toEqual([])
     for (const d of [HOME, SESSIONS, `${HOME}/run`, `${HOME}/run/raise`]) w.dirs.add(d)
@@ -262,7 +262,7 @@ describe('the Shellduck home', () => {
     expect(w.record('sess-1')?.state).toBe('needs-input')
   })
 
-  test('a /play that could not start ducky does not watch for the home', async ($, on) => {
+  test('a /play that could not start sudocade does not watch for the home', async ($, on) => {
     const clock = mock.clock(on, { now: NOW })
     const w = world(on, { home: false, runExit: 127 })
     await $.session.start(START)
@@ -284,7 +284,7 @@ describe('raise requests', () => {
     // Another session's request is not ours.
     w.files.set(`${HOME}/run/raise/claude-other.json`, JSON.stringify({ v: 1, agent: 'claude', id: 'other', at: NOW, nonce: 'abc124', text: 'x' }))
     await clock.advance(1_000)
-    expect(w.notifies).toEqual([{ text: 'Back to api (Claude)', title: 'Shellduck' }])
+    expect(w.notifies).toEqual([{ text: 'Back to api (Claude)', title: 'Sudocade' }])
     expect(w.files.has(path)).toBe(false)
     expect(w.files.has(`${HOME}/run/raise/claude-other.json`)).toBe(true)
     await clock.advance(3_000)

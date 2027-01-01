@@ -25,7 +25,7 @@ export {
   teardownShellCommand,
   termReset,
 } from './term/index.js';
-export type { CapsCache, DuckyTerminalSession, ExitSignal, OpenTerminalOptions, ProbeFacts, ProcessLike, SessionState } from './term/index.js';
+export type { CapsCache, SudocadeTerminalSession, ExitSignal, OpenTerminalOptions, ProbeFacts, ProcessLike, SessionState } from './term/index.js';
 
 // ─── Input ───────────────────────────────────────────────────────────────────────────────────────
 export { createActionTracker, createDecoder, createHeldKeys, createHitRegistry, createInputRouter } from './input/index.js';

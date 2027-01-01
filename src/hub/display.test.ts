@@ -7,7 +7,7 @@ import type { Rect } from '../engine/contracts/index.js';
 import { Attr, FRAME_BUDGETS, MULTI_CLICK_MS, Mod, mix, rect, rgb } from '../engine/contracts/index.js';
 import { createQuantizer } from '../engine/render/index.js';
 import { testCaps } from '../engine/render/present-fixture.js';
-import type { DuckyTerminalSession } from '../engine/term/index.js';
+import type { SudocadeTerminalSession } from '../engine/term/index.js';
 import type { ReactElement } from 'react';
 import { Box, Input, Portal, Slot, Text, h, useUiEnv } from '../tui/index.js';
 import { builtinTheme } from '../tui/index.js';
@@ -18,7 +18,7 @@ import { createHubDisplay, createHubInputRouter, HUB_OWED_RETRY_MS, HUB_UI_MIN_F
 interface FakeTerm {
   /** Every tracking the display asked for, `+px` with pixel reports. */
   readonly tracking: string[];
-  readonly term: DuckyTerminalSession;
+  readonly term: SudocadeTerminalSession;
   emit(event: DecodedEvent): void;
   readonly writers: unknown[];
 }
@@ -39,7 +39,7 @@ function fakeTerm(caps: TerminalCaps = testCaps()): FakeTerm {
       return () => listeners.delete(l);
     },
     onCaps: () => () => undefined,
-  } as unknown as DuckyTerminalSession;
+  } as unknown as SudocadeTerminalSession;
   return { term, writers, tracking, emit: (e) => [...listeners].forEach((l) => l(e)) };
 }
 

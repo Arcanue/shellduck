@@ -31,7 +31,7 @@ import { drawBrawlTitleCard, renderBrawl } from './surface-render.js';
 import { tacticsOf } from './tactics/agent.js';
 import { brawlTalk } from './talk.js';
 
-/** The keys of the menus and of Tactics, where nobody walks, for the key bar of `ducky beak-brawl`. */
+/** The keys of the menus and of Tactics, where nobody walks, for the key bar of `sudocade beak-brawl`. */
 const MENU_KEYS: readonly ScreenKey[] = [
   { action: ACTION_CONFIRM, label: 'Select' },
   { action: padAction(0, 'up'), label: 'Choose' },

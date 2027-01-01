@@ -24,7 +24,7 @@ import { BTN } from './sim-types.js';
 import { DEV, renderCaper } from './surface-render.js';
 import { Pilot, readScreen, type PilotKey, type Reading } from './test-pilot.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-caper-pty-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-caper-pty-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -36,7 +36,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 200_000,
   });
 }

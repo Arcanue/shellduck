@@ -3,16 +3,16 @@
  * synthesis §1 row 6 and §3.4).
  *
  * Writers, all write-only and done in milliseconds (the same rules in all three; the plugins ship
- * the first two, so a marketplace install needs no ducky on PATH):
- * - the POSIX sh shim `ducky-report <agent> <event>` (plugin/libexec and plugin-codex/bin: the hooks
+ * the first two, so a marketplace install needs no sudocade on PATH):
+ * - the POSIX sh shim `sudocade-report <agent> <event>` (plugin/libexec and plugin-codex/bin: the hooks
  *   on macOS and Linux; about 10 ms, no JSON parser, no Node);
- * - `ducky-report.mjs` (Node built-ins only, about 25 ms), which the Windows hooks run through
- *   `ducky-report.cmd`; it alone writes the `agentpid=` header;
- * - `ducky report <agent> <event>` (the ducky CLI, src/hub/sessions/report.ts): the same writer for
+ * - `sudocade-report.mjs` (Node built-ins only, about 25 ms), which the Windows hooks run through
+ *   `sudocade-report.cmd`; it alone writes the `agentpid=` header;
+ * - `sudocade report <agent> <event>` (the sudocade CLI, src/hub/sessions/report.ts): the same writer for
  *   hooks a user wires up by hand, and the reference the two shims are tested against.
  * Each event is one file `inbox/<epoch-s>-<pid>-<agent>-<event>.evt`, written as `….tmp` then
  * renamed. The hub (the only reader) folds events into `sessions/*.json` in mtime order (name as the
- * tie-break) and deletes them; `ducky status` without a hub folds them read-only.
+ * tie-break) and deletes them; `sudocade status` without a hub folds them read-only.
  *
  * The Claude mod does not use the inbox: it writes its SessionRecord directly (sessions.ts).
  *
@@ -40,7 +40,7 @@
  * (sessions.ts TERMINAL_ENV_KEYS) and nothing else.
  *
  * Writers keep payloads small and private:
- * - Every writer exits at once when DUCKY_INTERNAL is set (sessions.ts `isInternalAgentEnv`).
+ * - Every writer exits at once when SUDOCADE_INTERNAL is set (sessions.ts `isInternalAgentEnv`).
  * - A writer reads at most INBOX_PAYLOAD_LIMITS[event] bytes of stdin (`head -c` in sh) and only
  *   searches them: what it writes after `--` is `minimalHookPayload` (session_id, cwd, and for
  *   'permission' tool_name, for 'notify' notification_type and message). The prompt, the tool input
@@ -55,7 +55,7 @@
  *   recover the (top-level) id and cwd from a body that is not valid JSON.
  * - With more than INBOX_LIMITS.writerMaxFiles events waiting, writers add none (nothing has emptied
  *   the inbox for a long while).
- * - `ducky report` stops reading stdin after REPORT_STDIN_TIMEOUT_MS.
+ * - `sudocade report` stops reading stdin after REPORT_STDIN_TIMEOUT_MS.
  */
 
 import { cleanText, isSafeAgentId, isSafeSessionId, pickTerminalEnv, type AgentId, type SessionRecord, type SessionState, type TerminalEnv } from './sessions.js';
@@ -170,7 +170,7 @@ export function minimalHookPayload(event: HookEvent, body: string, session?: str
   return out;
 }
 
-/** `ducky report` reads stdin for at most this long: a hook whose stdin never closes must not hang. */
+/** `sudocade report` reads stdin for at most this long: a hook whose stdin never closes must not hang. */
 export const REPORT_STDIN_TIMEOUT_MS = 1_500;
 
 /**
@@ -344,7 +344,7 @@ export function parseInboxEvent(text: string): InboxEventCheck {
   };
 }
 
-/** Encodes an event in the inbox format (the Node writer `ducky report`, and tests). */
+/** Encodes an event in the inbox format (the Node writer `sudocade report`, and tests). */
 export function formatInboxEvent(ev: InboxEvent, rawPayload?: string): string {
   const lines = [`agent=${ev.agent}`, `event=${ev.event}`];
   if (ev.ppid !== undefined) lines.push(`ppid=${ev.ppid}`);

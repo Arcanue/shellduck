@@ -10,11 +10,11 @@ import { terminalEnvArg, type AdapterContext, type FocusResult, type FocusTarget
 import { bundleIdFor, identifyTerminal, TERMINALS } from '../identify.js';
 import { envPrefixedArgv } from '../launch.js';
 import { appInstances } from '../mac-open.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, type SudocadeWindowAdapter } from '../types.js';
 import { terminalAppCommand } from './terminal-app.js';
 
-/** The tab config the hub window is opened from (`~/.warp/tab_configs/shellduck.toml`). */
-export const WARP_TAB_CONFIG = 'shellduck';
+/** The tab config the hub window is opened from (`~/.warp/tab_configs/sudocade.toml`). */
+export const WARP_TAB_CONFIG = 'sudocade';
 
 /** Warp's channels keep apart: each has its own link scheme and folder under the home directory. */
 const CHANNELS: Readonly<Record<string, { readonly scheme: string; readonly folder: string }>> = Object.freeze({
@@ -33,12 +33,12 @@ export function warpTabConfig(spec: OpenWindowSpec): string | undefined {
   const command = terminalAppCommand(spec.cwd, envPrefixedArgv(spec));
   if (command.includes('{{') || spec.cwd.includes('{{')) return undefined;
   return [
-    '# Written by Shellduck each time it opens its window in Warp. Safe to delete.',
+    '# Written by Sudocade each time it opens its window in Warp. Safe to delete.',
     `name = ${tomlString(spec.title)}`,
     `title = ${tomlString(spec.title)}`,
     '',
     '[[panes]]',
-    'id = "ducky"',
+    'id = "sudocade"',
     'type = "terminal"',
     `directory = ${tomlString(spec.cwd)}`,
     `commands = [${tomlString(command)}]`,
@@ -56,7 +56,7 @@ umask 077
 printf '%s' "$3" > "$1/.$2.tmp" && mv -f "$1/.$2.tmp" "$1/$2" && sleep 1`;
 
 /** The Warp adapter. */
-export function createWarpAdapter(): DuckyWindowAdapter {
+export function createWarpAdapter(): SudocadeWindowAdapter {
   const focus = async (target: Pick<FocusTarget, 'env'>, ctx: AdapterContext): Promise<FocusResult> => {
     const url = terminalEnvArg(target.env, 'WARP_FOCUS_URL');
     if (url === undefined) return failed('this Warp session did not say which pane it is in');

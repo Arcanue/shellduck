@@ -17,7 +17,7 @@ describe('drawSidebar', () => {
     // DEC-17: a standalone game has no live sessions, so the panel says where they are and never
     // promises that sessions "will appear here".
     expect(text).toContain('Sessions show in');
-    expect(text).toContain('`ducky`');
+    expect(text).toContain('`sudocade`');
     expect(text).not.toContain('will appear');
     expect(s.rowText(11)).toContain('F2');
     expect(s.rowText(11)).toContain('Hide');
@@ -66,7 +66,7 @@ describe('drawSidebar', () => {
 
 describe('wrapWords', () => {
   it('wraps greedily at word boundaries', () => {
-    expect(wrapWords(SIDEBAR_EMPTY_TEXT, 20)).toEqual(['Sessions show in the', 'hub: run `ducky`']);
+    expect(wrapWords(SIDEBAR_EMPTY_TEXT, 20)).toEqual(['Sessions show in the', 'hub: run `sudocade`']);
   });
 
   it('cuts words longer than the width and handles empty input', () => {

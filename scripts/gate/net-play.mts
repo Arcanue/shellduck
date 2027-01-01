@@ -1,7 +1,7 @@
 /**
- * Gate of stream net, through whole hubs in the pty harness (no real network: DUCKY_LAN_BIND keeps
- * every packet on loopback, DUCKY_LAN_DISCOVERY=off leaves multicast out; every hub has its own
- * temporary HOME and DUCKY_HOME):
+ * Gate of stream net, through whole hubs in the pty harness (no real network: SUDOCADE_LAN_BIND keeps
+ * every packet on loopback, SUDOCADE_LAN_DISCOVERY=off leaves multicast out; every hub has its own
+ * temporary HOME and SUDOCADE_HOME):
  *
  *   G1  two hubs pair with a code, become friends and see each other online;
  *   G2  they play Tic-Tac-Toe to the end with the mouse and the keys, and rematch (a second game);
@@ -9,8 +9,8 @@
  *       socket is open and every exit path (q, Ctrl+C twice, SIGTERM, SIGHUP, an injected crash)
  *       leaves the terminal restored and the process gone, the other hub told in words.
  *
- * Run after `npm run build` (or with DUCKY_GATE_SOURCE=1):  npx tsx scripts/gate/net-play.mts
- * Writes $DUCKY_GATE_OUT/net-play.json and screenshots net-*.png; exits 1 when a check fails.
+ * Run after `npm run build` (or with SUDOCADE_GATE_SOURCE=1):  npx tsx scripts/gate/net-play.mts
+ * Writes $SUDOCADE_GATE_OUT/net-play.json and screenshots net-*.png; exits 1 when a check fails.
  * Needs `lsof` for the socket checks (reported as skipped when it is missing).
  */
 
@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { SETTINGS_VERSION } from '../../src/hub/contracts/index.ts';
-import { GATE_DIR, DUCKY, alive, cleanup, dump, echoCheck, hubLog, hubPid, log, makeHome, restoreCheck, sleep, spawnPty, violations, writeResult, type Home, type PtySession } from './lib.mts';
+import { GATE_DIR, SUDOCADE, alive, cleanup, dump, echoCheck, hubLog, hubPid, log, makeHome, restoreCheck, sleep, spawnPty, violations, writeResult, type Home, type PtySession } from './lib.mts';
 import { backToTable, befriended, codeOn, ENDED, LAN_ENV, openCodeField, openFriends, playTtt, quitHub, rematch, says, showCode, startTicTacToe, tttUntil, words } from './net-friends.mts';
 
 interface Check {
@@ -38,7 +38,7 @@ function check(gate: string, name: string, ok: boolean, detail = ''): void {
 const PRELOAD = pathToFileURL(join(GATE_DIR, 'crash-preload.mjs')).href;
 /** Writes config.json for a home: a name, a free port and LAN on or off. */
 function configure(h: Home, name: string, on: boolean): void {
-  writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { enabled: on, explained: on, name, port: 0 } }));
+  writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { enabled: on, explained: on, name, port: 0 } }));
 }
 
 function lsof(pid: number): Promise<string[] | undefined> {
@@ -51,7 +51,7 @@ function lsof(pid: number): Promise<string[] | undefined> {
 }
 
 async function startHub(h: Home, name: string, extraEnv: Record<string, string> = {}, size: [number, number] = [100, 30]): Promise<PtySession> {
-  const app = await spawnPty([...DUCKY, 'hub'], { cols: size[0], rows: size[1], profile: 'ghostty', env: { ...h.env, ...LAN_ENV, ...extraEnv }, timeoutMs: 180_000 });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols: size[0], rows: size[1], profile: 'ghostty', env: { ...h.env, ...LAN_ENV, ...extraEnv }, timeoutMs: 180_000 });
   await app.waitFor((s) => s.contains('Next tab'), { timeoutMs: 30_000, what: `the hub of ${name}` });
   return app;
 }
@@ -74,7 +74,7 @@ async function twoHubs(): Promise<void> {
     await b.type('0ZZ-ZZZ');
     await b.key('enter');
     const refused = await b.waitFor((s) => /not (right|match)|wrong|did not|could not|isn't|invalid/i.test(words(s)) && !says('now friends')(s), { timeoutMs: 15_000, what: 'a wrong code refused' }).catch(() => undefined);
-    check('G1', 'a wrong code is refused and nobody becomes a friend', refused !== undefined && !existsSync(join(hb.ducky, 'friends.json')) || (refused !== undefined && (JSON.parse(readFileSync(join(hb.ducky, 'friends.json'), 'utf8')) as { friends: unknown[] }).friends.length === 0), refused === undefined ? 'no refusal on screen' : 'refused');
+    check('G1', 'a wrong code is refused and nobody becomes a friend', refused !== undefined && !existsSync(join(hb.sudocade, 'friends.json')) || (refused !== undefined && (JSON.parse(readFileSync(join(hb.sudocade, 'friends.json'), 'utf8')) as { friends: unknown[] }).friends.length === 0), refused === undefined ? 'no refusal on screen' : 'refused');
 
     // The right code (the first one may be spent by the wrong try). The page keeps the address and empties nothing: the field is typed over.
     await dump(b, 'net-b-after-wrong-code', false);
@@ -83,7 +83,7 @@ async function twoHubs(): Promise<void> {
     await b.type(shown.toLowerCase());
     await b.key('enter');
     await befriended(a, b);
-    const friendsOk = [ha, hb].every((h, i) => (JSON.parse(readFileSync(join(h.ducky, 'friends.json'), 'utf8')) as { friends: { name: string }[] }).friends.map((f) => f.name).join() === (i === 0 ? 'Bo' : 'Ada'));
+    const friendsOk = [ha, hb].every((h, i) => (JSON.parse(readFileSync(join(h.sudocade, 'friends.json'), 'utf8')) as { friends: { name: string }[] }).friends.map((f) => f.name).join() === (i === 0 ? 'Bo' : 'Ada'));
     check('G1', 'two hubs pair with a code, are friends and see each other online', friendsOk, 'Ada and Bo, 80x24');
     await dump(a, 'net-a-friends', true);
     await dump(b, 'net-b-friends', true);
@@ -117,7 +117,7 @@ async function twoHubs(): Promise<void> {
 
     // The host quits: the guest is told, in words.
     await quitHub(a);
-    await b.waitFor(says('Ada closed Shellduck or turned Friends off.'), { timeoutMs: 15_000, what: 'Bo told that Ada left' });
+    await b.waitFor(says('Ada closed Sudocade or turned Friends off.'), { timeoutMs: 15_000, what: 'Bo told that Ada left' });
     check('G5', 'the other hub is told in words when a hub quits mid-table', true, 'Ada quit with Ctrl+C twice');
   } catch (e) {
     check('G1', 'two-hub run', false, String(e).slice(0, 1500));
@@ -146,11 +146,11 @@ async function sockets(): Promise<void> {
       const udp = pid === undefined ? undefined : await lsof(pid);
       if (udp === undefined) check('G5', 'LAN off: no UDP socket (lsof)', true, 'skipped: lsof is not installed');
       else check('G5', 'LAN off: the hub has no UDP socket open', udp.length === 0, udp.join(' | ') || `pid ${pid}`);
-      const files = existsSync(h.ducky) ? readdirSync(h.ducky) : [];
-      const identityFiles = existsSync(join(h.ducky, 'identity')) ? readdirSync(join(h.ducky, 'identity')) : [];
+      const files = existsSync(h.sudocade) ? readdirSync(h.sudocade) : [];
+      const identityFiles = existsSync(join(h.sudocade, 'identity')) ? readdirSync(join(h.sudocade, 'identity')) : [];
     check('G5', 'LAN off: no identity key and no friends file is made', identityFiles.length === 0 && !files.includes('friends.json'), `identity folder: ${identityFiles.length} files; ${files.join(',')}`);
       await app.key('ctrl+c');
-      await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
+      await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 });
       await app.key('ctrl+c');
       await app.waitForExit({ timeoutMs: 15_000 });
     } catch (e) {
@@ -180,7 +180,7 @@ async function sockets(): Promise<void> {
       if (how === 'q') await app.key('q');
       else if (how === 'ctrl+c') {
         await app.key('ctrl+c');
-        await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
+        await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 });
         await app.key('ctrl+c');
       } else if (how === 'term') await app.signal('TERM');
       else if (how === 'hup') await app.run('hangup');

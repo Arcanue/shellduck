@@ -5,7 +5,7 @@
  *
  * `playGame` (engine/app/play.ts) seats the players itself (`defaultSeats`: you guessing first, a
  * bot setting the word), and the match drives the bot seat through the module's own `bot`, exactly
- * as `ducky play hangman` and the hub do. `--level` picks how well that bot plays (default
+ * as `sudocade play hangman` and the hub do. `--level` picks how well that bot plays (default
  * 'normal'). Tab swaps the roles before the first guess. Every letter is a guess, so there is no Q
  * to quit: Esc opens the pause menu, Ctrl+C ends the run.
  * Never run it on a terminal you are using for something else (the harness gives it its own pty).

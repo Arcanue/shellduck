@@ -14,7 +14,7 @@ import type { AdapterContext, FocusResult, FocusTarget } from '../../contracts/i
 import { bundleIdFor, isSafeBundleId, terminalDisplayName } from '../identify.js';
 import { appInstances, raiseProcess } from '../mac-open.js';
 import { emulatorOf } from '../procinfo.js';
-import { extrasOf, failed, type DuckyWindowAdapter } from '../types.js';
+import { extrasOf, failed, type SudocadeWindowAdapter } from '../types.js';
 
 /** Whether the app with `bundle` runs (LaunchServices query; undefined when it cannot be told). */
 export async function appRunning(ctx: AdapterContext, bundle: string): Promise<boolean | undefined> {
@@ -23,7 +23,7 @@ export async function appRunning(ctx: AdapterContext, bundle: string): Promise<b
 }
 
 /** The app-activation adapter. */
-export function createMacAppAdapter(): DuckyWindowAdapter {
+export function createMacAppAdapter(): SudocadeWindowAdapter {
   const activate = async (target: FocusTarget, ctx: AdapterContext, pid: number | undefined, self: boolean): Promise<FocusResult> => {
     const bundle = bundleIdFor(target.env);
     if (bundle === undefined || !isSafeBundleId(bundle)) return failed('no macOS app known for this terminal');

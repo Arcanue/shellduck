@@ -4,13 +4,13 @@
 // menu, `s` saves and returns to the page, Continue on Home names it, and Enter there resumes it;
 // saved again from the resumed game, the save holds the same state (restore identity, CR-09).
 //
-//   npx tsx scripts/gate/ports-g1.mts [profile] [WxH] [game,game,...]   -> $DUCKY_GATE_OUT/ports-g1-<profile>-<WxH>.json
-// Exit code 1 when a game fails a step. PNGs of the preview and of play go to $DUCKY_GATE_OUT.
+//   npx tsx scripts/gate/ports-g1.mts [profile] [WxH] [game,game,...]   -> $SUDOCADE_GATE_OUT/ports-g1-<profile>-<WxH>.json
+// Exit code 1 when a game fails a step. PNGs of the preview and of play go to $SUDOCADE_GATE_OUT.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { demoSlot } from '../../src/hub/app/ui/sizes.ts';
 import { previewByteBudget } from '../../src/hub/preview.ts';
-import { inGame, leaveGame, openGamePage, pauseGame, quitHub, showContinue, waitForHome, spawnPty, makeHome, DUCKY, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type PtySession, type ScreenSnapshot } from './lib.mts';
+import { inGame, leaveGame, openGamePage, pauseGame, quitHub, showContinue, waitForHome, spawnPty, makeHome, SUDOCADE, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type PtySession, type ScreenSnapshot } from './lib.mts';
 
 const profile = (process.argv[2] ?? 'ghostty') as any;
 const [cols, rows] = (process.argv[3] ?? '120x40').split('x').map(Number) as [number, number];
@@ -100,7 +100,7 @@ const tag = `${profile}-${cols}x${rows}`;
 for (const g of GAMES) {
   if (only && !only.includes(g.id)) continue;
   const h = makeHome('portsg1');
-  const app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 120_000 });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 120_000 });
   try {
     await waitForHome(app, 20_000);
     const r: any = { id: g.id, steps: {} };
@@ -158,7 +158,7 @@ for (const g of GAMES) {
         await sleep(400);
         ok('pauseMenu', await pauseGame(app, g.title).then(() => true).catch(() => false));
         ok('savedAndBack', await leaveGame(app, g.title, 'save').then(() => app.waitForText('How to play', { timeoutMs: 6000 })).then(() => true).catch(() => false));
-        const saveFile = join(h.ducky, 'saves', `${g.id}.json`);
+        const saveFile = join(h.sudocade, 'saves', `${g.id}.json`);
         const firstSave = existsSync(saveFile) ? (JSON.parse(readFileSync(saveFile, 'utf8')) as { seed: number; frame: number; data: unknown }) : undefined;
         if (!PHASE1.has(g.id)) ok('saveWritten', firstSave !== undefined);
         // Resume: Continue on Home names the one saved game, and Enter there goes on with it.

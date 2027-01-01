@@ -69,27 +69,27 @@ describe('streamIO', () => {
 describe('realEntryScript', () => {
   it('keeps a path it cannot resolve', () => {
     expect(
-      realEntryScript('/no/such/bin/ducky', () => {
+      realEntryScript('/no/such/bin/sudocade', () => {
         throw new Error('ENOENT');
       }),
-    ).toBe('/no/such/bin/ducky');
+    ).toBe('/no/such/bin/sudocade');
   });
 
-  // `npm link` and a global install put a link named `ducky` in a bin folder. Run through it,
-  // process.argv[1] is the link: without resolving it `ducky setup` found no marketplace and
-  // `ducky classic` found no cli.js.
+  // `npm link` and a global install put a link named `sudocade` in a bin folder. Run through it,
+  // process.argv[1] is the link: without resolving it `sudocade setup` found no marketplace and
+  // `sudocade classic` found no cli.js.
   it.skipIf(process.platform === 'win32')('resolves an npm bin link, so the marketplace and the classic CLI are found', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'ducky-entry-'));
+    const root = mkdtempSync(join(tmpdir(), 'sudocade-entry-'));
     try {
-      const pkg = join(root, 'lib', 'node_modules', 'shellduck');
+      const pkg = join(root, 'lib', 'node_modules', 'sudocade');
       mkdirSync(join(pkg, 'dist'), { recursive: true });
       mkdirSync(join(pkg, '.claude-plugin'), { recursive: true });
       mkdirSync(join(root, 'bin'), { recursive: true });
       writeFileSync(join(pkg, 'dist', 'main.js'), '');
       writeFileSync(join(pkg, 'dist', 'cli.js'), '');
-      writeFileSync(join(pkg, '.claude-plugin', 'marketplace.json'), '{ "name": "shellduck" }');
-      const link = join(root, 'bin', 'ducky');
-      symlinkSync(join('..', 'lib', 'node_modules', 'shellduck', 'dist', 'main.js'), link);
+      writeFileSync(join(pkg, '.claude-plugin', 'marketplace.json'), '{ "name": "sudocade" }');
+      const link = join(root, 'bin', 'sudocade');
+      symlinkSync(join('..', 'lib', 'node_modules', 'sudocade', 'dist', 'main.js'), link);
 
       const exists = (p: string): boolean => p.endsWith(join('dist', 'cli.js'));
       // Through the link nothing is found: this is what the fix is for.
@@ -97,7 +97,7 @@ describe('realEntryScript', () => {
       expect(legacyCliPath(['/usr/bin/node', link], () => false)).toBeUndefined();
 
       const real = realEntryScript(link);
-      expect(real.endsWith(join('shellduck', 'dist', 'main.js'))).toBe(true);
+      expect(real.endsWith(join('sudocade', 'dist', 'main.js'))).toBe(true);
       expect(await findPackageRoot(['/usr/bin/node', real], process.platform)).toBe(realEntryScript(pkg));
       expect(legacyCliPath(['/usr/bin/node', real], exists)).toBe(join(realEntryScript(pkg), 'dist', 'cli.js'));
     } finally {

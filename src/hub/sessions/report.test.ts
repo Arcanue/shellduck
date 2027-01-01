@@ -4,7 +4,7 @@ import { PassThrough } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runReport } from '../../commands/report.js';
 import type { CommandContext } from '../../commands/io.js';
-import { duckyPaths } from '../contracts/home.js';
+import { sudocadePaths } from '../contracts/home.js';
 import { INBOX_PAYLOAD_LIMITS, parseInboxEvent, parseInboxFileName } from '../contracts/inbox.js';
 import { readStdinCapped, reportHookEvent, sessionArg, type ReportDeps } from './report.js';
 import { readSessionSnapshot } from './snapshot.js';
@@ -85,8 +85,8 @@ describe('reportHookEvent', () => {
     expect(inboxFiles()).toHaveLength(INBOX_LIMITS.writerMaxFiles + 1);
   });
 
-  it("does nothing at all for Shellduck's own agents (stdin not even read)", async () => {
-    const d = deps('{"session_id":"x"}', { DUCKY_INTERNAL: '1' });
+  it("does nothing at all for Sudocade's own agents (stdin not even read)", async () => {
+    const d = deps('{"session_id":"x"}', { SUDOCADE_INTERNAL: '1' });
     expect(await reportHookEvent('codex', 'stop', [], d)).toBe('internal');
     expect(d.reads).toBe(0);
     expect(await reportHookEvent('claude', 'start', [], deps('{"session_id":"x"}', { CLAUDE_GAME_INTERNAL: '1' }))).toBe('internal');
@@ -120,13 +120,13 @@ describe('reportHookEvent', () => {
     expect(raw.length).toBeLessThan(INBOX_PAYLOAD_LIMITS.prompt + 1024);
   });
 
-  it('stays out of the way when the Claude mod reports the session (its DUCKY_CLAUDE_MOD marker), as the shims do', async () => {
-    const modded = deps('{"session_id":"modded"}', { DUCKY_CLAUDE_MOD: '777', CLAUDE_PID: '777' });
+  it('stays out of the way when the Claude mod reports the session (its SUDOCADE_CLAUDE_MOD marker), as the shims do', async () => {
+    const modded = deps('{"session_id":"modded"}', { SUDOCADE_CLAUDE_MOD: '777', CLAUDE_PID: '777' });
     expect(await reportHookEvent('claude', 'stop', [], modded)).toBe('mod-owns');
     expect(modded.reads).toBe(0);
     // Another process's marker (a hook of a session started by that one) does not count, nor for Codex.
-    expect(await reportHookEvent('claude', 'stop', [], deps('{"session_id":"other"}', { DUCKY_CLAUDE_MOD: '777', CLAUDE_PID: '778' }))).toBe('written');
-    expect(await reportHookEvent('codex', 'stop', [], deps('{"session_id":"cx"}', { DUCKY_CLAUDE_MOD: '777', CLAUDE_PID: '777' }))).toBe('written');
+    expect(await reportHookEvent('claude', 'stop', [], deps('{"session_id":"other"}', { SUDOCADE_CLAUDE_MOD: '777', CLAUDE_PID: '778' }))).toBe('written');
+    expect(await reportHookEvent('codex', 'stop', [], deps('{"session_id":"cx"}', { SUDOCADE_CLAUDE_MOD: '777', CLAUDE_PID: '777' }))).toBe('written');
     // A record the mod wrote earlier does not silence the hooks once the mod is gone (unloaded: no marker).
     writeRecordFile(home.paths, record({ id: 'was-modded', seq: NOW, source: 'mod' }));
     expect(await reportHookEvent('claude', 'stop', [], deps('{"session_id":"was-modded"}'))).toBe('written');
@@ -221,11 +221,11 @@ describe('readStdinCapped', () => {
   });
 });
 
-describe('runReport (ducky report)', () => {
+describe('runReport (sudocade report)', () => {
   function ctx(env: Record<string, string> = {}) {
     const lines: string[] = [];
     const c: CommandContext = {
-      env: { DUCKY_HOME: home.paths.home, ...env },
+      env: { SUDOCADE_HOME: home.paths.home, ...env },
       platform: process.platform,
       cwd: '/home/tester/proj',
       self: [],
@@ -235,7 +235,7 @@ describe('runReport (ducky report)', () => {
     return { c, lines };
   }
 
-  it('prints {} and exits 0, writing into DUCKY_HOME', async () => {
+  it('prints {} and exits 0, writing into SUDOCADE_HOME', async () => {
     const { c, lines } = ctx();
     const stdin = new PassThrough();
     stdin.end('{"session_id":"rr"}');
@@ -244,7 +244,7 @@ describe('runReport (ducky report)', () => {
     expect(code).toBe(0);
     expect(lines).toEqual(['{}']);
     expect(outcomes).toEqual(['written']);
-    expect(readdirSync(duckyPaths({ env: c.env, platform: process.platform, homedir: home.paths.home }).inbox)).toHaveLength(1);
+    expect(readdirSync(sudocadePaths({ env: c.env, platform: process.platform, homedir: home.paths.home }).inbox)).toHaveLength(1);
   });
 
   it('prints nothing for a permission request (never answers allow/deny)', async () => {
@@ -256,7 +256,7 @@ describe('runReport (ducky report)', () => {
   });
 
   it('exits 0 for bad arguments and internal agents', async () => {
-    const { c, lines } = ctx({ DUCKY_INTERNAL: '1' });
+    const { c, lines } = ctx({ SUDOCADE_INTERNAL: '1' });
     const outcomes: string[] = [];
     expect(await runReport({ agent: 'codex', event: 'stop', args: [] }, c, { homedir: home.paths.home, onOutcome: (o) => outcomes.push(o) })).toBe(0);
     expect(await runReport({ agent: '', event: '', args: [] }, ctx().c, { homedir: home.paths.home, onOutcome: (o) => outcomes.push(o) })).toBe(0);

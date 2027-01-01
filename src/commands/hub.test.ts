@@ -94,7 +94,7 @@ describe('hardExit(): the backstop’s way out', () => {
   it.skipIf(!canExecve)(
     'ends a process whose thread pool is stuck in a system call, with the hub’s exit code',
     async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'ducky-backstop-'));
+      const dir = mkdtempSync(join(tmpdir(), 'sudocade-backstop-'));
       const fifo = join(dir, 'never-written');
       execFileSync('mkfifo', [fifo]);
       const script = join(dir, 'child.mts');

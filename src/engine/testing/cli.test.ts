@@ -7,7 +7,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { TEARDOWN_SEQUENCE } from '../contracts/terminal.js';
 import { RUN_USAGE, runMain, staleDistWarning, screenMain, shotMain, type CliOut } from './cli.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'ducky-cli-test-'));
+const dir = mkdtempSync(join(tmpdir(), 'sudocade-cli-test-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 afterEach(() => vi.unstubAllEnvs());
 

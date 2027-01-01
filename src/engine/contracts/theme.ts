@@ -67,7 +67,7 @@ export interface ThemeTokens {
     readonly primary: Color;
     readonly secondary: Color;
   };
-  /** The Shellduck brand colours, the same hue family in every theme. */
+  /** The Sudocade brand colours, the same hue family in every theme. */
   readonly brand: {
     readonly duckYellow: Color;
     readonly pondTeal: Color;

@@ -1,7 +1,7 @@
 /**
  * Quack Bluff's controls (report 04 §5.5): ↑/↓ change the quantity, ←/→ the face, Enter bids what the
  * wheel shows, B calls Bluff!, E makes the exact call, digits 1–6 pick the face, ? shows how to play,
- * Q goes to the hub's menu (or quits under `ducky play`). With the mouse: the wheel's arrows, the
+ * Q goes to the hub's menu (or quits under `sudocade play`). With the mouse: the wheel's arrows, the
  * scroll wheel over the quantity or the face (anywhere else on the wheel spins the quantity), and the
  * BID, BLUFF! and SPOT ON buttons; a click on the pond moves on after a reveal. Before the first
  * roll of a local match the match-setup card (setup.ts) takes the same keys (↑/↓ row, ←/→ choice,
@@ -53,7 +53,7 @@ export const QB_KEYMAP: Keymap = Object.freeze({
     ),
     Object.freeze({ id: ACTION_HELP, label: 'How to play', description: 'Show or hide how to play', group: 'context' as const, priority: 10 }),
     Object.freeze({ id: ACTION_CLICK, label: 'Click', description: 'Use the bid wheel and buttons with the mouse', group: 'nav' as const, priority: 30, hint: false }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     Object.freeze({ action: ACTION_MORE, chords: Object.freeze([parseChord('up'), code('w'), parseChord('k'), parseChord('+')]) }),

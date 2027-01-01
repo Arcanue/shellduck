@@ -1,9 +1,9 @@
-// Playing in the hub (`ducky hub` from source, harness pty, windows faked): Cloud Hopper, Snake and
+// Playing in the hub (`sudocade hub` from source, harness pty, windows faked): Cloud Hopper, Snake and
 // Tic-Tac-Toe launched from the search beside the sessions column; pause menu, F2, Exit game
 // to Continue; sessions appearing and changing state while a game runs (seeded record files plus
 // Codex events from the real hook writer); a click on a sidebar session pausing the game and
 // running the jump through the (fake) window chain; a classic game handed the terminal and the hub
-// back after it; `ducky open` from a second shell finding the one hub. Skipped without a pty.
+// back after it; `sudocade open` from a second shell finding the one hub. Skipped without a pty.
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,7 +14,7 @@ import { REPO_ROOT, ptySupported } from '../engine/testing/paths.js';
 import type { PtySession } from '../engine/testing/pty.js';
 import { eventsOf, findFrames, recordingFromEvents } from '../engine/testing/recording.js';
 import { HeadlessScreen, type ScreenSnapshot } from '../engine/testing/screen.js';
-import { DUCKY_FROM_SOURCE, atHome, codexHookEvent, expectCleanExit, fakeRuns, makeHubHome, playGame, quitHub, seedClaudeSession, selectGame, shot, showContinue, startDucky, until, waitForHome, type HubHome } from './testing/hub-harness.js';
+import { SUDOCADE_FROM_SOURCE, atHome, codexHookEvent, expectCleanExit, fakeRuns, makeHubHome, playGame, quitHub, seedClaudeSession, selectGame, shot, showContinue, startSudocade, until, waitForHome, type HubHome } from './testing/hub-harness.js';
 
 let homes: HubHome[] = [];
 afterEach(() => {
@@ -28,10 +28,10 @@ const home = (): HubHome => {
 };
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-/** `ducky open --json` from a second, non-interactive process (what /play and !ducky run). */
-function duckyOpen(h: HubHome): Promise<{ readonly code: number | null; readonly out: string }> {
+/** `sudocade open --json` from a second, non-interactive process (what /play and !sudocade run). */
+function sudocadeOpen(h: HubHome): Promise<{ readonly code: number | null; readonly out: string }> {
   return new Promise((resolve) => {
-    const child = execFile(DUCKY_FROM_SOURCE[0]!, [...DUCKY_FROM_SOURCE.slice(1), 'open', '--json'], { cwd: REPO_ROOT, env: { ...process.env, ...h.env }, timeout: 20_000 }, (error, stdout) =>
+    const child = execFile(SUDOCADE_FROM_SOURCE[0]!, [...SUDOCADE_FROM_SOURCE.slice(1), 'open', '--json'], { cwd: REPO_ROOT, env: { ...process.env, ...h.env }, timeout: 20_000 }, (error, stdout) =>
       resolve({ code: error === null ? 0 : typeof error.code === 'number' ? error.code : 1, out: stdout }),
     );
     child.stdin?.end();
@@ -128,7 +128,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
     const h = home();
     // Somebody works: with nobody at work a game has the whole window.
     seedClaudeSession(h, 'web-1', { state: 'working', cwd: '/work/web-app', title: 'Fix login', sinceAgoMs: 30_000 });
-    const app = await startDucky(h, ['hub']);
+    const app = await startSudocade(h, ['hub']);
     try {
       await waitForHome(app);
       await playGame(app, 'Cloud Hopper');
@@ -167,7 +167,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
       await shot(app, 'play-continue-shelf');
       await quitHub(app);
       expectCleanExit(app);
-      expect(JSON.parse(readFileSync(join(h.ducky, 'saves', 'cloud-hopper.json'), 'utf8'))).toMatchObject({ v: 1, gameId: 'cloud-hopper' });
+      expect(JSON.parse(readFileSync(join(h.sudocade, 'saves', 'cloud-hopper.json'), 'utf8'))).toMatchObject({ v: 1, gameId: 'cloud-hopper' });
     } finally {
       await app.close();
     }
@@ -175,7 +175,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
 
   it('plays Snake and Tic-Tac-Toe from the search, then quits the hub from a live game', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 160, rows: 48 });
+    const app = await startSudocade(h, ['hub'], { cols: 160, rows: 48 });
     try {
       await waitForHome(app);
       await playGame(app, 'Snake');
@@ -205,7 +205,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
       await shot(app, 'play-tic-tac-toe-160x48');
       await quitHub(app);
       expectCleanExit(app);
-      expect(JSON.parse(readFileSync(join(h.ducky, 'saves', 'snake.json'), 'utf8'))).toMatchObject({ gameId: 'snake' });
+      expect(JSON.parse(readFileSync(join(h.sudocade, 'saves', 'snake.json'), 'utf8'))).toMatchObject({ gameId: 'snake' });
     } finally {
       await app.close();
     }
@@ -213,7 +213,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
 
   it('q opens the pause menu in every engine game, keeps the run, and frames stay within 64 KB at 160×48', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 160, rows: 48 });
+    const app = await startSudocade(h, ['hub'], { cols: 160, rows: 48 });
     try {
       await waitForHome(app);
 
@@ -319,7 +319,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
   // out over two frames. Here: NO frame over 64 KiB, and the picture is whole afterwards.
   it('at 200×60 no frame of a Cloud Hopper run is over 64 KB, crash, retry and menu included, and the picture is whole', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 200, rows: 60 });
+    const app = await startSudocade(h, ['hub'], { cols: 200, rows: 60 });
     try {
       await waitForHome(app);
       await playGame(app, 'Cloud Hopper');
@@ -352,7 +352,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
       // full suite, a CI runner) the ladder may leave 30 fps within the first frames, and then a
       // whole-view repaint of about 80 KB fits its cap and is sent whole, as designed. The hub logs
       // every rung change, so each frame is held to the cap that was in force when it went out.
-      const rungs = readFileSync(join(h.ducky, 'log', 'hub.log'), 'utf8')
+      const rungs = readFileSync(join(h.sudocade, 'log', 'hub.log'), 'utf8')
         .split('\n')
         .flatMap((line) => {
           const m = /^(\S+) \S+\s+quality: (\d+) fps/.exec(line);
@@ -407,10 +407,10 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
 
   it('a save that cannot be read is cleared with a notice, and the game starts fresh', async () => {
     const h = home();
-    mkdirSync(join(h.ducky, 'saves'), { recursive: true });
-    const save = join(h.ducky, 'saves', 'snake.json');
+    mkdirSync(join(h.sudocade, 'saves'), { recursive: true });
+    const save = join(h.sudocade, 'saves', 'snake.json');
     writeFileSync(save, '{"v":1,"gameId":"snake","data":{"rules":');
-    const app = await startDucky(h, ['hub'], { cols: 160, rows: 48 });
+    const app = await startSudocade(h, ['hub'], { cols: 160, rows: 48 });
     try {
       await waitForHome(app);
       await playGame(app, 'Snake');
@@ -437,7 +437,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
     const h = home();
     seedClaudeSession(h, 'web-1', { state: 'working', cwd: '/work/web-app', title: 'Fix login', sinceAgoMs: 30_000 });
     seedClaudeSession(h, 'api-1', { state: 'done', cwd: '/work/api-server', title: 'Add tests', sinceAgoMs: 5_000 });
-    const app = await startDucky(h, ['hub']);
+    const app = await startSudocade(h, ['hub']);
     try {
       await waitForHome(app);
       await playGame(app, 'Cloud Hopper');
@@ -461,13 +461,13 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
       await shot(app, 'sessions-jump-paused');
       // The jump ran through the window chain (the hub logs every jump and its steps); on macOS the
       // AppleScript and app-activation steps reached the fake runner instead of a real window.
-      const log = join(h.ducky, 'log', 'hub.log');
+      const log = join(h.sudocade, 'log', 'hub.log');
       await until(() => readFileSync(log, 'utf8').includes('windows: claude-api-1 →'), 'the jump in the log');
       if (process.platform === 'darwin') expect(fakeRuns(h).some((r) => r.kind === 'run' && r.argv[0] === 'osascript')).toBe(true);
-      // Back from the agent: `ducky open` (what /play and !ducky run) finds the same paused game.
+      // Back from the agent: `sudocade open` (what /play and !sudocade run) finds the same paused game.
       await app.key('2');
       await app.waitFor((s) => /Cloud Hopper paused|▶ Cloud Hopper/.test(s.lines[0]!), { timeoutMs: 3000, what: 'the hub over the paused game' });
-      const reopen = await duckyOpen(h);
+      const reopen = await sudocadeOpen(h);
       expect(reopen.code).toBe(0);
       expect(JSON.parse(reopen.out)).toMatchObject({ outcome: 'focused', exitCode: 0 });
       const again = await app.waitForText('PAUSED · Cloud Hopper', { timeoutMs: 5000 });
@@ -484,7 +484,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
 
   it('hands the terminal to a classic game and comes back when it quits', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 100, rows: 34 });
+    const app = await startSudocade(h, ['hub'], { cols: 100, rows: 34 });
     try {
       await waitForHome(app);
       await playGame(app, 'Block Drop');
@@ -495,7 +495,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
       await app.key('q');
       await waitForHome(app, 15_000);
       // The hub knows it was played.
-      await until(() => readFileSync(join(h.ducky, 'store', 'library.json'), 'utf8').includes('block-drop'), 'the game in the library');
+      await until(() => readFileSync(join(h.sudocade, 'store', 'library.json'), 'utf8').includes('block-drop'), 'the game in the library');
       await shot(app, 'classic-back-in-hub');
       await quitHub(app, 'q');
       expectCleanExit(app);
@@ -506,7 +506,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
 
   it('a closed window (SIGHUP to the job) while a classic game has the terminal ends the hub at once, socket and all', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 100, rows: 34 });
+    const app = await startSudocade(h, ['hub'], { cols: 100, rows: 34 });
     try {
       await waitForHome(app);
       await playGame(app, 'Block Drop');
@@ -516,7 +516,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
       const exit = await app.waitForExit({ timeoutMs: 5000 });
       expect(Date.now() - sent).toBeLessThan(4000);
       expect(exit.code).toBe(129);
-      const log = readFileSync(join(h.ducky, 'log', 'hub.log'), 'utf8');
+      const log = readFileSync(join(h.sudocade, 'log', 'hub.log'), 'utf8');
       expect(log).toContain('hub stopped {"code":129}');
       expect(log).toContain('ipc: closed');
     } finally {
@@ -537,7 +537,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
     ];
     for (const [i, how] of cases.entries()) {
       const h = home();
-      const app = await startDucky(h, ['hub'], { cols: 100, rows: 34 });
+      const app = await startSudocade(h, ['hub'], { cols: 100, rows: 34 });
       try {
         await waitForHome(app);
         await playGame(app, 'Block Drop');
@@ -545,7 +545,7 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
         // Start the game: whole-screen frames flow from here on. A different moment each run.
         await app.key('space');
         await sleep(500 + i * 41);
-        const pid = (JSON.parse(readFileSync(join(h.ducky, 'run', 'hub.json'), 'utf8')) as { pid: number }).pid;
+        const pid = (JSON.parse(readFileSync(join(h.sudocade, 'run', 'hub.json'), 'utf8')) as { pid: number }).pid;
         if (how === 'hub:SIGHUP' || how === 'hub:SIGTERM') process.kill(pid, how.slice(4) as NodeJS.Signals);
         else await app.signal(how.slice(4));
         const exit = await app.waitForExit({ timeoutMs: 8000 });
@@ -560,15 +560,15 @@ describe.skipIf(!ptySupported())('playing in the hub', () => {
     }
   }, 240_000);
 
-  it('`ducky open` runs the hub here when no window can open; a second `ducky open` finds the same hub', async () => {
+  it('`sudocade open` runs the hub here when no window can open; a second `sudocade open` finds the same hub', async () => {
     const h = home();
-    const app = await startDucky(h, ['open']);
+    const app = await startSudocade(h, ['open']);
     try {
       await waitForHome(app);
-      const second = await duckyOpen(h);
+      const second = await sudocadeOpen(h);
       expect(second.code).toBe(0);
       expect(JSON.parse(second.out)).toMatchObject({ outcome: 'focused', exitCode: 0 });
-      const info = JSON.parse(readFileSync(join(h.ducky, 'run', 'hub.json'), 'utf8')) as { pid: number };
+      const info = JSON.parse(readFileSync(join(h.sudocade, 'run', 'hub.json'), 'utf8')) as { pid: number };
       expect(info.pid).toBeGreaterThan(0);
       await quitHub(app);
       expectCleanExit(app);

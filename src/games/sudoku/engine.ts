@@ -25,7 +25,7 @@ import { deserializeSudoku, serializeSudoku } from './module-save.js';
 import { CUES, CUE_KIT_FALLBACK, drainSudoku, initSudoku, stepSudoku, sudokuIdle, sudokuViewport, sudokuXp, type SudokuGame, type SudokuInput } from './module-state.js';
 import { drawSudokuTitleCard, renderSudoku } from './surface-render.js';
 
-/** The keys of the list of levels, for the key bar of `ducky sudoku`. */
+/** The keys of the list of levels, for the key bar of `sudocade sudoku`. */
 const MENU_KEYS: readonly ScreenKey[] = [
   { action: ACTION_CONFIRM, label: 'Start' },
   { action: ACTION_UP, label: 'Choose' },

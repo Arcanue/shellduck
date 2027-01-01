@@ -62,7 +62,7 @@ export function hubHelp(chain: readonly Keymap[], tier: GlyphTier, options: { re
 
 /**
  * A game's description of a key in a few words: without what stands in brackets, and without a second
- * sentence. A game says there what the key does in `ducky play` too; the sheet is only read here.
+ * sentence. A game says there what the key does in `sudocade play` too; the sheet is only read here.
  */
 export function shortHelp(text: string): string {
   const said = text.replace(/\s*\([^)]*\)/g, '').replace(/^In the hub: /, '').split(/\. |[.;:](?:\s|$)/)[0]!.trim();

@@ -584,7 +584,7 @@ export interface Surface {
 }
 
 /**
- * The surface that owns storage: the hub (or `ducky play`) holds it, the presenter presents it, and
+ * The surface that owns storage: the hub (or `sudocade play`) holds it, the presenter presents it, and
  * hot paths that hold it may write `storage.cells` directly. Everyone else gets a view.
  */
 export interface RootSurface extends Surface {

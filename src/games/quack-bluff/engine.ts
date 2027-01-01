@@ -40,7 +40,7 @@ import { MAX_QUIP, type QbGame, type QbInput } from './state.js';
 import { qbTalk } from './talk.js';
 import { CUES, CUE_KIT_FALLBACK, drainQb, newQb, qbIdle, qbXp, stepQb } from './step.js';
 
-/** The keys of the setup card, for the key bar of `ducky quack-bluff`. */
+/** The keys of the setup card, for the key bar of `sudocade quack-bluff`. */
 const SETUP_KEYS: readonly ScreenKey[] = [
   { action: ACTION_BID, label: 'Start' },
   { action: ACTION_MORE, label: 'Row' },

@@ -33,7 +33,7 @@ import { createTmuxAdapter } from './adapters/tmux.js';
 import { createWarpAdapter } from './adapters/warp.js';
 import { createWeztermAdapter } from './adapters/wezterm.js';
 import { createAppActivateAdapter, createConhostAdapter, createWindowsTerminalAdapter, createWinWindowAdapter } from './adapters/windows.js';
-import type { DuckyWindowAdapter } from './types.js';
+import type { SudocadeWindowAdapter } from './types.js';
 
 /** Options for the built-ins. */
 export interface BuiltinAdapterOptions {
@@ -44,7 +44,7 @@ export interface BuiltinAdapterOptions {
 }
 
 /** Every built-in adapter (all platforms), in a stable order. */
-export function builtinWindowAdapters(platform: string, options: BuiltinAdapterOptions = {}): DuckyWindowAdapter[] {
+export function builtinWindowAdapters(platform: string, options: BuiltinAdapterOptions = {}): SudocadeWindowAdapter[] {
   return [
     createTmuxAdapter(),
     createGhosttyMacAdapter(),

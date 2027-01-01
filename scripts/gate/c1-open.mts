@@ -1,13 +1,13 @@
-// Gate criterion 1: `ducky open`. The window path with a stand-in adapter whose window is a detached
+// Gate criterion 1: `sudocade open`. The window path with a stand-in adapter whose window is a detached
 // harness pty (open-entry.mts); focus when a hub runs; five opens at once; kill -9 and the stale
 // socket; the --here and no-window fallback paths in the harness pty. Every pid it signals is a hub
 // it started from its own temp home (run/hub.json there).
 //
-//   npx tsx scripts/gate/c1-open.mts            -> $DUCKY_GATE_OUT/c1-open.json
+//   npx tsx scripts/gate/c1-open.mts            -> $SUDOCADE_GATE_OUT/c1-open.json
 import { execFile } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { waitForHome, spawnPty, makeHome, DUCKY, DIST, GATE_DIR, REPO, sleep, cleanup, restoreCheck, echoCheck, hubPid, duckyOpen, writeResult, alive, GATE_ENV, type Home } from './lib.mts';
+import { waitForHome, spawnPty, makeHome, SUDOCADE, DIST, GATE_DIR, REPO, sleep, cleanup, restoreCheck, echoCheck, hubPid, sudocadeOpen, writeResult, alive, GATE_ENV, type Home } from './lib.mts';
 
 const ENTRY = join(GATE_DIR, 'open-entry.mts');
 const out: any = {};
@@ -50,23 +50,23 @@ async function hubArgs(pid: number): Promise<string> {
     out.launch = { outcome: a.outcome, steps: a.steps, ms: a.ms, exit: a.exitCode };
     const pid1 = hubPid(h);
     out.launchHub = { pid: pid1, alive: alive(pid1), args: pid1 ? await hubArgs(pid1) : null, windows: windows(h).length };
-    // B: hub running → focus (the real CLI, as /play and !ducky run it).
+    // B: hub running → focus (the real CLI, as /play and !sudocade run it).
     out.focus = [];
     for (let i = 0; i < 5; i++) {
-      const f = await duckyOpen(h, ['--json']);
+      const f = await sudocadeOpen(h, ['--json']);
       const j = JSON.parse(f.out.trim());
       out.focus.push({ code: f.code, outcome: j.outcome, precision: j.precision, ms: f.ms });
     }
     // Also --from codex (fixed wording, no directions in JSON).
-    const fc = await duckyOpen(h, ['--json', '--from', 'codex']);
+    const fc = await sudocadeOpen(h, ['--json', '--from', 'codex']);
     out.focusCodex = fc.out.trim();
-    const fplain = await duckyOpen(h, ['--from', 'claude']);
+    const fplain = await sudocadeOpen(h, ['--from', 'claude']);
     out.focusPlain = { code: fplain.code, out: fplain.out.trim(), err: fplain.err.trim() };
     // C: quit it (SIGTERM, as a closed window would be HUP).
     signal(pid1, 'SIGTERM');
     out.quitGone = await waitGone(pid1);
-    out.afterQuit = { hubJson: existsSync(join(h.ducky, 'run', 'hub.json')), sock: existsSync(join(h.ducky, 'run', 'hub.sock')) };
-    // D: five `ducky open` at once with no hub.
+    out.afterQuit = { hubJson: existsSync(join(h.sudocade, 'run', 'hub.json')), sock: existsSync(join(h.sudocade, 'run', 'hub.sock')) };
+    // D: five `sudocade open` at once with no hub.
     writeFileSync(join(h.dir, 'windows.log'), '');
     const five = await Promise.all(Array.from({ length: 5 }, () => openViaWindow(h)));
     out.five = { outcomes: five.map((r) => r.outcome), ms: five.map((r) => r.ms), codes: five.map((r) => r.code), windows: windows(h).length };
@@ -76,8 +76,8 @@ async function hubArgs(pid: number): Promise<string> {
     signal(pid2, 'SIGKILL');
     await waitGone(pid2);
     await sleep(300);
-    const sockPath = join(h.ducky, 'run', 'hub.sock');
-    out.stale = { sockLeft: existsSync(sockPath) && lstatSync(sockPath).isSocket(), hubJsonLeft: existsSync(join(h.ducky, 'run', 'hub.json')) };
+    const sockPath = join(h.sudocade, 'run', 'hub.sock');
+    out.stale = { sockLeft: existsSync(sockPath) && lstatSync(sockPath).isSocket(), hubJsonLeft: existsSync(join(h.sudocade, 'run', 'hub.json')) };
     const st = await new Promise<string>((r) => execFile(process.execPath, [join(DIST, 'main.js'), 'status', '--json'], { env: { PATH: process.env.PATH ?? '', ...h.env }, timeout: 10_000 }, (_e, o) => r(o.trim())));
     out.stale.status = st.slice(0, 200);
     writeFileSync(join(h.dir, 'windows.log'), '');
@@ -94,7 +94,7 @@ async function hubArgs(pid: number): Promise<string> {
     signal(pid4, 'SIGTERM');
     out.finalGone = await waitGone(pid4);
     // Non-interactive with no window possible (the agent path when every adapter fails): one fixed line, exit 1.
-    const na = await duckyOpen(h, ['--from', 'codex']);
+    const na = await sudocadeOpen(h, ['--from', 'codex']);
     out.noWindowAgent = { code: na.code, out: na.out.trim(), err: na.err.trim(), ms: na.ms };
   } finally {
     const left = hubPid(h);
@@ -108,12 +108,12 @@ async function hubArgs(pid: number): Promise<string> {
 {
   const h = makeHome('c1f');
   try {
-    const here = await spawnPty([...DUCKY, 'open', '--here'], { cols: 100, rows: 30, env: h.env, timeoutMs: 60_000 });
+    const here = await spawnPty([...SUDOCADE, 'open', '--here'], { cols: 100, rows: 30, env: h.env, timeoutMs: 60_000 });
     try {
       await waitForHome(here, 20_000);
       const pid = hubPid(h);
       out.here = { hubPid: pid, args: pid ? await hubArgs(pid) : null };
-      const f = await duckyOpen(h, ['--json']);
+      const f = await sudocadeOpen(h, ['--json']);
       out.here.secondOpen = JSON.parse(f.out.trim()).outcome;
       await here.key('q');
       const ex = await here.waitForExit({ timeoutMs: 10_000 });
@@ -123,8 +123,8 @@ async function hubArgs(pid: number): Promise<string> {
     } finally {
       await here.close();
     }
-    // `ducky open` in a terminal when no window can open (DUCKY_NO_WINDOWS): runs the hub here.
-    const fb = await spawnPty([...DUCKY, 'open'], { cols: 100, rows: 30, env: h.env, timeoutMs: 60_000 });
+    // `sudocade open` in a terminal when no window can open (SUDOCADE_NO_WINDOWS): runs the hub here.
+    const fb = await spawnPty([...SUDOCADE, 'open'], { cols: 100, rows: 30, env: h.env, timeoutMs: 60_000 });
     try {
       await waitForHome(fb, 20_000);
       const pid = hubPid(h);
@@ -135,12 +135,12 @@ async function hubArgs(pid: number): Promise<string> {
       out.fallback.exitAfterKill9 = ex.code;
       out.fallback.restoredByLauncher = restoreCheck(fb).ok;
       out.fallback.restoreProblems = (restoreCheck(fb) as any).problems;
-      out.fallback.sockLeft = existsSync(join(h.ducky, 'run', 'hub.sock'));
+      out.fallback.sockLeft = existsSync(join(h.sudocade, 'run', 'hub.sock'));
     } finally {
       await fb.close();
     }
-    // Recovery in a fresh terminal: `ducky open` again.
-    const again = await spawnPty([...DUCKY, 'open'], { cols: 100, rows: 30, env: h.env, timeoutMs: 60_000 });
+    // Recovery in a fresh terminal: `sudocade open` again.
+    const again = await spawnPty([...SUDOCADE, 'open'], { cols: 100, rows: 30, env: h.env, timeoutMs: 60_000 });
     try {
       const t0 = Date.now();
       await waitForHome(again, 20_000);

@@ -1,17 +1,17 @@
 /**
  * Gate of playing a friend on the game's own screen: two whole hubs in the pty harness, each with
- * its own temporary HOME and DUCKY_HOME, on 127.0.0.1 only and without multicast. Ada hosts, Bo
+ * its own temporary HOME and SUDOCADE_HOME, on 127.0.0.1 only and without multicast. Ada hosts, Bo
  * joins; for every game in GAMES: start (both screens show the game, no setup screen, the friend's
  * name), a few moves on both sides, the end on both screens, back to the table.
  * Chess also has both ducks and the quick chat: in the middle of the match, while Bo has paused, and
  * "Good game!" from both under the end cards.
  * Tic-Tac-Toe also goes through a rematch, a pause, a look at another part of the hub and giving up;
- * DUCKY_GATE_ONLY=rps through a pause, running out of time and a friend who quits (100 s);
- * DUCKY_GATE_ONLY=four-in-a-row through a friend's computer that falls silent, comes back, and stays away.
+ * SUDOCADE_GATE_ONLY=rps through a pause, running out of time and a friend who quits (100 s);
+ * SUDOCADE_GATE_ONLY=four-in-a-row through a friend's computer that falls silent, comes back, and stays away.
  *
- * Run (from the repo root):  DUCKY_GATE_SOURCE=1 npx tsx scripts/gate/net-lan-engine.mts
- * Options: DUCKY_GATE_SIZE=160x48 (default) or any size; DUCKY_GATE_ONLY=<game id>,... plays only those.
- * Writes $DUCKY_GATE_OUT/net-lan-engine-<size>.json and screenshots; exits 1 when a check fails.
+ * Run (from the repo root):  SUDOCADE_GATE_SOURCE=1 npx tsx scripts/gate/net-lan-engine.mts
+ * Options: SUDOCADE_GATE_SIZE=160x48 (default) or any size; SUDOCADE_GATE_ONLY=<game id>,... plays only those.
+ * Writes $SUDOCADE_GATE_OUT/net-lan-engine-<size>.json and screenshots; exits 1 when a check fails.
  * Never touches the real home, never opens a window, never plays sound; leaves no process behind.
  */
 
@@ -21,12 +21,12 @@ import { join } from 'node:path';
 import { SETTINGS_VERSION } from '../../src/hub/contracts/index.ts';
 import { DUCK_FILE_VERSION } from '../../src/hub/duck/model.ts';
 import { xpAtLevel } from '../../src/hub/duck/rules.ts';
-import { DUCKY, alive, cleanup, dump, hubPid, log, makeHome, sleep, spawnPty, writeResult, type Home, type PtySession, type ScreenSnapshot } from './lib.mts';
+import { SUDOCADE, alive, cleanup, dump, hubPid, log, makeHome, sleep, spawnPty, writeResult, type Home, type PtySession, type ScreenSnapshot } from './lib.mts';
 import { befriended, clickOn, LAN_ENV, openCodeField, openFriends, says, showCode, words } from './net-friends.mts';
 
-const [COLS, ROWS] = (process.env['DUCKY_GATE_SIZE'] ?? '160x48').split('x').map(Number) as [number, number];
+const [COLS, ROWS] = (process.env['SUDOCADE_GATE_SIZE'] ?? '160x48').split('x').map(Number) as [number, number];
 const SIZE = `${COLS}x${ROWS}`;
-const ONLY = (process.env['DUCKY_GATE_ONLY'] ?? '').split(',').filter((x) => x !== '');
+const ONLY = (process.env['SUDOCADE_GATE_ONLY'] ?? '').split(',').filter((x) => x !== '');
 const WAIT = 30_000;
 
 const checks: { readonly name: string; readonly ok: boolean; readonly detail: string }[] = [];
@@ -259,13 +259,13 @@ const GAMES: readonly GameScript[] = [
 /** A home with a duck of its own, so that the pictures show whose is whose. */
 const home = (tag: string, name: string, breed: string, xp: number): Home => {
   const h = makeHome(`lan-engine-${tag}`);
-  writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { enabled: true, explained: true, name, port: 0 } }));
-  mkdirSync(join(h.ducky, 'store'), { recursive: true, mode: 0o700 });
-  writeFileSync(join(h.ducky, 'store', 'duck.json'), JSON.stringify({ v: DUCK_FILE_VERSION, duck: { name, breed, hatchedAt: 1 }, xp, celebrated: 50 }));
+  writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { enabled: true, explained: true, name, port: 0 } }));
+  mkdirSync(join(h.sudocade, 'store'), { recursive: true, mode: 0o700 });
+  writeFileSync(join(h.sudocade, 'store', 'duck.json'), JSON.stringify({ v: DUCK_FILE_VERSION, duck: { name, breed, hatchedAt: 1 }, xp, celebrated: 50 }));
   return h;
 };
 const start = async (h: Home): Promise<PtySession> => {
-  const app = await spawnPty([...DUCKY, 'hub'], { cols: COLS, rows: ROWS, profile: 'ghostty', env: { ...h.env, ...LAN_ENV }, timeoutMs: 600_000 });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols: COLS, rows: ROWS, profile: 'ghostty', env: { ...h.env, ...LAN_ENV }, timeoutMs: 600_000 });
   await app.waitFor((s) => s.text().includes('Friends') || s.text().includes('Next tab'), { timeoutMs: 60_000, what: 'a hub' });
   await sleep(500);
   return app;

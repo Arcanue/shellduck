@@ -11,7 +11,7 @@ import { automationHint, FIT_HANDLER, isProcessRunning, posixCommandLine, runApp
 import { identifyTerminal, TERMINALS } from '../identify.js';
 import { envPrefixedArgv } from '../launch.js';
 import { hubWindowSize, sizeArgs } from '../mac-open.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, type SudocadeWindowAdapter } from '../types.js';
 
 const PROCESS = TERMINALS.iterm2.macProcess!;
 const BUNDLE = TERMINALS.iterm2.bundleId!;
@@ -75,7 +75,7 @@ export function cdAndExec(dir: string, argv: readonly string[]): string {
 }
 
 /** The iTerm2 adapter. */
-export function createITerm2Adapter(): DuckyWindowAdapter {
+export function createITerm2Adapter(): SudocadeWindowAdapter {
   const run = async (target: Pick<FocusTarget, 'tty' | 'env'>, ctx: AdapterContext): Promise<FocusResult> => {
     const guid = itermSessionGuid(target.env.ITERM_SESSION_ID);
     const tty = target.tty !== undefined && isSafeTtyPath(target.tty) ? target.tty : undefined;

@@ -9,13 +9,15 @@
 
 export type Medal = 'bronze' | 'silver' | 'gold';
 
-/** The `gameId` of the hub-wide achievements. */
+/** The `gameId` of the hub-wide achievements. It is in players' files, so it keeps the app's old name. */
 export const HUB_ACHIEVEMENTS_ID = 'ducky';
+/** What a person types and reads for it (`sudocade achievements sudocade`). */
+export const HUB_ACHIEVEMENTS_WORD = 'sudocade';
 
 export interface AchievementView {
   /** `<gameId>/<id>`, or `ducky/<id>` for the hub-wide ones. */
   readonly key: string;
-  /** 'ducky' for the hub-wide ones. */
+  /** HUB_ACHIEVEMENTS_ID for the hub-wide ones. */
   readonly gameId: string;
   readonly id: string;
   /** '???' for a hidden one that is still locked. */

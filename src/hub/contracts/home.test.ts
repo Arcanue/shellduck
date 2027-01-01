@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { DUCKY_HOME_SH, privateDirProblems, redactText } from './home.js';
+import { SUDOCADE_HOME_SH, privateDirProblems, redactText } from './home.js';
 import {
   atomicTempPath,
   basenameOf,
   cleanLogText,
   dirnameOf,
-  duckyPaths,
+  sudocadePaths,
   hubEndpoint,
   isAbsolutePath,
   isClaimStale,
   joinPath,
+  oldDefaultHome,
   redact,
-  resolveDuckyHome,
+  resolveSudocadeHome,
   rotationPlan,
   socketPathLimit,
   TEMP_FILE_PATTERN,
@@ -57,66 +58,81 @@ describe('paths', () => {
   });
 });
 
-describe('resolveDuckyHome', () => {
-  it('uses ~/.ducky on macOS', () => {
-    expect(resolveDuckyHome(mac())).toEqual({ path: '/Users/duck/.ducky', source: 'default' });
+describe('resolveSudocadeHome', () => {
+  it('uses ~/.sudocade on macOS', () => {
+    expect(resolveSudocadeHome(mac())).toEqual({ path: '/Users/duck/.sudocade', source: 'default' });
   });
 
   it('uses XDG_STATE_HOME on Linux, ignoring relative values', () => {
-    expect(resolveDuckyHome(linux()).path).toBe('/home/duck/.local/state/ducky');
-    expect(resolveDuckyHome(linux({ XDG_STATE_HOME: '/var/st' })).path).toBe('/var/st/ducky');
-    expect(resolveDuckyHome(linux({ XDG_STATE_HOME: 'rel' })).path).toBe('/home/duck/.local/state/ducky');
+    expect(resolveSudocadeHome(linux()).path).toBe('/home/duck/.local/state/sudocade');
+    expect(resolveSudocadeHome(linux({ XDG_STATE_HOME: '/var/st' })).path).toBe('/var/st/sudocade');
+    expect(resolveSudocadeHome(linux({ XDG_STATE_HOME: 'rel' })).path).toBe('/home/duck/.local/state/sudocade');
   });
 
   it('uses LOCALAPPDATA on Windows', () => {
-    expect(resolveDuckyHome(win({ LOCALAPPDATA: 'C:\\Users\\Duck\\AppData\\Local' })).path).toBe('C:\\Users\\Duck\\AppData\\Local\\ducky');
-    expect(resolveDuckyHome(win()).path).toBe('C:\\Users\\Duck\\AppData\\Local\\ducky');
+    expect(resolveSudocadeHome(win({ LOCALAPPDATA: 'C:\\Users\\Duck\\AppData\\Local' })).path).toBe('C:\\Users\\Duck\\AppData\\Local\\sudocade');
+    expect(resolveSudocadeHome(win()).path).toBe('C:\\Users\\Duck\\AppData\\Local\\sudocade');
   });
 
-  it('honours an absolute DUCKY_HOME and warns about a relative one', () => {
-    expect(resolveDuckyHome(mac({ DUCKY_HOME: '/tmp/dh/' }))).toEqual({ path: '/tmp/dh', source: 'env' });
-    const r = resolveDuckyHome(mac({ DUCKY_HOME: 'dh' }));
+  it('still honours DUCKY_HOME when SUDOCADE_HOME is not set', () => {
+    expect(resolveSudocadeHome(mac({ DUCKY_HOME: '/tmp/old/' }))).toEqual({ path: '/tmp/old', source: 'env' });
+    expect(resolveSudocadeHome(mac({ DUCKY_HOME: '/tmp/old', SUDOCADE_HOME: '' })).path).toBe('/tmp/old');
+    expect(resolveSudocadeHome(mac({ DUCKY_HOME: '/tmp/old', SUDOCADE_HOME: '/tmp/new' })).path).toBe('/tmp/new');
+    // A new value that is wrong is told, not covered up by the old one.
+    expect(resolveSudocadeHome(mac({ DUCKY_HOME: '/tmp/old', SUDOCADE_HOME: 'rel' }))).toMatchObject({ source: 'default', warning: expect.stringContaining('SUDOCADE_HOME') });
+    expect(resolveSudocadeHome(mac({ DUCKY_HOME: 'rel' })).warning).toContain('DUCKY_HOME');
+  });
+
+  it('knows where the home was under the old name', () => {
+    expect(oldDefaultHome(mac())).toBe('/Users/duck/.ducky');
+    expect(oldDefaultHome(linux({ XDG_STATE_HOME: '/var/st' }))).toBe('/var/st/ducky');
+    expect(oldDefaultHome(win())).toBe('C:\\Users\\Duck\\AppData\\Local\\ducky');
+  });
+
+  it('honours an absolute SUDOCADE_HOME and warns about a relative one', () => {
+    expect(resolveSudocadeHome(mac({ SUDOCADE_HOME: '/tmp/dh/' }))).toEqual({ path: '/tmp/dh', source: 'env' });
+    const r = resolveSudocadeHome(mac({ SUDOCADE_HOME: 'dh' }));
     expect(r.source).toBe('default');
     expect(r.warning).toMatch(/absolute/);
   });
 
-  // RT-16: an empty DUCKY_HOME (`DUCKY_HOME= ducky …`) used the default silently.
-  it('warns about an empty DUCKY_HOME too', () => {
-    const r = resolveDuckyHome(mac({ DUCKY_HOME: '' }));
-    expect(r).toMatchObject({ path: '/Users/duck/.ducky', source: 'default' });
-    expect(r.warning).toBe('DUCKY_HOME is set but empty; using the default home');
+  // RT-16: an empty SUDOCADE_HOME (`SUDOCADE_HOME= sudocade …`) used the default silently.
+  it('warns about an empty SUDOCADE_HOME too', () => {
+    const r = resolveSudocadeHome(mac({ SUDOCADE_HOME: '' }));
+    expect(r).toMatchObject({ path: '/Users/duck/.sudocade', source: 'default' });
+    expect(r.warning).toBe('SUDOCADE_HOME is set but empty; using the default home');
   });
 });
 
 describe('hubEndpoint', () => {
   it('puts the socket in run/ on macOS', () => {
-    const p = duckyPaths(mac());
-    expect(p.endpoint).toEqual({ kind: 'unix', path: '/Users/duck/.ducky/run/hub.sock', dir: '/Users/duck/.ducky/run', fallback: false });
+    const p = sudocadePaths(mac());
+    expect(p.endpoint).toEqual({ kind: 'unix', path: '/Users/duck/.sudocade/run/hub.sock', dir: '/Users/duck/.sudocade/run', fallback: false });
   });
 
   it('prefers XDG_RUNTIME_DIR on Linux for the default home only', () => {
-    expect(duckyPaths(linux({ XDG_RUNTIME_DIR: '/run/user/1000' })).endpoint).toMatchObject({ path: '/run/user/1000/ducky/hub.sock', fallback: false });
-    expect(duckyPaths(linux({ XDG_RUNTIME_DIR: '/run/user/1000', DUCKY_HOME: '/tmp/t' })).endpoint).toMatchObject({ path: '/tmp/t/run/hub.sock' });
+    expect(sudocadePaths(linux({ XDG_RUNTIME_DIR: '/run/user/1000' })).endpoint).toMatchObject({ path: '/run/user/1000/sudocade/hub.sock', fallback: false });
+    expect(sudocadePaths(linux({ XDG_RUNTIME_DIR: '/run/user/1000', SUDOCADE_HOME: '/tmp/t' })).endpoint).toMatchObject({ path: '/tmp/t/run/hub.sock' });
   });
 
   it('falls back to a short /tmp path when the socket path is too long', () => {
     const long = `/Users/${'d'.repeat(120)}`;
-    const e = hubEndpoint(mac({}, long), resolveDuckyHome(mac({}, long)));
+    const e = hubEndpoint(mac({}, long), resolveSudocadeHome(mac({}, long)));
     expect(e.kind).toBe('unix');
     if (e.kind !== 'unix') return;
     expect(e.fallback).toBe(true);
-    expect(e.dir).toBe('/tmp/ducky-501');
+    expect(e.dir).toBe('/tmp/sudocade-501');
     expect(utf8Length(e.path)).toBeLessThanOrEqual(socketPathLimit('darwin'));
-    expect(e.path).toMatch(/^\/tmp\/ducky-501\/[0-9a-f]{8}\.sock$/);
+    expect(e.path).toMatch(/^\/tmp\/sudocade-501\/[0-9a-f]{8}\.sock$/);
   });
 
   it('uses a per-user named pipe on Windows', () => {
-    const a = duckyPaths(win());
-    const b = duckyPaths({ ...win(), username: 'Other' });
+    const a = sudocadePaths(win());
+    const b = sudocadePaths({ ...win(), username: 'Other' });
     expect(a.endpoint.kind).toBe('pipe');
-    expect(a.endpoint.path).toMatch(/^\\\\\.\\pipe\\shellduck-[0-9a-f]{8}$/);
+    expect(a.endpoint.path).toMatch(/^\\\\\.\\pipe\\sudocade-[0-9a-f]{8}$/);
     expect(a.endpoint.path).not.toBe(b.endpoint.path);
-    expect(a.launcher.endsWith('ducky-hub.cmd')).toBe(true);
+    expect(a.launcher.endsWith('sudocade-hub.cmd')).toBe(true);
   });
 
   it('has the documented limits', () => {
@@ -126,15 +142,15 @@ describe('hubEndpoint', () => {
   });
 });
 
-describe('duckyPaths', () => {
+describe('sudocadePaths', () => {
   it('lays out every file under the home', () => {
-    const p = duckyPaths(mac({ DUCKY_HOME: '/tmp/dh' }));
+    const p = sudocadePaths(mac({ SUDOCADE_HOME: '/tmp/dh' }));
     expect(p.hubInfo).toBe('/tmp/dh/run/hub.json');
     expect(p.launchLock).toBe('/tmp/dh/run/launch-hub.lock');
     expect(p.sessions).toBe('/tmp/dh/sessions');
     expect(p.inbox).toBe('/tmp/dh/inbox');
     expect(p.config).toBe('/tmp/dh/config.json');
-    expect(p.launcher).toBe('/tmp/dh/bin/ducky-hub');
+    expect(p.launcher).toBe('/tmp/dh/bin/sudocade-hub');
     expect(p.hubLog).toBe('/tmp/dh/log/hub.log');
     expect(Object.isFrozen(p)).toBe(true);
   });
@@ -173,24 +189,28 @@ describe('atomic writes, claims and logs', () => {
   });
 });
 
-describe('DUCKY_HOME_SH', () => {
-  // The sh resolver the hook shims use must agree with resolveDuckyHome (runs the real /bin/sh; never touches a home).
+describe('SUDOCADE_HOME_SH', () => {
+  // The sh resolver the hook shims use must agree with resolveSudocadeHome (runs the real /bin/sh; never touches a home).
   const run = process.platform === 'win32' ? it.skip : it;
-  run('resolves the same home as resolveDuckyHome', () => {
+  run('resolves the same home as resolveSudocadeHome', () => {
     const cases: Record<string, string>[] = [
       {},
-      { DUCKY_HOME: '/tmp/ducky-test-home/' },
-      { DUCKY_HOME: '/tmp/ducky-test-home//' },
-      { DUCKY_HOME: 'relative/home' },
-      { DUCKY_HOME: '' },
+      { SUDOCADE_HOME: '/tmp/sudocade-test-home/' },
+      { SUDOCADE_HOME: '/tmp/sudocade-test-home//' },
+      { SUDOCADE_HOME: 'relative/home' },
+      { SUDOCADE_HOME: '' },
+      { DUCKY_HOME: '/tmp/old-home/' },
+      { DUCKY_HOME: '/tmp/old-home', SUDOCADE_HOME: '' },
+      { DUCKY_HOME: '/tmp/old-home', SUDOCADE_HOME: '/tmp/new-home' },
+      { DUCKY_HOME: '/tmp/old-home', SUDOCADE_HOME: 'relative' },
       { XDG_STATE_HOME: '/tmp/xdg-state/' },
       { XDG_STATE_HOME: 'relative-state' },
     ];
     for (const extra of cases) {
-      const home = '/tmp/ducky home test';
+      const home = '/tmp/sudocade home test';
       const env = { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: home, ...extra };
-      const out = execFileSync('/bin/sh', ['-c', `${DUCKY_HOME_SH}\nprintf '%s' "$ducky_home"`], { env, encoding: 'utf8' });
-      expect(out, JSON.stringify(extra)).toBe(resolveDuckyHome({ env, platform: process.platform, homedir: home }).path);
+      const out = execFileSync('/bin/sh', ['-c', `${SUDOCADE_HOME_SH}\nprintf '%s' "$sudocade_home"`], { env, encoding: 'utf8' });
+      expect(out, JSON.stringify(extra)).toBe(resolveSudocadeHome({ env, platform: process.platform, homedir: home }).path);
     }
   });
 });
@@ -235,6 +255,6 @@ describe('redactText', () => {
   });
 
   it('gives the raise directory its own path', () => {
-    expect(duckyPaths(mac()).raise).toBe('/Users/duck/.ducky/run/raise');
+    expect(sudocadePaths(mac()).raise).toBe('/Users/duck/.sudocade/run/raise');
   });
 });

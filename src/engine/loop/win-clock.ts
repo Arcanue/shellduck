@@ -33,7 +33,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
-public static class DuckyTicker {
+public static class SudocadeTicker {
   [DllImport("kernel32.dll")] static extern IntPtr CreateWaitableTimerExW(IntPtr sa, IntPtr name, uint flags, uint access);
   [DllImport("kernel32.dll")] static extern bool SetWaitableTimer(IntPtr t, ref long due, int period, IntPtr fn, IntPtr arg, bool resume);
   [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr h, uint ms);
@@ -53,7 +53,7 @@ public static class DuckyTicker {
   }
 }
 '@
-exit [DuckyTicker]::Run()`;
+exit [SudocadeTicker]::Run()`;
 
 /** A running helper: `wait` asks for one pulse; `onPulse` hears it (the first one means ready). */
 export interface Ticker {

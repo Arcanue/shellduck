@@ -1,4 +1,4 @@
-// `ducky open` and `ducky status` as commands (src/commands/open.ts, status.ts): real wiring, fake
+// `sudocade open` and `sudocade status` as commands (src/commands/open.ts, status.ts): real wiring, fake
 // window service, temporary home, captured output. Runs against the endpoint of this platform (a
 // Unix socket in the temp home; on Windows the named pipe derived from it). Nothing is skipped on
 // Windows; the command that starts the hub is the platform's (`hubArgv`: the launcher script on
@@ -42,7 +42,7 @@ function context(h: TempHome, env: Record<string, string> = {}): Captured {
       env: { ...h.env, PATH: '/usr/bin:/bin', LANG: 'en_US.UTF-8', ...env },
       platform: process.platform,
       cwd: h.dir,
-      self: ['/opt/node', '/opt/ducky/main.js'],
+      self: ['/opt/node', '/opt/sudocade/main.js'],
       io: { out: (l) => out.push(l), err: (l) => err.push(l) },
       version: '0.3.0',
     },
@@ -52,9 +52,9 @@ function context(h: TempHome, env: Record<string, string> = {}): Captured {
 const args = (over: Partial<OpenArgs> = {}): OpenArgs => ({ from: 'shell', here: false, json: false, ...over });
 
 /**
- * The command `ducky open` starts the hub with on this platform (launch.ts `hubCommand`). POSIX: the
+ * The command `sudocade open` starts the hub with on this platform (launch.ts `hubCommand`). POSIX: the
  * launcher itself for a window, through sh when it runs inline. Windows: cmd.exe on the launcher, or
- * ducky itself when the temp home's path is not safe on a cmd.exe line.
+ * sudocade itself when the temp home's path is not safe on a cmd.exe line.
  */
 function hubArgv(h: TempHome, c: Captured, hubArgs: readonly string[], inline: boolean): string[] {
   if (posix) return inline ? ['/bin/sh', h.paths.launcher, ...hubArgs] : [h.paths.launcher, ...hubArgs];
@@ -77,7 +77,7 @@ describe('runOpen', () => {
     await hub(h);
     const c = context(h);
     expect(await runOpen(args(), c.ctx, base(h))).toBe(0);
-    expect(c.out).toEqual(['Shellduck is open in another window.']);
+    expect(c.out).toEqual(['Sudocade is open in another window.']);
     expect(c.err).toEqual([]);
   });
 
@@ -115,11 +115,11 @@ describe('runOpen', () => {
       }),
     });
     expect(code).toBe(0);
-    expect(JSON.parse(c.out[0]!)).toMatchObject({ outcome: 'launched', message: 'Shellduck: snake is starting in the hub window.' });
+    expect(JSON.parse(c.out[0]!)).toMatchObject({ outcome: 'launched', message: 'Sudocade: snake is starting in the hub window.' });
     expect(seen).toHaveLength(1);
     expect(seen[0]!.setting).toEqual({ kind: 'adapter', id: 'kitty' });
     expect(seen[0]!.spec.argv).toEqual(hubArgv(h, c, ['hub', '--window', '--from', 'claude', '--session', 'sess-1'], false));
-    expect(seen[0]!.spec.env).toMatchObject({ DUCKY_HUB: '1', DUCKY_HOME: h.dir });
+    expect(seen[0]!.spec.env).toMatchObject({ SUDOCADE_HUB: '1', SUDOCADE_HOME: h.dir });
     expect(seen[0]!.spec.env).not.toHaveProperty('CLAUDECODE');
     expect(seen[0]!.spec.invoking).toMatchObject({ TERM_PROGRAM: 'ghostty' });
   });
@@ -137,13 +137,13 @@ describe('runOpen', () => {
       },
     });
     expect(code).toBe(0);
-    expect(c.out).toEqual(['Shellduck closed.']);
+    expect(c.out).toEqual(['Sudocade closed.']);
     expect(ran?.argv).toEqual(hubArgv(h, c, ['hub', '--from', 'shell', '--game', 'snake'], true));
-    expect(ran?.env).toMatchObject({ DUCKY_HOME: h.dir });
+    expect(ran?.env).toMatchObject({ SUDOCADE_HOME: h.dir });
   });
 
   it('never gives agent callers the hub’s directions in JSON', () => {
-    const r: OpenResult = { outcome: 'focused', exitCode: 0, message: 'Shellduck is open in another window.', directions: 'It is in window "x"', steps: [] };
+    const r: OpenResult = { outcome: 'focused', exitCode: 0, message: 'Sudocade is open in another window.', directions: 'It is in window "x"', steps: [] };
     expect(printableOpenResult(r, args({ from: 'claude', json: true }))).not.toHaveProperty('directions');
     expect(printableOpenResult(r, args({ from: 'codex', json: true }))).not.toHaveProperty('directions');
     expect(printableOpenResult(r, args({ json: true }))).toHaveProperty('directions');
@@ -155,7 +155,7 @@ describe('runStatus', () => {
     const h = (home = await makeTempHome());
     const c = context(h);
     expect(await runStatus({ json: false }, c.ctx, { homedir: h.dir })).toBe(0);
-    expect(c.out[0]).toBe('Hub       not running (`ducky` opens it)');
+    expect(c.out[0]).toBe('Hub       not running (`sudocade` opens it)');
   });
 
   it('prints the StatusReport as JSON with notes on stderr, never the token', async () => {
@@ -179,40 +179,40 @@ describe('runStatus', () => {
   });
 });
 
-// RT-16: a relative or empty DUCKY_HOME was ignored without a word, so a script that meant another
-// home quietly used the real one. `ducky open` and `ducky status` say so, once, on stderr. (The
+// RT-16: a relative or empty SUDOCADE_HOME was ignored without a word, so a script that meant another
+// home quietly used the real one. `sudocade open` and `sudocade status` say so, once, on stderr. (The
 // default home these tests fall back to is inside the temp directory: `homedir` is injected.)
-describe('a DUCKY_HOME that is ignored', () => {
-  const RELATIVE = 'ducky-rt16-relative/home';
-  const WARNING = `Shellduck: DUCKY_HOME must be an absolute path; ignoring "${RELATIVE}"`;
+describe('a SUDOCADE_HOME that is ignored', () => {
+  const RELATIVE = 'sudocade-rt16-relative/home';
+  const WARNING = `Sudocade: SUDOCADE_HOME must be an absolute path; ignoring "${RELATIVE}"`;
 
-  it('ducky status says so once on stderr and reads the default home', async () => {
+  it('sudocade status says so once on stderr and reads the default home', async () => {
     const h = (home = await makeTempHome());
-    const c = context(h, { DUCKY_HOME: RELATIVE });
+    const c = context(h, { SUDOCADE_HOME: RELATIVE });
     expect(await runStatus({ json: true }, c.ctx, { homedir: h.dir, loadSnapshot: async () => async () => [] })).toBe(0);
     expect(c.err).toEqual([WARNING]);
     expect(JSON.parse(c.out[0]!)).toMatchObject({ hub: { running: false } });
     // The text form too, and an empty value has its own line.
-    const text = context(h, { DUCKY_HOME: RELATIVE });
+    const text = context(h, { SUDOCADE_HOME: RELATIVE });
     expect(await runStatus({ json: false }, text.ctx, { homedir: h.dir, loadSnapshot: async () => async () => [] })).toBe(0);
     expect(text.err).toEqual([WARNING]);
-    const empty = context(h, { DUCKY_HOME: '' });
+    const empty = context(h, { SUDOCADE_HOME: '' });
     expect(await runStatus({ json: true }, empty.ctx, { homedir: h.dir, loadSnapshot: async () => async () => [] })).toBe(0);
-    expect(empty.err).toEqual(['Shellduck: DUCKY_HOME is set but empty; using the default home']);
+    expect(empty.err).toEqual(['Sudocade: SUDOCADE_HOME is set but empty; using the default home']);
     // An absolute one is used as given: nothing to say.
     const fine = context(h);
     expect(await runStatus({ json: true }, fine.ctx, { homedir: h.dir, loadSnapshot: async () => async () => [] })).toBe(0);
     expect(fine.err).toEqual([]);
-    expect(existsSync(join(process.cwd(), 'ducky-rt16-relative'))).toBe(false);
+    expect(existsSync(join(process.cwd(), 'sudocade-rt16-relative'))).toBe(false);
   });
 
-  it('ducky open says so once on stderr, before its own message, and creates nothing under the relative path', async () => {
+  it('sudocade open says so once on stderr, before its own message, and creates nothing under the relative path', async () => {
     const h = (home = await makeTempHome());
-    const c = context(h, { DUCKY_HOME: RELATIVE });
+    const c = context(h, { SUDOCADE_HOME: RELATIVE });
     expect(await runOpen(args({ from: 'claude' }), c.ctx, base(h))).toBe(1);
     expect(c.err).toEqual([WARNING, OPEN_NO_TERMINAL_MESSAGE]);
     expect(c.out).toEqual([]);
-    expect(existsSync(join(process.cwd(), 'ducky-rt16-relative'))).toBe(false);
-    expect(existsSync(join(h.dir, 'ducky-rt16-relative'))).toBe(false);
+    expect(existsSync(join(process.cwd(), 'sudocade-rt16-relative'))).toBe(false);
+    expect(existsSync(join(h.dir, 'sudocade-rt16-relative'))).toBe(false);
   });
 });

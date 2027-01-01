@@ -1,10 +1,10 @@
-// Sound in the whole hub (`ducky hub` from source, harness pty, windows faked), with the recording
-// sink (`DUCKY_FAKE_AUDIO=<file>`): every cue, loop and volume the hub asks its player for lands in
+// Sound in the whole hub (`sudocade hub` from source, harness pty, windows faked), with the recording
+// sink (`SUDOCADE_FAKE_AUDIO=<file>`): every cue, loop and volume the hub asks its player for lands in
 // a file instead of a speaker. Cues while navigating and playing, none while a preview runs, mute
 // and volume that work and persist, the bar and Settings › Sound true to the state. Skipped without
 // a pty.
 //
-// `DUCKY_SHOTS=<dir>` keeps a PNG of each screen at 80×24, 120×40 and 200×60 for a person to look at.
+// `SUDOCADE_SHOTS=<dir>` keeps a PNG of each screen at 80×24, 120×40 and 200×60 for a person to look at.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ptySupported } from '../../engine/testing/paths.js';
 import type { PtySession } from '../../engine/testing/pty.js';
 import type { ScreenSnapshot } from '../../engine/testing/screen.js';
-import { expectCleanExit, makeHubHome, quitHub, settled, shot, showInShelf, startDucky, taglineOf, waitForHome, lineWords, type HubHome } from '../testing/hub-harness.js';
+import { expectCleanExit, makeHubHome, quitHub, settled, shot, showInShelf, startSudocade, taglineOf, waitForHome, lineWords, type HubHome } from '../testing/hub-harness.js';
 
 let homes: HubHome[] = [];
 afterEach(() => {
@@ -33,9 +33,9 @@ function soundHome(audio: Record<string, unknown> = {}): { readonly home: HubHom
   const home = makeHubHome();
   homes.push(home);
   const log = join(home.dir, 'audio.ndjson');
-  writeFileSync(join(home.ducky, 'config.json'), JSON.stringify({ v: 1, audio: { musicSource: 'procedural', ...audio } }));
-  // DUCKY_MUSIC_DIR=none: the same hub on every machine, whether or not a pack was built in this checkout.
-  return { home, log, env: { DUCKY_FAKE_AUDIO: log, DUCKY_MUSIC_DIR: 'none' } };
+  writeFileSync(join(home.sudocade, 'config.json'), JSON.stringify({ v: 1, audio: { musicSource: 'procedural', ...audio } }));
+  // SUDOCADE_MUSIC_DIR=none: the same hub on every machine, whether or not a pack was built in this checkout.
+  return { home, log, env: { SUDOCADE_FAKE_AUDIO: log, SUDOCADE_MUSIC_DIR: 'none' } };
 }
 
 const lines = (log: string): Line[] =>
@@ -85,12 +85,12 @@ const rowSays = (s: ScreenSnapshot, label: string, value: string): boolean => li
 /** What the page says when the player itself is off. A hub that is only muted must not say it. */
 const OFF_FOR_THIS_RUN = 'Sound is turned off for this run.';
 
-const config = (home: HubHome): { audio?: Record<string, unknown> } => JSON.parse(readFileSync(join(home.ducky, 'config.json'), 'utf8')) as { audio?: Record<string, unknown> };
+const config = (home: HubHome): { audio?: Record<string, unknown> } => JSON.parse(readFileSync(join(home.sudocade, 'config.json'), 'utf8')) as { audio?: Record<string, unknown> };
 
 describe.skipIf(!ptySupported())('sound in the hub under the harness', () => {
   it('plays cues while navigating and playing, none for a preview, and music by context', async () => {
     const { home, log, env } = soundHome();
-    const app = await startDucky(home, ['hub'], { env });
+    const app = await startSudocade(home, ['hub'], { env });
     try {
       await booted(app);
       // The duck says hello and the hub theme loops.
@@ -173,7 +173,7 @@ describe.skipIf(!ptySupported())('sound in the hub under the harness', () => {
 
   it('m mutes and unmutes, the volume slider works, and both are still set after a restart', async () => {
     const { home, log, env } = soundHome();
-    let app = await startDucky(home, ['hub'], { env });
+    let app = await startSudocade(home, ['hub'], { env });
     try {
       await booted(app);
       await until(() => plays(log).includes('duck.quack'), 'the hello');
@@ -225,7 +225,7 @@ describe.skipIf(!ptySupported())('sound in the hub under the harness', () => {
       await app.close();
 
       const log2 = `${log}.2`;
-      app = await startDucky(home, ['hub'], { env: { DUCKY_FAKE_AUDIO: log2 } });
+      app = await startSudocade(home, ['hub'], { env: { SUDOCADE_FAKE_AUDIO: log2 } });
       await booted(app, true);
       expect(config(home).audio).toMatchObject({ muted: true, master: 0.4, musicSource: 'procedural' });
       await app.key('down');
@@ -250,7 +250,7 @@ describe.skipIf(!ptySupported())('sound in the hub under the harness', () => {
   ] as const) {
     it(`says muted in the bar and in Settings › Sound at ${cols}×${rows}`, async () => {
       const { home, env } = soundHome();
-      const app = await startDucky(home, ['hub'], { env, cols, rows });
+      const app = await startSudocade(home, ['hub'], { env, cols, rows });
       try {
         await booted(app);
         await app.key('m');
@@ -273,8 +273,8 @@ describe.skipIf(!ptySupported())('sound in the hub under the harness', () => {
   it('a hub whose sound is turned off for the run says so in Settings › Sound', async () => {
     const home = makeHubHome();
     homes.push(home);
-    // No DUCKY_FAKE_AUDIO: the harness home (DUCKY_NO_WINDOWS) is an automated run, so sound is off.
-    const app = await startDucky(home, ['hub']);
+    // No SUDOCADE_FAKE_AUDIO: the harness home (SUDOCADE_NO_WINDOWS) is an automated run, so sound is off.
+    const app = await startSudocade(home, ['hub']);
     try {
       await waitForHome(app);
       await openSound(app, 'On', '80%');

@@ -1,4 +1,4 @@
-// The `ducky open` driver against real in-process hubs: focus, launch, the claim, restart, fallbacks.
+// The `sudocade open` driver against real in-process hubs: focus, launch, the claim, restart, fallbacks.
 // Runs against the endpoint of this platform (a Unix socket in the temp home; on Windows the named
 // pipe derived from it).
 //
@@ -89,7 +89,7 @@ describe('runOpenFlow', () => {
     await hub(h, handler);
     const rec = { windows: 0, here: 0, claims: [] };
     const r = await runOpenFlow(args({ session: 'sess-9' }), deps(h, {}, rec));
-    expect(r).toMatchObject({ outcome: 'focused', exitCode: 0, hubVersion: '0.3.0', precision: 'window', message: 'Shellduck is open in another window.' });
+    expect(r).toMatchObject({ outcome: 'focused', exitCode: 0, hubVersion: '0.3.0', precision: 'window', message: 'Sudocade is open in another window.' });
     expect(handler.calls).toEqual(['focus:shell:sess-9']);
     expect(rec).toEqual({ windows: 0, here: 0, claims: [] });
   });
@@ -99,7 +99,7 @@ describe('runOpenFlow', () => {
     const handler = fakeHandler();
     await hub(h, handler);
     const r = await runOpenFlow(args({ game: 'snake' }), deps(h));
-    expect(r).toMatchObject({ outcome: 'focused', message: 'Shellduck: snake is starting in the hub window.' });
+    expect(r).toMatchObject({ outcome: 'focused', message: 'Sudocade: snake is starting in the hub window.' });
     expect(handler.calls).toEqual(['open:snake']);
   });
 
@@ -122,7 +122,7 @@ describe('runOpenFlow', () => {
         rec,
       ),
     );
-    expect(r).toMatchObject({ outcome: 'launched', exitCode: 0, message: 'Shellduck: snake is starting in the hub window.' });
+    expect(r).toMatchObject({ outcome: 'launched', exitCode: 0, message: 'Sudocade: snake is starting in the hub window.' });
     expect(r.steps).toEqual(expect.arrayContaining(['connect', 'claim', 'window', 'window:fixture', 'wait:launched', 'open']));
     expect(rec.windows).toBe(1);
     expect(rec.claims[0]?.won).toBe(true);
@@ -143,7 +143,7 @@ describe('runOpenFlow', () => {
     const h = (home = await makeTempHome());
     const rec = { windows: 0, here: 0, claims: [] as ClaimOutcome[] };
     const a = await runOpenFlow(args(), deps(h, { interactive: true, runHere: async () => (rec.here++, 0) }, rec));
-    expect(a).toMatchObject({ outcome: 'ran-here', exitCode: 0, message: 'Shellduck closed.' });
+    expect(a).toMatchObject({ outcome: 'ran-here', exitCode: 0, message: 'Sudocade closed.' });
     expect(rec).toMatchObject({ windows: 1, here: 1 });
     const b = await runOpenFlow(args({ here: true }), deps(h, { interactive: true, runHere: async () => 3 }, rec));
     expect(b).toMatchObject({ outcome: 'failed', exitCode: 3 });
@@ -217,7 +217,7 @@ describe('runOpenFlow', () => {
       args(),
       deps(h, {
         version: '0.4.0',
-        // The launcher is rewritten for this ducky before the old hub is asked to restart (so it
+        // The launcher is rewritten for this sudocade before the old hub is asked to restart (so it
         // comes back as 0.4.0, not as the old command the launcher still named).
         prepareRestart: async () => void order.push(`prepare after ${seen.join(',')}`),
       }),
@@ -254,7 +254,7 @@ describe('runOpenFlow', () => {
     await hub(h, old);
     const r = await runOpenFlow(args(), deps(h, { version: '0.4.0' }));
     expect(r).toMatchObject({ outcome: 'focused', hubOutdated: true, hubVersion: '0.3.0' });
-    expect(r.message).toMatch(/older than this ducky/);
+    expect(r.message).toMatch(/older than this sudocade/);
     expect(old.calls).toEqual(['focus:shell']);
   });
 
@@ -346,7 +346,7 @@ describe('runOpenFlow under contention', () => {
         interactive: true,
         openWindow: async () => ({ ok: false, reason: 'no-adapters' }),
         runHere: async () => {
-          // The inline hub is starting: another `ducky open` arrives before it has bound.
+          // The inline hub is starting: another `sudocade open` arrives before it has bound.
           second = runOpenFlow(args(), deps(h, { interactive: true }, recB));
           await new Promise((r) => setTimeout(r, 150));
           await hub(h);

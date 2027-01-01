@@ -86,18 +86,18 @@ function splitDashDash(argv: readonly string[]): { opts: string[]; command: stri
 }
 
 export const RUN_USAGE = `usage: scripts/harness/run.sh [options] -- <command…>
-       scripts/harness/run.sh [options] --ducky "<args>"     (node <dist>/main.js <args>)
+       scripts/harness/run.sh [options] --sudocade "<args>"     (node <dist>/main.js <args>)
 
   --cols N --rows N      terminal size in cells (default 120x40)
   --px WxH               text-area size in pixels
   --profile NAME         terminal to impersonate: ${TERMINAL_PROFILES.join(', ')} (default ghostty)
   --keys DSL             input script, e.g. "wait 1s; key down; key enter; wait 500ms"
   --keys-file FILE       input script from a file
-  --out DIR              output directory (default $TMPDIR/ducky-harness)
+  --out DIR              output directory (default $TMPDIR/sudocade-harness)
   --name NAME            output base name (default: from the command)
   --env KEY=VALUE        extra environment (repeatable)
-  --no-isolate           use the real DUCKY_HOME / CLAUDE_GAME_HOME (default: a fresh temp dir)
-  --dist DIR             build output for --ducky (default ./dist)
+  --no-isolate           use the real SUDOCADE_HOME / CLAUDE_GAME_HOME (default: a fresh temp dir)
+  --dist DIR             build output for --sudocade (default ./dist)
   --at POINT             screen to show: auto (default), end, mark:<label>, frame:<n>, time:<ms>
   --end HOW              after the script: term (default), wait, hangup, kill
   --timeout SECONDS      hard limit (default 120)
@@ -127,7 +127,7 @@ export async function runMain(argv: readonly string[], io: CliOut = processOut):
         name: { type: 'string' },
         env: { type: 'string', multiple: true },
         'no-isolate': { type: 'boolean' },
-        ducky: { type: 'string' },
+        sudocade: { type: 'string' },
         dist: { type: 'string' },
         at: { type: 'string' },
         end: { type: 'string' },
@@ -156,12 +156,12 @@ export async function runMain(argv: readonly string[], io: CliOut = processOut):
   }
   try {
     const dist = resolve(values.dist ?? join(REPO_ROOT, 'dist'));
-    const cmd = values.ducky !== undefined ? ['node', join(dist, 'main.js'), ...values.ducky.split(/\s+/).filter(Boolean)] : command;
+    const cmd = values.sudocade !== undefined ? ['node', join(dist, 'main.js'), ...values.sudocade.split(/\s+/).filter(Boolean)] : command;
     if (cmd.length === 0) {
-      io.err(`no command: put it after --, or use --ducky "<args>"\n${RUN_USAGE}`);
+      io.err(`no command: put it after --, or use --sudocade "<args>"\n${RUN_USAGE}`);
       return 2;
     }
-    if (values.ducky !== undefined) {
+    if (values.sudocade !== undefined) {
       const warn = staleDistWarning(dist, join(REPO_ROOT, 'src'));
       if (warn) io.err(warn);
     }
@@ -171,7 +171,7 @@ export async function runMain(argv: readonly string[], io: CliOut = processOut):
     if (end !== 'term' && end !== 'wait' && end !== 'hangup' && end !== 'kill') throw new Error(`--end must be term, wait, hangup or kill`);
     let keys = values.keys ?? '';
     if (values['keys-file']) keys = `${await readFile(values['keys-file'], 'utf8')}\n${keys}`;
-    const name = safeName(values.name ?? values.ducky ?? cmd.slice(1).map((a) => basename(a)).join('-'));
+    const name = safeName(values.name ?? values.sudocade ?? cmd.slice(1).map((a) => basename(a)).join('-'));
     const px = values.px ? parseSize(values.px, '--px') : undefined;
     const result = await runScenario({
       argv: cmd,
@@ -180,7 +180,7 @@ export async function runMain(argv: readonly string[], io: CliOut = processOut):
       ...(px ? { px } : {}),
       profile,
       keys,
-      outDir: resolve(values.out ?? join(tmpdir(), 'ducky-harness')),
+      outDir: resolve(values.out ?? join(tmpdir(), 'sudocade-harness')),
       name,
       env: parseEnv(values.env ?? []),
       isolate: !values['no-isolate'],

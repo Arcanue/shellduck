@@ -6,7 +6,7 @@
 //   3. with Math.random, Date.now, new Date and performance.now made to throw, an attract match and a
 //      seeded solo/vs run of each game still run (the simulation never reaches for them);
 //   4. the same seed twice gives the same hash (checkDeterminism, the engine's own check).
-//   npx tsx scripts/gate/ports-g3.mts   -> $DUCKY_GATE_OUT/ports-g3.json ; exit 1 on a failed check
+//   npx tsx scripts/gate/ports-g3.mts   -> $SUDOCADE_GATE_OUT/ports-g3.json ; exit 1 on a failed check
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { checkDeterminism, runSimulation } from '../../src/engine/game/sim.js';

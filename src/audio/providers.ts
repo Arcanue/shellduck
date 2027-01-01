@@ -93,7 +93,7 @@ export function bellSinkProvider(ring: () => void = () => {}): BuiltinSinkProvid
   };
 }
 
-/** A sink that writes what it is asked to play to `file` (DUCKY_FAKE_AUDIO, and the tests). It outranks every real sink. */
+/** A sink that writes what it is asked to play to `file` (SUDOCADE_FAKE_AUDIO, and the tests). It outranks every real sink. */
 export function recordSinkProvider(file: string): BuiltinSinkProvider {
   const spec = (): SinkSpec => ({ kind: 'record', id: 'record', file });
   return { id: 'record', priority: 1000, probe: () => Promise.resolve({ ok: true, latencyMs: 0 }), open: () => openHere(spec()), spec };
@@ -120,14 +120,14 @@ export function builtinSinkProviders(host: ProbeHost = nodeProbeHost()): Builtin
     program('pw-cat', 'pw-cat', ['linux'], 100, 40, pcm('pw-cat', ['--playback', '--raw', '--format=s16', '--rate=48000', '--channels=2', '--latency=20ms', '-v', '-'], { leadMs: 40, position: 'pw-cat' }), () =>
       runtime === undefined ? 'no PipeWire socket (XDG_RUNTIME_DIR is not set)' : host.exists(posix.join(runtime, 'pipewire-0')) ? undefined : `no PipeWire socket at ${posix.join(runtime, 'pipewire-0')}`,
     ),
-    program('pacat', 'pacat', ['linux'], 90, 60, pcm('pacat', ['--playback', '--raw', '--format=s16le', '--rate=48000', '--channels=2', '--latency-msec=30', '--client-name=Shellduck'], { leadMs: 60 }), () =>
+    program('pacat', 'pacat', ['linux'], 90, 60, pcm('pacat', ['--playback', '--raw', '--format=s16le', '--rate=48000', '--channels=2', '--latency-msec=30', '--client-name=Sudocade'], { leadMs: 60 }), () =>
       host.env.PULSE_SERVER !== undefined || (runtime !== undefined && host.exists(posix.join(runtime, 'pulse', 'native'))) ? undefined : 'no PulseAudio server (no PULSE_SERVER and no pulse/native socket)',
     ),
     program('pwsh', 'powershell.exe', ['win32'], 100, 90, pcm('pwsh', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encodePowerShell(PWSH_HELPER)], { leadMs: 80, ready: 'ready' })),
     program('ffplay', 'ffplay', undefined, 60, 120, pcm('ffplay', FFPLAY_ARGS, { leadMs: 80, position: 'ffplay' })),
     program('mpv', 'mpv', undefined, 50, 150, pcm('mpv', MPV_ARGS, { leadMs: 80 })),
     program('aplay', 'aplay', ['linux'], 40, 60, pcm('aplay', ['-q', '-t', 'raw', '-f', 'S16_LE', '-r', '48000', '-c', '2', '--buffer-time=40000', '--period-time=10000', '-'], { leadMs: 60 }), () => (host.exists('/proc/asound/cards') ? undefined : 'no ALSA sound card (/proc/asound/cards is missing)')),
-    program('afplay', 'afplay', ['darwin'], 30, 150, (path) => ({ kind: 'clip-spawn', id: 'afplay', command: path, args: ['-v', '{volume}', '{file}'], dir: join(host.tmpdir, `ducky-audio-${process.pid}`) })),
+    program('afplay', 'afplay', ['darwin'], 30, 150, (path) => ({ kind: 'clip-spawn', id: 'afplay', command: path, args: ['-v', '{volume}', '{file}'], dir: join(host.tmpdir, `sudocade-audio-${process.pid}`) })),
     bellSinkProvider(),
   ];
 }

@@ -18,7 +18,7 @@ import { spawnPty, type PtyOptions, type PtySession } from '../../engine/testing
 import type { ScreenSnapshot } from '../../engine/testing/screen.js';
 import { menuLayout, selectLayout } from './layout.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-beak-brawl-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-beak-brawl-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: number, args: readonly string[] = [], env: Readonly<Record<string, string>> = {}) {
@@ -27,7 +27,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home, ...env },
+    env: { SUDOCADE_HOME: home, HOME: home, ...env },
     timeoutMs: 90_000,
   });
 }

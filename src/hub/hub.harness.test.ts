@@ -1,9 +1,9 @@
-// The whole hub (`ducky hub` from source) in the harness pty: Home on five terminal profiles at
+// The whole hub (`sudocade hub` from source) in the harness pty: Home on five terminal profiles at
 // 80×24, 120×40 and 160×48, every screen by its key and by the mouse, a demo running on a shelf, and
 // a clean quit (terminal restored, no echoed replies). Then the shell's own journeys: help over a
 // running game (closing it leaves the pause menu), alerts held during a classic game, the compact
 // alert row over a game at 80×24, the idle attract reel, and Home → shelf → page → play → pause →
-// Settings → quit with the mouse alone. Windows are faked (DUCKY_NO_WINDOWS): nothing outside the
+// Settings → quit with the mouse alone. Windows are faked (SUDOCADE_NO_WINDOWS): nothing outside the
 // pty is touched. Skipped when there is no pty (no python3).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,7 +17,7 @@ import { eventsOf, findFrames, recordingFromEvents } from '../engine/testing/rec
 import type { ScreenSnapshot } from '../engine/testing/screen.js';
 import { HUB_GAMES } from '../games/catalog.js';
 import { SETTINGS_VERSION, TOAST_TTL_MS } from './contracts/index.js';
-import { atHome, cellOf, clickText, codexHookEvent, expectCleanExit, makeHubHome, playGame, quitHub, settled, shot, showInShelf, startDucky, taglineOf, until, waitForHome, lineWords, type HubHome } from './testing/hub-harness.js';
+import { atHome, cellOf, clickText, codexHookEvent, expectCleanExit, makeHubHome, playGame, quitHub, settled, shot, showInShelf, startSudocade, taglineOf, until, waitForHome, lineWords, type HubHome } from './testing/hub-harness.js';
 
 let homes: HubHome[] = [];
 afterEach(() => {
@@ -54,7 +54,7 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
   for (const profile of ['ghostty', 'kitty', 'wezterm', 'terminal-app', 'windows-terminal'] as const satisfies readonly NonNullable<PtyOptions['profile']>[]) {
     it(`boots on ${profile} at 80×24, grows to 120×40 and 160×48, and quits clean`, async () => {
       const h = home();
-      const app = await startDucky(h, ['hub'], { profile, cols: 80, rows: 24 });
+      const app = await startSudocade(h, ['hub'], { profile, cols: 80, rows: 24 });
       try {
         const small = await waitForHome(app);
         expect(small.buffer).toBe('alternate');
@@ -79,7 +79,7 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
 
   it('visits every tab by its number key, by a click and by Tab, and a click on Games goes home', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub']);
+    const app = await startSudocade(h, ['hub']);
     try {
       await waitForHome(app);
       for (const [i, name] of TABS.entries()) {
@@ -108,22 +108,22 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
 
   it('keeps a theme picked in Settings across restarts', async () => {
     const h = home();
-    const first = await startDucky(h, ['hub']);
+    const first = await startSudocade(h, ['hub']);
     try {
       await waitForHome(first);
       await openLook(first);
       // ←→ change the theme at once.
       await first.key('right');
       await first.waitForText('Claude Ember', { timeoutMs: 3000 });
-      await until(() => existsSync(join(h.ducky, 'config.json')) && readFileSync(join(h.ducky, 'config.json'), 'utf8').includes('claude-ember'), 'the theme saved');
+      await until(() => existsSync(join(h.sudocade, 'config.json')) && readFileSync(join(h.sudocade, 'config.json'), 'utf8').includes('claude-ember'), 'the theme saved');
       await quitHub(first, 'q');
       expectCleanExit(first);
     } finally {
       await first.close();
     }
-    const saved = JSON.parse(readFileSync(join(h.ducky, 'config.json'), 'utf8')) as { theme?: string };
+    const saved = JSON.parse(readFileSync(join(h.sudocade, 'config.json'), 'utf8')) as { theme?: string };
     expect(saved.theme).toBe('claude-ember');
-    const second = await startDucky(h, ['hub']);
+    const second = await startSudocade(h, ['hub']);
     try {
       await waitForHome(second);
       const s = await openLook(second);
@@ -138,7 +138,7 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
 
   it('animates the demo of the chosen game on its shelf and stops it when the hub loses focus', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub']);
+    const app = await startSudocade(h, ['hub']);
     try {
       await waitForHome(app);
       await showInShelf(app, 'Cloud Hopper');
@@ -169,7 +169,7 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
   // second; the bird crashed). It now leaves the game paused under the pause menu.
   it('F1 over a running Cloud Hopper shows its keys; Esc leaves the pause menu, and nothing moves for a second', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub']);
+    const app = await startSudocade(h, ['hub']);
     try {
       await waitForHome(app);
       await playGame(app, 'Cloud Hopper');
@@ -209,7 +209,7 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
   // SH-03: an alert raised while a classic game owned the terminal expired unseen (4 s) under it.
   it('shows a needs-you alert that arrived during a classic game within a second of coming back', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 100, rows: 34 });
+    const app = await startSudocade(h, ['hub'], { cols: 100, rows: 34 });
     try {
       // Block Drop is a classic game: it takes the whole window.
       await waitForHome(app);
@@ -237,7 +237,7 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
   // SH-04: three needs-you boxes covered half of an 80×24 board.
   it('folds three alerts over a running Snake at 80×24 into one row off the board; a right click dismisses, a click jumps', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 80, rows: 24 });
+    const app = await startSudocade(h, ['hub'], { cols: 80, rows: 24 });
     try {
       await waitForHome(app);
       await playGame(app, 'Snake');
@@ -270,7 +270,7 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
       offTheBoard(again, docs);
       await app.click(docs.x, docs.y);
       await app.waitForText('PAUSED · Snake', { timeoutMs: 5000 });
-      const log = join(h.ducky, 'log', 'hub.log');
+      const log = join(h.sudocade, 'log', 'hub.log');
       for (let i = 0; i < 80 && !readFileSync(log, 'utf8').includes('windows: codex-codex-t-9 →'); i++) await sleep(100);
       expect(readFileSync(log, 'utf8')).toContain('windows: codex-codex-t-9 →');
       await shot(app, 'play-compact-alert-jumped');
@@ -284,8 +284,8 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
   // SH-05 (DEC-19): the idle attract reel, with the idle time set low in the temporary home's config.
   it('starts the attract reel after preview.attractAfterMs without input, over the whole window, and Enter plays the demo on screen', async () => {
     const h = home();
-    writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, preview: { attractAfterMs: 1500 } }));
-    const app = await startDucky(h, ['hub']);
+    writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, preview: { attractAfterMs: 1500 } }));
+    const app = await startSudocade(h, ['hub']);
     try {
       await waitForHome(app);
       const reel = await app.waitFor(onReel, { timeoutMs: 10_000, what: 'the reel after 1.5 s without input' });
@@ -313,8 +313,8 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
   // Without colours the reel's title is text, so this one can tell which game is on.
   it('steps the reel with ←/→, f opens the page of the game on screen, and any other key only ends it', async () => {
     const h = home();
-    writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, preview: { attractAfterMs: 1500 } }));
-    const app = await startDucky(h, ['hub'], { env: { NO_COLOR: '1' } });
+    writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, preview: { attractAfterMs: 1500 } }));
+    const app = await startSudocade(h, ['hub'], { env: { NO_COLOR: '1' } });
     const next = (not: string | undefined, what: string): Promise<ScreenSnapshot> => app.waitFor((s) => onReel(s) && reelTitle(s) !== undefined && reelTitle(s) !== not, { timeoutMs: 10_000, what });
     try {
       await waitForHome(app);
@@ -345,7 +345,7 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
   // clicked (the game only got presses and releases, never the click a row picks on).
   it('goes Home → shelf → page → play → pause → resume → Settings → quit at 80×24 with clicks and the wheel only', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 80, rows: 24 });
+    const app = await startSudocade(h, ['hub'], { cols: 80, rows: 24 });
     /** Clicks the lit card in the middle of the deck and reads the shelf it opens. */
     const openCard = async (): Promise<ScreenSnapshot> => {
       await waitForHome(app, 5000);
@@ -403,9 +403,9 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
       await clickText(app, 'Search');
       await app.waitForText('Find a game, a session, a screen', { timeoutMs: 3000 });
       await app.run('scroll down 40 14 60');
-      await app.waitForText('Quit Shellduck', { timeoutMs: 3000 });
+      await app.waitForText('Quit Sudocade', { timeoutMs: 3000 });
       await shot(app, 'mouse-journey-quit');
-      await clickText(app, 'Quit Shellduck');
+      await clickText(app, 'Quit Sudocade');
       await app.waitForExit({ timeoutMs: 10_000 });
       expectCleanExit(app);
     } finally {
@@ -414,12 +414,12 @@ describe.skipIf(!ptySupported())('the hub under the harness', () => {
   }, 120_000);
 
   // SH-21: section switches at 160×48 took up to 19 ms from key to paint (target 16 ms) and nothing
-  // measured it. A wall-clock check, so it runs only with DUCKY_PERF=1 on a quiet machine, like
+  // measured it. A wall-clock check, so it runs only with SUDOCADE_PERF=1 on a quiet machine, like
   // src/tui/testing/perf.test.ts. React runs its production build, as in the shipped bundle
   // (tsdown defines NODE_ENV there).
-  it.runIf(process.env.DUCKY_PERF === '1')('switches sections 1 ↔ 6 at 160×48 with an input-to-paint p95 of 16 ms or less (DUCKY_PERF=1)', async () => {
+  it.runIf(process.env.SUDOCADE_PERF === '1')('switches sections 1 ↔ 6 at 160×48 with an input-to-paint p95 of 16 ms or less (SUDOCADE_PERF=1)', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 160, rows: 48, env: { NODE_ENV: 'production' } });
+    const app = await startSudocade(h, ['hub'], { cols: 160, rows: 48, env: { NODE_ENV: 'production' } });
     try {
       await waitForHome(app);
       await sleep(1000);

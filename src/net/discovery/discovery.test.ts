@@ -2,10 +2,10 @@ import { homedir, hostname, userInfo } from 'node:os';
 import { describe, expect, it } from 'vitest';
 import { VirtualClock } from './clock.js';
 import { type DnsMessage, type DnsRecord, TYPE, decodeMessage, encodeMessage, nameToString, parseName, txtToMap } from './dns.js';
-import { DuckyDiscovery, JOINER_BURST } from './discovery.js';
+import { SudocadeDiscovery, JOINER_BURST } from './discovery.js';
 import { statusMessage } from './explainer.js';
 import { RESOLVE_BATCH } from './mdns.js';
-import { ALLOWED_JOIN_TXT_KEYS, ALLOWED_TXT_KEYS, type DuckyPeer } from './service.js';
+import { ALLOWED_JOIN_TXT_KEYS, ALLOWED_TXT_KEYS, type SudocadePeer } from './service.js';
 import { MDNS_PORT, MemoryNetwork, type MemoryHostOptions, type MemorySocket } from './socket.js';
 
 /** sfc32 seeded from a number: deterministic delays and ids. */
@@ -29,7 +29,7 @@ function world() {
   const clock = new VirtualClock();
   const net = new MemoryNetwork(clock);
   let seed = 1;
-  const sockets = new Map<DuckyDiscovery, MemorySocket>();
+  const sockets = new Map<SudocadeDiscovery, MemorySocket>();
   const make = (address: string, extra: Partial<MemoryHostOptions> = {}, firstIds?: Uint8Array) => {
     const random = rng(seed++);
     // The first two draws (instance id, join id) can be forced, to stage a name conflict.
@@ -37,11 +37,11 @@ function world() {
     const randomBytes = (n: number) =>
       firstIds && draws++ < 2 ? firstIds.slice(0, n) : Uint8Array.from({ length: n }, () => Math.floor(random() * 256));
     const socket = net.attach({ addresses: [address], ...extra });
-    const d = new DuckyDiscovery({ socket, protocol: 1, clock, random, randomBytes });
+    const d = new SudocadeDiscovery({ socket, protocol: 1, clock, random, randomBytes });
     sockets.set(d, socket);
     return d;
   };
-  const socketOf = (d: DuckyDiscovery): MemorySocket => sockets.get(d)!;
+  const socketOf = (d: SudocadeDiscovery): MemorySocket => sockets.get(d)!;
   return { clock, net, make, socketOf };
 }
 
@@ -66,8 +66,8 @@ describe('announce and browse on the in-memory network', () => {
     b.announce({ port: 47778, displayName: 'Bob' });
     b.browse();
     clock.advance(3000);
-    expect(b.peers()).toEqual<DuckyPeer[]>([
-      { instance: a.id, id: a.id, displayName: 'Alice', protocol: 1, port: 47777, host: `ducky-${a.id}.local`, addresses: ['192.168.1.10'] },
+    expect(b.peers()).toEqual<SudocadePeer[]>([
+      { instance: a.id, id: a.id, displayName: 'Alice', protocol: 1, port: 47777, host: `sudocade-${a.id}.local`, addresses: ['192.168.1.10'] },
     ]);
     expect(a.peers().map((p) => p.displayName)).toEqual(['Bob']);
     expect(a.status).toEqual({ state: 'active' });
@@ -299,7 +299,7 @@ describe('announce and browse on the in-memory network', () => {
 
   it('lists a peer of another protocol version with its version, so the UI can say why it cannot join', () => {
     const { clock, net, make } = world();
-    const a = new DuckyDiscovery({ socket: net.attach({ addresses: ['10.0.0.1'] }), protocol: 7, clock, random: rng(3) });
+    const a = new SudocadeDiscovery({ socket: net.attach({ addresses: ['10.0.0.1'] }), protocol: 7, clock, random: rng(3) });
     const b = make('10.0.0.2');
     a.announce({ port: 4000, displayName: 'Future' });
     b.browse();
@@ -468,7 +468,7 @@ describe('what goes on the wire is only what is allowed', () => {
       /^(_ducky|_ducky-join)\._udp\.local$/.test(n) ||
       n === '_services._dns-sd._udp.local' ||
       /^[0-9a-f]{16}\._ducky(-join)?\._udp\.local$/.test(n) ||
-      /^ducky-[0-9a-f]{16}\.local$/.test(n);
+      /^sudocade-[0-9a-f]{16}\.local$/.test(n);
     let txtSeen = 0;
     for (const p of net.log) {
       const text = Buffer.from(p.data).toString('latin1').toLowerCase();
@@ -563,7 +563,7 @@ describe('a noisy or hostile LAN', () => {
     host.onJoiner((j) => seen.push(`${j.addresses.join(',')}:${j.port}`));
     clock.advance(2000);
     const instance = ['1111222233334444', '_ducky-join', '_udp', 'local'];
-    const target = parseName('ducky-1111222233334444.local');
+    const target = parseName('sudocade-1111222233334444.local');
     const forged = encodeMessage({
       id: 0,
       flags: 0x8400,
@@ -600,7 +600,7 @@ describe('a noisy or hostile LAN', () => {
         questions: [],
         answers: [
           { name: parseName('_ducky-join._udp.local'), type: TYPE.PTR, ttl: 4500, target: instance },
-          { name: instance, type: TYPE.SRV, ttl: 120, cacheFlush: true, priority: 0, weight: 0, port: 4000 + i, target: parseName(`ducky-${id}.local`) },
+          { name: instance, type: TYPE.SRV, ttl: 120, cacheFlush: true, priority: 0, weight: 0, port: 4000 + i, target: parseName(`sudocade-${id}.local`) },
           { name: instance, type: TYPE.TXT, ttl: 4500, cacheFlush: true, entries: [new TextEncoder().encode('v=1'), new TextEncoder().encode(`to=${host.id}`)] },
         ],
         authorities: [],

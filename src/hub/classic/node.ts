@@ -1,5 +1,5 @@
 /**
- * The real process pieces behind ClassicRunner: spawning `ducky classic <id>` with the terminal
+ * The real process pieces behind ClassicRunner: spawning `sudocade classic <id>` with the terminal
  * inherited, ignoring job-control signals in the hub meanwhile, killing the child if the hub exits,
  * and the hub's stdin. Tests use fakes instead (runner.test.ts); the harness test runs these.
  */

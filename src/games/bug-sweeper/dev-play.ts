@@ -1,6 +1,6 @@
 /**
  * Plays the engine Bug Sweeper straight from source, for the pty harness and for development before
- * the catalog lists it (then `ducky play bug-sweeper` does the same):
+ * the catalog lists it (then `sudocade play bug-sweeper` does the same):
  *
  *   node --import tsx src/games/bug-sweeper/dev-play.ts [--seed N] [--board beginner|intermediate|expert|monorepo] [--sidebar] [--attract]
  *

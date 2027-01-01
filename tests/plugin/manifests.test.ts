@@ -21,11 +21,11 @@ const VERSION = json('package.json').version;
 describe('marketplace', () => {
   const market = json('.claude-plugin/marketplace.json') as { name: string; plugins: { name: string; source: string; version: string }[] };
 
-  it('lists ducky and ducky-codex from this repository at the package version', () => {
-    expect(market.name).toBe('shellduck');
+  it('lists sudocade and sudocade-codex from this repository at the package version', () => {
+    expect(market.name).toBe('sudocade');
     expect(market.plugins.map((p) => [p.name, p.source])).toEqual([
-      ['ducky', './plugin'],
-      ['ducky-codex', './plugin-codex'],
+      ['sudocade', './plugin'],
+      ['sudocade-codex', './plugin-codex'],
     ]);
     for (const p of market.plugins) expect(p.version).toBe(VERSION);
   });
@@ -34,7 +34,7 @@ describe('marketplace', () => {
     const claude = json('plugin/.claude-plugin/plugin.json');
     const codex = json('plugin/.codex-plugin/plugin.json');
     const codexHooks = json('plugin-codex/.codex-plugin/plugin.json');
-    expect([claude.name, codex.name, codexHooks.name]).toEqual(['ducky', 'ducky', 'ducky-codex']);
+    expect([claude.name, codex.name, codexHooks.name]).toEqual(['sudocade', 'sudocade', 'sudocade-codex']);
     for (const m of [claude, codex, codexHooks]) expect(m.version).toBe(VERSION);
     // Codex would otherwise load the Claude hooks file: an explicit empty object means "no hooks".
     expect(codex.hooks).toEqual({});
@@ -43,7 +43,7 @@ describe('marketplace', () => {
     expect(existsSync(join(ROOT, 'plugin-codex', '.claude-plugin'))).toBe(false);
   });
 
-  it('declares no plugin options: the CLI would ask for them at install (DUCKY_COMMAND replaces `command`)', () => {
+  it('declares no plugin options: the CLI would ask for them at install (SUDOCADE_COMMAND replaces `command`)', () => {
     expect(json('plugin/.claude-plugin/plugin.json').userConfig).toBeUndefined();
   });
 
@@ -105,8 +105,8 @@ describe('Codex hooks', () => {
     for (const [name, ev] of Object.entries(expected)) {
       const [h] = file.hooks[name]![0]!.hooks;
       expect(h!.type).toBe('command');
-      expect(h!.command).toBe(`sh "$PLUGIN_ROOT/bin/ducky-report" codex ${ev}`);
-      expect(h!.commandWindows).toBe(`"%PLUGIN_ROOT%\\bin\\ducky-report.cmd" codex ${ev}`);
+      expect(h!.command).toBe(`sh "$PLUGIN_ROOT/bin/sudocade-report" codex ${ev}`);
+      expect(h!.commandWindows).toBe(`"%PLUGIN_ROOT%\\bin\\sudocade-report.cmd" codex ${ev}`);
       expect(HOOK_EVENTS).toContain(ev);
       if (name === 'SessionEnd') expect(h!.async).toBeUndefined();
       else expect(h!.async).toBe(true);
@@ -134,7 +134,7 @@ describe('Claude hooks.json', () => {
       SessionEnd: 'end',
     });
     for (const groups of Object.values(file.hooks)) {
-      for (const h of groups[0]!.hooks) expect(h.command).toMatch(/^sh "\$\{CLAUDE_PLUGIN_ROOT\}\/libexec\/ducky-report" claude \w+$/);
+      for (const h of groups[0]!.hooks) expect(h.command).toMatch(/^sh "\$\{CLAUDE_PLUGIN_ROOT\}\/libexec\/sudocade-report" claude \w+$/);
     }
     expect(file.hooks.SessionEnd![0]!.hooks[0]!.async).toBeUndefined();
   });
@@ -172,7 +172,7 @@ describe('detach launcher', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'ducky-detach-'));
+    dir = await mkdtemp(join(tmpdir(), 'sudocade-detach-'));
   });
 
   afterEach(async () => {
@@ -197,7 +197,7 @@ describe('detach launcher', () => {
   });
 
   it('says not-found (127), refuses an existing result file (1) and bad usage (2)', async () => {
-    expect(detach('-', 'ducky-definitely-not-installed-xyz').status).toBe(127);
+    expect(detach('-', 'sudocade-definitely-not-installed-xyz').status).toBe(127);
     const taken = join(dir, 'taken.json');
     await writeFile(taken, 'x');
     const r = detach(taken, process.execPath, '-e', '0');
@@ -211,7 +211,7 @@ describe('detach launcher', () => {
 describe('line endings in every checkout', () => {
   const git = spawnSync('git', ['--version'], { encoding: 'utf8' });
   it.skipIf(git.status !== 0 || !existsSync(join(ROOT, '.git')))('keeps shipped scripts and the bundled mod LF and batch files CRLF, even with core.autocrlf', () => {
-    const files = ['plugin/libexec/ducky-report', 'plugin-codex/bin/ducky-report', 'plugin/libexec/ducky-report.mjs', 'plugin/hooks/register.js', 'plugin/hooks/hooks.json', 'plugin/libexec/ducky-report.cmd', 'plugin-codex/bin/ducky-report.cmd', 'scripts/launcher/ducky-hub.cmd'];
+    const files = ['plugin/libexec/sudocade-report', 'plugin-codex/bin/sudocade-report', 'plugin/libexec/sudocade-report.mjs', 'plugin/hooks/register.js', 'plugin/hooks/hooks.json', 'plugin/libexec/sudocade-report.cmd', 'plugin-codex/bin/sudocade-report.cmd', 'scripts/launcher/sudocade-hub.cmd'];
     const r = spawnSync('git', ['check-attr', 'eol', '--', ...files], { cwd: ROOT, encoding: 'utf8' });
     expect(r.status).toBe(0);
     const eol = Object.fromEntries(r.stdout.trim().split('\n').map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.lastIndexOf(':') + 1).trim()]));

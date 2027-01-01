@@ -26,7 +26,7 @@ import { deserializeSnake, serializeSnake } from './module-save.js';
 import { CUES, CUE_KIT_FALLBACK, drainSnake, initSnake, snakeIdle, snakeXp, stepSnake, type SnakeGame } from './module-state.js';
 import { drawSnakeTitleCard, renderSnake } from './surface-render.js';
 
-/** The key of the first card and of the last, for the key bar of `ducky snake`. */
+/** The key of the first card and of the last, for the key bar of `sudocade snake`. */
 const START_KEYS: readonly ScreenKey[] = [{ action: ACTION_GO, label: 'Start' }];
 const AGAIN_KEYS: readonly ScreenKey[] = [{ action: ACTION_GO, label: 'Play again' }];
 

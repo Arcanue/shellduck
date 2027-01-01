@@ -1,7 +1,7 @@
 /**
  * A complete, deterministic TerminalCaps record for presenter tests and benchmarks (a Tier A,
  * Ghostty-like terminal), with overrides. It lives apart from present-testkit.ts because the bench
- * runs outside vitest (`ducky doctor --bench`) and must not load @xterm/headless, a dev dependency.
+ * runs outside vitest (`sudocade doctor --bench`) and must not load @xterm/headless, a dev dependency.
  */
 
 import type { TerminalCaps } from '../contracts/caps.js';

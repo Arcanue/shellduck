@@ -30,7 +30,7 @@ import { hashSplash, restoreSplash, snapshotSplash } from './snapshot.js';
 import { drawSplashTitleCard, renderSplash } from './surface-render.js';
 import { splashTalk } from './talk.js';
 
-/** The keys of the setup card, for the key bar of `ducky splash-arena`. */
+/** The keys of the setup card, for the key bar of `sudocade splash-arena`. */
 const SETUP_KEYS: readonly ScreenKey[] = [
   { action: ACTION_CONFIRM, label: 'Start' },
   { action: ACTION_UP, label: 'Choose' },

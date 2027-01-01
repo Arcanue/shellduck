@@ -14,8 +14,8 @@ let io: FakeIo;
 let n = 0;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'ducky-mod-status-'));
-  home = modHomeFor(process.platform, { DUCKY_HOME: join(dir, 'home') })!;
+  dir = await mkdtemp(join(tmpdir(), 'sudocade-mod-status-'));
+  home = modHomeFor(process.platform, { SUDOCADE_HOME: join(dir, 'home') })!;
   io = createFakeIo();
 });
 

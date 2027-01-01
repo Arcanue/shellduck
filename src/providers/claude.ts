@@ -1,7 +1,7 @@
 /**
  * The Claude provider: the player's own Claude Code CLI as an opponent (synthesis §3.6, decision O1).
  *
- * **Probe** (no tokens, no credential file read by Shellduck): is `claude` on PATH, `claude --version`,
+ * **Probe** (no tokens, no credential file read by Sudocade): is `claude` on PATH, `claude --version`,
  * and `claude auth status --json`, where the CLI itself says whether somebody is signed in. Only the
  * `loggedIn` flag is read from that answer; the account name, e-mail and organisation in it are
  * never kept, shown or logged.
@@ -13,7 +13,7 @@
  *            --setting-sources project --no-session-persistence
  *            --system-prompt <rules + answer format> --json-schema <{choiceId}>
  *
- * run in the empty `$DUCKY_HOME/ai` directory with `DUCKY_INTERNAL=1`. No tools, no MCP servers, no
+ * run in the empty `$SUDOCADE_HOME/ai` directory with `SUDOCADE_INTERNAL=1`. No tools, no MCP servers, no
  * slash commands, no user or local settings (so no hooks or plugins of the player's own setup run in
  * it), nothing saved as a session. Never `--bare`. Starting the process spends nothing: a request is
  * made only when a move is asked for (one JSON line on stdin), and its answer is the `result` line's
@@ -43,9 +43,9 @@ export const CLAUDE_COST_NOTE = 'Every move Claude makes is one small model requ
 
 /** Options shared by the CLI providers. */
 export interface CliProviderOptions {
-  /** The hub's environment (PATH, HOME). The child gets it without agent-session variables and with DUCKY_INTERNAL. */
+  /** The hub's environment (PATH, HOME). The child gets it without agent-session variables and with SUDOCADE_INTERNAL. */
   readonly env: Readonly<Record<string, string | undefined>>;
-  /** The empty working directory for opponent calls (`$DUCKY_HOME/ai`). */
+  /** The empty working directory for opponent calls (`$SUDOCADE_HOME/ai`). */
   readonly cwd: string;
   readonly platform?: string;
   /** The command (default: the CLI's name). */
@@ -56,7 +56,7 @@ export interface CliProviderOptions {
   readonly probeTimeoutMs?: number;
   /** Moves one process answers before a fresh one replaces it (default 30). */
   readonly maxTurns?: number;
-  /** Shellduck's version, for CLIs that ask who is calling. */
+  /** Sudocade's version, for CLIs that ask who is calling. */
   readonly version?: string;
   /**
    * False: never look for the CLI and never start it; the provider then says it is not started in
@@ -172,7 +172,7 @@ export function createClaudeProvider(options: CliProviderOptions): DescribedProv
     const file = locate();
     if (file === undefined) return { ok: false, state: 'not-installed', reason: 'Claude Code is not installed (no `claude` on PATH).', fix: 'Install Claude Code, then check again.', models: [] };
     const cli = cliCommand(file, options.env, platform);
-    if (cli === undefined) return { ok: false, state: 'error', reason: '`claude` here is a batch shim, which Shellduck cannot start without a shell.', fix: 'Install the native Claude Code (claude.exe).', models: [] };
+    if (cli === undefined) return { ok: false, state: 'error', reason: '`claude` here is a batch shim, which Sudocade cannot start without a shell.', fix: 'Install the native Claude Code (claude.exe).', models: [] };
     const run = { env: env(), cwd: options.cwd, timeoutMs: options.probeTimeoutMs ?? 8_000 };
     const ver = await runOnce(cli.file, [...cli.args, '--version'], run);
     if (ver.spawnError !== undefined || ver.timedOut || ver.code !== 0) {

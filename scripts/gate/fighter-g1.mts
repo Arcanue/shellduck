@@ -3,8 +3,8 @@
 // result card by a scripted player; the exit restores the terminal; frame bytes and CPU are
 // measured over the fight.
 //
-//   DUCKY_GATE_SOURCE=1 npx tsx scripts/gate/fighter-g1.mts [sizes=80x24,120x40,200x60] [kinds=ghostty,terminal-app] [levels=easy,normal,hard]
-//   -> $DUCKY_GATE_OUT/fighter-g1.json (+ a PNG of each result card for the first level of each size)
+//   SUDOCADE_GATE_SOURCE=1 npx tsx scripts/gate/fighter-g1.mts [sizes=80x24,120x40,200x60] [kinds=ghostty,terminal-app] [levels=easy,normal,hard]
+//   -> $SUDOCADE_GATE_OUT/fighter-g1.json (+ a PNG of each result card for the first level of each size)
 import { cleanup, dump, echoCheck, log, restoreCheck, sleep, violations, writeResult } from './lib.mts';
 import { LEVELS, cpuOfProcess, frameStats, playToResult, startBrawl, type Profile } from './fighter-lib.mts';
 

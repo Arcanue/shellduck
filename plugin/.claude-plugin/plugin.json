@@ -1,12 +1,12 @@
 {
-  "name": "ducky",
+  "name": "sudocade",
   "version": "0.3.0-alpha.0",
-  "description": "Shellduck for Claude Code: /play opens the Shellduck hub in its own window without using tokens, and the hub shows which sessions are working, done or waiting for you.",
+  "description": "Sudocade for Claude Code: /play opens the Sudocade hub in its own window without using tokens, and the hub shows which sessions are working, done or waiting for you.",
   "author": {
     "name": "cyvenus"
   },
   "license": "MIT",
-  "keywords": ["games", "arcade", "terminal", "ducky", "status", "break"],
+  "keywords": ["games", "arcade", "terminal", "sudocade", "status", "break"],
   "icon": "./.claude-plugin/icon.png",
   "network": {
     "hosts": []

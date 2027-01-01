@@ -32,7 +32,7 @@ import { readdir, rename, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { JsonValue } from '../engine/contracts/index.js';
-import type { AtomicWriter, DuckyPaths, GameLibrary, SavedOpponent, ShelfContext } from './contracts/index.js';
+import type { AtomicWriter, SudocadePaths, GameLibrary, SavedOpponent, ShelfContext } from './contracts/index.js';
 import { readJsonFile } from './home/index.js';
 import { openStoreFile, type StoreSpec } from './store/versioned.js';
 
@@ -201,7 +201,7 @@ export interface HubGameLibrary extends GameLibrary {
 /** What the library needs. */
 export interface LibraryDeps {
   /** `home`, when given, is the directory every write must stay inside. */
-  readonly paths: Pick<DuckyPaths, 'store' | 'saves'> & Partial<Pick<DuckyPaths, 'home'>>;
+  readonly paths: Pick<SudocadePaths, 'store' | 'saves'> & Partial<Pick<SudocadePaths, 'home'>>;
   readonly writer: AtomicWriter;
   readonly now: () => number;
   readonly log?: (message: string) => void;

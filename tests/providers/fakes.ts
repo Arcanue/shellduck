@@ -64,7 +64,7 @@ export interface FakeLogEntry {
 
 /** The installed fakes. */
 export interface FakeAi {
-  /** Where the script and the log live (`DUCKY_FAKE_AI_DIR`). */
+  /** Where the script and the log live (`SUDOCADE_FAKE_AI_DIR`). */
   readonly dir: string;
   /** The directory holding the fake executables. */
   readonly bin: string;
@@ -137,7 +137,7 @@ export function installFakeAi(root: string, which: { readonly claude?: boolean; 
     dir,
     bin,
     path,
-    env: { PATH: path, DUCKY_FAKE_AI_DIR: dir },
+    env: { PATH: path, SUDOCADE_FAKE_AI_DIR: dir },
     script: (next) => writeFileSync(join(dir, 'config.json'), JSON.stringify(next)),
     log,
     started,

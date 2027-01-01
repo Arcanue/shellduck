@@ -3,7 +3,7 @@
  * against /Applications/Ghostty.app/Contents/Resources/Ghostty.sdef 1.4.0):
  * - focus: `focus (every terminal whose tty is …)` then `activate`: exact to the split;
  * - open: `new window with configuration` (command, initial working directory, environment
- *   variables), then a `name override` of "Shellduck";
+ *   variables), then a `name override` of "Sudocade";
  * - below 1.4 (AppleScript was a preview in 1.3, `tty` arrived in 1.4) or when AppleScript is refused,
  *   it opens a separate Ghostty process with `open -n -b … --args -e …` instead, which needs no Apple
  *   Events at all. Only that way can ask for a size (`window-width` and `window-height`, in cells:
@@ -26,7 +26,7 @@ import {
 import { identifyTerminal, TERMINALS } from '../identify.js';
 import { argvEnvPairs, envPrefixedArgv } from '../launch.js';
 import { hubWindowSize, macDefaultUsable } from '../mac-open.js';
-import { failed, type DuckyWindowAdapter } from '../types.js';
+import { failed, type SudocadeWindowAdapter } from '../types.js';
 
 const BUNDLE = TERMINALS.ghostty.bundleId!;
 const PROCESS = TERMINALS.ghostty.macProcess!;
@@ -96,7 +96,7 @@ export function isGhosttyTerminalId(id: string): boolean {
 }
 
 /** The Ghostty macOS adapter. */
-export function createGhosttyMacAdapter(): DuckyWindowAdapter {
+export function createGhosttyMacAdapter(): SudocadeWindowAdapter {
   let versionMemo: { at: number; value: string | undefined } | undefined;
 
   const version = async (ctx: AdapterContext): Promise<string | undefined> => {

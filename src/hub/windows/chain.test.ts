@@ -3,14 +3,14 @@ import type { AdapterLayer, FocusResult, FocusTarget, OpenWindowResult, WindowAd
 import { createWindowChain, preferInLayer, settleInWindowSteps, withTimeout, type WindowChainOptions } from './chain.js';
 import { createFakeRunner, NOW, openSpec, selfTarget, target, type FakeRunner, type RunnerFixture } from './testing/harness.js';
 import { identifyTerminal } from './identify.js';
-import type { DuckyWindowAdapter } from './types.js';
+import type { SudocadeWindowAdapter } from './types.js';
 
 interface Probe {
   readonly calls: string[];
 }
 
 /** A scripted adapter recording what it saw. */
-function fake(id: string, layer: AdapterLayer, result: FocusResult | (() => Promise<FocusResult>), more: Partial<DuckyWindowAdapter> = {}, probe?: Probe): DuckyWindowAdapter {
+function fake(id: string, layer: AdapterLayer, result: FocusResult | (() => Promise<FocusResult>), more: Partial<SudocadeWindowAdapter> = {}, probe?: Probe): SudocadeWindowAdapter {
   return {
     id,
     label: id,
@@ -117,7 +117,7 @@ describe('window chain: focus', () => {
   // SE-14 / IF-9: the usual macOS case: AppleScript is denied (no Automation permission), then the
   // app layer activates the terminal. The jump worked, and the hint must still reach the user.
   it('keeps the first permission hint when a later layer succeeds', async () => {
-    const hint = { app: 'Ghostty → Ghostty', message: 'macOS does not let Ghostty switch Ghostty windows for Shellduck.', fix: 'Open System Settings › Privacy & Security › Automation.' };
+    const hint = { app: 'Ghostty → Ghostty', message: 'macOS does not let Ghostty switch Ghostty windows for Sudocade.', fix: 'Open System Settings › Privacy & Security › Automation.' };
     const { c } = chain([fake('ghostty-mac', 'terminal', NO('denied', { permission: hint })), fake('mac-activate', 'app', OK('app'))]);
     const r = await c.focus(target({}));
     expect(r).toMatchObject({ ok: true, precision: 'app', permission: hint });
@@ -297,7 +297,7 @@ describe('window chain: detection and expectations', () => {
 });
 
 describe('window chain: openWindow', () => {
-  const opener = (id: string, result: OpenWindowResult, more: Partial<DuckyWindowAdapter> = {}, seen?: string[]): DuckyWindowAdapter => ({
+  const opener = (id: string, result: OpenWindowResult, more: Partial<SudocadeWindowAdapter> = {}, seen?: string[]): SudocadeWindowAdapter => ({
     id,
     label: id,
     layer: 'terminal',
@@ -313,9 +313,9 @@ describe('window chain: openWindow', () => {
 
   it('runs an argv template detached with the hub window environment', async () => {
     const { c, runner } = chain([], { fixtures: [{ match: ['/usr/bin/foot', '…'], detached: { ok: true, pid: 77 } }] });
-    const r = await c.openWindow(openSpec(), { kind: 'argv', argv: ['/usr/bin/foot', '--app-id', 'dev.ducky.hub', '{}'] });
+    const r = await c.openWindow(openSpec(), { kind: 'argv', argv: ['/usr/bin/foot', '--app-id', 'dev.sudocade.hub', '{}'] });
     expect(r).toMatchObject({ ok: true, adapter: 'argv' });
-    expect(runner.calls[0]).toMatchObject({ kind: 'detached', argv: ['/usr/bin/foot', '--app-id', 'dev.ducky.hub', '/usr/local/bin/node', '/opt/ducky/dist/main.js', 'hub'], options: { cleanEnv: true, cwd: '/home/u' } });
+    expect(runner.calls[0]).toMatchObject({ kind: 'detached', argv: ['/usr/bin/foot', '--app-id', 'dev.sudocade.hub', '/usr/local/bin/node', '/opt/sudocade/dist/main.js', 'hub'], options: { cleanEnv: true, cwd: '/home/u' } });
   });
 
   it('uses the chosen adapter, then falls back to auto when it fails', async () => {

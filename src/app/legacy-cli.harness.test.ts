@@ -18,7 +18,7 @@ import { spawnPty } from '../engine/testing/pty.js';
 const CLI = join(REPO_ROOT, 'src', 'cli.tsx');
 /** The legacy CLI from source, in one Node process. */
 const legacy = (...args: string[]): string[] => [process.execPath, '--import', 'tsx', CLI, ...args];
-const home = mkdtempSync(join(tmpdir(), 'ducky-legacy-cli-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-legacy-cli-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const env = { CLAUDE_GAME_HOME: home, HOME: home, TMUX: '/tmp/tmux-1/default,1,0', TMUX_PANE: '%3' };
@@ -57,7 +57,7 @@ describe.skipIf(!ptySupported())('legacy CLI without tmux split, auto-open and s
       const exit = await app.waitForExit({ timeoutMs: 20_000 });
       expect(exit.code).toBe(0);
       const out = new TextDecoder().decode(app.output());
-      expect(out).toContain('Every game now runs in the Shellduck hub');
+      expect(out).toContain('Every game now runs in the Sudocade hub');
       expect(out).not.toContain('Cannot read properties');
       expectRestored(app.recording);
     } finally {

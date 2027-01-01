@@ -192,10 +192,10 @@ describe('session registry: sources and merging', () => {
     await t.registry.stop();
   });
 
-  it("ignores sessions of Shellduck's own agents", async () => {
+  it("ignores sessions of Sudocade's own agents", async () => {
     const t = setup();
     writeRecordFile(t.paths, record({ id: 'opp', seq: NOW, cwd: join(t.paths.ai, 'match-1') }));
-    writeEventFile(t.paths, { event: 'start', session: 'int', epochS: S }, `agent=codex\nevent=start\nDUCKY_INTERNAL=1\n--\n{"session_id":"int"}\n`);
+    writeEventFile(t.paths, { event: 'start', session: 'int', epochS: S }, `agent=codex\nevent=start\nSUDOCADE_INTERNAL=1\n--\n{"session_id":"int"}\n`);
     await t.registry.ready;
     expect(t.registry.list({ includeGone: true, includeHidden: true })).toEqual([]);
     await t.registry.stop();
@@ -601,7 +601,7 @@ describe('session registry: view state', () => {
 // ─── Phase 1 audit fixes (pkg-sessions) ───────────────────────────────────────────────────────────
 
 describe('session registry: Windows-style agent pids (SE-01, DEC-6)', () => {
-  // Codex on Windows: codex.exe → cmd.exe /c hook → node ducky-report. The hook's parent is cmd.exe.
+  // Codex on Windows: codex.exe → cmd.exe /c hook → node sudocade-report. The hook's parent is cmd.exe.
   const procs: ProcInfo[] = [
     { pid: 6000, ppid: 5000, comm: 'codex.exe', start: '2026-12-19T05:30:00.0000000Z' },
     { pid: 5000, ppid: 4, comm: 'node.exe', start: '2026-12-19T05:29:59.0000000Z' },

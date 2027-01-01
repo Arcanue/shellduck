@@ -5,7 +5,7 @@ import { hasCommand, selfCommand } from './shell.js';
 
 /*
  * The legacy Claude Code plugin ("arcade" from the "claude-game-arcade" marketplace) that
- * `claude-game setup` used to install. The Shellduck plugin (`ducky setup claude`) replaces it and
+ * `claude-game setup` used to install. The Sudocade plugin (`sudocade setup claude`) replaces it and
  * removes it; what is left here only finds and removes an old install (`claude-game status`,
  * `claude-game uninstall`, `claude-game plugin remove`).
  */
@@ -20,12 +20,12 @@ export interface PluginStep {
 }
 
 function claude(args: string[]): { ok: boolean; out: string } {
-  // CLAUDE_GAME_INTERNAL and DUCKY_INTERNAL: our own hooks and status writers ignore anything this
+  // CLAUDE_GAME_INTERNAL and SUDOCADE_INTERNAL: our own hooks and status writers ignore anything this
   // child might trigger.
   const r = spawnSync('claude', args, {
     encoding: 'utf8',
     timeout: 120_000,
-    env: { ...process.env, CLAUDE_GAME_INTERNAL: '1', DUCKY_INTERNAL: '1' },
+    env: { ...process.env, CLAUDE_GAME_INTERNAL: '1', SUDOCADE_INTERNAL: '1' },
   });
   return { ok: r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim() };
 }

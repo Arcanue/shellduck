@@ -1,5 +1,5 @@
 /**
- * Helpers for the whole-hub pty scenarios (src/hub/*.harness.test.ts): a temporary Shellduck home (and
+ * Helpers for the whole-hub pty scenarios (src/hub/*.harness.test.ts): a temporary Sudocade home (and
  * HOME) per run, the hub from source in the harness pty with the fake window runner (nothing ever
  * opens, focuses or queries a real window: every window command lands in `runs.ndjson`), seeded
  * session records, Codex hook events written by the real hook writer, and the checks every run
@@ -25,44 +25,44 @@ import type { FakeRunnerEntry } from '../fake-runner.js';
 // Finding the way through the hub: shared with the gates, which run without vitest.
 export * from './hub-nav.js';
 
-/** `ducky` from source: node + tsx + src/main.ts. */
-export const DUCKY_FROM_SOURCE: readonly string[] = Object.freeze([process.execPath, '--import', 'tsx', join(REPO_ROOT, 'src', 'main.ts')]);
+/** `sudocade` from source: node + tsx + src/main.ts. */
+export const SUDOCADE_FROM_SOURCE: readonly string[] = Object.freeze([process.execPath, '--import', 'tsx', join(REPO_ROOT, 'src', 'main.ts')]);
 
 /** A temporary home for one run. */
 export interface HubHome {
   readonly dir: string;
-  /** DUCKY_HOME. */
-  readonly ducky: string;
+  /** SUDOCADE_HOME. */
+  readonly sudocade: string;
   /** The fake runner's log. */
   readonly runs: string;
   readonly env: Readonly<Record<string, string>>;
   cleanup(): void;
 }
 
-/** A fresh home: DUCKY_HOME, HOME and CLAUDE_GAME_HOME inside one temp dir, windows faked. */
+/** A fresh home: SUDOCADE_HOME, HOME and CLAUDE_GAME_HOME inside one temp dir, windows faked. */
 export function makeHubHome(): HubHome {
-  const dir = mkdtempSync(join(tmpdir(), 'ducky-hub-'));
-  const ducky = join(dir, 'd');
-  mkdirSync(ducky, { recursive: true, mode: 0o700 });
+  const dir = mkdtempSync(join(tmpdir(), 'sudocade-hub-'));
+  const sudocade = join(dir, 'd');
+  mkdirSync(sudocade, { recursive: true, mode: 0o700 });
   const runs = join(dir, 'runs.ndjson');
   writeFileSync(runs, '');
-  const env = { HOME: dir, DUCKY_HOME: ducky, CLAUDE_GAME_HOME: join(dir, 'cg'), DUCKY_NO_WINDOWS: '1', DUCKY_FAKE_RUNNER: runs,
+  const env = { HOME: dir, SUDOCADE_HOME: sudocade, CLAUDE_GAME_HOME: join(dir, 'cg'), SUDOCADE_NO_WINDOWS: '1', SUDOCADE_FAKE_RUNNER: runs,
     // Every built-in game runs on the engine; these homes keep Block Drop as a classic (child process) entry so the hub's hand-over stays tested.
-    DUCKY_CLASSIC_IDS: 'block-drop',
+    SUDOCADE_CLASSIC_IDS: 'block-drop',
     // No splash and no egg: the hub opens on Home. scripts/gate/first-run.mts drives the first run.
-    DUCKY_INTRO: '0' };
-  return { dir, ducky, runs, env, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+    SUDOCADE_INTRO: '0' };
+  return { dir, sudocade, runs, env, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
-/** Starts `ducky <args>` from source in the harness pty. */
-export function startDucky(home: HubHome, args: readonly string[], opts: PtyOptions = {}): Promise<PtySession> {
-  return spawnPty([...DUCKY_FROM_SOURCE, ...args], { cols: 120, rows: 40, profile: 'ghostty', cwd: REPO_ROOT, timeoutMs: 90_000, ...opts, env: { ...home.env, ...opts.env } });
+/** Starts `sudocade <args>` from source in the harness pty. */
+export function startSudocade(home: HubHome, args: readonly string[], opts: PtyOptions = {}): Promise<PtySession> {
+  return spawnPty([...SUDOCADE_FROM_SOURCE, ...args], { cols: 120, rows: 40, profile: 'ghostty', cwd: REPO_ROOT, timeoutMs: 90_000, ...opts, env: { ...home.env, ...opts.env } });
 }
 
 /** A Claude session record in `sessions/` (what the Claude mod writes). */
 export function seedClaudeSession(home: HubHome, id: string, fields: { readonly state: string; readonly cwd: string; readonly title?: string; readonly waitingFor?: string; readonly sinceAgoMs?: number }): void {
   const now = Date.now();
-  const dir = join(home.ducky, 'sessions');
+  const dir = join(home.sudocade, 'sessions');
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const record = {
     v: 1,
@@ -80,10 +80,10 @@ export function seedClaudeSession(home: HubHome, id: string, fields: { readonly 
   writeFileSync(join(dir, `claude-${id}.json`), `${JSON.stringify(record)}\n`, { mode: 0o600 });
 }
 
-/** Runs the real Codex hook writer (plugin-codex/bin/ducky-report) for one event, as Codex would. */
+/** Runs the real Codex hook writer (plugin-codex/bin/sudocade-report) for one event, as Codex would. */
 export function codexHookEvent(home: HubHome, event: 'start' | 'prompt' | 'permission' | 'stop', payload: Readonly<Record<string, unknown>>): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = execFile('sh', [join(REPO_ROOT, 'plugin-codex', 'bin', 'ducky-report'), 'codex', event], { env: { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: home.dir, DUCKY_HOME: home.ducky }, timeout: 5000 }, (error) => (error ? reject(error) : resolve()));
+    const child = execFile('sh', [join(REPO_ROOT, 'plugin-codex', 'bin', 'sudocade-report'), 'codex', event], { env: { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: home.dir, SUDOCADE_HOME: home.sudocade }, timeout: 5000 }, (error) => (error ? reject(error) : resolve()));
     child.stdin?.end(JSON.stringify(payload));
   });
 }
@@ -140,12 +140,12 @@ export function expectCleanExit(app: PtySession, code: number | readonly number[
 }
 
 /**
- * Saves the current screen as `<name>.png` (and `.html`) in `$DUCKY_SHOTS` when that is set, for a
+ * Saves the current screen as `<name>.png` (and `.html`) in `$SUDOCADE_SHOTS` when that is set, for a
  * person to look at; does nothing otherwise (CI, plain `npm test`). The PNG comes from headless
  * Chrome (skipped quietly when there is none).
  */
 export async function shot(app: PtySession, name: string): Promise<void> {
-  const dir = process.env.DUCKY_SHOTS;
+  const dir = process.env.SUDOCADE_SHOTS;
   if (dir === undefined || dir === '') return;
   mkdirSync(dir, { recursive: true });
   const html = screenToHtml(await app.snapshot(), { title: name });

@@ -62,10 +62,10 @@ describe('the play screen (O4)', () => {
       expect(at, story).toBeDefined();
       s.ui.click(at.x, at.y);
       // The jump marks it seen: done turns idle, which sorts last in the registry's list.
-      s.services.registry.setState('claude-s-ducky', 'idle');
+      s.services.registry.setState('claude-s-sudocade', 'idle');
       s.services.clock.advance(150);
       s.ui.click(at.x, at.y);
-      expect(s.sent('session.jump'), story).toEqual([{ type: 'session.jump', key: 'claude-s-ducky' }]);
+      expect(s.sent('session.jump'), story).toEqual([{ type: 'session.jump', key: 'claude-s-sudocade' }]);
       if (story === 'play-panel') {
         // The list keeps the order that was clicked on for a moment...
         expect(projects(s.lines())).toEqual(projects(before));

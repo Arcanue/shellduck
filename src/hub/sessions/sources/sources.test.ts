@@ -185,7 +185,7 @@ describe('hook-inbox source', () => {
     writeFileSync(tmp, 'agent=codex\n');
     utimesSync(tmp, S, S);
     const half = writeEventFile(home.paths, { event: 'stop', session: 'x', epochS: S }, 'agent=codex\nev');
-    writeEventFile(home.paths, { event: 'stop', session: 'int', epochS: S, pid: 9, env: {} }, `agent=codex\nevent=stop\nDUCKY_INTERNAL=1\n--\n{"session_id":"int"}\n`);
+    writeEventFile(home.paths, { event: 'stop', session: 'int', epochS: S, pid: 9, env: {} }, `agent=codex\nevent=stop\nSUDOCADE_INTERNAL=1\n--\n{"session_id":"int"}\n`);
     const h = await start(ctx);
     await h.refresh('start');
     expect(ctx.emitted).toEqual([]);
@@ -273,9 +273,9 @@ describe('claude-agents source', () => {
     expect(byId.get('0b8f6a52-1c3d-4e5f-8a9b-0c1d2e3f4a5b')!.record).toMatchObject({ state: 'needs-input', target: { kind: 'claude-background', id: 'bg1a2b3c', precision: 'none' } });
     expect(byId.get('2dae8c74-3e5f-4071-acbd-2e3f4a5b6c7d')!.record.state).toBe('done');
     expect(ctx.emitted.every((e) => e.options?.quiet === true)).toBe(true);
-    // Read-only, clean environment, no secrets passed on; DUCKY_INTERNAL set for the child.
+    // Read-only, clean environment, no secrets passed on; SUDOCADE_INTERNAL set for the child.
     const call = runner.calls.find((c) => c.kind === 'run')!;
-    expect(call.options).toMatchObject({ cleanEnv: true, env: { DUCKY_INTERNAL: '1', CLAUDE_CONFIG_DIR: '/home/tester/.claude-work' }, timeoutMs: 2_000 });
+    expect(call.options).toMatchObject({ cleanEnv: true, env: { SUDOCADE_INTERNAL: '1', CLAUDE_CONFIG_DIR: '/home/tester/.claude-work' }, timeoutMs: 2_000 });
     expect(JSON.stringify(call.options)).not.toContain('sk-secret');
   });
 
@@ -316,7 +316,7 @@ describe('claude-agents source', () => {
     expect(ctx.emitted.map((e) => [e.record.id, e.record.state, e.record.source])).toEqual([['lost', 'gone', 'reconcile']]);
   });
 
-  it("ignores Shellduck's own opponents (cwd inside <home>/ai)", async () => {
+  it("ignores Sudocade's own opponents (cwd inside <home>/ai)", async () => {
     const rows = [{ kind: 'interactive', pid: 9, status: 'busy', cwd: home.paths.ai, sessionId: 'opponent-1' }];
     const ctx = context(home, runnerWith(JSON.stringify(rows)));
     await (await createClaudeAgentsSource().start(ctx)).refresh('visible');

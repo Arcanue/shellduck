@@ -233,7 +233,7 @@ export function SessionsScreen(props: SessionsScreenProps): ReactElement {
             h(Text, { bold: true, fg: 'text.primary' }, hidden > 0 ? `${hidden} hidden, nobody else here` : 'Nobody is working'),
             h(Text, { fg: 'text.secondary', wrap: 'truncate' }, hidden > 0 ? 'They come back by themselves when something changes.' : NO_SESSIONS),
             // The same empty page when the hooks are not installed: the way to find out.
-            hidden > 0 ? null : h(Text, { fg: 'text.secondary', wrap: 'truncate' }, 'Running but not here? Run ducky setup claude (or codex)'),
+            hidden > 0 ? null : h(Text, { fg: 'text.secondary', wrap: 'truncate' }, 'Running but not here? Run sudocade setup claude (or codex)'),
           ),
         )
       : h(

@@ -1,5 +1,5 @@
 /**
- * A dependency-free runner for the render micro-benchmarks, so `ducky doctor --bench` can measure
+ * A dependency-free runner for the render micro-benchmarks, so `sudocade doctor --bench` can measure
  * the hot paths on the user's own machine without vitest installed. `surface.bench.ts` runs the
  * same cases under vitest bench. There is deliberately no "run when executed directly" guard: once
  * bundled into the CLI, `import.meta.url` is the CLI's own URL and the guard would fire on startup.

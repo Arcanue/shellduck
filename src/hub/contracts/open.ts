@@ -1,25 +1,25 @@
 /**
- * `ducky open`: what `/play` (Claude), `!ducky` (Codex) and a bare `ducky` run (synthesis §3.1,
+ * `sudocade open`: what `/play` (Claude), `!sudocade` (Codex) and a bare `sudocade` run (synthesis §3.1,
  * research 07 §6.1, DECISIONS.md O2 and D3).
  *
  *   1. Connect to the hub endpoint (150 ms). If a hub answers, send `focus` (or `open` with a game):
  *      the hub raises its own window and reports how precisely. If the hub runs an older package and
  *      no game is live, ask it to `restart` first (it comes back in the same window).
- *   2. No hub: take the launch claim (home.ts `LaunchClaim`). Losing it means another `ducky open` is
+ *   2. No hub: take the launch claim (home.ts `LaunchClaim`). Losing it means another `sudocade open` is
  *      opening a window right now: wait for its socket instead of opening a second one, and try the
  *      claim again on every poll that finds no hub (the other one may have given up and released
  *      it, or died: then this client opens the window, within one poll).
  *   3. Open a window through the window adapters (`hub.terminal` setting → the invoking terminal → …,
- *      research 07 §6.2). The window runs `<home>/bin/ducky-hub hub --window`.
+ *      research 07 §6.2). The window runs `<home>/bin/sudocade-hub hub --window`.
  *   4. Poll the endpoint every 100 ms for up to 8 s, then send the request.
  *   5. Still nothing (or no adapter could open a window): run the hub in this terminal, the way
  *      `--here` does from the start, but only when this process has a terminal
- *      (`OpenContext.interactive`) that can show it (`OpenContext.hereRefused`: not TERM=dumb). `!ducky`
- *      in Codex captures output without a TTY and the Claude mod runs `ducky open` detached with no
+ *      (`OpenContext.interactive`) that can show it (`OpenContext.hereRefused`: not TERM=dumb). `!sudocade`
+ *      in Codex captures output without a TTY and the Claude mod runs `sudocade open` detached with no
  *      stdio, so for them the flow fails with one line instead. Over SSH (`OpenContext.remote`) no
  *      window can reach the user's screen: the hub runs here straight away (or fails without a
  *      terminal). The launch claim stays held while the hub starts here (the hub clears it once its
- *      endpoint is bound), so a second `ducky open` in that gap waits for it instead of launching.
+ *      endpoint is bound), so a second `sudocade open` in that gap waits for it instead of launching.
  *      A hub that finds another one already answering hands it the request and exits
  *      HUB_DUPLICATE_EXIT_CODE: that is reported as "open in another window", not "closed".
  *   6. Print at most one short line (or one JSON object with `--json`). Agent callers (`--from claude`
@@ -38,7 +38,7 @@ import { isSafeSessionId } from './sessions.js';
 import { cleanUntrustedText } from './text.js';
 import type { Precision } from './windows.js';
 
-/** Options of `ducky open` (and of a bare `ducky`). */
+/** Options of `sudocade open` (and of a bare `sudocade`). */
 export interface OpenArgs {
   /** Who is asking: `--from claude|codex|shell` (default: inferred from the environment). */
   readonly from: OpenSource;
@@ -70,7 +70,7 @@ export const OPEN_TIMINGS = Object.freeze({
 export type OpenArgsParse = { readonly ok: true; readonly args: OpenArgs } | { readonly ok: false; readonly message: string };
 
 /** Usage line for errors. */
-export const OPEN_USAGE = 'Usage: ducky open [game] [--game <id>] [--from claude|codex|shell] [--session <id>] [--here] [--json]';
+export const OPEN_USAGE = 'Usage: sudocade open [game] [--game <id>] [--from claude|codex|shell] [--session <id>] [--here] [--json]';
 
 const GAME_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
@@ -89,7 +89,7 @@ export function inferOpenSource(env: Readonly<Record<string, string | undefined>
   return { from: 'shell' };
 }
 
-/** Parses `ducky open` arguments; explicit flags override what the environment says. */
+/** Parses `sudocade open` arguments; explicit flags override what the environment says. */
 export function parseOpenArgs(argv: readonly string[], env: Readonly<Record<string, string | undefined>> = {}): OpenArgsParse {
   const inferred = inferOpenSource(env);
   let from: OpenSource = inferred.from;
@@ -166,7 +166,7 @@ export type OpenOutcome =
   | 'ran-here'
   | 'failed';
 
-/** What `ducky open --json` prints, and what the driver returns. */
+/** What `sudocade open --json` prints, and what the driver returns. */
 export interface OpenResult {
   readonly outcome: OpenOutcome;
   /** The process exit code (the inline hub's own code after 'ran-here'). */
@@ -251,7 +251,7 @@ export type OpenEvent =
  * - claim → 'claim-won' | 'claim-lost'
  * - open-window → 'window-opened' | 'window-failed' (runs the adapters' openWindow in order)
  * - sleep → 'slept'
- * - run-here → 'here-exited' (runs `ducky hub` inline, then reports its exit code)
+ * - run-here → 'here-exited' (runs `sudocade hub` inline, then reports its exit code)
  */
 export type OpenEffect =
   | { readonly do: 'connect'; readonly timeoutMs: number }
@@ -272,7 +272,7 @@ export interface OpenContext {
   /** Epoch ms now. */
   readonly now: number;
   /**
-   * stdin and stdout are both TTYs, so the hub can run here. False for Codex `!ducky` (output
+   * stdin and stdout are both TTYs, so the hub can run here. False for Codex `!sudocade` (output
    * captured), the Claude mod (detached, no stdio) and pipes: then the flow never runs the hub inline.
    */
   readonly interactive: boolean;
@@ -295,12 +295,12 @@ export interface OpenContext {
 export type TerminalRefusal = 'dumb' | 'ci';
 
 /**
- * The one line `ducky hub` and `ducky open --here` print instead of starting the hub on a terminal
+ * The one line `sudocade hub` and `sudocade open --here` print instead of starting the hub on a terminal
  * that cannot show it (DEC-22), or undefined when it can.
  */
 export function fullTerminalProblem(reason: TerminalRefusal | undefined): string | undefined {
-  if (reason === 'dumb') return 'Shellduck needs a full terminal (TERM=dumb). Try `ducky list` or `ducky status`.';
-  if (reason === 'ci') return 'Shellduck needs an interactive terminal (CI is set). Try `ducky list` or `ducky status`.';
+  if (reason === 'dumb') return 'Sudocade needs a full terminal (TERM=dumb). Try `sudocade list` or `sudocade status`.';
+  if (reason === 'ci') return 'Sudocade needs an interactive terminal (CI is set). Try `sudocade list` or `sudocade status`.';
   return undefined;
 }
 
@@ -314,16 +314,16 @@ export function isRemoteSession(env: Readonly<Record<string, string | undefined>
 }
 
 /** The line printed when the hub could neither open a window nor run here. */
-export const OPEN_NO_TERMINAL_MESSAGE = 'Shellduck: could not open a hub window. Run `ducky` in a terminal, or check `ducky doctor`.';
+export const OPEN_NO_TERMINAL_MESSAGE = 'Sudocade: could not open a hub window. Run `sudocade` in a terminal, or check `sudocade doctor`.';
 
-/** The line printed for `ducky open --here` without a terminal to run the hub in. */
-export const OPEN_HERE_NEEDS_TTY_MESSAGE = 'ducky open --here needs a terminal (stdin and stdout must be a TTY).';
+/** The line printed for `sudocade open --here` without a terminal to run the hub in. */
+export const OPEN_HERE_NEEDS_TTY_MESSAGE = 'sudocade open --here needs a terminal (stdin and stdout must be a TTY).';
 
 /** The line printed when the hub socket is not ours (owned by another user, or a symlink). */
-export const OPEN_DENIED_MESSAGE = 'Shellduck: the hub socket belongs to someone else (permission denied). Run `ducky doctor`.';
+export const OPEN_DENIED_MESSAGE = 'Sudocade: the hub socket belongs to someone else (permission denied). Run `sudocade doctor`.';
 
 /** The note added when the hub is older than this client and a live game keeps it from restarting. */
-export const OPEN_OUTDATED_NOTE = ' (The hub is older than this ducky; it updates the next time you open Shellduck with no game running.)';
+export const OPEN_OUTDATED_NOTE = ' (The hub is older than this sudocade; it updates the next time you open Sudocade with no game running.)';
 
 /** One step's output. */
 export interface OpenStep {
@@ -354,7 +354,7 @@ function request(steps: readonly string[], ctx: OpenContext, launched: boolean, 
  * Runs the hub here, or fails with one line when this process cannot show it. `holdsClaim`: this
  * client holds the launch claim. A failure gives it back at once; a run here keeps it until the hub
  * has bound its endpoint (the hub clears it then; the driver releases it when the run ends either
- * way), so a second `ducky open` in that gap waits for this hub instead of launching another.
+ * way), so a second `sudocade open` in that gap waits for this hub instead of launching another.
  */
 function runHere(steps: readonly string[], why: string, holdsClaim: boolean, ctx: OpenContext): OpenStep {
   const refused = !ctx.interactive ? (ctx.args.here ? OPEN_HERE_NEEDS_TTY_MESSAGE : OPEN_NO_TERMINAL_MESSAGE) : ctx.hereRefused;
@@ -383,25 +383,25 @@ function wait(steps: readonly string[], reason: WaitReason, ctx: Pick<OpenContex
 function replyMessage(reply: FocusReply, launched: boolean, args: OpenArgs): string {
   if (args.game !== undefined) {
     const title = cleanUntrustedText(reply.gameTitle ?? '', 40) || args.game;
-    if (reply.started !== false) return `Shellduck: ${title} is starting in the hub window.`;
+    if (reply.started !== false) return `Sudocade: ${title} is starting in the hub window.`;
     const status = reply.game.gameId === args.game ? reply.game.status : undefined;
-    return status === 'paused' ? `Shellduck: ${title} is paused in the hub window.` : status === 'running' ? `Shellduck: ${title} is running in the hub window.` : `Shellduck: ${title} is in the hub window.`;
+    return status === 'paused' ? `Sudocade: ${title} is paused in the hub window.` : status === 'running' ? `Sudocade: ${title} is running in the hub window.` : `Sudocade: ${title} is in the hub window.`;
   }
-  if (launched) return 'Shellduck opened in a new window.';
+  if (launched) return 'Sudocade opened in a new window.';
   const poor = reply.precision === 'none' || reply.precision === 'app';
   const directions = poor && args.from === 'shell' && reply.directions !== undefined ? cleanUntrustedText(reply.directions, 160) : '';
-  return directions !== '' ? `Shellduck is open in another window: ${directions}` : 'Shellduck is open in another window.';
+  return directions !== '' ? `Sudocade is open in another window: ${directions}` : 'Sudocade is open in another window.';
 }
 
 /** The line for an error answer (`busy` says what the hub is busy with; nothing else is quoted). */
 function errorMessage(code: IpcErrorCode | 'timeout' | 'closed', message: string): string {
   if (code === 'busy') {
     const why = cleanUntrustedText(message, 160).replace(/[.\s]+$/, '');
-    return why !== '' ? `Shellduck is busy: ${why}.` : 'Shellduck is busy.';
+    return why !== '' ? `Sudocade is busy: ${why}.` : 'Sudocade is busy.';
   }
-  if (code === 'timeout') return 'Shellduck: the hub did not answer in time. Close its window, or run `ducky doctor`.';
-  if (code === 'closed') return 'Shellduck: the hub closed the connection before it answered. Run `ducky` again.';
-  return `Shellduck: the hub refused the request (${code}: ${cleanUntrustedText(message, 120)}).`;
+  if (code === 'timeout') return 'Sudocade: the hub did not answer in time. Close its window, or run `sudocade doctor`.';
+  if (code === 'closed') return 'Sudocade: the hub closed the connection before it answered. Run `sudocade` again.';
+  return `Sudocade: the hub refused the request (${code}: ${cleanUntrustedText(message, 120)}).`;
 }
 
 /**
@@ -420,7 +420,7 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
       if (event.type === 'connect-failed') {
         if (event.reason === 'denied') return finish(state.steps, 'failed', 1, OPEN_DENIED_MESSAGE);
         // Something holds the endpoint but does not answer: a second hub could not bind it either.
-        if (event.reason === 'timeout') return finish(state.steps, 'failed', 1, 'Shellduck: the hub is not answering. Close its window, or run `ducky doctor`.');
+        if (event.reason === 'timeout') return finish(state.steps, 'failed', 1, 'Sudocade: the hub is not answering. Close its window, or run `sudocade doctor`.');
         if (args.here) return runHere(state.steps, 'asked', false, ctx);
         if (ctx.remote === true) return runHere(state.steps, 'remote', false, ctx);
         return { state: { phase: 'claim', steps: [...state.steps, 'claim'] }, effects: [{ do: 'claim' }] };
@@ -444,7 +444,7 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
         return finish(state.steps, state.launched ? 'launched' : 'focused', 0, replyMessage(reply, state.launched, args) + note, base);
       }
       if (event.type === 'reply-error') {
-        if (event.code === 'unknown-game') return finish(state.steps, 'failed', 1, `Shellduck: there is no game "${args.game ?? ''}". Run \`ducky list\`.`);
+        if (event.code === 'unknown-game') return finish(state.steps, 'failed', 1, `Sudocade: there is no game "${args.game ?? ''}". Run \`sudocade list\`.`);
         if (event.code === 'version-mismatch' && !state.noRestart) {
           return { state: { phase: 'restart', steps: [...state.steps, 'restart'], launched: state.launched }, effects: [{ do: 'restart', timeoutMs: OPEN_TIMINGS.focusMs }] };
         }
@@ -462,7 +462,7 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
       if (event.type === 'reply-error') {
         // A game is live or the hub refused: focus it as it is and say the update waits.
         if (event.code === 'busy') return request(state.steps, ctx, state.launched, true);
-        return finish(state.steps, 'failed', 1, `Shellduck: the hub could not restart (${event.code}: ${event.message}).`);
+        return finish(state.steps, 'failed', 1, `Sudocade: the hub could not restart (${event.code}: ${event.message}).`);
       }
       return unexpected(state, event);
 
@@ -480,8 +480,8 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
     case 'wait':
       if (event.type === 'slept') {
         if (ctx.now >= state.deadline) {
-          if (state.reason === 'restart') return finish(state.steps, 'failed', 1, 'Shellduck: the hub did not come back after restarting. Run `ducky` again.');
-          if (state.reason === 'closing') return finish(state.steps, 'failed', 1, 'Shellduck: the hub is still closing. Run `ducky` again in a moment.');
+          if (state.reason === 'restart') return finish(state.steps, 'failed', 1, 'Sudocade: the hub did not come back after restarting. Run `sudocade` again.');
+          if (state.reason === 'closing') return finish(state.steps, 'failed', 1, 'Sudocade: the hub is still closing. Run `sudocade` again in a moment.');
           return runHere([...state.steps, 'timeout'], 'timeout', state.reason === 'launched', ctx);
         }
         return { state: { ...state, connecting: true }, effects: [{ do: 'connect', timeoutMs: OPEN_TIMINGS.connectMs }] };
@@ -507,13 +507,13 @@ export function openTransition(state: OpenState, event: OpenEvent, ctx: OpenCont
       if (event.type === 'here-exited') {
         // The hub found another one answering (started between this client's connect and its bind)
         // and handed it the request: the hub is open, just not here.
-        if (event.code === HUB_DUPLICATE_EXIT_CODE) return finish([...state.steps, 'duplicate'], 'focused', 0, 'Shellduck is open in another window.');
-        return finish(state.steps, event.code === 0 ? 'ran-here' : 'failed', event.code, event.code === 0 ? 'Shellduck closed.' : `Shellduck exited with code ${event.code}.`);
+        if (event.code === HUB_DUPLICATE_EXIT_CODE) return finish([...state.steps, 'duplicate'], 'focused', 0, 'Sudocade is open in another window.');
+        return finish(state.steps, event.code === 0 ? 'ran-here' : 'failed', event.code, event.code === 0 ? 'Sudocade closed.' : `Sudocade exited with code ${event.code}.`);
       }
       return unexpected(state, event);
   }
 }
 
 function unexpected(state: Exclude<OpenState, { phase: 'done' }>, event: OpenEvent): OpenStep {
-  return finish(state.steps, 'failed', 1, `Shellduck: internal error (event ${event.type} in phase ${state.phase}).`);
+  return finish(state.steps, 'failed', 1, `Sudocade: internal error (event ${event.type} in phase ${state.phase}).`);
 }

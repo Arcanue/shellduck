@@ -101,7 +101,7 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
-public static class DuckyWave {
+public static class SudocadeWave {
   [StructLayout(LayoutKind.Sequential)] struct WAVEFORMATEX { public ushort wFormatTag; public ushort nChannels; public uint nSamplesPerSec; public uint nAvgBytesPerSec; public ushort nBlockAlign; public ushort wBitsPerSample; public ushort cbSize; }
   [StructLayout(LayoutKind.Sequential)] struct WAVEHDR { public IntPtr lpData; public uint dwBufferLength; public uint dwBytesRecorded; public IntPtr dwUser; public uint dwFlags; public uint dwLoops; public IntPtr lpNext; public IntPtr reserved; }
   [DllImport("winmm.dll")] static extern int waveOutOpen(out IntPtr h, uint device, ref WAVEFORMATEX format, IntPtr callback, IntPtr instance, uint flags);
@@ -154,7 +154,7 @@ public static class DuckyWave {
 }
 '@
 Add-Type -TypeDefinition $src
-exit [DuckyWave]::Run(48000, 2, 20, 4)
+exit [SudocadeWave]::Run(48000, 2, 20, 4)
 `;
 
 /** `text` as PowerShell's `-EncodedCommand` wants it: base64 of UTF-16LE. */

@@ -24,7 +24,7 @@ import {
   type InboxEvent,
   type InboxFileName,
 } from '../contracts/inbox.js';
-import { DUCKY_INTERNAL_ENV, mergeRecord, sessionKey, shouldReplace, validateSessionRecord, type SessionRecord } from '../contracts/sessions.js';
+import { SUDOCADE_INTERNAL_ENV, mergeRecord, sessionKey, shouldReplace, validateSessionRecord, type SessionRecord } from '../contracts/sessions.js';
 import type { FileFacts } from './fsutil.js';
 
 /** One event file, decoded. */
@@ -54,15 +54,15 @@ export function sortInboxFiles<T extends Pick<FileFacts, 'name' | 'mtimeMs'>>(fi
 }
 
 /**
- * True when an event file's header says it came from one of Shellduck's own agent processes (a writer
- * that forgot to stay silent under DUCKY_INTERNAL). Defence in depth: writers already exit early.
+ * True when an event file's header says it came from one of Sudocade's own agent processes (a writer
+ * that forgot to stay silent under SUDOCADE_INTERNAL). Defence in depth: writers already exit early.
  */
 export function isInternalEventText(text: string): boolean {
   for (const line of text.split('\n')) {
     const l = line.replace(/\r$/, '');
     if (l === '--') return false;
-    if (l.startsWith(`${DUCKY_INTERNAL_ENV}=`)) {
-      const v = l.slice(DUCKY_INTERNAL_ENV.length + 1);
+    if (l.startsWith(`${SUDOCADE_INTERNAL_ENV}=`)) {
+      const v = l.slice(SUDOCADE_INTERNAL_ENV.length + 1);
       return v !== '' && v !== '0';
     }
   }

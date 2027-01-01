@@ -37,7 +37,7 @@ const themeArg = arg('--theme');
 const { services, props } = storySetup(story, themeArg !== undefined ? { settings: { ...(story.options.settings ?? (await import('../../contracts/index.js')).DEFAULT_SETTINGS), theme: themeArg } } : {});
 
 const io = createNodeTermIO();
-const term = await openTerminal(io, { title: 'Shellduck (demo)' });
+const term = await openTerminal(io, { title: 'Sudocade (demo)' });
 term.enter();
 let caps = term.caps;
 let size = term.size;
@@ -261,7 +261,7 @@ term.onEvent((event: DecodedEvent) => {
     return;
   }
   if (event.type !== 'key' && event.type !== 'mouse' && event.type !== 'paste' && event.type !== 'focus') return;
-  if (event.type === 'key' && event.key === 'c' && (event.mods & Mod.Ctrl) !== 0 && process.env.DUCKY_DEMO_CTRL_C !== 'ui') {
+  if (event.type === 'key' && event.key === 'c' && (event.mods & Mod.Ctrl) !== 0 && process.env.SUDOCADE_DEMO_CTRL_C !== 'ui') {
     // Ctrl+C goes to the shell (it asks first when a game is live); a second one inside the dialog quits.
     ui.dispatch(event);
     scheduler.request(true);

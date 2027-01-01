@@ -1,6 +1,6 @@
 /**
  * The legacy Ink CLI: the classic games (0.2's games, until they are ported to the new engine), their
- * menu (`ducky play`), settings and config, and the old hooks' entry points. src/main.ts routes here
+ * menu (`sudocade play`), settings and config, and the old hooks' entry points. src/main.ts routes here
  * every command line it does not own itself; it also stays reachable as dist/cli.js, because hooks
  * written by older installs point at that file.
  */
@@ -13,30 +13,30 @@ import type { HookEvent } from './core/hooks.js';
 // so setting this here (before any import of them) puts them in production mode.
 process.env.NODE_ENV ??= 'production';
 
-/** The package version (the same as `ducky --version`). */
+/** The package version (the same as `sudocade --version`). */
 const VERSION: string = pkg.version;
 
 /**
- * What `setup`, `install` and `plugin` say now that `ducky setup` installs the plugins. No old product
- * name in it: Shellduck is the only name the CLI uses (CL-04).
+ * What `setup`, `install` and `plugin` say now that `sudocade setup` installs the plugins. No old product
+ * name in it: Sudocade is the only name the CLI uses (CL-04).
  */
 const SETUP_MOVED = [
-  '  The old setup has moved: the Shellduck plugin replaces the old hooks, tmux split and auto-open.',
-  '    ducky setup claude    /play in Claude Code (and removes the old hooks and plugin)',
-  '    ducky setup codex     !ducky and session status for Codex',
+  '  The old setup has moved: the Sudocade plugin replaces the old hooks, tmux split and auto-open.',
+  '    sudocade setup claude    /play in Claude Code (and removes the old hooks and plugin)',
+  '    sudocade setup codex     !sudocade and session status for Codex',
 ].join('\n');
 
-/** What `ducky desktop` / `ducky launcher` say: the old app-launcher entry is retired (CL-04). */
+/** What `sudocade desktop` / `sudocade launcher` say: the old app-launcher entry is retired (CL-04). */
 const LAUNCHER_RETIRED =
-  '  The app-launcher entry is retired: `ducky` (or `ducky open`) opens Shellduck in its own window. `ducky desktop remove` removes an old entry.';
+  '  The app-launcher entry is retired: `sudocade` (or `sudocade open`) opens Sudocade in its own window. `sudocade desktop remove` removes an old entry.';
 
 /** The message for a game id the classic games do not know. */
-const unknownGameText = (id: string): string => `Unknown game "${id}". Run \`ducky list\`.`;
+const unknownGameText = (id: string): string => `Unknown game "${id}". Run \`sudocade list\`.`;
 
-/** The Shellduck help (one help for the whole CLI, src/commands/dispatch.ts). */
+/** The Sudocade help (one help for the whole CLI, src/commands/dispatch.ts). */
 async function printHelp(): Promise<void> {
-  const { duckyHelp } = await import('./commands/dispatch.js');
-  console.log(duckyHelp(VERSION));
+  const { sudocadeHelp } = await import('./commands/dispatch.js');
+  console.log(sudocadeHelp(VERSION));
 }
 
 async function main() {
@@ -66,7 +66,7 @@ async function main() {
       if (removeLauncher()) console.log('  ✻ old app-launcher entry removed');
       const { uninstallPlugin } = await import('./core/plugin.js');
       if (uninstallPlugin().ok) console.log('  ✻ old /play plugin removed from Claude Code');
-      console.log('  (This removes the old 0.2 install only: the Shellduck plugins and the Shellduck home stay.)');
+      console.log('  (This removes the old 0.2 install only: the Sudocade plugins and the Sudocade home stay.)');
       return;
     }
     case 'plugin': {
@@ -101,10 +101,10 @@ async function main() {
       }
       // No terminal to open: play right here if we can, else explain.
       if (process.stdin.isTTY && process.stdout.isTTY) break;
-      const msg = 'No terminal found to open the classic games in. Set one: ducky config terminalCommand "alacritty -e"';
+      const msg = 'No terminal found to open the classic games in. Set one: sudocade config terminalCommand "alacritty -e"';
       console.error(`  ${msg}`);
       const { desktopNotify } = await import('./core/notify.js');
-      desktopNotify('Shellduck', msg);
+      desktopNotify('Sudocade', msg);
       process.exit(1);
     }
     case 'status': {
@@ -112,17 +112,17 @@ async function main() {
       const { hooksInstalled } = await import('./core/install.js');
       const { launcherInstalled, launcherSupported } = await import('./core/desktop.js');
       const { formatDuration } = await import('./ui/theme.js');
-      if (hooksInstalled()) console.log('  hooks:    old 0.2 hooks installed (ducky setup claude replaces them)');
+      if (hooksInstalled()) console.log('  hooks:    old 0.2 hooks installed (sudocade setup claude replaces them)');
       const { pluginInstalled } = await import('./core/plugin.js');
-      if (pluginInstalled()) console.log('  plugin:   old arcade plugin installed (ducky setup claude replaces it)');
-      console.log('  /play:    run `ducky setup claude` to install the Shellduck plugin');
-      if (launcherSupported() && launcherInstalled()) console.log('  launcher: old app-launcher entry installed (ducky desktop remove removes it)');
+      if (pluginInstalled()) console.log('  plugin:   old arcade plugin installed (sudocade setup claude replaces it)');
+      console.log('  /play:    run `sudocade setup claude` to install the Sudocade plugin');
+      if (launcherSupported() && launcherInstalled()) console.log('  launcher: old app-launcher entry installed (sudocade desktop remove removes it)');
       const { liveInstances } = await import('./core/instances.js');
       const games = liveInstances();
       const where: Record<string, string> = { terminal: 'terminal', embedded: '/play' };
       console.log(`  games:    ${games.length ? games.map((g) => `${where[g.kind] ?? g.kind} pid ${g.pid}`).join(', ') : 'none open'}`);
       const ss = readSessions();
-      if (!ss.length) console.log('  no active Claude Code sessions: free play, run ducky any time');
+      if (!ss.length) console.log('  no active Claude Code sessions: free play, run sudocade any time');
       for (const s of ss) {
         const t = formatDuration((s.finishedAt ?? Date.now()) - s.startedAt);
         console.log(`  ${s.state.padEnd(9)} ${s.project.padEnd(24)} ${t}${s.message ? `  ${s.message}` : ''}`);
@@ -148,7 +148,7 @@ async function main() {
       return;
     }
     case 'list': {
-      // The hub catalog, exactly as `ducky list` prints it (src/main.ts routes `list` there itself).
+      // The hub catalog, exactly as `sudocade list` prints it (src/main.ts routes `list` there itself).
       const { HUB_GAMES } = await import('./games/catalog.js');
       const { formatGameList } = await import('./commands/dispatch.js');
       const games = HUB_GAMES.map((g) => ({ id: g.info.id, title: g.info.title, tagline: g.info.tagline, kind: g.runtime.kind === 'engine' ? ('engine' as const) : ('classic' as const) }));
@@ -182,7 +182,7 @@ async function main() {
     else if (a === '--from-hook') continue;
     else if (a === '--embedded') embedded = true;
     else if (a.startsWith('-')) {
-      console.error(`Unknown option ${a}. Run \`ducky --help\`.`);
+      console.error(`Unknown option ${a}. Run \`sudocade --help\`.`);
       process.exit(1);
     } else initialGame = a;
   }
@@ -199,7 +199,7 @@ async function assertGame(id: string): Promise<void> {
   const { GAMES } = await import('./games/index.js');
   if (!GAMES.some((g) => g.id === id)) {
     console.error(unknownGameText(id));
-    // 2, a usage error: the same as `ducky open --game <unknown>` (CL-06).
+    // 2, a usage error: the same as `sudocade open --game <unknown>` (CL-06).
     process.exit(2);
   }
 }

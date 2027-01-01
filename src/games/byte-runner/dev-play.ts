@@ -1,6 +1,6 @@
 /**
  * Plays the engine Byte Runner straight from source, for the pty harness and for development before
- * the catalog lists it (then `ducky play byte-runner` does the same):
+ * the catalog lists it (then `sudocade play byte-runner` does the same):
  *
  *   node --import tsx src/games/byte-runner/dev-play.ts [--seed N] [--sidebar] [--attract]
  *

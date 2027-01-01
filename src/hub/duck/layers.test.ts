@@ -131,7 +131,7 @@ describe('the checker itself', () => {
 
   /** A made-up source tree: path (relative to its src) → text. */
   function tree(files: Readonly<Record<string, string>>): string {
-    tmp = mkdtempSync(join(tmpdir(), 'ducky-layers-'));
+    tmp = mkdtempSync(join(tmpdir(), 'sudocade-layers-'));
     for (const [path, text] of Object.entries(files)) {
       mkdirSync(dirname(join(tmp, path)), { recursive: true });
       writeFileSync(join(tmp, path), text);

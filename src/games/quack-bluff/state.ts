@@ -21,7 +21,7 @@
  * seat's commitment and puts it in with `fillRevealed`; both peers then settle the same hands.
  * party-games.integration.test.ts plays a round that way.
  *
- * Table size. Hosts seat `opts.seats` (today `ducky play` and the hub seat `meta.players.min`, two).
+ * Table size. Hosts seat `opts.seats` (today `sudocade play` and the hub seat `meta.players.min`, two).
  * When the table should be bigger than the seats the host filled (`options.table`, or the default of
  * four for a match against bots), the extra seats are **house ducks**: bots the step plays itself
  * with the same bot code, from per-seat RNG streams kept in the state, so replays and both LAN peers

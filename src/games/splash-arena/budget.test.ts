@@ -44,7 +44,7 @@ function stageChain(state: SplashState): void {
   plant(state, 7, 9, 0, FUSE_TICKS, 3);
 }
 
-/** A window with the game filling it (as `ducky play` shows it), and what each frame costs. */
+/** A window with the game filling it (as `sudocade play` shows it), and what each frame costs. */
 function stage(width: number, height: number, frameCap?: number, bestOf: 3 | 5 = 3) {
   const caps = testCaps({ colorDepth: 'truecolor' });
   const root = createSurface({ size: { width, height }, caps: { glyphTier: 1, pixelModes: caps.pixelModes, colorDepth: 'truecolor' }, measure: defaultMeasure });

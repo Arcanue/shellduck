@@ -12,7 +12,7 @@
  */
 
 import type { AdapterContext, DetachedOptions, OpenWindowResult, OpenWindowSpec } from '../contracts/index.js';
-import { DUCKY_HUB_ENV, scrubHubEnv } from '../contracts/index.js';
+import { SUDOCADE_HUB_ENV, scrubHubEnv } from '../contracts/index.js';
 
 /** Variables passed in argv to a hub window opened over IPC (no secrets; see the file comment). */
 export const ARGV_ENV_KEYS: readonly string[] = Object.freeze([
@@ -26,16 +26,16 @@ export const ARGV_ENV_KEYS: readonly string[] = Object.freeze([
   'XDG_CONFIG_HOME',
   'XDG_DATA_HOME',
   'XDG_CACHE_HOME',
-  'DUCKY_HOME',
-  DUCKY_HUB_ENV,
-  'DUCKY_WT_WINDOW',
+  'SUDOCADE_HOME',
+  SUDOCADE_HUB_ENV,
+  'SUDOCADE_WT_WINDOW',
 ]);
 
-/** `KEY=VALUE` pairs from `spec.env` for an argv-carried environment (DUCKY_HUB=1 always). */
+/** `KEY=VALUE` pairs from `spec.env` for an argv-carried environment (SUDOCADE_HUB=1 always). */
 export function argvEnvPairs(spec: Pick<OpenWindowSpec, 'env'>): string[] {
   const out: string[] = [];
   for (const key of ARGV_ENV_KEYS) {
-    const value = key === DUCKY_HUB_ENV ? '1' : spec.env[key];
+    const value = key === SUDOCADE_HUB_ENV ? '1' : spec.env[key];
     if (value === undefined || value === '' || /[\0\r\n]/.test(value)) continue;
     out.push(`${key}=${value}`);
   }

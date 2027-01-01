@@ -72,7 +72,7 @@ async function setup(
     readonly size?: { readonly width: number; readonly height: number };
   } = {},
 ) {
-  const dir = await mkdtemp(join(tmpdir(), 'ducky-host-'));
+  const dir = await mkdtemp(join(tmpdir(), 'sudocade-host-'));
   dirs.push(dir);
   await options.before?.(dir);
   const writer = createAtomicWriter();
@@ -327,7 +327,7 @@ describe('the game host: one game at a time in the play screen', () => {
     t.host.placed(AREA, false);
     t.clock.advance(500);
     t.bus.command({ type: 'game.quit', save: true });
-    // Same tick (an IPC `ducky open walker2`): the quit game is not "replaced", it was already quit.
+    // Same tick (an IPC `sudocade open walker2`): the quit game is not "replaced", it was already quit.
     const out = await t.host.launch('walker2');
     expect(out).toEqual({ ok: true, started: true });
     expect(t.host.slot()).toMatchObject({ status: 'running', gameId: 'walker2' });
@@ -603,7 +603,7 @@ describe('the game host: one game at a time in the play screen', () => {
     t.clock.advance(500);
     const frame = t.host.session()!.frame;
     await t.host.launch('walker2');
-    expect(t.toasts()).toContain('Walker could not be saved. Is the disk full? You can still continue it until you quit Shellduck.');
+    expect(t.toasts()).toContain('Walker could not be saved. Is the disk full? You can still continue it until you quit Sudocade.');
     await t.host.launch('walker');
     t.host.placed(AREA, false);
     expect(t.host.session()!.frame).toBe(frame);
@@ -1239,7 +1239,7 @@ describe('the game host: a match with a friend', () => {
     expect(x.screen()).toContain('Back to the table');
   });
 
-  it('a friend with an older Shellduck has no duck and no quick chat; the match is as it was', async () => {
+  it('a friend with an older Sudocade has no duck and no quick chat; the match is as it was', async () => {
     const t = await setup({ talk: () => true, duck: () => ({ stage: 'duckling', breed: 'pekin' }), size: { width: 120, height: 36 } });
     const x = match(t, 0, false, true);
     t.host.offerMatch(x.offer());

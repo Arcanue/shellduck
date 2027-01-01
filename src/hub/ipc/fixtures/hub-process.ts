@@ -1,9 +1,9 @@
 /**
  * A stand-in hub process for the multi-process tests (run with `node --import tsx`): it starts the
- * real IPC server in `$DUCKY_HOME` with the fake handler and stays up until asked to restart (exit
+ * real IPC server in `$SUDOCADE_HOME` with the fake handler and stays up until asked to restart (exit
  * 75, like the real hub) or quit (exit 0), or SIGTERM.
  *
- * Environment: DUCKY_HOME (required); FIXTURE_VERSION or FIXTURE_VERSION_FILE (the version to
+ * Environment: SUDOCADE_HOME (required); FIXTURE_VERSION or FIXTURE_VERSION_FILE (the version to
  * report, read at start, so a restart can come back newer); FIXTURE_LOG (a file that gets one line
  * per start: "<kind> <pid> <version>"). Prints the same line on stdout.
  */
@@ -15,8 +15,8 @@ import { startHubServer } from '../server.js';
 import { fakeHandler } from '../testing/helpers.js';
 
 const env = process.env;
-const home = env.DUCKY_HOME;
-if (home === undefined) throw new Error('DUCKY_HOME is required');
+const home = env.SUDOCADE_HOME;
+if (home === undefined) throw new Error('SUDOCADE_HOME is required');
 const uid = currentUid();
 const paths = pathsFor({ env, platform: process.platform, homedir: home });
 const version = env.FIXTURE_VERSION_FILE !== undefined ? readFileSync(env.FIXTURE_VERSION_FILE, 'utf8').trim() : (env.FIXTURE_VERSION ?? '0.3.0');

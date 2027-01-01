@@ -1,12 +1,12 @@
 // Party-games gate G1 (hub side) and G2 (pause, save, continue): each of the four games from its
 // page in the hub, with the live demo there, then played in the hub by keys and by mouse, paused,
-// saved, and continued from Home. One hub per (size, game); throwaway HOME and DUCKY_HOME.
+// saved, and continued from Home. One hub per (size, game); throwaway HOME and SUDOCADE_HOME.
 //
 //   npx tsx scripts/gate/party-games-hub.mts [profile] [WxH,WxH,...] [game,game,...]
-//     -> $DUCKY_GATE_OUT/party-games-hub-<profile>.json (+ a PNG of preview and play at 120x40)
+//     -> $SUDOCADE_GATE_OUT/party-games-hub-<profile>.json (+ a PNG of preview and play at 120x40)
 //
 // A game is launched by Enter on Play (keys) for one size and by a click on Play (mouse) for the other, alternating, so both paths run at every size across the four games.
-import { cellOf, demoText, inGame, leaveGame, openGamePage, settled, showContinue, waitForHome, spawnPty, makeHome, DUCKY, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type PtySession, type ScreenSnapshot } from './lib.mts';
+import { cellOf, demoText, inGame, leaveGame, openGamePage, settled, showContinue, waitForHome, spawnPty, makeHome, SUDOCADE, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult, type PtySession, type ScreenSnapshot } from './lib.mts';
 
 const profile = (process.argv[2] ?? 'ghostty') as 'ghostty';
 const sizes = (process.argv[3] ?? '80x24,120x40,200x60').split(',').map((s) => s.split('x').map(Number) as [number, number]);
@@ -161,7 +161,7 @@ for (const [sizeIdx, [cols, rowsN]] of sizes.entries()) {
     const row: Row = { game: spec.id, size, launch, ok: false, problems: [] };
     const bad = (m: string): void => { row.problems.push(m); log('PROBLEM', spec.id, size, m); };
     const h = makeHome('pgh');
-    const app = await spawnPty([...DUCKY, 'hub'], { cols, rows: rowsN, profile, env: h.env, timeoutMs: 240_000 });
+    const app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows: rowsN, profile, env: h.env, timeoutMs: 240_000 });
     const tag = `pg-hub-${profile}-${size}-${spec.id}`;
     try {
       await waitForHome(app, 20_000);

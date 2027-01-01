@@ -1,7 +1,7 @@
-// End to end: `ducky play cloud-hopper` in a real pty, as Ghostty and as Terminal.app. Covers the
+// End to end: `sudocade play cloud-hopper` in a real pty, as Ghostty and as Terminal.app. Covers the
 // Phase 0 gate (probe, worker presenter, fences, F2 sidebar, quit keys, signals, restore).
 //
-// It runs ducky FROM SOURCE (node --import tsx src/main.ts), like the hub harness tests. It used to
+// It runs sudocade FROM SOURCE (node --import tsx src/main.ts), like the hub harness tests. It used to
 // run dist/main.js and skip itself when dist/ was missing: CI runs the tests before the build, so
 // these tests never ran there, and locally they ran against whatever stale build was lying around.
 // The built bundle gets its own smoke run in CI after `npm run build` (.github/workflows/ci.yml).
@@ -17,7 +17,7 @@ import { REPO_ROOT, ptySupported } from './paths.js';
 import { spawnPty, type PtyOptions } from './pty.js';
 
 const MAIN = join(REPO_ROOT, 'src', 'main.ts');
-const home = mkdtempSync(join(tmpdir(), 'ducky-play-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-play-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function play(profile: NonNullable<PtyOptions['profile']>, extra: Partial<PtyOptions> = {}) {
@@ -26,13 +26,13 @@ function play(profile: NonNullable<PtyOptions['profile']>, extra: Partial<PtyOpt
     rows: 40,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home },
+    env: { SUDOCADE_HOME: home },
     timeoutMs: 30_000,
     ...extra,
   });
 }
 
-describe.skipIf(!ptySupported())('ducky play cloud-hopper under the harness', () => {
+describe.skipIf(!ptySupported())('sudocade play cloud-hopper under the harness', () => {
   it('shows the title, flies, toggles the sidebar and quits on Ctrl+C with the terminal restored', async () => {
     const app = await play('ghostty');
     try {

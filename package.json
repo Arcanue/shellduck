@@ -1,11 +1,10 @@
 {
-  "name": "shellduck",
+  "name": "sudocade",
   "version": "0.3.0-alpha.0",
-  "description": "Shellduck: a terminal game hub for Claude Code and Codex",
+  "description": "Sudocade: a terminal game hub for Claude Code and Codex",
   "type": "module",
   "bin": {
-    "ducky": "dist/main.js",
-    "shellduck": "dist/main.js"
+    "sudocade": "dist/main.js"
   },
   "files": [
     "dist",
@@ -45,22 +44,22 @@
     "claude-code",
     "claude-code-plugin",
     "codex",
-    "ducky",
     "games",
     "ink",
     "snake",
+    "sudocade",
     "sudoku",
     "terminal",
     "tui"
   ],
   "license": "MIT",
-  "homepage": "https://github.com/Arcanue/shellduck#readme",
+  "homepage": "https://github.com/Arcanue/sudocade#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Arcanue/shellduck.git"
+    "url": "git+https://github.com/Arcanue/sudocade.git"
   },
   "bugs": {
-    "url": "https://github.com/Arcanue/shellduck/issues"
+    "url": "https://github.com/Arcanue/sudocade/issues"
   },
   "dependencies": {
     "ink": "^6.8.0",

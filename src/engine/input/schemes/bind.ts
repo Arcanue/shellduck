@@ -13,7 +13,7 @@
  * no terminal caps up front. A wrapper is per session (the runtime is its only state): never share one
  * between a preview and a match. Nothing else changes: meta, step, render, snapshots and the codec are
  * the game's own, so replays and LAN peers see exactly the inputs the game produced. The wrapper also
- * sets `controlsHelp` (the active scheme's help lines), which `ducky play`'s pause menu draws.
+ * sets `controlsHelp` (the active scheme's help lines), which `sudocade play`'s pause menu draws.
  */
 
 import type { AnyGameModule, ControlsSpec, GameModule, InputCaps, InputCtx } from '../../contracts/index.js';

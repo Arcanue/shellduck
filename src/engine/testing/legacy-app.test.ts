@@ -13,7 +13,7 @@ import { spawnPty } from './pty.js';
 import { replay } from './replay.js';
 
 const CLI = join(REPO_ROOT, 'src', 'cli.tsx');
-const home = mkdtempSync(join(tmpdir(), 'ducky-legacy-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-legacy-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 describe.skipIf(!ptySupported())('legacy Ink app under the harness', () => {
@@ -24,7 +24,7 @@ describe.skipIf(!ptySupported())('legacy Ink app under the harness', () => {
       profile: 'ghostty',
       cwd: REPO_ROOT,
       // A throwaway save directory, and no desktop windows from the legacy launcher.
-      env: { CLAUDE_GAME_HOME: home, DUCKY_HOME: home, DUCKY_NO_WINDOWS: '1' },
+      env: { CLAUDE_GAME_HOME: home, SUDOCADE_HOME: home, SUDOCADE_NO_WINDOWS: '1' },
       timeoutMs: 30_000,
     });
     try {

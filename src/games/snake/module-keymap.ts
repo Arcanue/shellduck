@@ -54,7 +54,7 @@ export const SNAKE_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_AIM, label: 'Aim', description: 'Click the garden to turn towards that spot', group: 'nav' as const, priority: 30, hint: false }),
     Object.freeze({ id: ACTION_PAUSE, label: 'Pause', description: 'Pause or resume the run', group: 'context' as const, priority: 20 }),
     Object.freeze({ id: ACTION_RESTART, label: 'Restart', description: 'Start a new run', group: 'context' as const, priority: 30 }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     // Arrows, WASD by position (AZERTY and Dvorak keep the shape) and vi keys.

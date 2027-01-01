@@ -35,7 +35,7 @@ interface Outstanding {
   readonly sentAt: number;
 }
 
-/** Fence latency figures for `--perf`, `ducky doctor` and the quality ladder. */
+/** Fence latency figures for `--perf`, `sudocade doctor` and the quality ladder. */
 export interface FenceStats {
   /** Replies matched to frames. */
   readonly acks: number;

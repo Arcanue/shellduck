@@ -11,7 +11,7 @@
  *     without it (macOS, Windows).
  *   - If 5353 cannot be shared at all, the socket binds a random port and works "query only": one
  *     -shot queries get unicast replies (RFC 6762 §6.7) so browsing still works, but others cannot
- *     see our announcement. The socket's `mode` says so; `DuckyDiscovery` then reports the status
+ *     see our announcement. The socket's `mode` says so; `SudocadeDiscovery` then reports the status
  *     `port-in-use` (the explainer's "others cannot see this computer") and does not announce.
  * - Interfaces: we join 224.0.0.251 on every up, non-internal IPv4 interface by address and send on
  *   each in turn (`setMulticastInterface`), never assuming en0 (TN3179). Apple's AWDL/low-latency
@@ -31,7 +31,7 @@
  *   EADDRINUSE → `port-in-use`.
  * - The interface list is read again every 5 s (and before a send, at most every 5 s): new interfaces
  *   are joined, and when the announced addresses change `onAddressesChanged` fires, so
- *   `DuckyDiscovery` announces the new A/AAAA records and the old ones are flushed (RFC 6762 §10.2).
+ *   `SudocadeDiscovery` announces the new A/AAAA records and the old ones are flushed (RFC 6762 §10.2).
  */
 
 import { createSocket, type Socket } from 'node:dgram';

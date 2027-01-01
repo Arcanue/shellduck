@@ -1,5 +1,5 @@
 /**
- * The sessions sidebar of a standalone `ducky play <game>` (no hub).
+ * The sessions sidebar of a standalone `sudocade play <game>` (no hub).
  *
  * Live sessions are the hub's job: the hub's play screen has the real sidebar with every Claude and
  * Codex session (src/hub/app/sessions/sidebar.ts, decision O4). A standalone game has no session
@@ -19,7 +19,7 @@ import type { SidebarMode } from './layout.js';
 export const SIDEBAR_TITLE = 'Sessions';
 
 /** What the panel says: a standalone game does not track sessions; the hub does. ASCII only (G0). */
-export const SIDEBAR_EMPTY_TEXT = 'Sessions show in the hub: run `ducky`';
+export const SIDEBAR_EMPTY_TEXT = 'Sessions show in the hub: run `sudocade`';
 
 /** The key that toggles the sidebar, as its chip shows it. */
 export const SIDEBAR_TOGGLE_CHIP = 'F2';

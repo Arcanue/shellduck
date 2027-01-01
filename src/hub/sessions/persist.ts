@@ -6,13 +6,13 @@
  */
 
 import { promises as fsp } from 'node:fs';
-import { joinPath, type AtomicWriter, type DuckyPaths } from '../contracts/home.js';
+import { joinPath, type AtomicWriter, type SudocadePaths } from '../contracts/home.js';
 import { sessionFileName, sessionKey, type SessionRecord } from '../contracts/sessions.js';
 import { unlinkQuiet } from './fsutil.js';
 
 /** What the persister needs. */
 export interface RecordPersisterDeps {
-  readonly paths: DuckyPaths;
+  readonly paths: SudocadePaths;
   readonly platform: string;
   readonly writer: AtomicWriter;
   /** The record the registry holds now for `key` (undefined: dropped). */

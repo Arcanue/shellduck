@@ -40,7 +40,7 @@ const BUDGET = FRAME_BUDGETS.gpu;
  * one fence is in flight at a time, and the display reports backpressure until it is acknowledged.
  */
 async function setup() {
-  const dir = await mkdtemp(join(tmpdir(), 'ducky-host-ladder-'));
+  const dir = await mkdtemp(join(tmpdir(), 'sudocade-host-ladder-'));
   const library = await openGameLibrary({ paths: { store: dir, saves: dir }, writer: createAtomicWriter(), now: () => 1_000, debounceMs: 0 });
   cleanups.push(async () => {
     await library.close().catch(() => undefined);

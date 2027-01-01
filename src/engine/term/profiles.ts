@@ -78,7 +78,7 @@ function gpu(budget: FrameBudgetName = 'gpu'): Pick<ExtendedQuirks, 'gpuTerminal
 
 /**
  * The built-ins, in match order (first match wins). Facts are from report 02 §2 and §6; each tip is
- * one line `ducky doctor` can show.
+ * one line `sudocade doctor` can show.
  */
 const SPECS: readonly ProfileSpec[] = [
   // ── Multiplexers first: they answer DA1 themselves and decide what reaches the outer terminal.
@@ -93,7 +93,7 @@ const SPECS: readonly ProfileSpec[] = [
       progress: true,
       clipboard: true,
       tips: [
-        'tmux never forwards key-release events, so real-time games use Tier B controls; run ducky outside tmux for Tier A.',
+        'tmux never forwards key-release events, so real-time games use Tier B controls; run sudocade outside tmux for Tier A.',
         'Images need `set -g allow-passthrough on`; hyperlinks need `terminal-features` with `hyperlinks`.',
       ],
     },
@@ -157,7 +157,7 @@ const SPECS: readonly ProfileSpec[] = [
       underline: UNDERLINE_FULL,
       kittyPlaceholders: true,
       expect: { kittyKeyboard: true, sync: true },
-      tips: ['On macOS, Option types characters unless `macos-option-as-alt` is set; Shellduck never binds Alt.'],
+      tips: ['On macOS, Option types characters unless `macos-option-as-alt` is set; Sudocade never binds Alt.'],
     },
   },
   {
@@ -223,7 +223,7 @@ const SPECS: readonly ProfileSpec[] = [
       notifications: ['bel'],
       hyperlinks: true,
       expect: { kittyKeyboard: false, sync: false },
-      tips: ['JetBrains terminals have no key releases (Tier B controls). `/play` opens Shellduck in a window of its own instead.'],
+      tips: ['JetBrains terminals have no key releases (Tier B controls). `/play` opens Sudocade in a window of its own instead.'],
     },
   },
   // ── Terminals named by TERM_PROGRAM.
@@ -259,7 +259,7 @@ const SPECS: readonly ProfileSpec[] = [
       hyperlinks: true,
       underline: { styles: true, colors: false },
       expect: { kittyKeyboard: false, sync: true },
-      tips: ['The terminal in Zed has no key releases (Tier B controls). `/play` opens Shellduck in a window of its own instead.'],
+      tips: ['The terminal in Zed has no key releases (Tier B controls). `/play` opens Sudocade in a window of its own instead.'],
     },
   },
   {
@@ -274,7 +274,7 @@ const SPECS: readonly ProfileSpec[] = [
       hyperlinks: true,
       underline: UNDERLINE_FULL,
       expect: { kittyKeyboard: false, sync: true },
-      tips: ['Tabby has no key releases (Tier B controls). `/play` opens Shellduck in a terminal that has them when one is running.'],
+      tips: ['Tabby has no key releases (Tier B controls). `/play` opens Sudocade in a terminal that has them when one is running.'],
     },
   },
   {

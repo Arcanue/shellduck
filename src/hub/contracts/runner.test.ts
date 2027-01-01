@@ -52,14 +52,14 @@ describe('createFakeRunner', () => {
 
 describe('Windows rules', () => {
   it('refuses batch files as programs on Windows only', () => {
-    expect(isWindowsBatch('C:\\x\\ducky.CMD')).toBe(true);
-    expect(validateArgv(['ducky.cmd', 'open'], 'win32')).toHaveLength(1);
-    expect(validateArgv(['ducky.cmd', 'open'], 'darwin')).toEqual([]);
-    expect(validateArgv(['wt.exe', '-w', 'shellduck'], 'win32')).toEqual([]);
+    expect(isWindowsBatch('C:\\x\\sudocade.CMD')).toBe(true);
+    expect(validateArgv(['sudocade.cmd', 'open'], 'win32')).toHaveLength(1);
+    expect(validateArgv(['sudocade.cmd', 'open'], 'darwin')).toEqual([]);
+    expect(validateArgv(['wt.exe', '-w', 'sudocade'], 'win32')).toEqual([]);
   });
 
   it('checks arguments bound for cmd.exe and quotes launcher values', () => {
-    expect(cmdArgProblems('C:\\Users\\me\\AppData\\Local\\ducky')).toBeUndefined();
+    expect(cmdArgProblems('C:\\Users\\me\\AppData\\Local\\sudocade')).toBeUndefined();
     for (const bad of ['a"b', '100%', 'hi!', 'a&b', 'a|b', 'x^y', 'a\nb']) expect(cmdArgProblems(bad), bad).toBeDefined();
     expect(quoteCmdArg('C:\\A & B\\50%')).toBe('"C:\\A & B\\50%%"');
     expect(quoteCmdArg('a"b')).toBeUndefined();

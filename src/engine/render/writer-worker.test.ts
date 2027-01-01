@@ -24,7 +24,7 @@ const enc = (s: string): Uint8Array => new TextEncoder().encode(s);
 
 const dirs: string[] = [];
 function tempFd(): { file: string; fd: number } {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ducky-writer-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sudocade-writer-'));
   dirs.push(dir);
   const file = path.join(dir, 'tty');
   return { file, fd: fs.openSync(file, 'w') };

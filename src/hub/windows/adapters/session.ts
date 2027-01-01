@@ -18,14 +18,14 @@ import {
   TEMP_FILE_PATTERN,
   type AtomicWriter,
 } from '../../contracts/index.js';
-import { extrasOf, failed, type DuckyWindowAdapter } from '../types.js';
+import { extrasOf, failed, type SudocadeWindowAdapter } from '../types.js';
 
 /** Agents whose integration answers raise requests. */
 export const RAISE_AGENTS: readonly string[] = Object.freeze(['claude']);
 
 /** What the session adapter needs. */
 export interface SessionRaiseOptions {
-  /** `DuckyPaths.raise` (`<home>/run/raise`). */
+  /** `SudocadePaths.raise` (`<home>/run/raise`). */
   readonly dir: string;
   readonly writer: AtomicWriter;
   /** A fresh nonce per request (default: 8 random bytes, hex). */
@@ -35,7 +35,7 @@ export interface SessionRaiseOptions {
 }
 
 /** The 'claude-notify' adapter. */
-export function createSessionRaiseAdapter(options: SessionRaiseOptions): DuckyWindowAdapter {
+export function createSessionRaiseAdapter(options: SessionRaiseOptions): SudocadeWindowAdapter {
   const nonce = options.nonce ?? (() => randomBytes(8).toString('hex'));
   return {
     id: 'claude-notify',

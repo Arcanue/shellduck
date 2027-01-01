@@ -1,8 +1,8 @@
 /**
  * Gate of the network seat (stream net, unit lan-games): Tic-Tac-Toe between two whole hubs in the
- * pty harness, each with its own temporary HOME and DUCKY_HOME, on 127.0.0.1 only
- * (DUCKY_LAN_BIND), no multicast (DUCKY_LAN_DISCOVERY=off). Run twice: on a clean loopback, then
- * under NetSim (DUCKY_LAN_NETSIM: 150 ms latency, 20 ms jitter, 10 % loss, the 90 ms AWDL spikes) on
+ * pty harness, each with its own temporary HOME and SUDOCADE_HOME, on 127.0.0.1 only
+ * (SUDOCADE_LAN_BIND), no multicast (SUDOCADE_LAN_DISCOVERY=off). Run twice: on a clean loopback, then
+ * under NetSim (SUDOCADE_LAN_NETSIM: 150 ms latency, 20 ms jitter, 10 % loss, the 90 ms AWDL spikes) on
  * what each hub sends, so both directions of the link are bad.
  *
  *   T1  pair with a code, host a table of Tic-Tac-Toe, join, ready, start;
@@ -12,9 +12,9 @@
  *       stopped (SIGSTOP) so Ada waits for Bo's computer, then continued (SIGCONT) and the game goes
  *       on; then Bo quits and Ada is told in words.
  *
- * Run (from the repo root):  DUCKY_GATE_SOURCE=1 npx tsx scripts/gate/net-lan-ttt.mts   (or after `npm run build`)
- * Options: DUCKY_GATE_NETSIM=<spec> replaces the bad-weather spec; DUCKY_GATE_ONLY=clean|netsim runs one pass.
- * Writes $DUCKY_GATE_OUT/net-lan-ttt.json and screenshots ttt-*.png; exits 1 when a check fails.
+ * Run (from the repo root):  SUDOCADE_GATE_SOURCE=1 npx tsx scripts/gate/net-lan-ttt.mts   (or after `npm run build`)
+ * Options: SUDOCADE_GATE_NETSIM=<spec> replaces the bad-weather spec; SUDOCADE_GATE_ONLY=clean|netsim runs one pass.
+ * Writes $SUDOCADE_GATE_OUT/net-lan-ttt.json and screenshots ttt-*.png; exits 1 when a check fails.
  * Never touches the real home, never opens a window, never plays sound; leaves no process behind.
  */
 
@@ -22,7 +22,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SETTINGS_VERSION } from '../../src/hub/contracts/index.ts';
-import { DUCKY, alive, cleanup, dump, hubPid, log, makeHome, restoreCheck, sleep, spawnPty, writeResult, type Home, type PtySession } from './lib.mts';
+import { SUDOCADE, alive, cleanup, dump, hubPid, log, makeHome, restoreCheck, sleep, spawnPty, writeResult, type Home, type PtySession } from './lib.mts';
 import { readTtt } from '../../src/hub/net/testing/ttt-screen.ts';
 import { backToTable, befriended, ENDED, LAN_ENV, openCodeField, openFriends, playTtt, quitHub, rematch, says, showCode, startTicTacToe, tttUntil, words } from './net-friends.mts';
 
@@ -38,20 +38,20 @@ function check(pass: string, name: string, ok: boolean, detail = ''): void {
   log(ok ? 'PASS' : 'FAIL', pass, name, detail);
 }
 
-const NETSIM = process.env['DUCKY_GATE_NETSIM'] ?? 'awdl,latency=150,jitter=20,loss=10%';
+const NETSIM = process.env['SUDOCADE_GATE_NETSIM'] ?? 'awdl,latency=150,jitter=20,loss=10%';
 
 function configure(h: Home, name: string): void {
-  writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { enabled: true, explained: true, name, port: 0 } }));
+  writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { enabled: true, explained: true, name, port: 0 } }));
 }
 
 async function startHub(h: Home, name: string, env: Record<string, string>, size: readonly [number, number]): Promise<PtySession> {
-  const app = await spawnPty([...DUCKY, 'hub'], { cols: size[0], rows: size[1], profile: 'ghostty', env: { ...h.env, ...LAN_ENV, ...env }, timeoutMs: 600_000 });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols: size[0], rows: size[1], profile: 'ghostty', env: { ...h.env, ...LAN_ENV, ...env }, timeoutMs: 600_000 });
   await app.waitFor(says('Next tab'), { timeoutMs: 60_000, what: `the hub of ${name}` });
   return app;
 }
 
 async function run(pass: 'clean' | 'netsim'): Promise<void> {
-  const env: Record<string, string> = pass === 'netsim' ? { DUCKY_LAN_NETSIM: NETSIM } : {};
+  const env: Record<string, string> = pass === 'netsim' ? { SUDOCADE_LAN_NETSIM: NETSIM } : {};
   const ha = makeHome(`ttt-${pass}-a`);
   const hb = makeHome(`ttt-${pass}-b`);
   configure(ha, 'Ada');
@@ -169,7 +169,7 @@ async function run(pass: 'clean' | 'netsim'): Promise<void> {
   }
 }
 
-const only = process.env['DUCKY_GATE_ONLY'];
+const only = process.env['SUDOCADE_GATE_ONLY'];
 if (only !== 'netsim') await run('clean');
 if (only !== 'clean') await run('netsim');
 const failed = checks.filter((c) => !c.ok);

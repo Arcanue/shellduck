@@ -22,11 +22,11 @@
  *   is its only writer (DECISIONS.md). A change whose write fails rejects; the list in memory keeps
  *   it and the next successful write stores it.
  * - **A damaged file is set aside**, not deleted, and the list starts empty with a message; single
- *   bad entries are dropped and counted. A file from a newer Shellduck is left alone and the
+ *   bad entries are dropped and counted. A file from a newer Sudocade is left alone and the
  *   store does not open.
  */
 
-import { FILE_MODE, type AtomicWriter, type DuckyPaths, type VersionedFile } from '../../hub/contracts/home.js';
+import { FILE_MODE, type AtomicWriter, type SudocadePaths, type VersionedFile } from '../../hub/contracts/home.js';
 import { createAtomicWriter, readJsonFile } from '../../hub/home/index.js';
 import { bytesEqual, fromHex, isHexOf, toHex } from '../crypto/bytes.js';
 import { ed25519PublicKeyProblem } from '../crypto/field25519.js';
@@ -121,8 +121,8 @@ export interface FriendsStore {
 
 /** Options of `openFriendsStore`. */
 export interface FriendsStoreOptions {
-  /** `DuckyPaths` (only `friends` is used). */
-  readonly paths: Pick<DuckyPaths, 'friends'>;
+  /** `SudocadePaths` (only `friends` is used). */
+  readonly paths: Pick<SudocadePaths, 'friends'>;
   /** This install's own public key: it can never be added as a friend. */
   readonly self?: Uint8Array;
   /** `process.platform` (default the real one). */
@@ -217,7 +217,7 @@ export async function openFriendsStore(options: FriendsStoreOptions): Promise<Fr
         ok: false,
         reason: 'newer-version',
         path,
-        message: `The friends list was written by a newer Shellduck (version ${version} of the file; this build reads version ${FRIENDS_FILE_VERSION}). It was left untouched. Update Shellduck to see your friends.`,
+        message: `The friends list was written by a newer Sudocade (version ${version} of the file; this build reads version ${FRIENDS_FILE_VERSION}). It was left untouched. Update Sudocade to see your friends.`,
       };
     }
     if (version !== FRIENDS_FILE_VERSION || value === null || !Array.isArray(value.friends)) {

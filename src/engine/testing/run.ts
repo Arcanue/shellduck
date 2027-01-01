@@ -33,7 +33,7 @@ export interface RunOptions {
   readonly name: string;
   readonly env?: Readonly<Record<string, string>>;
   /**
-   * Give the app a fresh, empty DUCKY_HOME / CLAUDE_GAME_HOME and DUCKY_NO_WINDOWS=1 (default true),
+   * Give the app a fresh, empty SUDOCADE_HOME / CLAUDE_GAME_HOME and SUDOCADE_NO_WINDOWS=1 (default true),
    * so a run never touches the user's real progress or opens, focuses or queries desktop windows.
    */
   readonly isolate?: boolean;
@@ -106,9 +106,9 @@ export async function runScenario(o: RunOptions): Promise<RunResult> {
   const base = join(o.outDir, o.name);
   const recordingPath = `${base}.ndjson`;
   const isolate = o.isolate !== false;
-  const home = isolate ? await mkdtemp(join(tmpdir(), 'ducky-harness-home-')) : undefined;
-  // DUCKY_NO_WINDOWS: the hub and `ducky open` run no window commands (no osascript, no new windows).
-  const env: Record<string, string> = { ...(home ? { DUCKY_HOME: home, CLAUDE_GAME_HOME: home, DUCKY_NO_WINDOWS: '1' } : {}), ...o.env };
+  const home = isolate ? await mkdtemp(join(tmpdir(), 'sudocade-harness-home-')) : undefined;
+  // SUDOCADE_NO_WINDOWS: the hub and `sudocade open` run no window commands (no osascript, no new windows).
+  const env: Record<string, string> = { ...(home ? { SUDOCADE_HOME: home, CLAUDE_GAME_HOME: home, SUDOCADE_NO_WINDOWS: '1' } : {}), ...o.env };
   const settle = o.settle ?? 'idle 250ms max 3s';
   const script = `${o.keys ?? ''}\n${settle}\nmark final\n`;
   const args = [

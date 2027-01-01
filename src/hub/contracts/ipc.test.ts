@@ -24,7 +24,7 @@ const line = (o: unknown): string => JSON.stringify(o);
 describe('requests', () => {
   it('round-trips every op through encode and parse', () => {
     const requests = [
-      makeRequest('hello', { client: 'ducky-open', version: '0.3.0' }, base),
+      makeRequest('hello', { client: 'sudocade-open', version: '0.3.0' }, base),
       makeRequest('focus', { from: 'claude', session: 's-1' }, base),
       makeRequest('focus', { from: 'codex', game: 'cloud-hopper' }, base),
       makeRequest('open', { from: 'shell', game: 'snake' }, base),
@@ -129,7 +129,7 @@ describe('versions', () => {
 });
 
 describe('hub.json', () => {
-  const info = { v: 1, pid: 4321, startedAt: 1, version: '0.3.0', protocol: 1, token: TOKEN, endpoint: '/x/run/hub.sock', platform: 'darwin', title: 'Shellduck', appId: 'dev.ducky.hub', terminal: { program: 'ghostty', tty: '/dev/ttys003', junk: 1 } };
+  const info = { v: 1, pid: 4321, startedAt: 1, version: '0.3.0', protocol: 1, token: TOKEN, endpoint: '/x/run/hub.sock', platform: 'darwin', title: 'Sudocade', appId: 'dev.sudocade.hub', terminal: { program: 'ghostty', tty: '/dev/ttys003', junk: 1 } };
 
   it('validates and normalizes', () => {
     expect(parseHubInfo(info)).toEqual({ ...info, terminal: { program: 'ghostty', tty: '/dev/ttys003' } });

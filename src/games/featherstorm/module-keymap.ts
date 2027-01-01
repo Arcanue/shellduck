@@ -94,7 +94,7 @@ export const FEATHERSTORM_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION.restart, label: 'Restart', description: 'Start the level again (from the pause card or after a run)', group: 'context' as const, priority: 30, hint: false }),
     Object.freeze({ id: ACTION.point, label: 'Click', description: 'Fire at the view, or press a button of the pad', group: 'nav' as const, priority: 40, hint: false, chip: 'Click' }),
     Object.freeze({ id: ACTION.look, label: 'Right click', description: 'Use what is in front of you, like E', group: 'nav' as const, priority: 41, hint: false }),
-    Object.freeze({ id: ACTION.quit, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION.quit, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     // WASD by position, so AZERTY and Dvorak keep the shape; the arrows walk and turn.

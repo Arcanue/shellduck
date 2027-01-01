@@ -1,5 +1,5 @@
 /**
- * `ducky open` (and a bare `ducky`, `/play` in Claude Code, `!ducky` in Codex): focus the running hub,
+ * `sudocade open` (and a bare `sudocade`, `/play` in Claude Code, `!sudocade` in Codex): focus the running hub,
  * or open its window, or run it here (docs/architecture/hub.md §7, contracts/open.ts).
  *
  * This file only wires real dependencies into the driver (`runOpenFlow`, src/hub/ipc) and prints the
@@ -16,9 +16,9 @@
 import { fingerprintEnvironment, passiveReason } from '../engine/term/index.js';
 import { fullTerminalProblem, isRemoteSession, OPEN_TIMINGS, type OpenArgs, type OpenResult } from '../hub/contracts/open.js';
 import type { HubTerminalSetting } from '../hub/contracts/windows.js';
-import { claimLaunch, createAtomicWriter, currentUid, ensureHome, homeEnvOf, homeWarningOf, readSettingsOnce, releaseLaunch, type HomeHost } from '../hub/home/index.js';
+import { claimLaunch, createAtomicWriter, currentUid, ensureHome, homeEnvOf, homeWarningOf, importOldHome, readSettingsOnce, releaseLaunch, type HomeHost } from '../hub/home/index.js';
 import { hubArgsFor, hubCommand, hubHomeEnv, hubWindowSpec, installHubLauncher, runInline, runOpenFlow, type HubWindowOpener, type LaunchContext } from '../hub/ipc/index.js';
-import { duckyPaths, WIN_LAUNCH_CLAIM_GRACE_MS } from '../hub/contracts/home.js';
+import { sudocadePaths, WIN_LAUNCH_CLAIM_GRACE_MS } from '../hub/contracts/home.js';
 import type { CommandContext, CommandHost, CommandIO } from './io.js';
 
 /** What `runOpen` lets tests (and the integrator) replace. */
@@ -41,14 +41,14 @@ export interface OpenCommandDeps {
 
 /**
  * The window service for new hub windows: the real window chain (built-in adapters and the
- * `hub.terminal` setting). With `DUCKY_NO_WINDOWS=1` or `DUCKY_FAKE_RUNNER` (tests, the pty harness)
+ * `hub.terminal` setting). With `SUDOCADE_NO_WINDOWS=1` or `SUDOCADE_FAKE_RUNNER` (tests, the pty harness)
  * it runs nothing: opening fails and the flow runs the hub inline.
  */
 export async function loadWindowOpener(host: CommandHost): Promise<HubWindowOpener | undefined> {
   const [{ createNodeRunner, createWindowChain }, { runnerForEnv }] = await Promise.all([import('../hub/windows/index.js'), import('../hub/fake-runner.js')]);
   const runner = runnerForEnv(host.env, () => createNodeRunner({ platform: host.platform }));
   const uid = currentUid();
-  const { screen } = duckyPaths(homeEnvOf({ env: host.env, platform: host.platform, ...(uid !== undefined ? { uid } : {}) }));
+  const { screen } = sudocadePaths(homeEnvOf({ env: host.env, platform: host.platform, ...(uid !== undefined ? { uid } : {}) }));
   return createWindowChain({ platform: host.platform, env: host.env, runner, now: Date.now, builtins: { screenFile: screen } });
 }
 
@@ -59,7 +59,7 @@ export async function openHub(args: OpenArgs, ctx: CommandContext, deps: OpenCom
   const uid = deps.uid ?? currentUid();
   const host: HomeHost = { env: ctx.env, platform: ctx.platform, ...(deps.homedir !== undefined ? { homedir: deps.homedir } : {}), ...(uid !== undefined ? { uid } : {}) };
   const homeEnv = homeEnvOf(host);
-  const paths = duckyPaths(homeEnv);
+  const paths = sudocadePaths(homeEnv);
   const owner = { platform: ctx.platform, ...(uid !== undefined ? { uid } : {}) };
   const pid = deps.pid ?? process.pid;
   const now = deps.now ?? Date.now;
@@ -71,6 +71,9 @@ export async function openHub(args: OpenArgs, ctx: CommandContext, deps: OpenCom
   const hereRefused = fullTerminalProblem(passive === 'not-a-tty' ? undefined : passive);
   const warning = homeWarningOf(homeEnv);
   if (warning !== undefined) ctx.io.err(warning);
+  // Before a window opens: a problem here is told where the person asked, not in a window that closes.
+  const imported = await importOldHome(homeEnv);
+  if (imported.kind === 'failed') return { outcome: 'failed', exitCode: 1, message: imported.message, steps: [] };
 
   return runOpenFlow(args, {
     paths,
@@ -136,7 +139,7 @@ export function printOpenResult(result: OpenResult, args: OpenArgs, io: CommandI
   else io.out(result.message);
 }
 
-/** Runs `ducky open`; resolves to the exit code. */
+/** Runs `sudocade open`; resolves to the exit code. */
 export async function runOpen(args: OpenArgs, ctx: CommandContext, deps: OpenCommandDeps = {}): Promise<number> {
   const result = await openHub(args, ctx, deps);
   printOpenResult(result, args, ctx.io);

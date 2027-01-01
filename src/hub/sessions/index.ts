@@ -1,7 +1,7 @@
 /**
  * The sessions service (docs/architecture/hub.md §5): the session registry and its built-in sources,
  * liveness, the jump orchestration, the needs-you alert path, the bus wiring, the read-only
- * snapshot for `ducky status`, and the `ducky report` hook writer.
+ * snapshot for `sudocade status`, and the `sudocade report` hook writer.
  *
  * Wiring in the hub (src/hub/main.ts):
  *

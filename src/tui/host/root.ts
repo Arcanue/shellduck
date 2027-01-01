@@ -27,7 +27,7 @@ import { applyTransition, startTransition, type RunningTransition } from './tran
 import { MeasureMode } from './yoga.js';
 
 /** `UiPaintResult` plus what slot owners must repaint. */
-export interface DuckyPaintResult extends UiPaintResult {
+export interface SudocadePaintResult extends UiPaintResult {
   /**
    * Slots whose interior this paint drew over or uncovered (a placeholder, an overlay or scrim that
    * moved or closed): their owners should repaint them in full before presenting.
@@ -38,8 +38,8 @@ export interface DuckyPaintResult extends UiPaintResult {
 }
 
 /** The UiRoot this package returns, with a few additions over the hub contract. */
-export interface DuckyUiRoot extends UiRoot {
-  paint(target: Surface): DuckyPaintResult;
+export interface SudocadeUiRoot extends UiRoot {
+  paint(target: Surface): SudocadePaintResult;
   /** Commits pending React work and runs layout and focus without painting. */
   flush(): void;
   /** Fires an action through the focused element's keymap chain, as if its key were pressed. */
@@ -63,7 +63,7 @@ export interface DuckyUiRoot extends UiRoot {
 const NO_SLOTS: ReadonlySet<string> = new Set();
 
 /** Creates a UI root (the factory the hub contract names `CreateUiRoot`). */
-export function createUiRoot(options: UiRootOptions): DuckyUiRoot {
+export function createUiRoot(options: UiRootOptions): SudocadeUiRoot {
   return new Root(options);
 }
 
@@ -75,7 +75,7 @@ interface SlotMemo {
   placeholder: unknown;
 }
 
-class Root implements DuckyUiRoot, HostRoot {
+class Root implements SudocadeUiRoot, HostRoot {
   readonly container = new UiNode('root', '#root', {});
   readonly #damage = new Damage();
   readonly #focus: FocusManager;
@@ -107,7 +107,7 @@ class Root implements DuckyUiRoot, HostRoot {
   #slotMap: ReadonlyMap<string, Rect> = new Map();
   #touchedSlots: ReadonlySet<string> = NO_SLOTS;
   #cursor: CursorRequest | null = null;
-  #idle: DuckyPaintResult | undefined;
+  #idle: SudocadePaintResult | undefined;
   #nextAnimation = 1;
   #transition: RunningTransition | undefined;
   #chainKey: readonly (Keymap | undefined)[] = [];
@@ -181,7 +181,7 @@ class Root implements DuckyUiRoot, HostRoot {
       null,
       false,
       null,
-      'ducky',
+      'sudocade',
       (error) => void this.#errors.push(error),
       () => undefined,
       () => undefined,
@@ -270,7 +270,7 @@ class Root implements DuckyUiRoot, HostRoot {
     this.#throwErrors();
   }
 
-  paint(target: Surface): DuckyPaintResult {
+  paint(target: Surface): SudocadePaintResult {
     this.#alive();
     this.#painting = true;
     try {
@@ -649,7 +649,7 @@ class Root implements DuckyUiRoot, HostRoot {
     };
   }
 
-  #paint(target: Surface): DuckyPaintResult {
+  #paint(target: Surface): SudocadePaintResult {
     this.#flushReact();
     const gen = (target as { readonly storage?: { readonly generation: number } }).storage?.generation ?? 0;
     if (target !== this.#target || target.width !== this.#targetW || target.height !== this.#targetH || gen !== this.#targetGen) {

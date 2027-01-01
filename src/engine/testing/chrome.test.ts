@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { findChrome, htmlSizeHint, htmlToPng } from './chrome.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'ducky-chrome-test-'));
+const dir = mkdtempSync(join(tmpdir(), 'sudocade-chrome-test-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 /** A stand-in browser: writes the arguments it got to the --screenshot path (or fails). */

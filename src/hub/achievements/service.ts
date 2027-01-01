@@ -46,7 +46,7 @@ export const MEDAL_XP: Readonly<Record<Medal, number>> = Object.freeze({ bronze:
 export const MEDAL_COINS: Readonly<Record<Medal, number>> = Object.freeze({ bronze: 3, silver: 8, gold: 20 });
 
 /** The name an unlock of a hub-wide achievement is announced under. */
-export const HUB_TITLE = 'Shellduck';
+export const HUB_TITLE = 'Sudocade';
 
 const LOCKED_TITLE = '???';
 const DEFAULT_TEASE = 'A secret. Keep playing.';

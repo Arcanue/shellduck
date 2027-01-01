@@ -1,10 +1,10 @@
 // Party-games gate G1 (match side): every game played to the end of a match against a bot of each
 // level, by keys and by mouse, at 80x24, 120x40 and 200x60, straight from the game's own dev-play
-// (the same module and host that `ducky play <id>` and the hub run), each in its own harness pty with a
+// (the same module and host that `sudocade play <id>` and the hub run), each in its own harness pty with a
 // throwaway HOME. Also measures bytes per frame while playing (G5) and checks the terminal is restored.
 //
 //   npx tsx scripts/gate/party-games-play.mts [WxH,...] [easy,normal,hard] [game,...] [keys,mouse]
-//     -> $DUCKY_GATE_OUT/party-games-play.json     (PARTY_JOBS=3 sets how many matches run at once)
+//     -> $SUDOCADE_GATE_OUT/party-games-play.json     (PARTY_JOBS=3 sets how many matches run at once)
 //
 // Per size, one profile: 80x24 is Terminal.app (no colour tricks, no key-release events), 120x40 and
 // 200x60 are Ghostty. PARTY_SHOTS=1 also writes a PNG of each match's last screen.
@@ -146,10 +146,10 @@ async function run(g: Game, [cols, rows]: [number, number], level: string, how: 
   // result) by mouse and the ducks by keys (research 04 section 5.1), and says so.
   const input = g.id === 'splash-arena' && how === 'mouse' ? 'mouse (menus) + keys (play)' : how;
   const row: Row = { game: g.id, size: `${cols}x${rows}`, level, input, ok: false, ms: 0, problems: [] };
-  const home = mkdtempSync(join(tmpdir(), 'ducky-pg-play-'));
+  const home = mkdtempSync(join(tmpdir(), 'sudocade-pg-play-'));
   const t0 = Date.now();
   const profile = cols <= 80 ? 'terminal-app' : 'ghostty';
-  const app = await spawnPty([process.execPath, '--import', 'tsx', join(REPO, 'src', 'games', g.id, 'dev-play.ts'), ...g.args(level, how)], { cols, rows, profile, cwd: REPO, env: { DUCKY_HOME: home, HOME: home }, timeoutMs: g.timeoutMs });
+  const app = await spawnPty([process.execPath, '--import', 'tsx', join(REPO, 'src', 'games', g.id, 'dev-play.ts'), ...g.args(level, how)], { cols, rows, profile, cwd: REPO, env: { SUDOCADE_HOME: home, HOME: home }, timeoutMs: g.timeoutMs });
   try {
     row.result = await g.drive(app, how).catch(async (e) => { await dump(app, `party-play-${g.id}-${cols}x${rows}-${level}-${how}-stuck`, true); throw e; });
     if (process.env.PARTY_SHOTS === '1') await dump(app, `party-play-${g.id}-${cols}x${rows}-${level}-${how}`, true);

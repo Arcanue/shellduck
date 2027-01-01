@@ -1,5 +1,5 @@
 /**
- * `ducky doctor [topic] [--json] [--bench]`: on macOS and Windows, first a few lines naming this terminal, what
+ * `sudocade doctor [topic] [--json] [--bench]`: on macOS and Windows, first a few lines naming this terminal, what
  * works in it and the one setting that would improve it (src/hub/windows/doctor.ts). Then what it
  * supports in detail (identity, tier,
  * glyph tier, keyboard, mouse, colour, graphics, Unicode widths, budgets, probe timings, VT input)
@@ -11,7 +11,7 @@
  * alone; `audio-test` is `audio` plus a short test tone, the only way doctor makes a sound. Every hub
  * error message points here.
  *
- * In a terminal it runs the same probe `ducky play` does, then restores before printing (the probe
+ * In a terminal it runs the same probe `sudocade play` does, then restores before printing (the probe
  * never enters the alternate screen, so nothing flashes). With `--bench` it plays Cloud Hopper in
  * attract mode full-window for 5 s and prints the numbers afterwards. Off a terminal (piped, CI) it
  * reports an environment-only estimate and benches headless.
@@ -20,11 +20,11 @@
 import { open as openFile, lstat, stat } from 'node:fs/promises';
 import type { AudioDoctorReport } from '../audio/doctor.js';
 import type { ProvidersDoctorReport } from '../providers/doctor.js';
-import type { AnyGameModule, BenchReport, CellPresenter, DoctorReport, DuckyTerminalSession, GameSession, OpenTerminalOptions, PlayGameOptions, PlayOutcome, TermIO, TerminalCaps } from '../engine/index.js';
+import type { AnyGameModule, BenchReport, CellPresenter, DoctorReport, SudocadeTerminalSession, GameSession, OpenTerminalOptions, PlayGameOptions, PlayOutcome, TermIO, TerminalCaps } from '../engine/index.js';
 import type { CommandIO } from './io.js';
 import type { DoctorArgs } from './router.js';
 
-/** Topics `ducky doctor <topic>` reports on alone. */
+/** Topics `sudocade doctor <topic>` reports on alone. */
 export const DOCTOR_TOPICS = ['terminal', 'hub', 'audio', 'audio-test', 'providers', 'network'] as const;
 
 /** How many lines of the hub log the Hub section shows. */
@@ -37,7 +37,7 @@ export const BENCH_GAME_ID = 'cloud-hopper';
 export interface DoctorDeps {
   readonly version: string;
   readonly termIO: () => TermIO;
-  readonly openTerminal: (io: TermIO, options?: OpenTerminalOptions) => Promise<DuckyTerminalSession>;
+  readonly openTerminal: (io: TermIO, options?: OpenTerminalOptions) => Promise<SudocadeTerminalSession>;
   readonly capsFromEnvironment: (io: TermIO) => TerminalCaps;
   readonly loadGame: (id: string) => Promise<AnyGameModule>;
   readonly play: (options: PlayGameOptions) => Promise<PlayOutcome>;
@@ -88,10 +88,10 @@ export async function defaultDoctorDeps(version: string): Promise<DoctorDeps> {
 export async function collectAudioSection(deps: { readonly env: Readonly<Record<string, string | undefined>>; readonly platform: string; readonly tone: boolean; readonly homedir?: string; readonly bell?: () => void }): Promise<AudioDoctorReport> {
   const [audio, pack, homeMod, homeContract, store] = await Promise.all([import('../audio/doctor.js'), import('../audio/pack.js'), import('../hub/home/index.js'), import('../hub/contracts/home.js'), import('../hub/home/settings-store.js')]);
   const uid = homeMod.currentUid();
-  const paths = homeContract.duckyPaths(homeMod.homeEnvOf({ env: deps.env, platform: deps.platform, ...(deps.homedir !== undefined ? { homedir: deps.homedir } : {}), ...(uid !== undefined ? { uid } : {}) }));
+  const paths = homeContract.sudocadePaths(homeMod.homeEnvOf({ env: deps.env, platform: deps.platform, ...(deps.homedir !== undefined ? { homedir: deps.homedir } : {}), ...(uid !== undefined ? { uid } : {}) }));
   const settings = (await store.readSettingsOnce(paths.config)).settings.audio;
   const packageRoot = pack.packageRootOf(import.meta.dirname);
-  return audio.collectAudioDoctor({ env: deps.env, platform: deps.platform, settings, duckyHome: paths.home, ...(packageRoot !== undefined ? { packageRoot } : {}), tone: deps.tone, ...(deps.bell !== undefined ? { bell: deps.bell } : {}) });
+  return audio.collectAudioDoctor({ env: deps.env, platform: deps.platform, settings, sudocadeHome: paths.home, ...(packageRoot !== undefined ? { packageRoot } : {}), tone: deps.tone, ...(deps.bell !== undefined ? { bell: deps.bell } : {}) });
 }
 
 /** Collects the Providers section: the version and sign-in commands of the Claude and Codex CLIs. Never throws. */
@@ -123,7 +123,7 @@ export interface HubDirReport {
   readonly fix?: string;
 }
 
-/** The Hub section of `ducky doctor` (also under `hub` in `--json`). Never holds the token. */
+/** The Hub section of `sudocade doctor` (also under `hub` in `--json`). Never holds the token. */
 export interface HubDoctorReport {
   readonly home: { readonly path: string; readonly source: 'default' | 'env'; readonly warning?: string };
   readonly endpoint: string;
@@ -177,8 +177,8 @@ async function dirFix(dir: string, uid: number | undefined, quote: (word: string
     const s = await lstat(dir);
     if (s.isSymbolicLink()) return `replace the symbolic link with a directory of your own: rm ${quote(dir)} && mkdir -m 700 ${quote(dir)}`;
     if (!s.isDirectory()) return `move the file out of the way: mv ${quote(dir)} ${quote(`${dir}.bak`)}`;
-    if (uid !== undefined && s.uid !== uid) return `it belongs to another user (uid ${s.uid}): remove it as that user, or set DUCKY_HOME to a directory of your own`;
-    if ((s.mode & 0o077) !== 0) return `chmod 700 ${quote(dir)} (\`ducky open\` and \`ducky status\` also tighten it themselves)`;
+    if (uid !== undefined && s.uid !== uid) return `it belongs to another user (uid ${s.uid}): remove it as that user, or set SUDOCADE_HOME to a directory of your own`;
+    if ((s.mode & 0o077) !== 0) return `chmod 700 ${quote(dir)} (\`sudocade open\` and \`sudocade status\` also tighten it themselves)`;
   } catch {
     return undefined;
   }
@@ -193,8 +193,8 @@ export async function collectHubDoctor(deps: HubDoctorDeps): Promise<HubDoctorRe
   const [homeMod, homeContract, ipc, launcher] = await Promise.all([import('../hub/home/index.js'), import('../hub/contracts/home.js'), import('../hub/ipc/index.js'), import('../hub/home/launcher.js')]);
   const uid = deps.uid ?? homeMod.currentUid();
   const homeEnv = homeMod.homeEnvOf({ env: deps.env, platform: deps.platform, ...(deps.homedir !== undefined ? { homedir: deps.homedir } : {}), ...(uid !== undefined ? { uid } : {}) });
-  const resolved = homeContract.resolveDuckyHome(homeEnv);
-  const paths = homeContract.duckyPaths(homeEnv);
+  const resolved = homeContract.resolveSudocadeHome(homeEnv);
+  const paths = homeContract.sudocadePaths(homeEnv);
   const owner = { platform: deps.platform, ...(uid !== undefined ? { uid } : {}) };
   const quote = deps.platform === 'win32' ? (w: string) => `"${w}"` : launcher.shQuote;
 
@@ -211,7 +211,7 @@ export async function collectHubDoctor(deps: HubDoctorDeps): Promise<HubDoctorRe
   const socketDir = dirs.find((d) => d.path === (paths.endpoint.kind === 'unix' ? paths.endpoint.dir : paths.run));
   if (socketDir !== undefined && socketDir.exists && !socketDir.ok) state = 'unchecked';
   else {
-    const call = await ipc.callHub('hello', { client: 'ducky-doctor', version: deps.version }, { paths, owner, connectTimeoutMs: deps.connectTimeoutMs ?? 500, timeoutMs: 2000, tokenWaitMs: 500 });
+    const call = await ipc.callHub('hello', { client: 'sudocade-doctor', version: deps.version }, { paths, owner, connectTimeoutMs: deps.connectTimeoutMs ?? 500, timeoutMs: 2000, tokenWaitMs: 500 });
     if (call.kind === 'ok') {
       state = 'answering';
       hub = { version: homeContract.cleanLogText(call.result.hubVersion, 40), pid: call.result.pid, protocol: call.result.protocol, upgrade: call.result.upgrade };
@@ -254,13 +254,13 @@ const HUB_STATE_TEXT: Readonly<Record<HubDoctorReport['state'], string>> = Objec
 /** The Hub section as text for people. */
 export function formatHubDoctor(r: HubDoctorReport): string[] {
   const lines = ['Hub'];
-  lines.push(hubRow('Home', `${r.home.path} (${r.home.source === 'env' ? 'DUCKY_HOME' : 'default'})`));
+  lines.push(hubRow('Home', `${r.home.path} (${r.home.source === 'env' ? 'SUDOCADE_HOME' : 'default'})`));
   if (r.home.warning !== undefined) lines.push(hubRow('', r.home.warning));
   lines.push(hubRow('Endpoint', r.endpoint));
-  lines.push(hubRow('State', r.hub !== undefined ? `answering: hub ${r.hub.version}, pid ${r.hub.pid}, protocol ${r.hub.protocol}${r.hub.upgrade === 'client-newer' ? ' (older than this ducky)' : ''}` : HUB_STATE_TEXT[r.state]));
+  lines.push(hubRow('State', r.hub !== undefined ? `answering: hub ${r.hub.version}, pid ${r.hub.pid}, protocol ${r.hub.protocol}${r.hub.upgrade === 'client-newer' ? ' (older than this sudocade)' : ''}` : HUB_STATE_TEXT[r.state]));
   const info = r.hubInfo;
   lines.push(hubRow('hub.json', !info.present ? 'none' : `pid ${info.pid ?? '?'}, version ${info.version ?? '?'}, ${info.alive === true ? 'running' : 'not running (left over; the next hub replaces it)'}`));
-  lines.push(hubRow('Launcher', `${r.launcher.path} (${r.launcher.present ? 'present' : 'missing: `ducky open` writes it'})`));
+  lines.push(hubRow('Launcher', `${r.launcher.path} (${r.launcher.present ? 'present' : 'missing: `sudocade open` writes it'})`));
   const bad = r.dirs.filter((d) => d.exists && !d.ok);
   if (bad.length === 0) lines.push(hubRow('Directories', 'private'));
   for (const d of bad) {
@@ -328,10 +328,10 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
     // A build that cannot report on sound has no such topic.
     if (d.audio === undefined) return unknown(DOCTOR_TOPICS.filter((t) => t !== 'audio' && t !== 'audio-test' && (t !== 'providers' || d.providers !== undefined)));
     const audio = await d.audio({ tone: args.topic === 'audio-test' });
-    if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, duckyVersion: d.version, audio }, null, 2));
+    if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, sudocadeVersion: d.version, audio }, null, 2));
     else {
       const { formatAudioDoctor } = await import('../audio/doctor.js');
-      io.out(`Shellduck ${d.version} doctor`);
+      io.out(`Sudocade ${d.version} doctor`);
       io.out('');
       for (const line of formatAudioDoctor(audio)) io.out(line);
     }
@@ -340,10 +340,10 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
   if (args.topic === 'providers') {
     if (d.providers === undefined) return unknown(DOCTOR_TOPICS.filter((t) => t !== 'providers' && ((t !== 'audio' && t !== 'audio-test') || d.audio !== undefined)));
     const providers = await d.providers();
-    if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, duckyVersion: d.version, providers }, null, 2));
+    if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, sudocadeVersion: d.version, providers }, null, 2));
     else {
       const { formatProvidersDoctor } = await import('../providers/doctor.js');
-      io.out(`Shellduck ${d.version} doctor`);
+      io.out(`Sudocade ${d.version} doctor`);
       io.out('');
       for (const line of formatProvidersDoctor(providers)) io.out(line);
     }
@@ -351,9 +351,9 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
   }
   if (args.topic === 'hub') {
     const hub = d.hub !== undefined ? await d.hub() : undefined;
-    if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, duckyVersion: d.version, ...(hub !== undefined ? { hub } : {}) }, null, 2));
+    if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, sudocadeVersion: d.version, ...(hub !== undefined ? { hub } : {}) }, null, 2));
     else {
-      io.out(`Shellduck ${d.version} doctor`);
+      io.out(`Sudocade ${d.version} doctor`);
       io.out('');
       for (const line of hub !== undefined ? formatHubDoctor(hub) : ['Hub', '  (not available)']) io.out(line);
     }
@@ -361,9 +361,9 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
   }
   if (args.topic === 'network') {
     const network = d.network !== undefined ? await d.network() : undefined;
-    if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, duckyVersion: d.version, ...(network !== undefined ? { network } : {}) }, null, 2));
+    if (args.json) io.out(JSON.stringify({ version: d.report.DOCTOR_REPORT_VERSION, sudocadeVersion: d.version, ...(network !== undefined ? { network } : {}) }, null, 2));
     else {
-      io.out(`Shellduck ${d.version} doctor`);
+      io.out(`Sudocade ${d.version} doctor`);
       io.out('');
       for (const line of network !== undefined ? formatNetworkDoctor(network) : ['Network (LAN play)', '  (not available)']) io.out(line);
     }
@@ -395,7 +395,7 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
     caps = term.caps;
     report = d.report.doctorReport({
       caps,
-      duckyVersion: d.version,
+      sudocadeVersion: d.version,
       profile: term.profile,
       facts: term.facts,
       size,
@@ -406,11 +406,11 @@ export async function runDoctor(args: DoctorArgs, io: CommandIO, version: string
   } else {
     caps = d.capsFromEnvironment(tio);
     const bench = args.bench ? await d.headlessBench(await d.loadGame(BENCH_GAME_ID)) : undefined;
-    report = d.report.doctorReport({ caps, duckyVersion: d.version, vtInput, ...(bench !== undefined ? { bench } : {}) });
+    report = d.report.doctorReport({ caps, sudocadeVersion: d.version, vtInput, ...(bench !== undefined ? { bench } : {}) });
   }
   const summary = d.summary?.terminalSummary(caps, env, d.platform ?? process.platform);
   const hub = withHub ? await d.hub!() : undefined;
-  // The whole report never plays the test tone: that is `ducky doctor audio-test` alone.
+  // The whole report never plays the test tone: that is `sudocade doctor audio-test` alone.
   const audio = args.topic === undefined && d.audio !== undefined ? await d.audio({ tone: false }) : undefined;
   const providers = args.topic === undefined && d.providers !== undefined ? await d.providers() : undefined;
   const network = args.topic === undefined && d.network !== undefined ? await d.network() : undefined;

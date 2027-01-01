@@ -14,7 +14,7 @@ import { REPO_ROOT, ptySupported } from '../../engine/testing/paths.js';
 import { spawnPty, type PtyOptions } from '../../engine/testing/pty.js';
 import { pondLayout, toPixel } from './surface-layout.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-pond-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-pond-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: number, level: string, planSeconds = 5) {
@@ -23,7 +23,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 170_000,
   });
 }

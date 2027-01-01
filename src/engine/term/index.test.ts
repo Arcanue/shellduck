@@ -36,7 +36,7 @@ describe('capsFromEnvironment', () => {
 
   it('applies caller and environment overrides', () => {
     expect(capsFromEnvironment(io(PERSONAS.ghostty.env), { tier: 'C' }).tier).toBe('C');
-    expect(capsFromEnvironment(io({ ...PERSONAS.ghostty.env, DUCKY_TIER: 'B' })).tier).toBe('B');
+    expect(capsFromEnvironment(io({ ...PERSONAS.ghostty.env, SUDOCADE_TIER: 'B' })).tier).toBe('B');
     expect(capsFromEnvironment(io({ ...PERSONAS.ghostty.env, NO_COLOR: '1' })).colorDepth).toBe('mono');
   });
 

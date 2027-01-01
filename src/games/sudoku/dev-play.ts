@@ -1,6 +1,6 @@
 /**
  * Plays the engine Sudoku straight from source, for the pty harness and for development before the
- * catalog lists it (then `ducky play sudoku` does the same):
+ * catalog lists it (then `sudocade play sudoku` does the same):
  *
  *   node --import tsx src/games/sudoku/dev-play.ts [--seed N] [--level easy|medium|hard|expert] [--hints N] [--hide-mistakes] [--sidebar] [--attract]
  *

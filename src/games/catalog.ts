@@ -82,7 +82,7 @@ export async function loadEngineGame(id: string): Promise<AnyGameModule> {
 
 /**
  * Every game the hub lists, engine and classic (hub contracts catalog.ts). With the ports done every game is an engine game; a
- * classic entry (`classicHubEntry`, run as `ducky classic <id>`) is still possible for a future legacy game. Taglines are the hub's own neutral wording.
+ * classic entry (`classicHubEntry`, run as `sudocade classic <id>`) is still possible for a future legacy game. Taglines are the hub's own neutral wording.
  */
 
 /**
@@ -139,13 +139,13 @@ export const HUB_GAMES: readonly HubGameEntry[] = Object.freeze([
 ]);
 
 /**
- * The hub's built-in games for this environment. Normally `HUB_GAMES`. `DUCKY_CLASSIC_IDS` (a comma list of ids)
- * lists those games as classic entries instead, run as `ducky classic <id>`: the old Ink version of a ported
+ * The hub's built-in games for this environment. Normally `HUB_GAMES`. `SUDOCADE_CLASSIC_IDS` (a comma list of ids)
+ * lists those games as classic entries instead, run as `sudocade classic <id>`: the old Ink version of a ported
  * game, for comparing it with the port, and how the hub's classic hand-over is tested now that every
  * built-in game runs on the engine.
  */
 export function hubBuiltins(env: Readonly<Record<string, string | undefined>>): readonly HubGameEntry[] {
-  const ids = (env['DUCKY_CLASSIC_IDS'] ?? '').split(',').map((id) => id.trim()).filter((id) => id !== '');
+  const ids = (env['SUDOCADE_CLASSIC_IDS'] ?? '').split(',').map((id) => id.trim()).filter((id) => id !== '');
   if (ids.length === 0) return HUB_GAMES;
   return Object.freeze(HUB_GAMES.map((e) => (ids.includes(e.info.id) ? classicHubEntry(e.info) : e)));
 }

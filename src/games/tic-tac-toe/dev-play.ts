@@ -4,7 +4,7 @@
  *   node --import tsx src/games/tic-tac-toe/dev-play.ts [--seed N] [--level easy|normal|hard] [--attract]
  *
  * `playGame` (engine/app/play.ts) seats the players itself (`defaultSeats`: you as X, a bot as O),
- * and the match drives the bot seat through the module's own `bot`, exactly as `ducky play
+ * and the match drives the bot seat through the module's own `bot`, exactly as `sudocade play
  * tic-tac-toe` and the hub do. `--level` picks how well that bot plays: it is passed to `playGame`
  * as `botLevel`, which seats the bot at that level (default 'normal').
  * Never run it on a terminal you are using for something else (the harness gives it its own pty).

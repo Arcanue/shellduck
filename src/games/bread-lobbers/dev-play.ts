@@ -6,7 +6,7 @@
  *
  * `playGame` (engine/app/play.ts) seats the players itself (`defaultSeats`: you in seat 0 and bots
  * after you, as many as `meta.players.min` asks for), and the match drives the bot seats through the
- * module's own `bot`, exactly as `ducky play bread-lobbers` and the hub do. Like the hub, that is you
+ * module's own `bot`, exactly as `sudocade play bread-lobbers` and the hub do. Like the hub, that is you
  * and one bot; the match-setup card before the first turn adds house ducks (up to three opponents),
  * sets each bot duck's level and the turn limit. `--bots` seats real bot seats instead, by raising
  * `players.min` on a copy of the module; `--turn-seconds` passes the game's own option (0 for no

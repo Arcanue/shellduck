@@ -7,7 +7,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { connect, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import type { DuckyPaths } from '../../contracts/home.js';
+import type { SudocadePaths } from '../../contracts/home.js';
 import type { FocusReply, GameSlotSummary, StatusReport } from '../../contracts/ipc.js';
 import { countSessions } from '../../contracts/sessions.js';
 import { currentUid, pathsFor, type DirOwner } from '../../home/index.js';
@@ -16,21 +16,21 @@ import type { HubRequestHandler } from '../server.js';
 /** The repository root (cwd for fixture children, so `--import tsx` resolves). */
 export const REPO_ROOT = resolve(import.meta.dirname, '..', '..', '..', '..');
 
-/** A temporary `DUCKY_HOME`. */
+/** A temporary `SUDOCADE_HOME`. */
 export interface TempHome {
   readonly dir: string;
-  readonly paths: DuckyPaths;
-  /** `{ DUCKY_HOME: dir }`. */
+  readonly paths: SudocadePaths;
+  /** `{ SUDOCADE_HOME: dir }`. */
   readonly env: Readonly<Record<string, string>>;
   readonly owner: DirOwner;
   cleanup(): Promise<void>;
 }
 
 /** Makes a fresh temporary home (not created inside: tests decide what exists). */
-export async function makeTempHome(prefix = 'ducky-ipc-'): Promise<TempHome> {
+export async function makeTempHome(prefix = 'sudocade-ipc-'): Promise<TempHome> {
   const dir = await mkdtemp(join(tmpdir(), prefix));
   const uid = currentUid();
-  const env = { DUCKY_HOME: dir };
+  const env = { SUDOCADE_HOME: dir };
   // As every command does (with the user name, which is part of the Windows pipe name).
   const paths = pathsFor({ env, platform: process.platform, homedir: dir });
   return {
@@ -168,7 +168,7 @@ export function rawConnect(path: string): Promise<RawClient> {
 }
 
 /** Reads the token a started hub wrote (tests only: real code never handles it outside client.ts). */
-export async function tokenOf(paths: Pick<DuckyPaths, 'hubInfo'>): Promise<string> {
+export async function tokenOf(paths: Pick<SudocadePaths, 'hubInfo'>): Promise<string> {
   return (JSON.parse(await readFile(paths.hubInfo, 'utf8')) as { token: string }).token;
 }
 

@@ -11,7 +11,7 @@ import { HUB_APP_ID, terminalEnvArg, type AdapterContext, type FocusResult, type
 import { identifyTerminal } from '../identify.js';
 import { argvEnvPairs, envPrefixedArgv, findProgram, spawnWindow } from '../launch.js';
 import { hubWindowSize, macDefaultUsable, openMacApp } from '../mac-open.js';
-import { failed, type ChainTarget, type DuckyWindowAdapter } from '../types.js';
+import { failed, type ChainTarget, type SudocadeWindowAdapter } from '../types.js';
 
 const MAC_KITTEN = '/Applications/kitty.app/Contents/MacOS/kitten';
 const MAC_KITTY = '/Applications/kitty.app/Contents/MacOS/kitty';
@@ -25,12 +25,12 @@ export function kittySocket(env: FocusTarget['env']): string | undefined {
 /** How to turn on what the adapter needs. */
 export const KITTY_REMOTE_HINT: PermissionHint = Object.freeze({
   app: 'kitty',
-  message: 'kitty remote control is off, so Shellduck can only bring kitty forward, not the exact window.',
+  message: 'kitty remote control is off, so Sudocade can only bring kitty forward, not the exact window.',
   fix: 'Add "allow_remote_control socket-only" and "listen_on unix:/tmp/kitty" to kitty.conf, then restart kitty.',
 });
 
 /** The kitty adapter. */
-export function createKittyAdapter(): DuckyWindowAdapter {
+export function createKittyAdapter(): SudocadeWindowAdapter {
   const kitten = (ctx: AdapterContext) => findProgram(ctx, ['kitten', ...(ctx.platform === 'darwin' ? [MAC_KITTEN] : [])]);
 
   const focus = async (target: FocusTarget, ctx: AdapterContext): Promise<FocusResult> => {

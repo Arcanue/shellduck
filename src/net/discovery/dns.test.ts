@@ -16,7 +16,7 @@ import {
 
 const SERVICE = parseName('_ducky._udp.local');
 const INSTANCE = ['Pond 7.Box', '_ducky', '_udp', 'local'];
-const HOST = parseName('ducky-0011223344556677.local');
+const HOST = parseName('sudocade-0011223344556677.local');
 
 const ALL: DnsRecord[] = [
   { name: SERVICE, type: TYPE.PTR, ttl: 4500, target: INSTANCE },

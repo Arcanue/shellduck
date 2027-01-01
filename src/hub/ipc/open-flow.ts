@@ -1,5 +1,5 @@
 /**
- * The driver of `ducky open`: it performs the effects of the pure state machine in
+ * The driver of `sudocade open`: it performs the effects of the pure state machine in
  * contracts/open.ts (`openTransition`) and feeds their outcomes back, until `finish`.
  *
  * Effects and how they are performed:
@@ -14,13 +14,13 @@
  * - release-claim: `deps.release` (only if this process holds the claim);
  * - open-window: `deps.openWindow` (the window adapters, injected);
  * - sleep, run-here: `deps.sleep`, `deps.runHere`. A claim this client holds stays held while the
- *   hub runs here: the hub clears it once its endpoint is bound (server.ts), so another `ducky open`
+ *   hub runs here: the hub clears it once its endpoint is bound (server.ts), so another `sudocade open`
  *   in between waits for this hub instead of launching a second one.
  * Whatever happens, the claim is released (if still this process's) and the connection closed
  * before the result returns.
  */
 
-import type { DuckyPaths } from '../contracts/home.js';
+import type { SudocadePaths } from '../contracts/home.js';
 import { IPC_TIMEOUTS, type FocusReply } from '../contracts/ipc.js';
 import { initialOpenState, openTransition, type OpenArgs, type OpenContext, type OpenEffect, type OpenEvent, type OpenResult, type OpenState } from '../contracts/open.js';
 import { cleanUntrustedText } from '../contracts/text.js';
@@ -32,7 +32,7 @@ export type WindowOpened = { readonly ok: true; readonly adapter: string } | { r
 
 /** What the driver needs (the command wires the real ones; tests pass fakes for the effects). */
 export interface OpenFlowDeps {
-  readonly paths: Pick<DuckyPaths, 'endpoint' | 'hubInfo'>;
+  readonly paths: Pick<SudocadePaths, 'endpoint' | 'hubInfo'>;
   readonly owner: DirOwner;
   /** This client's package version. */
   readonly version: string;
@@ -59,7 +59,7 @@ export interface OpenFlowDeps {
   /** Runs the hub in this terminal; resolves to its exit status. */
   runHere(): Promise<number>;
   /**
-   * Right before an older hub is asked to restart: rewrite the launcher for this ducky, so the hub
+   * Right before an older hub is asked to restart: rewrite the launcher for this sudocade, so the hub
    * that comes back is this version (its failures are ignored: the restart then brings the old one).
    */
   prepareRestart?(): Promise<void>;
@@ -68,7 +68,7 @@ export interface OpenFlowDeps {
   readonly log?: (message: string) => void;
 }
 
-/** Runs `ducky open` to its end. Never throws. */
+/** Runs `sudocade open` to its end. Never throws. */
 export async function runOpenFlow(args: OpenArgs, deps: OpenFlowDeps): Promise<OpenResult> {
   let state: OpenState = initialOpenState();
   let event: OpenEvent = { type: 'start' };
@@ -194,7 +194,7 @@ export async function runOpenFlow(args: OpenArgs, deps: OpenFlowDeps): Promise<O
       if (next === undefined) break;
       event = next;
     }
-    return { outcome: 'failed', exitCode: 1, message: 'Shellduck: internal error (the open flow stopped).', steps: 'steps' in state ? state.steps : [] };
+    return { outcome: 'failed', exitCode: 1, message: 'Sudocade: internal error (the open flow stopped).', steps: 'steps' in state ? state.steps : [] };
   } finally {
     dropConnection();
     await release();

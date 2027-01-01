@@ -6,7 +6,7 @@
 // is played with a terminal that sends no key-release events (the harness profile can turn them off).
 //
 //   npx tsx scripts/gate/party-games-budget.mts [profile] [WxH] [game,...]     (PG_WINDOW_MS=10000)
-//     -> $DUCKY_GATE_OUT/party-games-budget-<profile>-<WxH>.json     (needs a build: present() is timed in dist)
+//     -> $SUDOCADE_GATE_OUT/party-games-budget-<profile>-<WxH>.json     (needs a build: present() is timed in dist)
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,7 +15,7 @@ import { FRAME_BUDGETS } from '../../src/engine/contracts/index.ts';
 import { readWorkCounters, workBetween } from '../../src/engine/testing/work-counters.ts';
 import { demoSlot } from '../../src/hub/app/ui/sizes.ts';
 import { previewByteBudget } from '../../src/hub/preview.ts';
-import { inGame, openGamePage, waitForHome, spawnPty, makeHome, DUCKY, GATE_DIR, GATE_ENV, USE_SOURCE, sleep, log, cleanup, restoreCheck, hubPid, cpuOver, writeResult, type PtySession } from './lib.mts';
+import { inGame, openGamePage, waitForHome, spawnPty, makeHome, SUDOCADE, GATE_DIR, GATE_ENV, USE_SOURCE, sleep, log, cleanup, restoreCheck, hubPid, cpuOver, writeResult, type PtySession } from './lib.mts';
 
 const WINDOW = Number(process.env.PG_WINDOW_MS ?? 10_000);
 const profile = (process.argv[2] ?? 'ghostty') as 'ghostty';
@@ -46,7 +46,7 @@ const GAMES = [
 
 const failures: string[] = [];
 const result: Record<string, unknown> & { phases: Record<string, unknown> } = { profile, size: `${cols}x${rows}`, windowMs: WINDOW, budgets: { previewAvg: PREVIEW_AVG, previewPeak: PREVIEW_PEAK, previewMInstructions: PREVIEW_M_INSTRUCTIONS, previewCpuPct: PREVIEW_CPU_PCT, playBytes: PLAY_BYTES, playHard: PLAY_HARD }, phases: {} };
-if (USE_SOURCE) log('note: DUCKY_GATE_SOURCE=1 runs the hub from source, so present() is not timed');
+if (USE_SOURCE) log('note: SUDOCADE_GATE_SOURCE=1 runs the hub from source, so present() is not timed');
 // One hub per game.
 let h = makeHome('pgb');
 let perfOut = '';
@@ -55,7 +55,7 @@ async function boot(): Promise<void> {
   h = makeHome('pgb');
   perfOut = join(h.dir, 'perf.json');
   const env = { ...GATE_ENV, ...h.env, NODE_OPTIONS: `--import ${pathToFileURL(join(GATE_DIR, 'perf-preload.mjs')).href}`, GATE_PERF_OUT: perfOut };
-  app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env, timeoutMs: 900_000 });
+  app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env, timeoutMs: 900_000 });
 }
 
 type PresentRow = [number, number, number, number, number, number, number, number];

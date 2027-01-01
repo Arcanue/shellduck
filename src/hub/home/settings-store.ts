@@ -1,5 +1,5 @@
 /**
- * `config.json` on disk (contracts/settings.ts): the one-shot reader `ducky open` uses for
+ * `config.json` on disk (contracts/settings.ts): the one-shot reader `sudocade open` uses for
  * `hub.terminal`, and the file-backed `SettingsStore` the hub gives the shell.
  *
  * - Reading never throws and never loses the file: parse problems fall back to defaults
@@ -45,7 +45,7 @@ export interface FileSettingsStore extends SettingsStore {
    * (a newer or unreadable file), and the last failed save until a save succeeds.
    */
   problems(): readonly string[];
-  /** `DuckyPaths.config`. */
+  /** `SudocadePaths.config`. */
   readonly file: string;
   /** The file is from a newer build (or unreadable): changes stay in memory. */
   readonly readOnly: boolean;
@@ -57,7 +57,7 @@ export interface FileSettingsStore extends SettingsStore {
 
 /** Options of `createSettingsStore`. */
 export interface SettingsStoreOptions {
-  /** `DuckyPaths.config`. */
+  /** `SudocadePaths.config`. */
   readonly path: string;
   readonly writer: AtomicWriter;
   /** What `readSettingsOnce` returned (or parseSettings of nothing for a fresh install). */
@@ -85,7 +85,7 @@ export function createSettingsStore(options: SettingsStoreOptions): FileSettings
   const notSaved = !readOnly
     ? undefined
     : options.initial.newerVersion !== undefined
-      ? `config.json was written by a newer Shellduck (settings v${options.initial.newerVersion}): changes made here are not saved to it`
+      ? `config.json was written by a newer Sudocade (settings v${options.initial.newerVersion}): changes made here are not saved to it`
       : failure !== undefined && failure !== 'missing'
         ? 'changes made here are not saved, so config.json stays as it is'
         : 'config.json cannot be rewritten: changes made here are not saved';

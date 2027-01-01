@@ -8,7 +8,7 @@
 #
 # Keys are tmux send-keys names (Enter, Up, Down, Left, Right, Space, Escape, or literal text).
 # Each key is followed by a short pause. Set COLS/ROWS to change the terminal size (default 100x34).
-# Uses an isolated CLAUDE_GAME_HOME / DUCKY_HOME (and DUCKY_NO_WINDOWS=1) so your real scores, config
+# Uses an isolated CLAUDE_GAME_HOME / SUDOCADE_HOME (and SUDOCADE_NO_WINDOWS=1) so your real scores, config
 # and desktop windows are untouched.
 # Set DIST to a build output dir other than ./dist (e.g. when several builds run in parallel).
 set -euo pipefail
@@ -22,7 +22,7 @@ mkdir -p "$home"
 arg=""; [[ "$game" != "menu" ]] && arg="$game"
 tmux kill-session -t "$name" 2>/dev/null || true
 tmux new-session -d -s "$name" -x "$cols" -y "$rows" \
-  "env CLAUDE_GAME_HOME=$home DUCKY_HOME=$home DUCKY_NO_WINDOWS=1 TERM=xterm-256color node $dist/cli.js $arg"
+  "env CLAUDE_GAME_HOME=$home SUDOCADE_HOME=$home SUDOCADE_NO_WINDOWS=1 TERM=xterm-256color node $dist/cli.js $arg"
 sleep "$delay"
 for k in "$@"; do tmux send-keys -t "$name" "$k"; sleep "${KEY_DELAY:-0.15}"; done
 sleep "${SETTLE:-0.4}"

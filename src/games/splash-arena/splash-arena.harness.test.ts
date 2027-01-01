@@ -38,7 +38,7 @@ afterAll(() => {
 });
 
 function play(name: string, profile: Profile, cols: number, rows: number, args: readonly string[], timeoutMs: number): Promise<PtySession> {
-  const home = mkdtempSync(join(tmpdir(), 'ducky-splash-home-'));
+  const home = mkdtempSync(join(tmpdir(), 'sudocade-splash-home-'));
   homes.push(home);
   if (SHOTS !== undefined) mkdirSync(SHOTS, { recursive: true });
   return spawnPty([process.execPath, '--import', 'tsx', DEV_PLAY, ...args], {
@@ -46,7 +46,7 @@ function play(name: string, profile: Profile, cols: number, rows: number, args: 
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs,
     ...(SHOTS !== undefined ? { record: join(SHOTS, `${name}.ndjson`) } : {}),
   });

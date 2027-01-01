@@ -26,7 +26,7 @@ export interface AtomicWriterOptions {
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Renames, retrying the transient Windows sharing errors (EPERM, EACCES, EBUSY) for up to ~0.5 s. */
-async function renameWithRetry(from: string, to: string, platform: string): Promise<void> {
+export async function renameWithRetry(from: string, to: string, platform: string): Promise<void> {
   for (let attempt = 0; ; attempt++) {
     try {
       await rename(from, to);
@@ -72,7 +72,7 @@ export function createAtomicWriter(options: AtomicWriterOptions = {}): AtomicWri
   return {
     writeFile,
     async writeJson(target, value, opts) {
-      if (!isVersioned(value)) throw new TypeError(`refusing to write ${target}: every Shellduck file carries a numeric "v"`);
+      if (!isVersioned(value)) throw new TypeError(`refusing to write ${target}: every Sudocade file carries a numeric "v"`);
       await writeFile(target, `${JSON.stringify(value)}\n`, opts);
     },
   };

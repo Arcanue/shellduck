@@ -3,7 +3,7 @@
 // CPU of a play frame at 120x40 and 200x60): runs the test files that prove each one and reports per
 // criterion. These are the same tests `npm test` runs; this tool only groups them by gate criterion.
 //
-//   npx tsx scripts/gate/party-games-sim.mts        -> $DUCKY_GATE_OUT/party-games-sim.json
+//   npx tsx scripts/gate/party-games-sim.mts        -> $SUDOCADE_GATE_OUT/party-games-sim.json
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

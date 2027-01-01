@@ -131,7 +131,7 @@ describe('bread-lobbers module', () => {
 
 // ─── Whole matches through the match core ────────────────────────────────────────────────────────
 
-const VIEW = { width: 77, height: 23 } as const; // `ducky play` in an 80×24 terminal
+const VIEW = { width: 77, height: 23 } as const; // `sudocade play` in an 80×24 terminal
 type Hands = 'keys' | 'mouse' | 'agent';
 
 interface Played {

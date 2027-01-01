@@ -57,13 +57,13 @@ describe('kitty adapter', () => {
     const rc = fakeContext([{ match: ['/usr/bin/kitten', '…'] }], { platform: 'linux', programs: { kitten: '/usr/bin/kitten' } });
     expect((await createKittyAdapter().openWindow!(openSpec(KITTY), rc.ctx)).detail).toContain('remote control');
     const argv = rc.runner.calls[1]!.argv;
-    expect(argv).toEqual(expect.arrayContaining(['launch', '--type=os-window', '--os-window-class', 'dev.ducky.hub', '--env', 'DUCKY_HUB=1']));
+    expect(argv).toEqual(expect.arrayContaining(['launch', '--type=os-window', '--os-window-class', 'dev.sudocade.hub', '--env', 'SUDOCADE_HUB=1']));
     expect(argv.join(' ')).not.toContain('sk-secret');
 
     const plain = fakeContext([{ match: ['/usr/bin/kitty', '…'] }], { platform: 'linux', programs: { kitty: '/usr/bin/kitty' } });
     expect((await createKittyAdapter().openWindow!(openSpec(), plain.ctx)).ok).toBe(true);
     const spawned = plain.runner.calls.find((c) => c.kind === 'detached')!;
-    expect(spawned.argv.slice(0, 7)).toEqual(['/usr/bin/kitty', '--title', 'Shellduck', '--class', 'dev.ducky.hub', '--directory', '/home/u']);
+    expect(spawned.argv.slice(0, 7)).toEqual(['/usr/bin/kitty', '--title', 'Sudocade', '--class', 'dev.sudocade.hub', '--directory', '/home/u']);
     expect(spawned.options).toMatchObject({ cleanEnv: true });
   });
 });
@@ -98,7 +98,7 @@ describe('wezterm adapter', () => {
     expect((own.runner.calls.find((c) => c.argv.includes('spawn'))!.options as { env: Record<string, string> }).env).toEqual({ WEZTERM_UNIX_SOCKET: '/run/user/1/wezterm/gui-sock-7' });
     const outside = fakeContext([{ match: ['/usr/bin/wezterm', 'start', '…'] }], { platform: 'linux', programs: { wezterm: '/usr/bin/wezterm' } });
     expect((await createWeztermAdapter().openWindow!(openSpec(), outside.ctx)).ok).toBe(true);
-    expect(outside.runner.calls.find((c) => c.kind === 'detached')!.argv).toEqual(['/usr/bin/wezterm', 'start', '--class', 'dev.ducky.hub', '--cwd', '/home/u', '--', '/usr/local/bin/node', '/opt/ducky/dist/main.js', 'hub']);
+    expect(outside.runner.calls.find((c) => c.kind === 'detached')!.argv).toEqual(['/usr/bin/wezterm', 'start', '--class', 'dev.sudocade.hub', '--cwd', '/home/u', '--', '/usr/local/bin/node', '/opt/sudocade/dist/main.js', 'hub']);
   });
 });
 
@@ -130,10 +130,10 @@ describe('ghostty-gtk adapter', () => {
   it('opens with +new-window, else a separate process with its own class', async () => {
     const ok = fakeContext([{ match: ['/usr/bin/ghostty', '+new-window', '…'] }], { platform: 'linux', programs: { ghostty: '/usr/bin/ghostty' } });
     expect((await createGhosttyGtkAdapter().openWindow!(openSpec(), ok.ctx)).detail).toBe('new window in the running Ghostty');
-    expect(ok.runner.calls[1]!.argv.slice(0, 5)).toEqual(['/usr/bin/ghostty', '+new-window', '--title=Shellduck', '--working-directory=/home/u', '-e']);
+    expect(ok.runner.calls[1]!.argv.slice(0, 5)).toEqual(['/usr/bin/ghostty', '+new-window', '--title=Sudocade', '--working-directory=/home/u', '-e']);
     const fallback = fakeContext([{ match: ['/usr/bin/ghostty', '+new-window', '…'], result: { code: 1 } }, { match: ['/usr/bin/ghostty', '…'] }], { platform: 'linux', programs: { ghostty: '/usr/bin/ghostty' } });
     expect((await createGhosttyGtkAdapter().openWindow!(openSpec(), fallback.ctx)).detail).toBe('new Ghostty process');
-    expect(fallback.runner.calls.find((c) => c.kind === 'detached')!.argv[1]).toBe('--class=dev.ducky.hub');
+    expect(fallback.runner.calls.find((c) => c.kind === 'detached')!.argv[1]).toBe('--class=dev.sudocade.hub');
   });
 });
 
@@ -155,11 +155,11 @@ describe('openers', () => {
     expect((await createXdgTerminalExecAdapter().openWindow!(openSpec(), ctx)).ok).toBe(true);
     expect(runner.calls.find((c) => c.kind === 'detached')!.argv).toEqual([
       '/usr/bin/xdg-terminal-exec',
-      '--app-id=dev.ducky.hub',
-      '--title=Shellduck',
+      '--app-id=dev.sudocade.hub',
+      '--title=Sudocade',
       '--',
       '/usr/local/bin/node',
-      '/opt/ducky/dist/main.js',
+      '/opt/sudocade/dist/main.js',
       'hub',
     ]);
   });
@@ -167,7 +167,7 @@ describe('openers', () => {
   it('alacritty uses its IPC socket when invoked from Alacritty, else a process', async () => {
     const ipc = fakeContext([{ match: ['/usr/bin/alacritty', 'msg', '…'] }], { platform: 'linux', programs });
     await createAlacrittyAdapter().openWindow!(openSpec({ ALACRITTY_SOCKET: '/run/user/1000/Alacritty-wayland-1-5000.sock' }), ipc.ctx);
-    expect(ipc.runner.commands()[0]).toContain('msg --socket /run/user/1000/Alacritty-wayland-1-5000.sock create-window --title Shellduck --class dev.ducky.hub');
+    expect(ipc.runner.commands()[0]).toContain('msg --socket /run/user/1000/Alacritty-wayland-1-5000.sock create-window --title Sudocade --class dev.sudocade.hub');
     const plain = fakeContext([{ match: ['/usr/bin/alacritty', '…'] }], { platform: 'linux', programs });
     expect((await createAlacrittyAdapter().openWindow!(openSpec(), plain.ctx)).detail).toBe('new Alacritty process');
   });
@@ -175,7 +175,7 @@ describe('openers', () => {
   it('foot prefers footclient and passes the environment with -E', async () => {
     const { ctx, runner } = fakeContext([{ match: ['/usr/bin/footclient', '…'] }], { platform: 'linux', programs });
     expect((await createFootAdapter().openWindow!(openSpec(), ctx)).detail).toContain('footclient');
-    expect(runner.calls.find((c) => c.argv[0] === '/usr/bin/footclient')!.options).toMatchObject({ cleanEnv: true, env: { DUCKY_HOME: '/home/u/.ducky' } });
+    expect(runner.calls.find((c) => c.argv[0] === '/usr/bin/footclient')!.options).toMatchObject({ cleanEnv: true, env: { SUDOCADE_HOME: '/home/u/.sudocade' } });
   });
 
   it('gnome-terminal and xterm build their own argv shapes', async () => {
@@ -184,7 +184,7 @@ describe('openers', () => {
     expect(g.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 4)).toEqual(['/usr/bin/gnome-terminal', '--window', '--working-directory=/home/u', '--']);
     const x = fakeContext([{ match: ['/usr/bin/xterm', '…'] }], { platform: 'linux', programs });
     await createXtermAdapter().openWindow!(openSpec(), x.ctx);
-    expect(x.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 6)).toEqual(['/usr/bin/xterm', '-T', 'Shellduck', '-class', 'dev.ducky.hub', '-e']);
+    expect(x.runner.calls.find((c) => c.kind === 'detached')!.argv.slice(0, 6)).toEqual(['/usr/bin/xterm', '-T', 'Sudocade', '-class', 'dev.sudocade.hub', '-e']);
   });
 
   it('$TERMINAL is split on whitespace and given the right exec flag', async () => {

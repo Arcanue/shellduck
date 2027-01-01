@@ -1,10 +1,10 @@
 // Realtime gate G1: Wake Riders from its page in the hub. A live demo, a match against bots, the
 // pause menu (which says how the player rides), save to Continue, and Continue again, at three sizes.
 //
-//   npx tsx scripts/gate/realtime-g1.mts [profile] [WxH,WxH,...]   -> $DUCKY_GATE_OUT/realtime-g1-<profile>.json
+//   npx tsx scripts/gate/realtime-g1.mts [profile] [WxH,WxH,...]   -> $SUDOCADE_GATE_OUT/realtime-g1-<profile>.json
 //
 // Everything runs in a harness pty with a throwaway home (lib.mts); nothing is drawn on your terminal.
-import { demoText, inGame, leaveGame, openGamePage, pauseGame, quitHub, showContinue, waitForHome, spawnPty, makeHome, DUCKY, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult } from './lib.mts';
+import { demoText, inGame, leaveGame, openGamePage, pauseGame, quitHub, showContinue, waitForHome, spawnPty, makeHome, SUDOCADE, dump, sleep, log, cleanup, restoreCheck, echoCheck, violations, writeResult } from './lib.mts';
 
 const profile = (process.argv[2] ?? 'ghostty') as Parameters<typeof spawnPty>[1] extends infer O ? (O extends { profile?: infer P } ? P : never) : never;
 const sizes = (process.argv[3] ?? '80x24,120x40,200x60').split(',').map((s) => s.split('x').map(Number) as [number, number]);
@@ -29,7 +29,7 @@ for (const [cols, rows] of sizes) {
   const r: Run = { size: `${cols}x${rows}` };
   const h = makeHome('rtg1');
   const tag = `rtg1-${profile}-${cols}x${rows}`;
-  let app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 240_000 });
+  let app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 240_000 });
   try {
     await waitForHome(app, 20_000);
     // 1. A live demo: the picture on the game's page changes over a few seconds.
@@ -96,7 +96,7 @@ for (const [cols, rows] of sizes) {
     await app.close();
 
     // 6. A new hub on the same home: Continue brings the saved match back.
-    app = await spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 120_000 });
+    app = await spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env: h.env, timeoutMs: 120_000 });
     if (!await showContinue(app, 'Wake Riders')) throw new Error('Continue does not name Wake Riders');
     await app.key('enter');
     const back = await app.waitFor((s) => s.contains('PAUSED · Wake Riders') || inGame(s), { timeoutMs: 8000, what: 'the continued match' });

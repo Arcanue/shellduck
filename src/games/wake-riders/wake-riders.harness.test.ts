@@ -19,7 +19,7 @@ import { spawnPty, type PtyOptions } from '../../engine/testing/pty.js';
 import { endCard, setupCard, type Hit } from './menu.js';
 import { SETUP_POND, SETUP_RIVALS, SETUP_SKILL, SETUP_TARGET } from './module-input.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-wake-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-wake-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: number, args: readonly string[] = [], env: Readonly<Record<string, string>> = {}) {
@@ -28,7 +28,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home, ...env },
+    env: { SUDOCADE_HOME: home, HOME: home, ...env },
     timeoutMs: 110_000,
   });
 }

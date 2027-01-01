@@ -7,10 +7,10 @@
 //   3. C in the pause menu switches the scheme and the choice is remembered for the game
 //      (controls.games["wake-riders"] in config.json); so is C pressed during the race.
 //
-//   npx tsx scripts/gate/realtime-g4.mts      -> $DUCKY_GATE_OUT/realtime-g4.json   (exit 1 when a check fails)
+//   npx tsx scripts/gate/realtime-g4.mts      -> $SUDOCADE_GATE_OUT/realtime-g4.json   (exit 1 when a check fails)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { clickText, leaveGame, playGame, quitHub, waitForHome, spawnPty, makeHome, DUCKY, dump, sleep, log, cleanup, restoreCheck, violations, writeResult, type PtySession } from './lib.mts';
+import { clickText, leaveGame, playGame, quitHub, waitForHome, spawnPty, makeHome, SUDOCADE, dump, sleep, log, cleanup, restoreCheck, violations, writeResult, type PtySession } from './lib.mts';
 
 type Profile = Parameters<typeof spawnPty>[1] extends infer O ? (O extends { profile?: infer P } ? P : never) : never;
 const checks: { name: string; ok: boolean; detail?: unknown }[] = [];
@@ -48,7 +48,7 @@ async function menuText(app: PtySession): Promise<string> {
 // 1. Terminal.app: no key releases.
 for (const [profile, releases] of [['terminal-app', false], ['ghostty', true]] as const) {
   const h = makeHome('rtg4');
-  const app = await spawnPty([...DUCKY, 'hub'], { cols: 100, rows: 34, profile: profile as Profile, env: h.env, timeoutMs: 120_000 });
+  const app = await spawnPty([...SUDOCADE, 'hub'], { cols: 100, rows: 34, profile: profile as Profile, env: h.env, timeoutMs: 120_000 });
   try {
     await startWake(app, { quickCard: true });
     const before = (await app.snapshot()).text();
@@ -75,7 +75,7 @@ for (const [profile, releases] of [['terminal-app', false], ['ghostty', true]] a
 // 2 and 3. The setting, then C in the menu, on Terminal.app.
 {
   const h = makeHome('rtg4s');
-  let app = await spawnPty([...DUCKY, 'hub'], { cols: 120, rows: 40, profile: 'terminal-app' as Profile, env: h.env, timeoutMs: 180_000 });
+  let app = await spawnPty([...SUDOCADE, 'hub'], { cols: 120, rows: 40, profile: 'terminal-app' as Profile, env: h.env, timeoutMs: 180_000 });
   try {
     await waitForHome(app);
     // Settings (7) > Playing > Controls: Cruise.
@@ -92,7 +92,7 @@ for (const [profile, releases] of [['terminal-app', false], ['ghostty', true]] a
     }
     await dump(app, 'rtg4-settings', true);
     await sleep(1500);
-    check('Settings > Playing > Controls is saved to config.json', config(h.ducky).controls?.scheme === 'cruise', config(h.ducky).controls);
+    check('Settings > Playing > Controls is saved to config.json', config(h.sudocade).controls?.scheme === 'cruise', config(h.sudocade).controls);
     await app.key('1');
     await startWake(app, { quickCard: false });
     const text = await menuText(app);
@@ -101,12 +101,12 @@ for (const [profile, releases] of [['terminal-app', false], ['ghostty', true]] a
     await app.key('c');
     await app.waitForText(LATCH, { timeoutMs: 3000 });
     await sleep(1500);
-    check('C in the pause menu switches and the choice is remembered for the game', config(h.ducky).controls?.games?.['wake-riders'] === 'latch', config(h.ducky).controls);
+    check('C in the pause menu switches and the choice is remembered for the game', config(h.sudocade).controls?.games?.['wake-riders'] === 'latch', config(h.sudocade).controls);
     await leave(app);
     await app.close();
 
     // A new hub: the per-game choice wins over the global one.
-    app = await spawnPty([...DUCKY, 'hub'], { cols: 120, rows: 40, profile: 'terminal-app' as Profile, env: h.env, timeoutMs: 120_000 });
+    app = await spawnPty([...SUDOCADE, 'hub'], { cols: 120, rows: 40, profile: 'terminal-app' as Profile, env: h.env, timeoutMs: 120_000 });
     await startWake(app, { quickCard: false });
     const again = await menuText(app);
     check('a later hub starts the game on the remembered scheme (Latch over the global Cruise)', again.includes(LATCH));
@@ -117,7 +117,7 @@ for (const [profile, releases] of [['terminal-app', false], ['ghostty', true]] a
     await app.key('c');
     await sleep(1500);
     const inRace = await menuText(app);
-    check('C during the race switches and the choice is remembered for the game', inRace.includes(CRUISE) && config(h.ducky).controls?.games?.['wake-riders'] === 'cruise', config(h.ducky).controls);
+    check('C during the race switches and the choice is remembered for the game', inRace.includes(CRUISE) && config(h.sudocade).controls?.games?.['wake-riders'] === 'cruise', config(h.sudocade).controls);
     await leave(app);
   } catch (e) {
     check('settings run', false, e instanceof Error ? e.message : String(e));

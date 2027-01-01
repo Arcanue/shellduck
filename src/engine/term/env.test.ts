@@ -85,8 +85,8 @@ describe('fingerprintEnvironment', () => {
     expect(fp({ COLORFGBG: 'nonsense' }).darkHint).toBeUndefined();
   });
 
-  it('takes mosh only from DUCKY_MOSH', () => {
-    expect(fp({ DUCKY_MOSH: '1' }).caps.isMosh).toBe(true);
+  it('takes mosh only from SUDOCADE_MOSH', () => {
+    expect(fp({ SUDOCADE_MOSH: '1' }).caps.isMosh).toBe(true);
     expect(fp({}).caps.isMosh).toBe(false);
   });
 
@@ -108,9 +108,9 @@ describe('timeouts', () => {
 });
 
 describe('overridesFromEnv', () => {
-  it('reads DUCKY_TIER case-insensitively and ignores junk', () => {
-    expect(overridesFromEnv({ DUCKY_TIER: 'b' })).toEqual({ tier: 'B' });
-    expect(overridesFromEnv({ DUCKY_TIER: 'Z' })).toEqual({});
+  it('reads SUDOCADE_TIER case-insensitively and ignores junk', () => {
+    expect(overridesFromEnv({ SUDOCADE_TIER: 'b' })).toEqual({ tier: 'B' });
+    expect(overridesFromEnv({ SUDOCADE_TIER: 'Z' })).toEqual({});
   });
 
   it('follows NO_COLOR and lets FORCE_COLOR win', () => {
@@ -122,10 +122,10 @@ describe('overridesFromEnv', () => {
     expect(overridesFromEnv({ FORCE_COLOR: '2' })).toEqual({ colorDepth: '256' });
   });
 
-  it('reads DUCKY_FULL_REPAINT', () => {
-    expect(overridesFromEnv({ DUCKY_FULL_REPAINT: '1' })).toEqual({ repaint: 'full' });
-    expect(overridesFromEnv({ DUCKY_FULL_REPAINT: '0' })).toEqual({ repaint: 'diff' });
-    expect(overridesFromEnv({ DUCKY_FULL_REPAINT: '' })).toEqual({});
+  it('reads SUDOCADE_FULL_REPAINT', () => {
+    expect(overridesFromEnv({ SUDOCADE_FULL_REPAINT: '1' })).toEqual({ repaint: 'full' });
+    expect(overridesFromEnv({ SUDOCADE_FULL_REPAINT: '0' })).toEqual({ repaint: 'diff' });
+    expect(overridesFromEnv({ SUDOCADE_FULL_REPAINT: '' })).toEqual({});
   });
 });
 

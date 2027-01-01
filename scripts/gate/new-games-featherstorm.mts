@@ -19,7 +19,7 @@
 //          source with a preload (new-games-fs-debug.mjs) that turns the debug HUD on, the game is
 //          found by the search, and after the level the pause menu leaves it and q closes the hub.
 //
-//   npx tsx scripts/gate/new-games-featherstorm.mts [latch,hold,look,mouse,hub]  -> $DUCKY_GATE_OUT/new-games-featherstorm.json
+//   npx tsx scripts/gate/new-games-featherstorm.mts [latch,hold,look,mouse,hub]  -> $SUDOCADE_GATE_OUT/new-games-featherstorm.json
 import { join } from 'node:path';
 
 import { Pilot, parseHud, type Hud, type PilotKey } from '../../src/games/featherstorm/test-pilot.ts';

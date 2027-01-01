@@ -33,7 +33,7 @@ describe('parsePlayFlags', () => {
   it('rejects bad values and unknown options with the usage line', () => {
     for (const args of [['--seed'], ['--seed', '-1'], ['--seed', '1.5'], ['--seed', '4294967296'], ['--seed', 'abc'], ['--writer', 'turbo'], ['--fast'], ['extra']]) {
       const r = parsePlayFlags(args);
-      expect('error' in r && r.error.includes('Usage: ducky play')).toBe(true);
+      expect('error' in r && r.error.includes('Usage: sudocade play')).toBe(true);
     }
   });
 });
@@ -71,8 +71,8 @@ describe('runPlay', () => {
   });
 });
 
-// CR-10 (finish): `ducky play` always used scheme 'auto' and ignored config.json's controls.
-describe("ducky play and the player's settings", () => {
+// CR-10 (finish): `sudocade play` always used scheme 'auto' and ignored config.json's controls.
+describe("sudocade play and the player's settings", () => {
   const WAKE = { meta: { id: 'wake-riders' }, controls: { schemes: ['latch', 'cruise'] } } as unknown as AnyGameModule;
   const DEFAULTS: PlaySettings = { controls: { scheme: 'auto', mouseLook: true, look: { sensitivity: 100 } }, talk: true, mouse: true };
 
@@ -89,10 +89,10 @@ describe("ducky play and the player's settings", () => {
     expect(h.plays[1]!.controls).toBeUndefined();
   });
 
-  it('reads them from config.json in DUCKY_HOME, the scheme of the game before the global one', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'ducky-play-'));
+  it('reads them from config.json in SUDOCADE_HOME, the scheme of the game before the global one', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sudocade-play-'));
     try {
-      const host = { env: { DUCKY_HOME: dir, HOME: dir }, platform: process.platform, homedir: dir };
+      const host = { env: { SUDOCADE_HOME: dir, HOME: dir }, platform: process.platform, homedir: dir };
       expect(await readPlaySettings(host, 'wake-riders')).toEqual(DEFAULTS);
       await writeFile(
         join(dir, 'config.json'),

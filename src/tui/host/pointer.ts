@@ -21,7 +21,7 @@ import type { Damage } from './damage.js';
 import { wantsHoverProps } from './hit.js';
 import { isFocusable, propsOf, type UiNode } from './node.js';
 
-/** Rows a ducky-scroll moves per wheel notch. */
+/** Rows a sudocade-scroll moves per wheel notch. */
 export const WHEEL_ROWS = 3;
 
 /** What the router needs from its root. */

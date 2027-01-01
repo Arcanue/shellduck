@@ -11,7 +11,7 @@ import { expectNoViolations, expectRestored } from '../../engine/testing/expect.
 import { REPO_ROOT, ptySupported } from '../../engine/testing/paths.js';
 import { spawnPty, type PtyOptions } from '../../engine/testing/pty.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-merge-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-merge-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: number, extra: readonly string[] = []) {
@@ -20,7 +20,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 40_000,
   });
 }

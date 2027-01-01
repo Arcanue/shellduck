@@ -82,7 +82,7 @@ export interface HubShellProps {
   readonly duck?: DuckInfo;
   /** [0, 1) for `r` (default Math.random; tests inject a sequence). */
   readonly random?: () => number;
-  /** Start here instead of the settings' start section (stories, `ducky open --section`). */
+  /** Start here instead of the settings' start section (stories, `sudocade open --section`). */
   readonly section?: SectionId;
   /** The page inside `section` to start on (stories, tests). */
   readonly path?: readonly string[];
@@ -550,7 +550,7 @@ function Shell(props: HubShellProps): ReactElement {
         overlay: {
           kind: 'confirm',
           id: 'hub.quit',
-          title: 'Quit Shellduck?',
+          title: 'Quit Sudocade?',
           // Honest about saving: the host keeps a game on Continue only when that game can save.
           body: state.slot.status === 'idle' || state.slot.over === true ? 'Your sessions keep running.' : state.slot.match === true ? 'You give up the match.' : 'Your place is kept if the game can save.',
           confirmLabel: 'Quit',

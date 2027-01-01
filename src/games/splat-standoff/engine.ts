@@ -35,7 +35,7 @@ import { CUES, CUE_KIT_FALLBACK, drainSplat, initSplat, splatIdle, splatXp, step
 import { renderSplat, splatTitleCard } from './surface-render.js';
 import { splatTalk } from './talk.js';
 
-/** The keys of the first card and of the cards after a set, for the key bar of `ducky splat-standoff`. */
+/** The keys of the first card and of the cards after a set, for the key bar of `sudocade splat-standoff`. */
 const CARD_KEYS: Readonly<Record<'howto' | 'reveal' | 'set-over' | 'match-over', readonly ScreenKey[]>> = {
   howto: [
     { action: ACTION_LOCK, label: 'Drill' },

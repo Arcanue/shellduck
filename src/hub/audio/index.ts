@@ -56,7 +56,7 @@ export interface HubAudioOptions {
   readonly shelfOf: (gameId: string) => string | undefined;
   /** Writes to the hub's own terminal (the bell). */
   readonly writeRaw: (bytes: string) => void;
-  /** The Shellduck home: rendered loops are cached under it, and an installed pack is looked for there. */
+  /** The Sudocade home: rendered loops are cached under it, and an installed pack is looked for there. */
   readonly home?: string;
   /** Epoch or monotonic ms (default `performance.now`). */
   readonly now?: () => number;
@@ -74,7 +74,7 @@ export interface HubAudio {
   readonly shell: ShellAudio;
   /** What a game session gets (never a preview). */
   readonly game: AudioPort;
-  /** The installed music pack, if any (`ducky doctor audio` and Settings name it). */
+  /** The installed music pack, if any (`sudocade doctor audio` and Settings name it). */
   readonly pack: MusicPack | undefined;
   /**
    * The session alerts' bell: rings unless a bell just rang, or the alert's own sound is being
@@ -128,7 +128,7 @@ export function contextMusic(slot: GameSlot, asked: MusicTrackId | null | undefi
 export function createHubAudio(options: HubAudioOptions): HubAudio {
   const now = options.now ?? (() => performance.now());
   const audioOf = (s: HubSettings): HubSettings['audio'] => s.audio;
-  const pack = options.port === undefined ? findPack({ env: options.env, ...(options.home !== undefined ? { duckyHome: options.home } : {}), ...optionalRoot() }) : undefined;
+  const pack = options.port === undefined ? findPack({ env: options.env, ...(options.home !== undefined ? { sudocadeHome: options.home } : {}), ...optionalRoot() }) : undefined;
 
   let lastBell = -Infinity;
   const ring = (): void => {

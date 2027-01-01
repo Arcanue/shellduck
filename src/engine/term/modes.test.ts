@@ -105,7 +105,7 @@ describe('transition', () => {
 describe('enterPrefix', () => {
   it('enters the alternate screen, hides the cursor, turns autowrap off, pushes the title and sets ours', () => {
     expect(enterPrefix(undefined)).toBe(Seq.altScreenEnter + Seq.cursorHide + Seq.autowrapOff + Seq.titlePush);
-    expect(enterPrefix('Shellduck \x07Hub')).toBe(Seq.altScreenEnter + Seq.cursorHide + Seq.autowrapOff + Seq.titlePush + '\x1b]2;Shellduck Hub\x1b\\');
+    expect(enterPrefix('Sudocade \x07Hub')).toBe(Seq.altScreenEnter + Seq.cursorHide + Seq.autowrapOff + Seq.titlePush + '\x1b]2;Sudocade Hub\x1b\\');
   });
 });
 
@@ -136,7 +136,7 @@ describe('teardown', () => {
   });
 });
 
-describe('resetTerminal (ducky term-reset)', () => {
+describe('resetTerminal (sudocade term-reset)', () => {
   it('writes the teardown and runs stty on POSIX', () => {
     const written: string[] = [];
     let stty = 0;

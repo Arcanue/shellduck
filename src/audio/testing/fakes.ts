@@ -32,7 +32,7 @@ export function fakeHelperSpec(log: string, flags: readonly string[] = []): Extr
   return { kind: 'clip-helper', id: 'fake-helper', command: process.execPath, args: [join(HERE, 'fake-clip-helper.mjs'), '--log', log, ...flags] };
 }
 
-/** The path of the fake one-clip player (it logs to DUCKY_FAKE_PLAYER_LOG). */
+/** The path of the fake one-clip player (it logs to SUDOCADE_FAKE_PLAYER_LOG). */
 export const FAKE_CLIP_PLAYER = join(HERE, 'fake-clip-player.mjs');
 
 /** What fake-pcm-sink.mjs has received so far. */

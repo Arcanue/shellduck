@@ -8,7 +8,7 @@ import { colors, formatDuration, mix, onColor, pulse, spinnerFrames } from '../u
 import { useSessions } from './context.js';
 
 /**
- * One-line top bar of the direct legacy CLI (`ducky play`, `ducky chess`): logo and your level on the
+ * One-line top bar of the direct legacy CLI (`sudocade play`, `sudocade chess`): logo and your level on the
  * left, live Claude Code status (from the old hooks) on the right. Classic games the hub runs show no
  * header at all (App.tsx): the hub owns branding and sessions.
  */
@@ -112,9 +112,9 @@ export function Header() {
   );
 }
 
-const LOGO = ' ◆ shellduck ';
+const LOGO = ' ◆ sudocade ';
 
-/** The wordmark: one solid badge with a soft sheen across it, so "ducky" and "games" read as one name. */
+/** The wordmark: one solid badge with a soft sheen across it, so "sudocade" and "games" read as one name. */
 function Logo() {
   const chars = [...LOGO];
   return (

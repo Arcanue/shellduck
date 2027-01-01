@@ -26,7 +26,7 @@ describe('addresses', () => {
     for (const text of bad) expect(parseAddress(text), JSON.stringify(text)).toBeUndefined();
     // A host name is syntactically an address here; whether it is an IP is the socket's question
     // (udp.ts refuses anything that is not an IP literal, so nothing is ever resolved).
-    expect(parseAddress('ducky.local:47000')).toEqual({ host: 'ducky.local', port: 47000 });
+    expect(parseAddress('sudocade.local:47000')).toEqual({ host: 'sudocade.local', port: 47000 });
     expect(parseAddress(`${'a'.repeat(MAX_HOST_CHARS)}:5`)).toBeDefined();
   });
 

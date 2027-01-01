@@ -1,6 +1,6 @@
 /**
  * Hub IPC (docs/architecture/hub.md §4 and §7; contracts/ipc.ts, contracts/open.ts): the singleton
- * server, the client, `run/hub.json`, the `ducky open` driver and `ducky status`.
+ * server, the client, `run/hub.json`, the `sudocade open` driver and `sudocade status`.
  *
  * Module map:
  * - `endpoint.ts`   connecting to the Unix socket / named pipe, ConnectFailure mapping
@@ -8,7 +8,7 @@
  * - `bind.ts`       binding the endpoint: bind-is-the-lock, stale sockets under a bind lock
  * - `server.ts`     `startHubServer`: the protocol, limits, subscriptions, close (types: server-types.ts)
  * - `client.ts`     `connectHub`, `HubConnection`, `requestAuthorized`, `callHub`
- * - `launch.ts`     `ducky hub` arguments, the hub window spec, the inline run
+ * - `launch.ts`     `sudocade hub` arguments, the hub window spec, the inline run
  * - `open-flow.ts`  `runOpenFlow`: performs the effects of `openTransition`
  * - `status.ts`     `collectStatus`, `formatStatus`
  */

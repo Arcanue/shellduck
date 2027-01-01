@@ -1,7 +1,7 @@
 /**
  * The default "duck" theme (decision O10: duck yellow and pond teal on a deep night-pond base).
  *
- * Phase 0 needs one theme for `ducky play` and the placeholder sidebar; Phase 1 moves the built-in
+ * Phase 0 needs one theme for `sudocade play` and the placeholder sidebar; Phase 1 moves the built-in
  * themes (duck, Claude ember, Codex, Game Boy, R36S dark, high contrast) into the theme registry
  * (contracts/registry.ts) and Settings › Display. Tokens are authored in truecolor; the presenter
  * quantizes them for 256- and 16-colour terminals.
@@ -48,7 +48,7 @@ export const DUCK_THEME_TOKENS: ThemeTokens = Object.freeze<ThemeTokens>({
 // ─── The 16-colour variant (theme contract `tokens16`) ──────────────────────────────────────────
 // ANSI slots only, so the user's own terminal palette decides the exact hues, the terminal's
 // default background and foreground carry the base (its white would vanish on a light window), and selection reads like reverse video (light
-// fill, dark text) rather than relying on hue. It lives here, with the theme, so `ducky play` and
+// fill, dark text) rather than relying on hue. It lives here, with the theme, so `sudocade play` and
 // the hub draw the same DUCK_THEME; src/tui/themes re-exports it and derives the other themes'
 // 16-colour variants from this table (tui/themes/ansi16.ts).
 

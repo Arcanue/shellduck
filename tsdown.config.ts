@@ -6,7 +6,7 @@ import { defineConfig, type UserConfig } from 'tsdown';
  * self-contained plugin bundle resolves.
  */
 const noInkDevtools = {
-  name: 'ducky:no-ink-devtools',
+  name: 'sudocade:no-ink-devtools',
   load(id: string): string | undefined {
     return /ink[\\/]build[\\/]devtools\.js$/.test(id) ? 'export {};' : undefined;
   },
@@ -22,7 +22,7 @@ const shebangForEntries =
     entries.includes(fileName) ? '#!/usr/bin/env node' : undefined;
 
 /**
- * The npm package. `dist/main.js` is the `ducky` binary: it runs the new engine commands and hands
+ * The npm package. `dist/main.js` is the `sudocade` binary: it runs the new engine commands and hands
  * everything else to the legacy CLI. `dist/cli.js` stays as an entry because `claude-game setup`
  * wrote absolute paths to it into users' Claude Code settings; removing it would break their hooks.
  * Dependencies (ink, react, string-width, …) load from node_modules.
@@ -63,10 +63,10 @@ const pluginCommon: UserConfig = {
 
 /**
  * What the plugin ships, so installing it from a marketplace is all it takes (only Node.js is
- * needed): `plugin/game/ducky.mjs` is the whole `ducky` binary (what `/play` runs), and
- * `plugin/game/cli.mjs` beside it is the legacy CLI that `ducky classic` loads for the classic games.
+ * needed): `plugin/game/sudocade.mjs` is the whole `sudocade` binary (what `/play` runs), and
+ * `plugin/game/cli.mjs` beside it is the legacy CLI that `sudocade classic` loads for the classic games.
  */
-const pluginDucky: UserConfig = { ...pluginCommon, entry: { ducky: 'src/main.ts' } };
+const pluginSudocade: UserConfig = { ...pluginCommon, entry: { sudocade: 'src/main.ts' } };
 const pluginClassic: UserConfig = { ...pluginCommon, entry: { cli: 'src/cli.tsx' } };
 
-export default defineConfig([npmPackage, pluginDucky, pluginClassic]);
+export default defineConfig([npmPackage, pluginSudocade, pluginClassic]);

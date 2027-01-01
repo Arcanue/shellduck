@@ -240,11 +240,11 @@ export function demoText(s: ScreenSnapshot): string {
 
 /**
  * Quits the hub and waits for it to exit. `q` quits an idle hub at once; from anywhere else (a live
- * game, the pause menu) Ctrl+C asks "Quit Shellduck?" and a second Ctrl+C confirms.
+ * game, the pause menu) Ctrl+C asks "Quit Sudocade?" and a second Ctrl+C confirms.
  */
 export async function quitHub(app: PtySession, via: 'q' | 'ctrl+c' = 'ctrl+c'): Promise<void> {
   await app.key(via);
-  const s = await app.waitFor((x) => x.contains('Quit Shellduck?') || app.exit !== undefined, { timeoutMs: 3000 }).catch(() => undefined);
-  if (app.exit === undefined && s?.contains('Quit Shellduck?') === true) await app.key('ctrl+c');
+  const s = await app.waitFor((x) => x.contains('Quit Sudocade?') || app.exit !== undefined, { timeoutMs: 3000 }).catch(() => undefined);
+  if (app.exit === undefined && s?.contains('Quit Sudocade?') === true) await app.key('ctrl+c');
   await app.waitForExit({ timeoutMs: 10_000 });
 }

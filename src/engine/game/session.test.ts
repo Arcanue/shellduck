@@ -695,7 +695,7 @@ describe('startGameSession(): the game’s own quit key (quitKey)', () => {
     return { ...setup({ game, tracker: fakeTracker([QUIT_KEYMAP]), ...(quitKey !== undefined ? { quitKey } : {}) }), seen };
   }
 
-  it('ends the session by default (ducky play), and tells the renderer so', async () => {
+  it('ends the session by default (sudocade play), and tells the renderer so', async () => {
     const { clock, input, session, seen } = quitSetup();
     clock.advance(100);
     expect(seen.at(-1)).toEqual({ quitKey: 'end', menuOpen: false });

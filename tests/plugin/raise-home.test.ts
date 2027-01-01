@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { duckyPaths, resolveDuckyHome } from '../../src/hub/contracts/home.js';
+import { sudocadePaths, resolveSudocadeHome } from '../../src/hub/contracts/home.js';
 import { makeRaiseRequest, RAISE_POLL_MS, RAISE_REQUEST_TTL_MS } from '../../src/hub/contracts/raise.js';
 import { TERMINAL_ENV_KEYS } from '../../src/hub/contracts/sessions.js';
 import { modHomeFor, nodePlatform, resolveModHome, type ModHome } from '../../plugin/src/home.js';
@@ -15,8 +15,8 @@ let dir: string;
 let home: ModHome;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'ducky-mod-raise-'));
-  home = modHomeFor(process.platform, { DUCKY_HOME: join(dir, 'home') })!;
+  dir = await mkdtemp(join(tmpdir(), 'sudocade-mod-raise-'));
+  home = modHomeFor(process.platform, { SUDOCADE_HOME: join(dir, 'home') })!;
   await makeHomeDirs(home.home);
 });
 
@@ -96,18 +96,18 @@ describe('home', () => {
     expect(nodePlatform(undefined)).toBeUndefined();
   });
 
-  it('resolves the same home and folders as every other Shellduck writer', () => {
+  it('resolves the same home and folders as every other Sudocade writer', () => {
     const cases: [string, Record<string, string>, string][] = [
       ['darwin', { HOME: '/Users/me' }, '/Users/me'],
       ['linux', { HOME: '/home/me', XDG_STATE_HOME: '/home/me/.state' }, '/home/me'],
       ['linux', { HOME: '/home/me', XDG_STATE_HOME: 'relative' }, '/home/me'],
       ['win32', { USERPROFILE: 'C:\\Users\\me', LOCALAPPDATA: 'C:\\Users\\me\\AppData\\Local' }, 'C:\\Users\\me'],
-      ['darwin', { HOME: '/Users/me', DUCKY_HOME: '/tmp/dh' }, '/Users/me'],
+      ['darwin', { HOME: '/Users/me', SUDOCADE_HOME: '/tmp/dh' }, '/Users/me'],
     ];
     for (const [platform, vars, homedir] of cases) {
       const mine = modHomeFor(platform, vars)!;
-      const theirs = resolveDuckyHome({ env: vars, platform, homedir }).path;
-      const paths = duckyPaths({ env: vars, platform, homedir });
+      const theirs = resolveSudocadeHome({ env: vars, platform, homedir }).path;
+      const paths = sudocadePaths({ env: vars, platform, homedir });
       expect(mine.home).toBe(theirs);
       expect(mine.sessions).toBe(paths.sessions);
       expect(mine.raise).toBe(paths.raise);
@@ -119,7 +119,7 @@ describe('home', () => {
     expect(modHomeFor('darwin', { HOME: 'relative' })).toBeUndefined();
     expect(modHomeFor('win32', { HOME: '/x' })).toBeUndefined();
     expect(await resolveModHome(createFakeIo({ info: { platform: 'unknown' }, homeVars: { HOME: '/Users/me' } }))).toBeUndefined();
-    expect((await resolveModHome(createFakeIo({ info: { platform: 'macos' }, homeVars: { HOME: '/Users/me' } })))?.home).toBe('/Users/me/.ducky');
+    expect((await resolveModHome(createFakeIo({ info: { platform: 'macos' }, homeVars: { HOME: '/Users/me' } })))?.home).toBe('/Users/me/.sudocade');
   });
 });
 

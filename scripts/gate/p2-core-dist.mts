@@ -1,8 +1,8 @@
 // Gate tool of stream p2-core: the BUILT hub (dist/, the bundle the owner would run) end to end in the
-// harness pty, with a throwaway home, the recording audio sink (DUCKY_FAKE_AUDIO) and the fake
+// harness pty, with a throwaway home, the recording audio sink (SUDOCADE_FAKE_AUDIO) and the fake
 // `claude` and `codex` of tests/providers on PATH. Nothing real is started, heard or paid for.
 //
-//   npm run build && npx tsx scripts/gate/p2-core-dist.mts [profile] [WxH]    -> $DUCKY_GATE_OUT/p2-core-dist-<profile>-<WxH>.json
+//   npm run build && npx tsx scripts/gate/p2-core-dist.mts [profile] [WxH]    -> $SUDOCADE_GATE_OUT/p2-core-dist-<profile>-<WxH>.json
 //
 // What it proves on the bundle (the vitest harness suites prove the same from source, and cannot see a
 // worker or a file that the bundle lost):
@@ -11,14 +11,14 @@
 //   G3  a whole round against the fake Claude, chosen from the game's page; no provider process left
 //   G4  the sound worker runs in the bundle: the recording sink got the hello, the hub music, cues for
 //       moves; none for a demo; m mutes and the menu says so; settings persist
-//   G5  `ducky doctor audio|providers --json` against the fakes
+//   G5  `sudocade doctor audio|providers --json` against the fakes
 // Exits 1 and lists `failures` when a check fails.
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { installFakeAi } from '../../tests/providers/fakes.ts';
-import { DUCKY, REPO, clickText, hatchDuck, leaveGame, lineWords, openGamePage, pauseGame, playAgainstClaude, quitHub, settled, showContinue, waitForHome, cleanup, dump, echoCheck, log, makeHome, restoreCheck, sleep, spawnPty, violations, writeResult, type PtySession, type ScreenSnapshot } from './lib.mts';
+import { SUDOCADE, REPO, clickText, hatchDuck, leaveGame, lineWords, openGamePage, pauseGame, playAgainstClaude, quitHub, settled, showContinue, waitForHome, cleanup, dump, echoCheck, log, makeHome, restoreCheck, sleep, spawnPty, violations, writeResult, type PtySession, type ScreenSnapshot } from './lib.mts';
 
 const profile = (process.argv[2] ?? 'ghostty') as 'ghostty';
 const [cols, rows] = (process.argv[3] ?? '120x40').split('x').map(Number) as [number, number];
@@ -35,11 +35,11 @@ const h = makeHome('p2core');
 const audioLog = join(h.dir, 'audio.ndjson');
 const fake = installFakeAi(h.dir);
 fake.script({ claude: { version: '2.1.353' }, codex: { signedIn: false } });
-mkdirSync(h.ducky, { recursive: true });
+mkdirSync(h.sudocade, { recursive: true });
 // Built-in music so the run does not depend on an installed pack.
-writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: 1, audio: { musicSource: 'procedural' } }));
-// DUCKY_MUSIC_DIR=none: no music pack, whatever this machine has built (a clean checkout or CI has none).
-const env = { ...h.env, ...fake.env, DUCKY_FAKE_AUDIO: audioLog, DUCKY_MUSIC_DIR: 'none' };
+writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: 1, audio: { musicSource: 'procedural' } }));
+// SUDOCADE_MUSIC_DIR=none: no music pack, whatever this machine has built (a clean checkout or CI has none).
+const env = { ...h.env, ...fake.env, SUDOCADE_FAKE_AUDIO: audioLog, SUDOCADE_MUSIC_DIR: 'none' };
 
 interface AudioLine {
   readonly t: string;
@@ -75,11 +75,11 @@ async function onMyDuck(app: PtySession): Promise<ScreenSnapshot> {
 }
 /** The name in the hub's duck file. */
 const duckName = (): string | undefined => {
-  const file = join(h.ducky, 'store', 'duck.json');
+  const file = join(h.sudocade, 'store', 'duck.json');
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as { duck?: { name?: string } }).duck?.name : undefined;
 };
 async function start(): Promise<PtySession> {
-  return spawnPty([...DUCKY, 'hub'], { cols, rows, profile, env, timeoutMs: 300_000 });
+  return spawnPty([...SUDOCADE, 'hub'], { cols, rows, profile, env, timeoutMs: 300_000 });
 }
 async function leave(app: PtySession, tag: string): Promise<void> {
   const t0 = Date.now();
@@ -192,7 +192,7 @@ try {
   check('G1 after a restart: no level-up again', !/is level \d/.test(boot.text()));
   check('G2 after a restart: Continue offers Tic-Tac-Toe', await showContinue(app, 'Tic-Tac-Toe'));
   check('G1 after a restart: the duck is on My Duck, no egg', await onMyDuck(app).then((s) => !s.contains('Hatch it'), () => false));
-  const cfg = JSON.parse(readFileSync(join(h.ducky, 'config.json'), 'utf8')) as { audio?: { muted?: boolean } };
+  const cfg = JSON.parse(readFileSync(join(h.sudocade, 'config.json'), 'utf8')) as { audio?: { muted?: boolean } };
   check('G4 the mute persisted', cfg.audio?.muted === true, cfg.audio);
   await sleep(1500);
   await dump(app, `p2-core-dist-${profile}-${cols}x${rows}-restart`, true);
@@ -207,7 +207,7 @@ try {
 // ─── Doctor ───────────────────────────────────────────────────────────────────────────────────────
 function doctor(topic: string): Promise<{ code: number; out: string }> {
   return new Promise((resolveRun) => {
-    const child = execFile(DUCKY[0]!, [...DUCKY.slice(1), 'doctor', topic, '--json'], { cwd: REPO, env: { PATH: fake.path, ...h.env, ...fake.env }, timeout: 30_000 }, (error, stdout) => resolveRun({ code: error === null ? 0 : 1, out: stdout }));
+    const child = execFile(SUDOCADE[0]!, [...SUDOCADE.slice(1), 'doctor', topic, '--json'], { cwd: REPO, env: { PATH: fake.path, ...h.env, ...fake.env }, timeout: 30_000 }, (error, stdout) => resolveRun({ code: error === null ? 0 : 1, out: stdout }));
     child.stdin?.end();
   });
 }

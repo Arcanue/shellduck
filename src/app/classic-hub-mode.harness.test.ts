@@ -1,4 +1,4 @@
-// The classic games as the hub runs them (`ducky classic <id>` with DUCKY_CLASSIC=1, the hub's
+// The classic games as the hub runs them (`sudocade classic <id>` with SUDOCADE_CLASSIC=1, the hub's
 // hand-over, src/hub/classic/runner.ts), from source under the pty harness, next to the same games
 // run straight from the legacy CLI.
 //
@@ -22,7 +22,7 @@ import type { ScreenSnapshot } from '../engine/testing/screen.js';
 
 const MAIN = join(REPO_ROOT, 'src', 'main.ts');
 const CLI = join(REPO_ROOT, 'src', 'cli.tsx');
-const root = mkdtempSync(join(tmpdir(), 'ducky-classic-hubmode-'));
+const root = mkdtempSync(join(tmpdir(), 'sudocade-classic-hubmode-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 // A `claude` that only leaves a mark: it must never run.
@@ -33,7 +33,7 @@ writeFileSync(join(bin, 'claude'), `#!/bin/sh\necho ran >> '${ranMarker}'\nexit 
 chmodSync(join(bin, 'claude'), 0o755);
 
 let homes = 0;
-/** A fresh HOME / CLAUDE_GAME_HOME / DUCKY_HOME (bell and desktop notifications off). */
+/** A fresh HOME / CLAUDE_GAME_HOME / SUDOCADE_HOME (bell and desktop notifications off). */
 function freshHome(): { env: Record<string, string>; gameHome: string; raiseAlert: () => void } {
   const home = join(root, `home-${homes++}`);
   const gameHome = join(home, '.claude-game');
@@ -53,8 +53,8 @@ function freshHome(): { env: Record<string, string>; gameHome: string; raiseAler
     env: {
       HOME: home,
       CLAUDE_GAME_HOME: gameHome,
-      DUCKY_HOME: join(home, '.ducky'),
-      DUCKY_NO_WINDOWS: '1',
+      SUDOCADE_HOME: join(home, '.sudocade'),
+      SUDOCADE_NO_WINDOWS: '1',
       PATH: `${bin}${delimiter}${process.env.PATH ?? ''}`,
     },
   };
@@ -78,7 +78,7 @@ async function hubGame(id: string, home: Record<string, string>): Promise<PtySes
     rows: 34,
     profile: 'ghostty',
     cwd: REPO_ROOT,
-    env: { ...home, DUCKY_CLASSIC: '1' },
+    env: { ...home, SUDOCADE_CLASSIC: '1' },
     timeoutMs: 40_000,
   });
 }
@@ -108,7 +108,7 @@ const VERSUS: ReadonlyArray<VersusGame> = [
     steps: [{ keys: ['enter'], ready: 'YOUR TURN' }],
     think: { keys: ['enter'], banner: /BOT (IS THINKING|THINKS)/ },
   },
-  // The hub runs the engine Tic-Tac-Toe; the classic one is still reachable (`ducky classic
+  // The hub runs the engine Tic-Tac-Toe; the classic one is still reachable (`sudocade classic
   // tic-tac-toe`, an old hook) and its scoreboard said '◯ CLAUDE' for the built-in bot (CL-02).
   {
     id: 'tic-tac-toe',
@@ -127,7 +127,7 @@ const VERSUS: ReadonlyArray<VersusGame> = [
   },
 ];
 
-describe.skipIf(!ptySupported())('classic games run by the hub (DUCKY_CLASSIC=1)', () => {
+describe.skipIf(!ptySupported())('classic games run by the hub (SUDOCADE_CLASSIC=1)', () => {
   for (const game of VERSUS) {
     it(`${game.id}: no legacy header, alerts or XP, no real-model card, and the opponent is "Bot"`, async () => {
       const { env, gameHome, raiseAlert } = freshHome();
@@ -142,7 +142,7 @@ describe.skipIf(!ptySupported())('classic games run by the hub (DUCKY_CLASSIC=1)
         expect(select.contains('REAL CLAUDE')).toBe(false);
         expect(select.contains('LOCAL ENGINE')).toBe(true);
         // The legacy header's logo is not drawn above the game.
-        expect(select.lines[0]).not.toContain('shellduck');
+        expect(select.lines[0]).not.toContain('sudocade');
         for (const step of game.steps) {
           for (const k of step.keys) await app.key(k);
           const s = await app.waitForText(step.ready, { timeoutMs: 10_000 });
@@ -191,7 +191,7 @@ describe.skipIf(!ptySupported())('the same games straight from the legacy CLI', 
     try {
       const select = await app.waitForText('REAL CLAUDE', { timeoutMs: 25_000 });
       expect(select.contains('LOCAL ENGINE')).toBe(true);
-      expect(select.contains('shellduck')).toBe(true);
+      expect(select.contains('sudocade')).toBe(true);
       // The local engine is still called Bot here; only the real model is Claude.
       expect(select.contains('to face Bot (normal)')).toBe(true);
       expect(select.lines.join('\n')).not.toMatch(/claude-game/i);

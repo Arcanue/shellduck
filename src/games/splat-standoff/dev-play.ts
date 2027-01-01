@@ -5,7 +5,7 @@
  *
  * `playGame` (engine/app/play.ts) seats the players itself (`defaultSeats`: you near the camera, a
  * bot across the pond), and the match drives the bot seat through the module's own `bot`, exactly as
- * `ducky play splat-standoff` and the hub do. `--level` picks how well that bot plays (default
+ * `sudocade play splat-standoff` and the hub do. `--level` picks how well that bot plays (default
  * 'normal'). `playGame` passes a game no options and no best score, so the short how-to-play opens
  * every launch here (X skips it); the hub shows it on the first launch only.
  * Never run it on a terminal you are using for something else (the harness gives it its own pty).

@@ -1,7 +1,7 @@
 /**
  * The hook writers (POSIX sh and Node) that the Codex plugin and the Claude fallback hooks run, and
- * `ducky report`, which follows the same rules. Each test runs the real script against a temp
- * DUCKY_HOME (and a temp HOME), never the owner's. POSIX-only cases (file modes, /bin/sh, exec bits)
+ * `sudocade report`, which follows the same rules. Each test runs the real script against a temp
+ * SUDOCADE_HOME (and a temp HOME), never the owner's. POSIX-only cases (file modes, /bin/sh, exec bits)
  * are skipped on Windows, where the Node writer and the .cmd wrapper are tested instead.
  */
 
@@ -15,15 +15,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sortInboxFiles } from '../../src/hub/sessions/fold.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runReport } from '../../src/commands/report.js';
-import { DUCKY_HOME_SH } from '../../src/hub/contracts/home.js';
+import { SUDOCADE_HOME_SH } from '../../src/hub/contracts/home.js';
 import { HOOK_EVENTS, hookEventState, INBOX_LIMITS, INBOX_PAYLOAD_LIMITS, parseInboxEvent, parseInboxFileName, type HookEvent, type InboxEvent } from '../../src/hub/contracts/inbox.js';
 import { TERMINAL_ENV_KEYS } from '../../src/hub/contracts/sessions.js';
 import { TIME_SLACK } from '../../src/engine/testing/slack.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SH = join(ROOT, 'plugin', 'libexec', 'ducky-report');
-const MJS = join(ROOT, 'plugin', 'libexec', 'ducky-report.mjs');
-const CMD = join(ROOT, 'plugin-codex', 'bin', 'ducky-report.cmd');
+const SH = join(ROOT, 'plugin', 'libexec', 'sudocade-report');
+const MJS = join(ROOT, 'plugin', 'libexec', 'sudocade-report.mjs');
+const CMD = join(ROOT, 'plugin-codex', 'bin', 'sudocade-report.cmd');
 const WIN = process.platform === 'win32';
 const POSIX = !WIN;
 const SHELLS = POSIX ? ['/bin/sh', '/bin/dash', '/bin/bash'].filter((s) => existsSync(s)) : [];
@@ -36,8 +36,8 @@ let dir: string;
 let home: string;
 
 beforeEach(async () => {
-  dir = realpathSync(await mkdtemp(join(tmpdir(), 'ducky-hook-writer-')));
-  home = join(dir, 'ducky');
+  dir = realpathSync(await mkdtemp(join(tmpdir(), 'sudocade-hook-writer-')));
+  home = join(dir, 'sudocade');
 });
 
 afterEach(async () => {
@@ -61,7 +61,7 @@ function baseEnv(): Record<string, string> {
   return {
     PATH: process.env.PATH ?? '/usr/bin:/bin',
     HOME: dir,
-    DUCKY_HOME: home,
+    SUDOCADE_HOME: home,
     // cmd.exe needs these to find node.exe and itself.
     ...(WIN ? { SystemRoot: process.env.SystemRoot ?? 'C:\\Windows', PATHEXT: process.env.PATHEXT ?? '.COM;.EXE;.BAT;.CMD', ComSpec: process.env.ComSpec ?? 'C:\\Windows\\System32\\cmd.exe', USERPROFILE: dir } : {}),
   };
@@ -225,7 +225,7 @@ describe.each(WRITERS)('$name', (w) => {
     const notify = all.find((e) => e.event.event === 'notify')!;
     if (w.sh) {
       // The cwd= header ($PWD) stands in.
-      expect(start.event.cwd).toContain('ducky-hook-writer-');
+      expect(start.event.cwd).toContain('sudocade-hook-writer-');
       expect(start.event.payload).toEqual({ session_id: 'sess-1' });
       expect(notify.event.payload).toEqual({ session_id: 'sess-1', notification_type: 'idle_prompt', message: 'Waiting for ' });
     } else {
@@ -252,15 +252,15 @@ describe.each(WRITERS)('$name', (w) => {
     expect(existsSync(join(home, 'pending'))).toBe(false);
   });
 
-  it('skips Shellduck-internal sessions, unknown agents and events, and Claude sessions its mod reports', async () => {
+  it('skips Sudocade-internal sessions, unknown agents and events, and Claude sessions its mod reports', async () => {
     const silent: [string, string, Record<string, string>][] = [
-      ['codex', 'prompt', { DUCKY_INTERNAL: '1' }],
+      ['codex', 'prompt', { SUDOCADE_INTERNAL: '1' }],
       // The legacy classic games' Claude opponent (an older build sets only this).
       ['claude', 'start', { CLAUDE_GAME_INTERNAL: '1' }],
       ['gemini', 'prompt', {}],
       ['codex', 'reboot', {}],
       ['', '', {}],
-      ['claude', 'prompt', { DUCKY_CLAUDE_MOD: '777', CLAUDE_PID: '777' }],
+      ['claude', 'prompt', { SUDOCADE_CLAUDE_MOD: '777', CLAUDE_PID: '777' }],
     ];
     for (const [agent, event, extra] of silent) {
       const r = run(w, agent, event, payload({}), extra);
@@ -269,9 +269,9 @@ describe.each(WRITERS)('$name', (w) => {
       expect(r.stderr).toBe('');
     }
     expect(await events()).toEqual([]);
-    // DUCKY_INTERNAL=0 is "not internal"; another process's mod marker does not count.
-    run(w, 'codex', 'prompt', payload({}), { DUCKY_INTERNAL: '0' });
-    run(w, 'claude', 'prompt', payload({}), { DUCKY_CLAUDE_MOD: '777', CLAUDE_PID: '778' });
+    // SUDOCADE_INTERNAL=0 is "not internal"; another process's mod marker does not count.
+    run(w, 'codex', 'prompt', payload({}), { SUDOCADE_INTERNAL: '0' });
+    run(w, 'claude', 'prompt', payload({}), { SUDOCADE_CLAUDE_MOD: '777', CLAUDE_PID: '778' });
     expect((await events()).map((e) => e.event.agent).sort()).toEqual(['claude', 'codex']);
   });
 
@@ -337,10 +337,10 @@ describe('the same input gives the same record from every writer', () => {
   /** What the hub would take from a run: each event's record fields, then each pending marker. */
   type Seen = { readonly events: unknown[]; readonly markers: string[] };
 
-  const ducky: Writer = { name: '`ducky report`', sh: false, argv: () => [] };
-  const writers: Writer[] = [...(SHELLS.length > 0 ? [{ name: 'sh writer', sh: true, argv: (a: string, e: string) => [SHELLS[0]!, SH, a, e] }] : []), NODE_WRITER, ducky];
+  const sudocade: Writer = { name: '`sudocade report`', sh: false, argv: () => [] };
+  const writers: Writer[] = [...(SHELLS.length > 0 ? [{ name: 'sh writer', sh: true, argv: (a: string, e: string) => [SHELLS[0]!, SH, a, e] }] : []), NODE_WRITER, sudocade];
 
-  async function runDucky(agent: string, event: string, input: string, extra: Record<string, string>): Promise<void> {
+  async function runSudocade(agent: string, event: string, input: string, extra: Record<string, string>): Promise<void> {
     const stdin = new PassThrough();
     stdin.end(input);
     const ctx = { env: { ...baseEnv(), ...extra }, platform: process.platform, cwd: dir, self: [], version: '0.0.0-test', io: { out: () => undefined, err: () => undefined } };
@@ -353,7 +353,7 @@ describe('the same input gives the same record from every writer', () => {
     const done = new Set<string>();
     for (const [agent, event, input, extra = {}] of steps) {
       const env = { TERM: 'xterm-256color', TERM_PROGRAM: 'ghostty', ...extra };
-      if (w === ducky) await runDucky(agent, event, input, env);
+      if (w === sudocade) await runSudocade(agent, event, input, env);
       else run(w, agent, event, input, env);
       // What this step wrote (or '-' for nothing), in step order.
       const fresh = (await events()).filter((e) => !done.has(e.name));
@@ -384,8 +384,8 @@ describe('the same input gives the same record from every writer', () => {
     ["Claude's own pid", () => [['claude', 'stop', p({}), { CLAUDE_PID: '4242' }]]],
     ['nothing to key, internal, or reported by the mod', () => [
       ['codex', 'stop', '{}'],
-      ['codex', 'prompt', p({}), { DUCKY_INTERNAL: '1' }],
-      ['claude', 'prompt', p({}), { DUCKY_CLAUDE_MOD: '9', CLAUDE_PID: '9' }],
+      ['codex', 'prompt', p({}), { SUDOCADE_INTERNAL: '1' }],
+      ['claude', 'prompt', p({}), { SUDOCADE_CLAUDE_MOD: '9', CLAUDE_PID: '9' }],
     ]],
   ];
 
@@ -411,7 +411,7 @@ describe('the Windows agent pid lookup (Node writer)', () => {
 
   it('finds the first codex, claude or node process above cmd.exe and the console host', async () => {
     const { resolveAgentPid } = await load();
-    // codex.exe -> cmd.exe (running ducky-report.cmd) -> node.exe (the writer, whose parent is 100)
+    // codex.exe -> cmd.exe (running sudocade-report.cmd) -> node.exe (the writer, whose parent is 100)
     expect(resolveAgentPid(100, chain([100, 90, 'cmd.exe'], [90, 80, 'codex.exe'], [80, 1, 'node.exe']))).toBe(90);
     // An npm-installed Claude through Git Bash: node.exe -> bash.exe -> sh.exe
     expect(resolveAgentPid(100, chain([100, 95, 'sh.exe'], [95, 90, 'bash.exe'], [90, 1, 'node.exe']))).toBe(90);
@@ -442,7 +442,7 @@ describe('the Windows agent pid lookup (Node writer)', () => {
       { pid: 90, ppid: 80, name: 'codex.exe' },
     ]);
     // A constant script: the pid travels in an environment variable, checked as an integer.
-    expect(AGENT_PID_SCRIPT).toContain('$env:DUCKY_ARG_PID');
+    expect(AGENT_PID_SCRIPT).toContain('$env:SUDOCADE_ARG_PID');
     expect(AGENT_PID_SCRIPT).not.toMatch(/\$\{/);
     expect(AGENT_PID_TIMEOUT_MS).toBeLessThanOrEqual(1500);
     // Only the start event of a session pays for it, and only on Windows.
@@ -465,7 +465,7 @@ describe.skipIf(WIN)('the hook commands as the agents run them', () => {
   it('Codex: `$SHELL -lc` with PLUGIN_ROOT set', async () => {
     const file = JSON.parse(readFileSync(join(ROOT, 'plugin-codex', 'hooks', 'codex-hooks.json'), 'utf8')) as { hooks: Record<string, { hooks: { command: string }[] }[]> };
     const command = file.hooks.UserPromptSubmit![0]!.hooks[0]!.command;
-    const r = spawnSync('/bin/sh', ['-c', command], { input: payload({}), env: { PATH: '/usr/bin:/bin', HOME: dir, DUCKY_HOME: home, PLUGIN_ROOT: join(ROOT, 'plugin-codex') }, encoding: 'utf8' });
+    const r = spawnSync('/bin/sh', ['-c', command], { input: payload({}), env: { PATH: '/usr/bin:/bin', HOME: dir, SUDOCADE_HOME: home, PLUGIN_ROOT: join(ROOT, 'plugin-codex') }, encoding: 'utf8' });
     expect(r.stdout).toBe('{}\n');
     expect((await events()).map((e) => [e.event.agent, e.event.event])).toEqual([['codex', 'prompt']]);
   });
@@ -473,7 +473,7 @@ describe.skipIf(WIN)('the hook commands as the agents run them', () => {
   it('Claude: ${CLAUDE_PLUGIN_ROOT} substituted, then run by the shell', async () => {
     const file = JSON.parse(readFileSync(join(ROOT, 'plugin', 'hooks', 'hooks.json'), 'utf8')) as { hooks: Record<string, { hooks: { command: string }[] }[]> };
     const command = file.hooks.Stop![0]!.hooks[0]!.command.replaceAll('${CLAUDE_PLUGIN_ROOT}', join(ROOT, 'plugin'));
-    const r = spawnSync('/bin/sh', ['-c', command], { input: payload({}), env: { PATH: '/usr/bin:/bin', HOME: dir, DUCKY_HOME: home }, encoding: 'utf8' });
+    const r = spawnSync('/bin/sh', ['-c', command], { input: payload({}), env: { PATH: '/usr/bin:/bin', HOME: dir, SUDOCADE_HOME: home }, encoding: 'utf8' });
     expect(r.stdout).toBe('{}\n');
     expect((await events()).map((e) => [e.event.agent, e.event.event])).toEqual([['claude', 'stop']]);
   });
@@ -481,7 +481,7 @@ describe.skipIf(WIN)('the hook commands as the agents run them', () => {
 
 describe.skipIf(WIN)('sh writer on Windows (Git Bash)', () => {
   it('hands over to the Node writer', async () => {
-    const r = spawnSync('/bin/sh', [SH, 'codex', 'prompt'], { input: payload({}), env: { PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, HOME: dir, DUCKY_HOME: home, OS: 'Windows_NT' }, encoding: 'utf8' });
+    const r = spawnSync('/bin/sh', [SH, 'codex', 'prompt'], { input: payload({}), env: { PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, HOME: dir, SUDOCADE_HOME: home, OS: 'Windows_NT' }, encoding: 'utf8' });
     expect(r.stdout).toBe('{}\n');
     const [e] = await events();
     // The Node writer is the one that ran (the sh writer writes ppid= of its own shell parent).
@@ -521,17 +521,17 @@ describe('writer sources', () => {
   const mjs = readFileSync(MJS, 'utf8');
 
   it('ship identical copies in both plugins', () => {
-    for (const name of ['ducky-report', 'ducky-report.mjs', 'ducky-report.cmd']) {
+    for (const name of ['sudocade-report', 'sudocade-report.mjs', 'sudocade-report.cmd']) {
       expect(readFileSync(join(ROOT, 'plugin-codex', 'bin', name), 'utf8')).toBe(readFileSync(join(ROOT, 'plugin', 'libexec', name), 'utf8'));
     }
   });
 
   it.skipIf(WIN)('ship the sh writer executable', () => {
-    for (const path of [SH, join(ROOT, 'plugin-codex', 'bin', 'ducky-report')]) expect(statSync(path).mode & 0o111).toBe(0o111);
+    for (const path of [SH, join(ROOT, 'plugin-codex', 'bin', 'sudocade-report')]) expect(statSync(path).mode & 0o111).toBe(0o111);
   });
 
   it('use the canonical home resolution, payload limits and terminal whitelist', () => {
-    expect(sh).toContain(DUCKY_HOME_SH);
+    expect(sh).toContain(SUDOCADE_HOME_SH);
     const shLimits: Record<string, number> = {};
     for (const m of sh.matchAll(/^\s+([a-z |]+)\) limit=(\d+) ;;$/gm)) for (const ev of m[1]!.split('|')) shLimits[ev.trim()] = Number(m[2]);
     expect(shLimits).toEqual({ ...INBOX_PAYLOAD_LIMITS });
@@ -552,9 +552,9 @@ describe('writer sources', () => {
   });
 
   it('the Windows wrapper is CRLF, quiet and always exits 0', () => {
-    const cmd = readFileSync(join(ROOT, 'plugin', 'libexec', 'ducky-report.cmd'), 'utf8');
+    const cmd = readFileSync(join(ROOT, 'plugin', 'libexec', 'sudocade-report.cmd'), 'utf8');
     expect(cmd.split('\n').slice(0, -1).every((line) => line.endsWith('\r'))).toBe(true);
-    expect(cmd).toContain('node "%~dp0ducky-report.mjs" %*');
+    expect(cmd).toContain('node "%~dp0sudocade-report.mjs" %*');
     expect(cmd.trimEnd().endsWith('exit /b 0')).toBe(true);
   });
 });

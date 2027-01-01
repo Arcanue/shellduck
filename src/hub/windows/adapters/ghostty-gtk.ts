@@ -6,14 +6,14 @@
  *   only mark the window urgent: the step is in-window (`stop: false`, `urgent`) and the compositor
  *   layer finishes it. On X11 the present is the raise.
  * - open: `ghostty +new-window --title=… --working-directory=… -e <argv>` into the running instance;
- *   else a new process `ghostty --class=dev.ducky.hub --title=… -e <argv>` (its own app id, which
+ *   else a new process `ghostty --class=dev.sudocade.hub --title=… -e <argv>` (its own app id, which
  *   compositors match directly).
  */
 
 import { HUB_APP_ID, terminalEnvArg, type AdapterContext, type FocusResult, type FocusTarget } from '../../contracts/index.js';
 import { identifyTerminal } from '../identify.js';
 import { envPrefixedArgv, spawnWindow } from '../launch.js';
-import { failed, type ChainTarget, type DuckyWindowAdapter } from '../types.js';
+import { failed, type ChainTarget, type SudocadeWindowAdapter } from '../types.js';
 
 const BUS = 'com.mitchellh.ghostty';
 const OBJECT = '/com/mitchellh/ghostty';
@@ -25,7 +25,7 @@ export function surfaceIdDecimal(hex: string | undefined): string | undefined {
 }
 
 /** The Ghostty GTK adapter. */
-export function createGhosttyGtkAdapter(): DuckyWindowAdapter {
+export function createGhosttyGtkAdapter(): SudocadeWindowAdapter {
   const present = async (target: FocusTarget, ctx: AdapterContext): Promise<FocusResult> => {
     const id = surfaceIdDecimal(terminalEnvArg(target.env, 'GHOSTTY_SURFACE_ID'));
     if (id === undefined) return failed('no Ghostty surface id (needs Ghostty 1.4)');

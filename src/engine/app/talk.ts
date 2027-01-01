@@ -2,7 +2,7 @@
  * The table: the two who play. The talker turns what a game says happened (`GameModule.talk`) into what
  * the opponent says in its speech bubble (`RenderCtx.talk`); the player's duck sits across from it
  * (`RenderCtx.me`) and says what the player picks in the quick chat, and a friend on the Wi-Fi does the
- * same from their side. One for `ducky <game>` and the hub alike.
+ * same from their side. One for `sudocade <game>` and the hub alike.
  *
  * It picks the line, types it out, lets the number climb while the opponent thinks, and says when the
  * next frame is needed. It is told what happened and never asked for anything: no move waits for it,

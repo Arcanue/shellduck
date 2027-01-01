@@ -113,7 +113,7 @@ const hostConfig: Config = {
   isPrimaryRenderer: false,
   warnsIfNotActing: false,
   rendererVersion: '0.1.0',
-  rendererPackageName: 'ducky-tui',
+  rendererPackageName: 'sudocade-tui',
   extraDevToolsConfig: null,
   supportsMicrotasks: true,
   scheduleMicrotask: (fn) => queueMicrotask(fn as () => void),
@@ -123,12 +123,12 @@ const hostConfig: Config = {
   bindToConsole: (method, args) => (console as unknown as Record<string, (...a: unknown[]) => void>)[method]!.bind(console, ...args),
 
   getRootHostContext: () => OUTSIDE_TEXT,
-  getChildHostContext: (parent, type) => (type === 'ducky-text' ? INSIDE_TEXT : parent.inText ? INSIDE_TEXT : OUTSIDE_TEXT),
+  getChildHostContext: (parent, type) => (type === 'sudocade-text' ? INSIDE_TEXT : parent.inText ? INSIDE_TEXT : OUTSIDE_TEXT),
 
   createInstance(type, props, root, hostContext) {
     const kind = KIND_OF_TYPE[type];
     if (kind === undefined) throw new Error(`Unknown host element <${String(type)}>`);
-    if (hostContext.inText && type !== 'ducky-text') throw new Error(`<${type}> cannot be placed inside <ducky-text>; put text inside boxes, not boxes inside text`);
+    if (hostContext.inText && type !== 'sudocade-text') throw new Error(`<${type}> cannot be placed inside <sudocade-text>; put text inside boxes, not boxes inside text`);
     const node = new UiNode(hostContext.inText ? 'span' : kind, type, props);
     creatorRoot.set(node, root);
     attachMeasure(root, node);

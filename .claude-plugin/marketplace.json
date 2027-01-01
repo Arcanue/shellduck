@@ -1,28 +1,28 @@
 {
-  "name": "shellduck",
+  "name": "sudocade",
   "owner": {
     "name": "cyvenus"
   },
   "metadata": {
-    "description": "Shellduck: terminal games and a hub that shows which Claude Code and Codex sessions are working, done or waiting for you.",
+    "description": "Sudocade: terminal games and a hub that shows which Claude Code and Codex sessions are working, done or waiting for you.",
     "version": "0.3.0-alpha.0"
   },
   "plugins": [
     {
-      "name": "ducky",
+      "name": "sudocade",
       "source": "./plugin",
-      "description": "Claude Code: /play (or /ducky) opens the Shellduck hub without using tokens, and the hub shows this session's status. In Codex this plugin only documents !ducky; install ducky-codex for status.",
+      "description": "Claude Code: /play (or /sudocade) opens the Sudocade hub without using tokens, and the hub shows this session's status. In Codex this plugin only documents !sudocade; install sudocade-codex for status.",
       "version": "0.3.0-alpha.0",
       "category": "entertainment",
-      "keywords": ["games", "arcade", "terminal", "ducky", "status"]
+      "keywords": ["games", "arcade", "terminal", "sudocade", "status"]
     },
     {
-      "name": "ducky-codex",
+      "name": "sudocade-codex",
       "source": "./plugin-codex",
-      "description": "Codex only: tiny hooks that tell the Shellduck hub when a Codex session works, finishes or waits for you. Claude Code users need only ducky.",
+      "description": "Codex only: tiny hooks that tell the Sudocade hub when a Codex session works, finishes or waits for you. Claude Code users need only sudocade.",
       "version": "0.3.0-alpha.0",
       "category": "entertainment",
-      "keywords": ["ducky", "codex", "status", "hooks"]
+      "keywords": ["sudocade", "codex", "status", "hooks"]
     }
   ]
 }

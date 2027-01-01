@@ -1,14 +1,14 @@
 /**
- * The Audio section of `ducky doctor`: what the hub would do for sound on this machine, and why.
+ * The Audio section of `sudocade doctor`: what the hub would do for sound on this machine, and why.
  * Which mode the environment allows, the sink chosen, what every other sink's probe said, the sound
  * settings, and where the music comes from (the music pack when its loops are installed, else the
  * built-in chiptunes).
  *
  * Collecting it makes no sound: the probes only look for a player on PATH and for its socket. A
- * test tone is played only when asked (`ducky doctor audio-test`): one short "done" chime through
+ * test tone is played only when asked (`sudocade doctor audio-test`): one short "done" chime through
  * the sink the hub would use, at the volumes in Settings, even when sound is muted there (the report
  * says so). Without a sink the tone is the terminal bell; where sound is off (CI, a test run,
- * `DUCKY_AUDIO=off`) nothing is played and the report says why.
+ * `SUDOCADE_AUDIO=off`) nothing is played and the report says why.
  *
  * The hub always runs in a terminal, so the selection is made as in one, also when the report is
  * piped to a file.
@@ -56,7 +56,7 @@ export interface AudioDoctorDeps {
   /** The sound settings from config.json (default: the defaults). */
   readonly settings?: AudioSettings;
   /** Where a music pack may be installed. */
-  readonly duckyHome?: string;
+  readonly sudocadeHome?: string;
   readonly packageRoot?: string;
   /** Play the test tone. */
   readonly tone?: boolean;
@@ -108,7 +108,7 @@ export async function collectAudioDoctor(deps: AudioDoctorDeps): Promise<AudioDo
   const sink = selection.ceiling === 'off' ? null : (selection.chosen?.id ?? 'bell');
   let pack: ReturnType<typeof findPack>;
   try {
-    pack = findPack({ env: deps.env, ...(deps.duckyHome !== undefined ? { duckyHome: deps.duckyHome } : {}), ...(deps.packageRoot !== undefined ? { packageRoot: deps.packageRoot } : {}) });
+    pack = findPack({ env: deps.env, ...(deps.sudocadeHome !== undefined ? { sudocadeHome: deps.sudocadeHome } : {}), ...(deps.packageRoot !== undefined ? { packageRoot: deps.packageRoot } : {}) });
   } catch {
     pack = undefined;
   }
@@ -130,8 +130,8 @@ const percent = (v: number): string => `${Math.round(v * 100)}%`;
 
 const MODE_TEXT: Readonly<Record<AudioDoctorReport['mode'], string>> = Object.freeze({
   full: 'music, effects and alerts',
-  sfx: 'effects and alerts, no music (DUCKY_AUDIO=sfx)',
-  alerts: 'session alerts only (DUCKY_AUDIO=alerts)',
+  sfx: 'effects and alerts, no music (SUDOCADE_AUDIO=sfx)',
+  alerts: 'session alerts only (SUDOCADE_AUDIO=alerts)',
   bell: 'the terminal bell only',
   off: 'off',
 });
@@ -154,6 +154,6 @@ export function formatAudioDoctor(r: AudioDoctorReport): string[] {
   const pack = r.music.pack;
   const packText = pack === null ? 'no music pack installed' : `music pack: ${pack.tracks} track${pack.tracks === 1 ? '' : 's'} in ${pack.dir}`;
   lines.push(row('Music', r.music.source === 'off' ? `off in Settings (${packText})` : r.music.source === 'pack' ? packText : pack === null ? 'built-in chiptunes (no music pack installed)' : `built-in chiptunes, chosen in Settings (${packText})`));
-  lines.push(row('Test tone', r.tone !== undefined ? r.tone.detail : 'not played: `ducky doctor audio-test` plays one'));
+  lines.push(row('Test tone', r.tone !== undefined ? r.tone.detail : 'not played: `sudocade doctor audio-test` plays one'));
   return lines;
 }

@@ -57,7 +57,7 @@ function measureProvider(measure: TextMeasure): IUnicodeVersionProvider {
   const u = measure.unicode;
   const wcwidth = (cp: number): 0 | 1 | 2 => measure.codePointWidth(cp);
   return {
-    version: 'ducky-measure',
+    version: 'sudocade-measure',
     wcwidth,
     charProperties(cp: number, preceding: number): number {
       const prevState = preceding >> 3;
@@ -159,7 +159,7 @@ export class XtermOracle {
   constructor(cols: number, rows: number, measure: TextMeasure) {
     this.term = new Terminal({ cols, rows, scrollback: 0, allowProposedApi: true, convertEol: false });
     this.term.unicode.register(measureProvider(measure));
-    this.term.unicode.activeVersion = 'ducky-measure';
+    this.term.unicode.activeVersion = 'sudocade-measure';
     this.term.onData((d) => this.replies.push(d));
     // Like the engine, draw on the alternate screen: it never reflows on resize.
     this.write('\x1b[?1049h');

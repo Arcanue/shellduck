@@ -1,5 +1,5 @@
 /**
- * The match-setup card of a local match against bots (what the hub and `ducky play` start): before
+ * The match-setup card of a local match against bots (what the hub and `sudocade play` start): before
  * the first roll the player picks how many ducks sit at the table (the host's seats plus house
  * ducks), how well the bots play, wild ones, the exact call and the dice each. Keys: ↑/↓ pick a row,
  * ←/→ change it, Enter starts; the mouse clicks a choice, one of the drawn arrows or START, and

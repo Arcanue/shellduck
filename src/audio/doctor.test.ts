@@ -1,4 +1,4 @@
-// The Audio section of `ducky doctor`: machines with and without a sink (fake PATHs and file
+// The Audio section of `sudocade doctor`: machines with and without a sink (fake PATHs and file
 // systems), the environment rules, the settings and the music pack, and the test tone, which is
 // played only when asked, through a recording sink or a fake player. Nothing here makes a sound.
 
@@ -17,7 +17,7 @@ import { DEFAULT_AUDIO_SETTINGS } from './port.js';
 import { bellSinkProvider, builtinSinkProviders, type BuiltinSinkProvider, type ProbeHost } from './providers.js';
 import { fakePcmSpec, readLines } from './testing/fakes.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'ducky-audio-doctor-'));
+const dir = mkdtempSync(join(tmpdir(), 'sudocade-audio-doctor-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const machine = (platform: string, programs: readonly string[], files: readonly string[] = [], env: Record<string, string> = {}): ProbeHost => ({
@@ -62,7 +62,7 @@ describe('a machine with a sink', () => {
       '  Other sinks       ffplay (ffplay not found on PATH), mpv (mpv not found on PATH), afplay (available)',
       '  Volume            master 80%, music 50%, effects 70%',
       '  Music             built-in chiptunes (no music pack installed)',
-      '  Test tone         not played: `ducky doctor audio-test` plays one',
+      '  Test tone         not played: `sudocade doctor audio-test` plays one',
     ]);
   });
 
@@ -86,9 +86,9 @@ describe('a machine with a sink', () => {
   });
 
   it('reports a capped mode', async () => {
-    const r = await on(machine('darwin', ['osascript'], [], { DUCKY_AUDIO: 'sfx' }));
+    const r = await on(machine('darwin', ['osascript'], [], { SUDOCADE_AUDIO: 'sfx' }));
     expect(r.mode).toBe('sfx');
-    expect(text(r)).toContain('  Sound             on: effects and alerts, no music (DUCKY_AUDIO=sfx)');
+    expect(text(r)).toContain('  Sound             on: effects and alerts, no music (SUDOCADE_AUDIO=sfx)');
   });
 });
 
@@ -113,9 +113,9 @@ describe('a machine without a sink', () => {
   });
 
   it('says why sound is off', async () => {
-    const off = await on(machine('darwin', ['osascript'], [], { DUCKY_AUDIO: 'off' }));
+    const off = await on(machine('darwin', ['osascript'], [], { SUDOCADE_AUDIO: 'off' }));
     expect(off).toMatchObject({ mode: 'off', sink: null, sinks: [] });
-    expect(text(off)).toContain('  Sound             off: turned off by DUCKY_AUDIO=off');
+    expect(text(off)).toContain('  Sound             off: turned off by SUDOCADE_AUDIO=off');
     expect(text(await on(machine('linux', ['pw-cat'], [], { CI: 'true' })))).toContain('  Sound             off: off in CI');
   });
 
@@ -132,13 +132,13 @@ describe('the music line', () => {
 
   it('names the pack when its loops are installed, wherever they are', async () => {
     const pack = tinyPack('pack');
-    const byEnv = await on({ ...mac, env: { DUCKY_MUSIC_DIR: pack } });
+    const byEnv = await on({ ...mac, env: { SUDOCADE_MUSIC_DIR: pack } });
     expect(byEnv.music).toEqual({ source: 'pack', pack: { dir: pack, tracks: 1 } });
     expect(text(byEnv)).toContain(`  Music             music pack: 1 track in ${pack}`);
     const home = join(dir, 'home');
     mkdirSync(join(home, 'music'), { recursive: true });
     const inHome = tinyPack(join('home', 'music', 'loops'));
-    expect((await on(mac, { duckyHome: home })).music.pack).toEqual({ dir: inHome, tracks: 1 });
+    expect((await on(mac, { sudocadeHome: home })).music.pack).toEqual({ dir: inHome, tracks: 1 });
     const root = join(dir, 'root');
     const inPackage = tinyPack(join('root', 'assets', 'music', 'loops'));
     expect((await on(mac, { packageRoot: root })).music.pack).toEqual({ dir: inPackage, tracks: 1 });
@@ -146,7 +146,7 @@ describe('the music line', () => {
 
   it('says when the built-in music or none was chosen although a pack is there', async () => {
     const pack = tinyPack('pack2');
-    const host = { ...mac, env: { DUCKY_MUSIC_DIR: pack } };
+    const host = { ...mac, env: { SUDOCADE_MUSIC_DIR: pack } };
     const builtin = await on(host, { settings: { ...DEFAULT_AUDIO_SETTINGS, musicSource: 'procedural' } });
     expect(builtin.music.source).toBe('procedural');
     expect(text(builtin)).toContain(`  Music             built-in chiptunes, chosen in Settings (music pack: 1 track in ${pack})`);
@@ -171,7 +171,7 @@ describe('the test tone', () => {
 
   it('plays one chime through the sink the hub would use, also when sound is muted in Settings', async () => {
     const record = join(dir, 'tone.ndjson');
-    const r = await collectAudioDoctor({ env: { DUCKY_FAKE_AUDIO: record }, platform: 'darwin', providers: builtinSinkProviders(machine('darwin', ['osascript'])), settings: { ...DEFAULT_AUDIO_SETTINGS, muted: true }, tone: true, toneMs: 300 });
+    const r = await collectAudioDoctor({ env: { SUDOCADE_FAKE_AUDIO: record }, platform: 'darwin', providers: builtinSinkProviders(machine('darwin', ['osascript'])), settings: { ...DEFAULT_AUDIO_SETTINGS, muted: true }, tone: true, toneMs: 300 });
     expect(r.sink).toBe('record');
     expect(r.tone).toEqual({ played: true, through: 'record', detail: 'played a short chime through record' });
     expect(text(r)).toContain('  Test tone         played a short chime through record');
@@ -182,7 +182,7 @@ describe('the test tone', () => {
 
   it('says so when the volume is at zero', async () => {
     const record = join(dir, 'tone-quiet.ndjson');
-    const r = await collectAudioDoctor({ env: { DUCKY_FAKE_AUDIO: record }, platform: 'linux', providers: [], settings: { ...DEFAULT_AUDIO_SETTINGS, master: 0 }, tone: true, toneMs: 100 });
+    const r = await collectAudioDoctor({ env: { SUDOCADE_FAKE_AUDIO: record }, platform: 'linux', providers: [], settings: { ...DEFAULT_AUDIO_SETTINGS, master: 0 }, tone: true, toneMs: 100 });
     expect(r.tone?.detail).toBe('played a short chime through record (the volume in Settings is 0: nothing to hear)');
   });
 
@@ -210,7 +210,7 @@ describe('the test tone', () => {
     let rings = 0;
     let started = 0;
     const r = await on(machine('darwin', ['osascript'], [], { VITEST: 'true' }), { tone: true, bell: () => void rings++, startWorker: () => (started++, undefined as never) });
-    expect(r.tone).toEqual({ played: false, detail: 'not played: sound is off under a test runner (set DUCKY_FAKE_AUDIO=<file> to record instead)' });
+    expect(r.tone).toEqual({ played: false, detail: 'not played: sound is off under a test runner (set SUDOCADE_FAKE_AUDIO=<file> to record instead)' });
     expect([rings, started]).toEqual([0, 0]);
   });
 
@@ -224,7 +224,7 @@ describe('the test tone', () => {
   });
 });
 
-describe('ducky doctor', () => {
+describe('sudocade doctor', () => {
   const caps = headlessBenchCaps('darwin');
   const SECTION: AudioDoctorReport = { mode: 'full', sink: 'jxa', why: 'jxa (the first choice on darwin)', sinks: [{ id: 'jxa', ok: true, latencyMs: 20 }], settings: DEFAULT_AUDIO_SETTINGS, music: { source: 'procedural', pack: null } };
   function harness(audio = true) {
@@ -250,8 +250,8 @@ describe('ducky doctor', () => {
     const h = harness();
     expect(await runDoctor({ json: false, bench: false, topic: 'audio' }, h.io, '9.9.9', h.deps)).toBe(0);
     expect(h.asked).toEqual([false]);
-    expect(h.out).toEqual(['Shellduck 9.9.9 doctor', '', ...formatAudioDoctor(SECTION)]);
-    expect(h.out.at(-1)).toBe('  Test tone         not played: `ducky doctor audio-test` plays one');
+    expect(h.out).toEqual(['Sudocade 9.9.9 doctor', '', ...formatAudioDoctor(SECTION)]);
+    expect(h.out.at(-1)).toBe('  Test tone         not played: `sudocade doctor audio-test` plays one');
   });
 
   it('`doctor audio-test` asks for the tone, and only it does', async () => {
@@ -261,7 +261,7 @@ describe('ducky doctor', () => {
     expect(h.out.at(-1)).toBe('  Test tone         played a short chime through jxa');
     const j = harness();
     expect(await runDoctor({ json: true, bench: false, topic: 'audio-test' }, j.io, '9.9.9', j.deps)).toBe(0);
-    expect(JSON.parse(j.out.join('\n'))).toMatchObject({ duckyVersion: '9.9.9', audio: { sink: 'jxa', tone: { played: true } } });
+    expect(JSON.parse(j.out.join('\n'))).toMatchObject({ sudocadeVersion: '9.9.9', audio: { sink: 'jxa', tone: { played: true } } });
   });
 
   it('the whole report carries the Audio section before the tips, without a tone', async () => {
@@ -296,13 +296,13 @@ describe('ducky doctor', () => {
   });
 
   it('reads the sound settings and the pack of the home it is given, and changes nothing there', async () => {
-    const home = join(dir, 'ducky-home');
+    const home = join(dir, 'sudocade-home');
     mkdirSync(join(home, 'music'), { recursive: true, mode: 0o700 });
     const config = JSON.stringify({ v: 1, audio: { muted: true, master: 0.3, musicSource: 'pack' } });
     writeFileSync(join(home, 'config.json'), config);
-    const pack = tinyPack(join('ducky-home', 'music', 'loops'));
+    const pack = tinyPack(join('sudocade-home', 'music', 'loops'));
     // No PATH in this environment: no player is found, whatever this machine has.
-    const r = await collectAudioSection({ env: { DUCKY_HOME: home, HOME: dir }, platform: process.platform === 'win32' ? 'win32' : 'linux', tone: false, homedir: dir });
+    const r = await collectAudioSection({ env: { SUDOCADE_HOME: home, HOME: dir }, platform: process.platform === 'win32' ? 'win32' : 'linux', tone: false, homedir: dir });
     expect(r.settings).toMatchObject({ muted: true, master: 0.3, music: 0.5, effects: 0.7, musicSource: 'pack' });
     expect(r.music).toEqual({ source: 'pack', pack: { dir: pack, tracks: 1 } });
     expect(r).toMatchObject({ mode: 'bell', sink: 'bell' });

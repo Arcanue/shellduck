@@ -55,12 +55,12 @@ export function oscSafe(text: string, max = 120): string {
  * `o=unfocused`, so the terminal itself drops it while the window has focus; OSC 9 never starts with
  * digits (`9;4;…` is a progress report).
  */
-export function encodeNotification(protocol: NotificationProtocol, title: string, body: string, id = 'ducky'): string {
+export function encodeNotification(protocol: NotificationProtocol, title: string, body: string, id = 'sudocade'): string {
   const t = oscSafe(title, 60);
   const b = oscSafe(body);
   switch (protocol) {
     case 'osc99': {
-      const nid = id.replace(/[^A-Za-z0-9_+.-]/g, '').slice(0, 32) || 'ducky';
+      const nid = id.replace(/[^A-Za-z0-9_+.-]/g, '').slice(0, 32) || 'sudocade';
       const b64 = (s: string): string => Buffer.from(s, 'utf8').toString('base64');
       return `\x1b]99;i=${nid}:d=0:o=unfocused:e=1;${b64(t)}${ST}\x1b]99;i=${nid}:d=1:p=body:e=1;${b64(b)}${ST}`;
     }
@@ -68,7 +68,7 @@ export function encodeNotification(protocol: NotificationProtocol, title: string
       return `\x1b]777;notify;${t};${b}${ST}`;
     case 'osc9': {
       const text = `${t}: ${b}`;
-      return `\x1b]9;${/^\d/.test(text) ? `Shellduck ${text}` : text}${ST}`;
+      return `\x1b]9;${/^\d/.test(text) ? `Sudocade ${text}` : text}${ST}`;
     }
     case 'bel':
       return BEL;
@@ -78,12 +78,12 @@ export function encodeNotification(protocol: NotificationProtocol, title: string
 /** Title and body for sessions that need the player. */
 export function needsYouText(views: readonly SessionView[]): { readonly title: string; readonly body: string } {
   const first = views[0];
-  if (first === undefined) return { title: 'Shellduck', body: 'A session needs you.' };
-  if (views.length > 1) return { title: 'Shellduck', body: `${views.length} sessions need you.` };
+  if (first === undefined) return { title: 'Sudocade', body: 'A session needs you.' };
+  if (views.length > 1) return { title: 'Sudocade', body: `${views.length} sessions need you.` };
   const agent = first.record.agent === 'claude' ? 'Claude' : first.record.agent === 'codex' ? 'Codex' : first.record.agent;
   const where = first.record.cwd !== '' ? ` in ${projectName(first.record.cwd)}` : '';
   const what = first.record.state === 'needs-permission' ? 'needs permission' : 'needs input';
-  return { title: 'Shellduck', body: `${agent}${where} ${what}.` };
+  return { title: 'Sudocade', body: `${agent}${where} ${what}.` };
 }
 
 /** What runs in the game slot (not paused): an engine game in the hub, or a classic child. */

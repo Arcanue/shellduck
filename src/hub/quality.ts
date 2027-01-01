@@ -3,7 +3,7 @@
  *
  * The game session owns the ladder and applies its frame rate. The other two things a rung names,
  * the pixel mode and the colours (5-bit RGB, then the 256-colour cube), belong to the screen: the
- * root surface's pixel mode and the presenter's quantizer. Standalone `ducky play` applies both
+ * root surface's pixel mode and the presenter's quantizer. Standalone `sudocade play` applies both
  * (engine/app/play.ts); in the hub this link does, so the ladder's last rungs really save bytes:
  *
  * - `ladder(meta)` builds the ladder for a new session from the terminal's caps and the pixel modes

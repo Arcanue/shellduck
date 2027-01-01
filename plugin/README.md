@@ -1,60 +1,61 @@
-# Shellduck for Claude Code (`ducky`)
+# Sudocade for Claude Code (`sudocade`)
 
-Type `/play` (or `/ducky`) in Claude Code to open the [Shellduck](../README.md) hub in its own
+Type `/play` (or `/sudocade`) in Claude Code to open the [Sudocade](../README.md) hub in its own
 window. Nothing is sent to the model, so it uses no tokens. The hub also lists your Claude Code
 sessions and shows which are working, done or waiting for you.
 
 ## Install
 
 ```sh
-ducky setup claude
+sudocade setup claude
 ```
 
-This adds the `shellduck` marketplace, installs `ducky@shellduck`, and removes an old
-claude-game install (the `arcade` plugin and its settings hooks; your `settings.json` is backed up
-first). To do it by hand:
+This adds the `sudocade` marketplace, installs `sudocade@sudocade`, and removes older installs: the
+plugin from when Sudocade was called Shellduck (`ducky`), and claude-game (the `arcade` plugin and its
+settings hooks; your `settings.json` is backed up first). To do it by hand:
 
 ```sh
-claude plugin marketplace add <path-or-repo-of-shellduck>
-claude plugin install ducky@shellduck
+claude plugin marketplace add <path-or-repo-of-sudocade>
+claude plugin install sudocade@sudocade
 ```
 
 Sessions that are already running pick the plugin up after `/reload-plugins` or a restart.
 
 ## What it does
 
-- **`/play [game]`**: starts `ducky open --from claude --session <id>` in the background and shows a
+- **`/play [game]`**: starts `sudocade open --from claude --session <id>` in the background and shows a
   short message while the hub window opens. `/play snake` opens a game directly. The command
   is immediate (it never waits for Claude) and terminal-only.
 - **Session status**: for interactive sessions on your own machine, the mod writes
-  `<ducky home>/sessions/claude-<session id>.json` (atomically, readable only by you) when the
+  `<sudocade home>/sessions/claude-<session id>.json` (atomically, readable only by you) when the
   session starts, works, needs permission or input, finishes, or ends. The file holds the state,
   the folder, Claude's process id and a fixed list of terminal variables that identify the window.
   Nothing else from your environment, and nothing from your prompts.
 - **Jump back**: when you pick this session in the hub and the hub cannot raise its tab itself, it
   asks the mod to post a notification from this terminal; clicking it takes you to the tab.
-- Sessions that Shellduck starts itself (`DUCKY_INTERNAL=1`, its AI opponents) are left alone.
+- Sessions that Sudocade starts itself (`SUDOCADE_INTERNAL=1`, its AI opponents) are left alone.
 
-The Shellduck home is `~/.ducky` on macOS, `${XDG_STATE_HOME:-~/.local/state}/ducky` on Linux and
-`%LOCALAPPDATA%\ducky` on Windows, or `$DUCKY_HOME`.
+The Sudocade home is `~/.sudocade` on macOS, `${XDG_STATE_HOME:-~/.local/state}/sudocade` on Linux and
+`%LOCALAPPDATA%\sudocade` on Windows, or `$SUDOCADE_HOME` (`$DUCKY_HOME`, its old name, still counts when
+that is not set).
 
 ## When mods are off
 
 Where Claude Code runs no mods (turned off by a policy, or a version without them), the plugin's
-settings hooks report status instead: each runs `libexec/ducky-report`, which writes one small file
-to `<ducky home>/inbox/` and exits in about 10 ms. `/play` and `/ducky` are not there then: open the
-hub from a shell with `ducky`, or type `!ducky` at the Claude Code prompt (it needs `ducky` on your
-PATH: `npm link` in your shellduck clone). Jump-back notifications need the mod.
+settings hooks report status instead: each runs `libexec/sudocade-report`, which writes one small file
+to `<sudocade home>/inbox/` and exits in about 10 ms. `/play` and `/sudocade` are not there then: open the
+hub from a shell with `sudocade`, or type `!sudocade` at the Claude Code prompt (it needs `sudocade` on your
+PATH: `npm link` in your sudocade clone). Jump-back notifications need the mod.
 
-When the mod is running it tells those hooks to do nothing (`DUCKY_CLAUDE_MOD`), so a session is
+When the mod is running it tells those hooks to do nothing (`SUDOCADE_CLAUDE_MOD`), so a session is
 never reported twice.
 
-## Which ducky runs
+## Which sudocade runs
 
-`/play` runs, in order of preference: the command in `DUCKY_COMMAND` (for example
-`node /path/to/shellduck/dist/main.js`; set it in your shell or in the `env` block of Claude
+`/play` runs, in order of preference: the command in `SUDOCADE_COMMAND` (for example
+`node /path/to/sudocade/dist/main.js`; set it in your shell or in the `env` block of Claude
 Code's `settings.json`, read when a session starts), the copy bundled with the plugin
-(`game/ducky.mjs`), or `ducky` on your PATH. Only Node.js is needed. The plugin has no
+(`game/sudocade.mjs`), or `sudocade` on your PATH. Only Node.js is needed. The plugin has no
 `/plugin configure` options.
 
 ## Layout
@@ -62,11 +63,11 @@ Code's `settings.json`, read when a session starts), the copy bundled with the p
 | Path | What |
 | --- | --- |
 | `.claude-plugin/plugin.json` | Claude Code manifest |
-| `.codex-plugin/plugin.json` | Codex manifest (no hooks; Codex status comes from `ducky-codex`) |
+| `.codex-plugin/plugin.json` | Codex manifest (no hooks; Codex status comes from `sudocade-codex`) |
 | `hooks/hooks.json` | the mod module and the fallback settings hooks |
 | `hooks/register.js` | the mod, built from `src/` (do not edit) |
-| `libexec/detach.mjs` | starts `ducky open` so it outlives the command |
-| `libexec/ducky-report*` | the hook writers (POSIX sh, Node, Windows `.cmd`), same files as `plugin-codex/bin` |
+| `libexec/detach.mjs` | starts `sudocade open` so it outlives the command |
+| `libexec/sudocade-report*` | the hook writers (POSIX sh, Node, Windows `.cmd`), same files as `plugin-codex/bin` |
 | `src/` | the mod's TypeScript source |
 | `tests/` | kit tests: the built mod inside Claude Code's own test kit (`claude plugin test plugin`) |
 | `scripts/build-mod.mjs` | builds `hooks/register.js` from `src/` |

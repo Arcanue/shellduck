@@ -53,7 +53,7 @@ export const POND_KEYMAP: Keymap = Object.freeze({
     ),
     Object.freeze({ id: ACTION_DRAG, label: 'Drag to aim', description: 'Press on one of your ducks and drag: direction and length set its slide', group: 'nav' as const, priority: 30, hint: false }),
     Object.freeze({ id: ACTION_PAUSE, label: 'Pause', description: 'Pause or resume (not over LAN)', group: 'context' as const, priority: 20 }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     Object.freeze({ action: ACTION_NEXT_DUCK, chords: keys('tab') }),

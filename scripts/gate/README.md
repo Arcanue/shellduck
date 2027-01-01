@@ -1,20 +1,20 @@
 # Phase 1 gate tools
 
 The whole-app measurements, kept so they can be re-run after a change. Each
-script drives the built hub (or `ducky open`) through the pty harness (`scripts/harness/`,
-`spawnPty`) and writes a JSON result (plus screenshots for some) into `$DUCKY_GATE_OUT`
-(default `$TMPDIR/ducky-gate`).
+script drives the built hub (or `sudocade open`) through the pty harness (`scripts/harness/`,
+`spawnPty`) and writes a JSON result (plus screenshots for some) into `$SUDOCADE_GATE_OUT`
+(default `$TMPDIR/sudocade-gate`).
 
 ## Safety
 
 - **Never on your own terminal.** Every app run is inside a harness pty that impersonates a terminal
   profile. Nothing is drawn on the terminal you run the script from.
 - **A throwaway home per run.** `lib.mts` `makeHome()` makes one temp dir holding `HOME`,
-  `DUCKY_HOME` and `CLAUDE_GAME_HOME`, and deletes it afterwards. It also sets `DUCKY_INTRO=0`, so the
-  hub opens on Home without the splash and the egg (`first-run.mts` is the one that leaves it out). Your real `~/.ducky`, `~/.claude`,
+  `SUDOCADE_HOME` and `CLAUDE_GAME_HOME`, and deletes it afterwards. It also sets `SUDOCADE_INTRO=0`, so the
+  hub opens on Home without the splash and the egg (`first-run.mts` is the one that leaves it out). Your real `~/.sudocade`, `~/.claude`,
   `~/.codex`, shell files and `PATH` are never read or written.
-- **No real windows.** Every hub and `ducky open` runs with `DUCKY_NO_WINDOWS=1` and
-  `DUCKY_FAKE_RUNNER=<file>`: window commands are answered "failed" and recorded, nothing is opened,
+- **No real windows.** Every hub and `sudocade open` runs with `SUDOCADE_NO_WINDOWS=1` and
+  `SUDOCADE_FAKE_RUNNER=<file>`: window commands are answered "failed" and recorded, nothing is opened,
   focused or queried; only `ps` runs for real. Two entries replace the runner on purpose and still
   start nothing: `open-entry.mts` (its "window" is a detached harness pty) and `hub-scripted.mts`
   (a scripted runner that pretends Ghostty 1.4 answered; every spawn is refused).
@@ -44,7 +44,7 @@ macOS or Linux with `python3` (3.9+); Chrome is optional (PNGs).
 
 ```sh
 npm run typecheck && npm test && npm run build
-export DUCKY_GATE_OUT=$TMPDIR/ducky-gate        # optional
+export SUDOCADE_GATE_OUT=$TMPDIR/sudocade-gate        # optional
 
 npx tsx scripts/gate/first-run.mts ghostty 120x40,60x20                  # the first run: splash, egg, Home
 npx tsx scripts/gate/c1-open.mts                                         # criterion 1
@@ -70,9 +70,9 @@ Settings (environment):
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `DUCKY_GATE_OUT` | `$TMPDIR/ducky-gate` | where results, `.txt` screens, `.html` and `.png` go |
-| `DUCKY_GATE_DIST` | `<repo>/dist` | the build to measure (e.g. a build made in a copy of the repo) |
-| `DUCKY_GATE_SOURCE` | unset | `1`: run `ducky` from source (`node --import tsx src/main.ts`); c7 then cannot time `present()` |
+| `SUDOCADE_GATE_OUT` | `$TMPDIR/sudocade-gate` | where results, `.txt` screens, `.html` and `.png` go |
+| `SUDOCADE_GATE_DIST` | `<repo>/dist` | the build to measure (e.g. a build made in a copy of the repo) |
+| `SUDOCADE_GATE_SOURCE` | unset | `1`: run `sudocade` from source (`node --import tsx src/main.ts`); c7 then cannot time `present()` |
 | `C2TAG`, `ALLPNG` | | c2-sections: result name; `1` = a PNG of every section on every profile |
 | `C6PATHS`, `C6TAG` | `q,ctrl+c,term,hup,crash`, `all` | c6-exits: which exit paths; result name |
 | `C7_WINDOW_MS` | `15000` | c7-budget: length of each measuring window |
@@ -81,19 +81,19 @@ Settings (environment):
 
 | File | Criterion | What it measures |
 | --- | --- | --- |
-| `lib.mts` | | shared helpers (and those of `hub-nav.ts`, see above): temp homes with the fake runner, `ducky open` as a child, restore and echo checks, CPU from `ps`, result files. `cleanup()` keeps the hub's log in the output folder when the hub was slow to leave (`hub-<tag>-slow-exit.log`) or never finished leaving (`hub-<tag>-unfinished.log`; runs that kill the hub on purpose leave one too) |
-| `first-run.mts` | | a fresh home without `DUCKY_INTRO=0`: the splash stands alone and goes by itself, the egg opens after three taps, the name and the other questions lead to Home, the duck is on disk; a second start goes straight to Home; a key skips the splash and does nothing else; the same at 60×20 and with animations off (the splash does not wait, nothing moves) |
-| `c1-open.mts` + `open-entry.mts` | 1 | `ducky open`: launch through a stand-in window (a detached harness pty running the real launcher argv), focus of a running hub, five opens at once, kill -9 and the stale socket, `--here`, the no-window fallback, kill -9 inside the launcher |
+| `lib.mts` | | shared helpers (and those of `hub-nav.ts`, see above): temp homes with the fake runner, `sudocade open` as a child, restore and echo checks, CPU from `ps`, result files. `cleanup()` keeps the hub's log in the output folder when the hub was slow to leave (`hub-<tag>-slow-exit.log`) or never finished leaving (`hub-<tag>-unfinished.log`; runs that kill the hub on purpose leave one too) |
+| `first-run.mts` | | a fresh home without `SUDOCADE_INTRO=0`: the splash stands alone and goes by itself, the egg opens after three taps, the name and the other questions lead to Home, the duck is on disk; a second start goes straight to Home; a key skips the splash and does nothing else; the same at 60×20 and with animations off (the splash does not wait, nothing moves) |
+| `c1-open.mts` + `open-entry.mts` | 1 | `sudocade open`: launch through a stand-in window (a detached harness pty running the real launcher argv), focus of a running hub, five opens at once, kill -9 and the stale socket, `--here`, the no-window fallback, kill -9 inside the launcher |
 | `c2-sections.mts` | 2 | the five sections by digit key, then the six buttons of Home by click and back again (Esc and the bar by turns), per profile and size; exit, restore, echo, violations |
 | `c2-breakpoints.mts` | 2 | one hub resized through 14 sizes: Home and a game's page are whole at each (every section, the demo, the key row), the demo moves, and a window that is too small says so |
 | `c3-engine.mts` | 3 | each engine game: the demo on its page animates (fps, bytes), Enter plays over the key row, Esc pauses, `s` saves to Continue |
-| `c3-classic.mts` | 3 | the ten classic games from the search and alone (`ducky classic <id>`): launch, back, restore (all ten run on the engine now: the gate sets `DUCKY_CLASSIC_IDS` so the hub lists their old Ink versions as classic entries) |
-| `c4-sessions.mts` | 4 | latency from a Claude record or a Codex hook event (the real sh writer) to the Sessions screen and the column beside a game; priority order; liveness; a jump from the column through the fake chain; `ducky open` back to the paused game |
+| `c3-classic.mts` | 3 | the ten classic games from the search and alone (`sudocade classic <id>`): launch, back, restore (all ten run on the engine now: the gate sets `SUDOCADE_CLASSIC_IDS` so the hub lists their old Ink versions as classic entries) |
+| `c4-sessions.mts` | 4 | latency from a Claude record or a Codex hook event (the real sh writer) to the Sessions screen and the column beside a game; priority order; liveness; a jump from the column through the fake chain; `sudocade open` back to the paused game |
 | `c4-gone.mts` | 4 | a dead agent turns gone; old gone records are dropped and deleted; stale done shows idle |
 | `c4-jump.mts` + `hub-scripted.mts` | 4 | a jump to an exact Ghostty tab in the real `runHubMain` with a scripted runner (nothing runs) |
 | `c5-hook.py` | 5 | the Codex hook writer under `/bin/sh`, `/bin/dash`, `/bin/bash`: time, output, file mode, nothing private written |
 | `c6-exits.mts` + `crash-preload.mjs` | 6 | restore on every exit path (q, Ctrl+C twice, SIGTERM, SIGHUP, an injected crash), idle and mid-game; exit codes; save |
-| `c6-classic.mts` | 6 | a classic game under the hub ended by SIGTERM, SIGHUP or Ctrl+C: restore, no child left (sets `DUCKY_CLASSIC_IDS` like c3-classic) |
+| `c6-classic.mts` | 6 | a classic game under the hub ended by SIGTERM, SIGHUP or Ctrl+C: restore, no child left (sets `SUDOCADE_CLASSIC_IDS` like c3-classic) |
 | `realtime-g1.mts` | Phase 4 G1 | Wake Riders from its page in the hub at 80×24, 120×40 and 200×60: live demo, a match against bots, pause menu with the control scheme, save to Continue, Continue in a new hub |
 | `realtime-g2.mts` | Phase 4 G2, G5 | sync-test for 10,000 frames; four simulated peers on rough links (latency, 10% loss, jitter, 90 ms stalls) for a whole match and for 10,000 frames of the soak; rollback bounds and work per frame (no pty) |
 | `realtime-g3.mts` + `realtime-hash.mts`, `realtime-match-hash.mts` | Phase 4 G3 | Node and Bun agree on the fixed-point workload and on the recorded Wake Riders matches (needs `bun` on PATH) |
@@ -113,13 +113,13 @@ Criterion 8 is `npm run typecheck && npm test && npm run build` plus the CI smok
 
 The harness impersonates each terminal's replies and key encoding, not its rendering, speed or
 window system. Real windows (Ghostty, Terminal.app, Windows Terminal), real agents (`/play`,
-`!ducky`, Codex hooks trust) and the look in each terminal are checked by hand.
+`!sudocade`, Codex hooks trust) and the look in each terminal are checked by hand.
 
 ## Phase 2 core (stream p2-core)
 
 | File | Criterion | What it measures |
 | --- | --- | --- |
-| `p2-core-dist.mts` | G1-G5 | the built `dist/` hub in the harness pty with the recording audio sink and the fake `claude` and `codex` (tests/providers): hatch, cues for moves, none for a demo, mute persisting, the opponents of a game after the real probes, a whole Tic-Tac-Toe round against the fake Claude, Save & return, the restart, `ducky doctor audio\|providers --json`, no provider process left. Runs at 80x24, 120x40 and 200x60, with `DUCKY_MUSIC_DIR=none` (no music pack, whatever this machine built). `npx tsx scripts/gate/p2-core-dist.mts [profile] [WxH]` |
+| `p2-core-dist.mts` | G1-G5 | the built `dist/` hub in the harness pty with the recording audio sink and the fake `claude` and `codex` (tests/providers): hatch, cues for moves, none for a demo, mute persisting, the opponents of a game after the real probes, a whole Tic-Tac-Toe round against the fake Claude, Save & return, the restart, `sudocade doctor audio\|providers --json`, no provider process left. Runs at 80x24, 120x40 and 200x60, with `SUDOCADE_MUSIC_DIR=none` (no music pack, whatever this machine built). `npx tsx scripts/gate/p2-core-dist.mts [profile] [WxH]` |
 | `p2-core-suites.mts` | G1-G6 | runs the harness suites that prove each criterion, one criterion at a time, two workers, a JSON result per criterion; G4 adds `scripts/music/cpu-budget.mts`. `npx tsx scripts/gate/p2-core-suites.mts [G1,G3]` |
 
 ## macOS terminals (stream terminals)
@@ -131,14 +131,14 @@ npx tsx scripts/gate/terminals-mac.mts warp,jetbrains 80x24     # some of them
 
 | File | What it measures |
 | --- | --- |
-| `terminals-mac.mts` | per terminal profile and size: `ducky doctor terminal --json` names the terminal, its tier, colours and key releases; the hub starts, the five sections and Home show, Snake starts, moves, pauses, saves and returns, the hub quits. Fails on a violation (something that terminal prints as text), a piece of an escape sequence on any screen or after the exit, 24-bit colour or the kitty keyboard sent to a terminal without them (or missing on one with them), a frame over the terminal's hard cap or more frames a second than its budget, a terminal not restored, a nonzero exit. What it knows about the hub's screens is the `HUB` object near the top: change that when the UI changes. `TM_JOBS` (4 at most), `TM_PNG=all` (PNGs at every size) |
+| `terminals-mac.mts` | per terminal profile and size: `sudocade doctor terminal --json` names the terminal, its tier, colours and key releases; the hub starts, the five sections and Home show, Snake starts, moves, pauses, saves and returns, the hub quits. Fails on a violation (something that terminal prints as text), a piece of an escape sequence on any screen or after the exit, 24-bit colour or the kitty keyboard sent to a terminal without them (or missing on one with them), a frame over the terminal's hard cap or more frames a second than its budget, a terminal not restored, a nonzero exit. What it knows about the hub's screens is the `HUB` object near the top: change that when the UI changes. `TM_JOBS` (4 at most), `TM_PNG=all` (PNGs at every size) |
 
-It proves what Shellduck sends to each terminal, not how that terminal draws it. Which window opens and
+It proves what Sudocade sends to each terminal, not how that terminal draws it. Which window opens and
 what a jump reaches is tested in `src/hub/windows/terminals-mac.test.ts`, with a simulated Mac.
 
 ## Party-games gate (stream party-games: Bread Lobbers, Quack Bluff, Pond Push, Splash Arena)
 
-Same safety rules as above (harness pty, throwaway HOME and DUCKY_HOME, no window, no model tokens).
+Same safety rules as above (harness pty, throwaway HOME and SUDOCADE_HOME, no window, no model tokens).
 `npm run build` first for the two hub tools; the other two run from source.
 
 ```sh
@@ -151,6 +151,6 @@ npx tsx scripts/gate/party-games-budget.mts ghostty 120x40                 # G5:
 | Tool | Criterion | What it measures |
 | --- | --- | --- |
 | `party-games-hub.mts` | G1, G2 | each game from its page (Enter or a click on Play), its demo animates, play by keys and by mouse, Esc pause menu, Save & return, Continue lists it and opens it again, exit restores the terminal |
-| `party-games-play.mts` | G1, G5 | each game's own `dev-play` (the module and host `ducky play` and the hub run) played to the end of a match against a bot of each level, by keys and by mouse; frame bytes after the first full paint; exit code and restore |
+| `party-games-play.mts` | G1, G5 | each game's own `dev-play` (the module and host `sudocade play` and the hub run) played to the end of a match against a bot of each level, by keys and by mouse; frame bytes after the first full paint; exit code and restore |
 | `party-games-sim.mts` | G2 to G5 | determinism and golden replays, save and restore, contrast on every theme, hidden information, LAN class seams, bytes and CPU per frame (the same vitest files `npm test` runs, grouped) |
 | `party-games-budget.mts` | G5 | per game: the demo on its page (average frame, slot-repaint peak, at most 400 M instructions a second) and play in the hub (no frame over the cap in force, 64 KiB target, hard cap), with `present()` time |

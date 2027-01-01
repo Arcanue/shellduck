@@ -3,10 +3,10 @@ import { KITTY_FLAGS_GAME, KITTY_FLAGS_TEXT, Seq, TEARDOWN_SEQUENCE, type Decode
 import { createMemoryCapsCache, type CapsCache } from './cache.js';
 import { KITTY_DELETE_IMAGES } from './modes.js';
 import { CELL_SIZE_QUERY, identifyBatch, kittyConfirmBatch } from './probe.js';
-import { CLOSE_WAIT_MS, EXIT_ANSWER_MS, EXIT_DRAIN_MS, SUSPEND_WAIT_MS, openTerminal, type DuckyTerminalSession, type OpenTerminalOptions } from './session.js';
+import { CLOSE_WAIT_MS, EXIT_ANSWER_MS, EXIT_DRAIN_MS, SUSPEND_WAIT_MS, openTerminal, type SudocadeTerminalSession, type OpenTerminalOptions } from './session.js';
 import { FakeWriter, PERSONAS, createRig, settle, type PersonaId, type TerminalPersona, type TestRig } from './testkit.js';
 
-const open: DuckyTerminalSession[] = [];
+const open: SudocadeTerminalSession[] = [];
 
 afterEach(() => {
   for (const s of open.splice(0)) s.restore();
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 interface Opened extends TestRig {
-  readonly session: DuckyTerminalSession;
+  readonly session: SudocadeTerminalSession;
   readonly cache: CapsCache;
 }
 
@@ -41,7 +41,7 @@ async function openOn(
   return { ...rig, session, cache };
 }
 
-function events(session: DuckyTerminalSession): DecodedEvent[] {
+function events(session: SudocadeTerminalSession): DecodedEvent[] {
   const list: DecodedEvent[] = [];
   session.onEvent((e) => list.push(e));
   return list;
@@ -336,7 +336,7 @@ describe('the cache', () => {
     expect(second.session.caps.tier).toBe('B');
     expect(second.session.caps.colorDepth).toBe('16');
     second.session.restore();
-    const third = await openOn(PERSONAS.ghostty, { cache, rig: { env: { ...PERSONAS.ghostty.env, DUCKY_TIER: 'C' } } });
+    const third = await openOn(PERSONAS.ghostty, { cache, rig: { env: { ...PERSONAS.ghostty.env, SUDOCADE_TIER: 'C' } } });
     expect(third.session.caps.tier).toBe('C');
   });
 
@@ -350,11 +350,11 @@ describe('the cache', () => {
 
 describe('enter', () => {
   it('enters the alternate screen, pushes game flags and the modes the caps allow', async () => {
-    const { session, terminal } = await openOn(PERSONAS.ghostty, { session: { title: 'Shellduck' } });
+    const { session, terminal } = await openOn(PERSONAS.ghostty, { session: { title: 'Sudocade' } });
     session.enter();
     expect(terminal.screen).toBe('alt');
     expect(terminal.cursorVisible).toBe(false);
-    expect(terminal.title).toBe('Shellduck');
+    expect(terminal.title).toBe('Sudocade');
     expect(terminal.titleDepth).toBe(1);
     expect(terminal.kittyStacks.alt).toEqual([KITTY_FLAGS_GAME]);
     expect(terminal.kittyStacks.main).toEqual([]);
@@ -610,7 +610,7 @@ describe('the decoder learns the keyboard encodings in force', () => {
 
 describe('replies in flight never reach the shell', () => {
   /** Opens from the cache, so the confirming identify is still on the wire when we get the session. */
-  async function fromCache(): Promise<TestRig & { session: DuckyTerminalSession; cache: CapsCache }> {
+  async function fromCache(): Promise<TestRig & { session: SudocadeTerminalSession; cache: CapsCache }> {
     const cache = createMemoryCapsCache(() => 1);
     (await openOn(PERSONAS.ghostty, { cache })).session.restore();
     const rig = createRig(PERSONAS.ghostty);
@@ -1184,7 +1184,7 @@ describe('without a terminal', () => {
   });
 
   it('opens no cache file when passive', async () => {
-    const rig = createRig(PERSONAS.ghostty, { isTTY: false, env: { DUCKY_HOME: '/nonexistent/ducky' } });
+    const rig = createRig(PERSONAS.ghostty, { isTTY: false, env: { SUDOCADE_HOME: '/nonexistent/sudocade' } });
     const session = await openTerminal(rig.io, { decoder: rig.decoder, clock: rig.clock, process: rig.process });
     expect(session.caps.tier).toBe('D');
   });

@@ -77,7 +77,7 @@ export const SPLAT_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_CLEAR, label: 'Drop target', description: 'Right-click: drop the target', group: 'nav' as const, priority: 41, hint: false }),
     Object.freeze({ id: ACTION_HELP, label: 'Rules', description: 'Show or hide the rules card', group: 'help' as const, priority: 10 }),
     Object.freeze({ id: ACTION_SKIP, label: 'Skip drill', description: 'Skip the practice drill', group: 'help' as const, priority: 11, hint: false }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     Object.freeze({ action: ACTION_LEFT, chords: Object.freeze([parseChord('left'), code('a')]) }),

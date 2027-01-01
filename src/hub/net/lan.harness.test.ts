@@ -1,9 +1,9 @@
-// Two whole hubs (`ducky hub` from source), each in its own harness pty with its own temporary HOME
-// and DUCKY_HOME, meeting over loopback: Friends turned on from its own page, a pairing
+// Two whole hubs (`sudocade hub` from source), each in its own harness pty with its own temporary HOME
+// and SUDOCADE_HOME, meeting over loopback: Friends turned on from its own page, a pairing
 // code read off one screen and typed into the other, friends who see each other online, then a
 // table hosted, joined and a game of Tic-Tac-Toe played to its end with the mouse and the keys.
-// No real multicast: DUCKY_LAN_BIND=127.0.0.1 keeps every packet on this computer and
-// DUCKY_LAN_DISCOVERY=off leaves multicast DNS out. Skipped when there is no pty (no python3).
+// No real multicast: SUDOCADE_LAN_BIND=127.0.0.1 keeps every packet on this computer and
+// SUDOCADE_LAN_DISCOVERY=off leaves multicast DNS out. Skipped when there is no pty (no python3).
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ptySupported } from '../../engine/testing/paths.js';
 import type { PtySession } from '../../engine/testing/pty.js';
 import { SETTINGS_VERSION } from '../contracts/index.js';
-import { expectCleanExit, makeHubHome, quitHub, says, shot, startDucky, words, type HubHome } from '../testing/hub-harness.js';
+import { expectCleanExit, makeHubHome, quitHub, says, shot, startSudocade, words, type HubHome } from '../testing/hub-harness.js';
 import { readTtt, type TttScreen } from './testing/ttt-screen.js';
 
 let homes: HubHome[] = [];
@@ -24,19 +24,19 @@ afterEach(async () => {
   homes = [];
 });
 
-const LAN_ENV = { DUCKY_LAN_BIND: '127.0.0.1', DUCKY_LAN_DISCOVERY: 'off', DUCKY_INTRO: '0' } as const;
+const LAN_ENV = { SUDOCADE_LAN_BIND: '127.0.0.1', SUDOCADE_LAN_DISCOVERY: 'off', SUDOCADE_INTRO: '0' } as const;
 
 /** A fresh home whose player has a name. Friends stays off (the default) until the page turns it on. */
 function home(name: string): HubHome {
   const h = makeHubHome();
   // Port 0: the system picks a free one, so two hubs on one computer never collide.
-  writeFileSync(join(h.ducky, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { name, port: 0 } }));
+  writeFileSync(join(h.sudocade, 'config.json'), JSON.stringify({ v: SETTINGS_VERSION, lan: { name, port: 0 } }));
   homes.push(h);
   return h;
 }
 
 async function start(h: HubHome, cols: number, rows: number): Promise<PtySession> {
-  const app = await startDucky(h, ['hub'], { cols, rows, env: LAN_ENV });
+  const app = await startSudocade(h, ['hub'], { cols, rows, env: LAN_ENV });
   apps.push(app);
   return app;
 }
@@ -126,9 +126,9 @@ describe.skipIf(!ptySupported())('two hubs on loopback', () => {
       [ha, 'Bo'],
       [hb, 'Ada'],
     ] as const) {
-      const file = JSON.parse(readFileSync(join(h.ducky, 'friends.json'), 'utf8')) as { friends: { name: string; publicKey: string }[] };
+      const file = JSON.parse(readFileSync(join(h.sudocade, 'friends.json'), 'utf8')) as { friends: { name: string; publicKey: string }[] };
       expect(file.friends.map((f) => f.name)).toEqual([other]);
-      expect(readdirSync(join(h.ducky, 'identity')).length).toBeGreaterThan(0);
+      expect(readdirSync(join(h.sudocade, 'identity')).length).toBeGreaterThan(0);
     }
 
     // ─── a table: host, join, ready, start ───────────────────────────────────────────────────
@@ -193,12 +193,12 @@ describe.skipIf(!ptySupported())('two hubs on loopback', () => {
     await quitHub(a, 'q');
     expectCleanExit(a);
     // Bo is told, in words, and Ada is no longer online.
-    const alone = await b.waitFor((s) => says('Ada closed Shellduck or turned Friends off.')(s) && s.lines.some((l) => /Ada +(seen|not online)/.test(l)), { timeoutMs: 10_000, what: 'Bo sees Ada leave' });
+    const alone = await b.waitFor((s) => says('Ada closed Sudocade or turned Friends off.')(s) && s.lines.some((l) => /Ada +(seen|not online)/.test(l)), { timeoutMs: 10_000, what: 'Bo sees Ada leave' });
     expect(alone.contains('Rematch')).toBe(false);
     await shot(b, 'lan-b-80x24-host-quit');
     await quitHub(b, 'q');
     expectCleanExit(b);
     // Turning it on was saved: the next start has Friends on, and does not explain it again.
-    for (const h of [ha, hb]) expect(JSON.parse(readFileSync(join(h.ducky, 'config.json'), 'utf8')).lan).toMatchObject({ enabled: true, explained: true, port: 0 });
+    for (const h of [ha, hb]) expect(JSON.parse(readFileSync(join(h.sudocade, 'config.json'), 'utf8')).lan).toMatchObject({ enabled: true, explained: true, port: 0 });
   }, 240_000);
 });

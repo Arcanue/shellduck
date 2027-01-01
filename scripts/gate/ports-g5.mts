@@ -5,7 +5,7 @@
 //   2. a hard bot against an easy bot (what attract previews show) ends in a result;
 //   3. candidates() + publicState() play a whole match with no bot at all (the seam a Claude or Codex seat uses):
 //      every candidate has a unique id, label, finite score and an input the game accepts.
-//   npx tsx scripts/gate/ports-g5.mts   -> $DUCKY_GATE_OUT/ports-g5.json ; exit 1 on a failed check
+//   npx tsx scripts/gate/ports-g5.mts   -> $SUDOCADE_GATE_OUT/ports-g5.json ; exit 1 on a failed check
 import { runSimulation } from '../../src/engine/game/sim.js';
 import type { BotLevel, GameEvent, GameModule, SeatInfo } from '../../src/engine/contracts/index.js';
 import { writeResult } from './lib.mts';

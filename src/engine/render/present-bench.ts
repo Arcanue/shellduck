@@ -1,7 +1,7 @@
 /**
  * Presenter benchmarks: encode time and bytes per frame at the reference size of 160×48 cells, for
  * the frame shapes that matter (synthesis §3.8: encode ≤ 0.5 ms per frame; bytes within
- * `FRAME_BUDGETS`). `ducky doctor --bench` can call `runPresentBench()` without vitest;
+ * `FRAME_BUDGETS`). `sudocade doctor --bench` can call `runPresentBench()` without vitest;
  * `present-bench-main.ts` prints the table from the command line.
  *
  * Only `present()` is timed (diff + encode + hand-over to a sink that discards the bytes); drawing the

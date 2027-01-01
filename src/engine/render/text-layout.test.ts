@@ -47,7 +47,7 @@ describe('wrapText()', () => {
   });
 
   it('keeps every line within the width', () => {
-    const text = 'Shellduck is a terminal game hub with a duck that levels up as you play';
+    const text = 'Sudocade is a terminal game hub with a duck that levels up as you play';
     for (const width of [5, 8, 13, 20, 40]) {
       for (const line of wrapText(m, text, width)) expect(m.width(line)).toBeLessThanOrEqual(width);
     }

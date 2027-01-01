@@ -1,5 +1,5 @@
 /**
- * The identity file in a temporary Shellduck home: created 0600, the same key after a restart, set aside
+ * The identity file in a temporary Sudocade home: created 0600, the same key after a restart, set aside
  * with a message when it cannot be used, never a crash. Nothing here touches the real home.
  *
  * Skipped on Windows: file modes and symbolic links (the POSIX-only cases are marked).
@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspect } from 'node:util';
 import { afterEach, describe, expect, it } from 'vitest';
-import { duckyPaths, redact, redactText, TEMP_FILE_PATTERN, type DuckyPaths } from '../../hub/contracts/home.js';
+import { sudocadePaths, redact, redactText, TEMP_FILE_PATTERN, type SudocadePaths } from '../../hub/contracts/home.js';
 import { toHex, utf8 } from '../crypto/bytes.js';
 import { ed25519Verify } from '../crypto/primitives.js';
 import { seededRandom } from '../crypto/testing.js';
@@ -21,10 +21,10 @@ import { createEphemeralIdentity, IDENTITY_FILE_NAME, identityFilePath, loadOrCr
 const posix = process.platform !== 'win32';
 const dirs: string[] = [];
 
-async function tempPaths(): Promise<DuckyPaths> {
+async function tempPaths(): Promise<SudocadePaths> {
   const dir = await mkdtemp(join(tmpdir(), 'ducky-identity-'));
   dirs.push(dir);
-  return duckyPaths({ env: { DUCKY_HOME: dir }, platform: process.platform, homedir: dir });
+  return sudocadePaths({ env: { SUDOCADE_HOME: dir }, platform: process.platform, homedir: dir });
 }
 
 afterEach(async () => {
@@ -127,7 +127,7 @@ describe('loadOrCreateIdentity', () => {
       expect(Buffer.from(await readFile(kept)).equals(Buffer.from(content))).toBe(true);
       if (posix) expect((await stat(kept)).mode & 0o777).toBe(0o600);
       expect(load.message).toBe(
-        `The network identity file could not be used (${load.setAside!.reason}), so Shellduck made a new identity. Friends have to pair with this computer again. The old file was kept as ${kept}.`,
+        `The network identity file could not be used (${load.setAside!.reason}), so Sudocade made a new identity. Friends have to pair with this computer again. The old file was kept as ${kept}.`,
       );
       // The new identity is a working one and is what the next start loads.
       const next = await loadOrCreateIdentity({ paths, now: () => NOW + 1 });
@@ -177,7 +177,7 @@ describe('loadOrCreateIdentity', () => {
     expect(await readFile(second.setAside!.path, 'utf8')).toBe('junk two');
   });
 
-  it('a file from a newer Shellduck is left untouched and LAN stays off', async () => {
+  it('a file from a newer Sudocade is left untouched and LAN stays off', async () => {
     const paths = await tempPaths();
     await mkdir(paths.identity, { recursive: true, mode: 0o700 });
     const path = identityFilePath(paths);
@@ -186,7 +186,7 @@ describe('loadOrCreateIdentity', () => {
     const load = await loadOrCreateIdentity({ paths });
     expect(load).toMatchObject({ ok: false, reason: 'newer-version' });
     expect(!load.ok && load.message).toBe(
-      'The network identity file was written by a newer Shellduck (version 2 of the file; this build reads version 1). It was left untouched. Update Shellduck to play with friends.',
+      'The network identity file was written by a newer Sudocade (version 2 of the file; this build reads version 1). It was left untouched. Update Sudocade to play with friends.',
     );
     expect(await readFile(path, 'utf8')).toBe(newer);
     expect(await readdir(paths.identity)).toEqual([IDENTITY_FILE_NAME]);

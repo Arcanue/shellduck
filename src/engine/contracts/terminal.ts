@@ -190,7 +190,7 @@ export interface TermIO {
   setRawMode(raw: boolean): void;
 }
 
-/** User or environment overrides (Settings › Display, `DUCKY_TIER`, `NO_COLOR`, `FORCE_COLOR`). */
+/** User or environment overrides (Settings › Display, `SUDOCADE_TIER`, `NO_COLOR`, `FORCE_COLOR`). */
 export interface CapsOverrides {
   /** Caps the tier (it can only go down from what the terminal supports). */
   readonly tier?: Tier;
@@ -204,13 +204,13 @@ export interface CapsOverrides {
   /**
    * Paint panels with SGR 49 so translucent terminals show through (report 02 §7 #18). A theme
    * preference, not a capability: it is validated and cached per terminal with the other overrides
-   * and read by theme resolution (the hub reads `DuckyTerminalSession.overrides`), which then uses
+   * and read by theme resolution (the hub reads `SudocadeTerminalSession.overrides`), which then uses
    * DEFAULT_COLOR for `surface.base`; nothing in TerminalCaps changes.
    */
   readonly useTerminalBackground?: boolean;
   /**
    * Cell diffs or full repaints. 'auto' (default) repaints in full under ConPTY (decision O6), where
-   * diffs can leave stale fragments; also set by `DUCKY_FULL_REPAINT=1`.
+   * diffs can leave stale fragments; also set by `SUDOCADE_FULL_REPAINT=1`.
    */
   readonly repaint?: 'auto' | 'diff' | 'full';
 }
@@ -287,7 +287,7 @@ export interface TerminalSession {
    * screen teardown is never delayed, and exit paths force cooked mode at once. Before `enter()` it writes
    * nothing: the screen was never changed (the probe pops its own kitty push), and the canonical
    * teardown would pop the user's title and move the shell's cursor through `?1049l`. The launcher
-   * and `ducky term-reset` send TEARDOWN_SEQUENCE unconditionally instead.
+   * and `sudocade term-reset` send TEARDOWN_SEQUENCE unconditionally instead.
    */
   restore(): void;
 }

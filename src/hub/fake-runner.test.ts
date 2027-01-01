@@ -17,7 +17,7 @@ const realStub = (): CommandRunner & { calls: string[][] } => {
   };
 };
 
-describe('the fake window runner (harness, CI, DUCKY_NO_WINDOWS)', () => {
+describe('the fake window runner (harness, CI, SUDOCADE_NO_WINDOWS)', () => {
   it('runs nothing, answers "failed" and records every command', async () => {
     const log: FakeRunnerEntry[] = [];
     const real = realStub();
@@ -45,15 +45,15 @@ describe('the fake window runner (harness, CI, DUCKY_NO_WINDOWS)', () => {
   });
 
   it('is what the environment asks for, and always under vitest', async () => {
-    expect(wantsFakeRunner({ DUCKY_NO_WINDOWS: '1' }, {})).toBe(true);
-    expect(wantsFakeRunner({ DUCKY_FAKE_RUNNER: '/tmp/x' }, {})).toBe(true);
+    expect(wantsFakeRunner({ SUDOCADE_NO_WINDOWS: '1' }, {})).toBe(true);
+    expect(wantsFakeRunner({ SUDOCADE_FAKE_RUNNER: '/tmp/x' }, {})).toBe(true);
     expect(wantsFakeRunner({}, {})).toBe(false);
     expect(wantsFakeRunner({}, { VITEST: 'true' })).toBe(true);
     expect(wantsFakeRunner({})).toBe(true);
-    const dir = await mkdtemp(join(tmpdir(), 'ducky-fake-'));
+    const dir = await mkdtemp(join(tmpdir(), 'sudocade-fake-'));
     try {
       const file = join(dir, 'runs.ndjson');
-      const r = runnerForEnv({ DUCKY_FAKE_RUNNER: file }, realStub);
+      const r = runnerForEnv({ SUDOCADE_FAKE_RUNNER: file }, realStub);
       await r.run(['wmctrl', '-a', 'x'], { timeoutMs: 10 });
       const lines = (await readFile(file, 'utf8')).trim().split('\n').map((l) => JSON.parse(l) as FakeRunnerEntry);
       expect(lines.map((l) => l.argv)).toEqual([['wmctrl', '-a', 'x']]);

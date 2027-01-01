@@ -1,6 +1,6 @@
 /**
  * Plays the engine Merge Up straight from source, for the pty harness and for development before the
- * catalog lists it (then `ducky play merge-up` does the same):
+ * catalog lists it (then `sudocade play merge-up` does the same):
  *
  *   node --import tsx src/games/merge-up/dev-play.ts [--seed N] [--sidebar] [--attract] [--board 2,4,…]
  *

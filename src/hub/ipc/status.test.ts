@@ -1,4 +1,4 @@
-// `ducky status` data: from a live hub, from the session files, and the text a person reads.
+// `sudocade status` data: from a live hub, from the session files, and the text a person reads.
 // The live hub listens on the endpoint of this platform (a Unix socket in the temp home; on Windows
 // the named pipe derived from it).
 //
@@ -8,7 +8,7 @@
 import { chmod, mkdir, rm, stat, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { DuckyPaths } from '../contracts/home.js';
+import type { SudocadePaths } from '../contracts/home.js';
 import type { StatusReport } from '../contracts/ipc.js';
 import { countSessions, type SessionState, type SessionView } from '../contracts/sessions.js';
 import { ensureHome } from '../home/index.js';
@@ -64,7 +64,7 @@ describe('collectStatus', () => {
 
   it('reads the session files read-only when no hub runs', async () => {
     const h = (home = await makeTempHome());
-    let asked: { paths: DuckyPaths; now: number; fold: boolean | undefined } | undefined;
+    let asked: { paths: SudocadePaths; now: number; fold: boolean | undefined } | undefined;
     const r = await collectStatus({
       paths: h.paths,
       owner: h.owner,
@@ -99,7 +99,7 @@ describe('collectStatus', () => {
     expect(JSON.stringify(r)).not.toMatch(/[0-9a-f]{64}/);
   });
 
-  // RT-03: a loose run/ of our own is tightened and `ducky status` works; a symlink is still flagged.
+  // RT-03: a loose run/ of our own is tightened and `sudocade status` works; a symlink is still flagged.
   it.skipIf(!posix)('tightens a loose socket directory of ours, and flags one that is a symbolic link', async () => {
     const h = (home = await makeTempHome());
     await ensureHome(h.paths, h.owner);
@@ -113,7 +113,7 @@ describe('collectStatus', () => {
     await symlink(real, h.paths.run);
     const r = await collectStatus({ paths: h.paths, owner: h.owner, now: () => NOW });
     expect(r.problem).toBe(true);
-    expect(r.notes[0]).toBe('The hub socket belongs to someone else (permission denied). Run `ducky doctor`.');
+    expect(r.notes[0]).toBe('The hub socket belongs to someone else (permission denied). Run `sudocade doctor`.');
   });
 });
 
@@ -139,8 +139,8 @@ describe('formatStatus', () => {
   });
 
   it('falls back to ASCII and says when nothing runs', () => {
-    expect(formatStatus(outcome([view('a', 'idle')], { running: false }), { now: NOW, glyphs: 0 })).toEqual(['Hub       not running (`ducky` opens it)', 'Sessions  1: 1 idle', '  o idle             api-server  claude   1m']);
-    expect(formatStatus(outcome([], { running: false }, ['The hub is not answering.']), { now: NOW, glyphs: 0 })).toEqual(['Hub       not running (`ducky` opens it)', 'Sessions  none', 'The hub is not answering.']);
+    expect(formatStatus(outcome([view('a', 'idle')], { running: false }), { now: NOW, glyphs: 0 })).toEqual(['Hub       not running (`sudocade` opens it)', 'Sessions  1: 1 idle', '  o idle             api-server  claude   1m']);
+    expect(formatStatus(outcome([], { running: false }, ['The hub is not answering.']), { now: NOW, glyphs: 0 })).toEqual(['Hub       not running (`sudocade` opens it)', 'Sessions  none', 'The hub is not answering.']);
   });
 
   it('never prints control characters from untrusted titles', () => {

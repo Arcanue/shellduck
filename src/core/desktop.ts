@@ -8,10 +8,10 @@ import { hasCommand, selfCommand, shellJoin, spawnDetached } from './shell.js';
 /*
  * The classic games' own window opener and the old app-launcher entry.
  *   - `dist/cli.js open [game|random]` (what 0.2's app-launcher entry and keybinds run) pops up a new
- *     terminal window with the classic games. `ducky open` is the hub's opener (src/hub/windows);
+ *     terminal window with the classic games. `sudocade open` is the hub's opener (src/hub/windows);
  *     src/main.ts routes `open` there, so this one is reached only through the old entry points.
- *   - The app-launcher entry is retired (`ducky desktop` says so): `ducky` opens the hub in its own
- *     window. `ducky desktop remove` and `ducky uninstall` still remove an entry 0.2 installed.
+ *   - The app-launcher entry is retired (`sudocade desktop` says so): `sudocade` opens the hub in its own
+ *     window. `sudocade desktop remove` and `sudocade uninstall` still remove an entry 0.2 installed.
  */
 
 /** Terminals we know how to start with a command, and the prefix each one needs. */
@@ -70,8 +70,8 @@ export function detectTerminal(): string | 'macos' | undefined {
 export const WINDOW_COLS = 112;
 export const WINDOW_ROWS = 36;
 /** Window title and class of a classic-games window: not the hub's (HUB_WINDOW_TITLE), so the hub never mistakes it for itself. */
-const TITLE = 'Shellduck classic';
-const APP_ID = 'ducky-classic';
+const TITLE = 'Sudocade classic';
+const APP_ID = 'sudocade-classic';
 
 export interface StyleProbe {
   fontSize: number;

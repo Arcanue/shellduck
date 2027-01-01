@@ -1,8 +1,8 @@
-// The hub's lifecycle under the harness pty (`ducky hub` from source, windows faked): signals at
+// The hub's lifecycle under the harness pty (`sudocade hub` from source, windows faked): signals at
 // every point of the startup, signals and an IPC quit once it runs (with a classic game holding the
 // terminal), a crash in the middle of a game, the refusal on a terminal that cannot show it, and
 // what the composition root wires while it runs (the preview under a dialog, the bell during a
-// classic game, the pause clock, Ctrl+Z in a hand-over under `ducky open --here`). Each test names
+// classic game, the pause clock, Ctrl+Z in a hand-over under `sudocade open --here`). Each test names
 // the revert it catches. Skipped when there is no pty (no python3) and on Windows (POSIX signals).
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,9 +14,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ptySupported } from '../engine/testing/paths.js';
 import type { PtySession } from '../engine/testing/pty.js';
 import { eventsOf, findFrames, recordingFromEvents, type RecordingEvent } from '../engine/testing/recording.js';
-import { duckyPaths } from './contracts/home.js';
+import { sudocadePaths } from './contracts/home.js';
 import { callHub } from './ipc/index.js';
-import { atHome, codexHookEvent, expectCleanExit, makeHubHome, openGamePage, outputAfterAltScreen, playGame, quitHub, selectGame, shot, startDucky, waitForHome, type HubHome } from './testing/hub-harness.js';
+import { atHome, codexHookEvent, expectCleanExit, makeHubHome, openGamePage, outputAfterAltScreen, playGame, quitHub, selectGame, shot, startSudocade, waitForHome, type HubHome } from './testing/hub-harness.js';
 
 let homes: HubHome[] = [];
 afterEach(() => {
@@ -31,18 +31,18 @@ const home = (): HubHome => {
 
 const EXIT_CODES = { INT: 130, TERM: 143, HUP: 129 } as const;
 
-/** The repository root: the working directory `startDucky` runs the hub in. */
+/** The repository root: the working directory `startSudocade` runs the hub in. */
 const REPO = resolve(import.meta.dirname, '..', '..');
 
-/** The hub's paths for a harness home (the same DUCKY_HOME and HOME the hub got). */
+/** The hub's paths for a harness home (the same SUDOCADE_HOME and HOME the hub got). */
 function pathsOf(h: HubHome) {
   const uid = typeof process.getuid === 'function' ? process.getuid() : undefined;
-  return { paths: duckyPaths({ env: h.env, platform: process.platform, homedir: h.dir, ...(uid !== undefined ? { uid } : {}) }), owner: { platform: process.platform, ...(uid !== undefined ? { uid } : {}) } };
+  return { paths: sudocadePaths({ env: h.env, platform: process.platform, homedir: h.dir, ...(uid !== undefined ? { uid } : {}) }), owner: { platform: process.platform, ...(uid !== undefined ? { uid } : {}) } };
 }
 
 const hubLog = (h: HubHome): string => {
   try {
-    return readFileSync(join(h.ducky, 'log', 'hub.log'), 'utf8');
+    return readFileSync(join(h.sudocade, 'log', 'hub.log'), 'utf8');
   } catch {
     return '';
   }
@@ -107,7 +107,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
     it(`a SIG${sig} 0-40 ms after the first output byte restores the terminal every time, and nothing follows the teardown`, async () => {
       for (const offset of [0, 6, 12, 20, 40]) {
         const h = home();
-        const app = await startDucky(h, ['hub']);
+        const app = await startSudocade(h, ['hub']);
         try {
           await app.waitForEvent((e): e is RecordingEvent => e.type === 'out', { timeoutMs: 30_000 });
           if (offset > 0) await app.run(`wait ${offset}ms`);
@@ -116,7 +116,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
           expect(exit.code, `exit after SIG${sig} at +${offset} ms`).toBe(EXIT_CODES[sig]);
           expectCleanExit(app, EXIT_CODES[sig]);
           expectNothingAfterTeardown(app);
-          // The socket and hub.json are gone: the next `ducky` starts a new hub at once.
+          // The socket and hub.json are gone: the next `sudocade` starts a new hub at once.
           const { paths } = pathsOf(h);
           expect(existsSync(paths.hubInfo), `hub.json after SIG${sig} at +${offset} ms`).toBe(false);
         } finally {
@@ -130,7 +130,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
   // names the signal (catches a revert to reason 'quit' for signals).
   it('a SIGTERM to the whole job restores, exits 143 and logs the signal', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub']);
+    const app = await startSudocade(h, ['hub']);
     try {
       await waitForHome(app);
       await app.signal('TERM');
@@ -148,7 +148,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
   // RT-23: a SIGTERM to the hub's pid alone (a supervisor, `kill <pid>`), not its group.
   it('a SIGTERM to the hub process alone restores and exits 143', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub']);
+    const app = await startSudocade(h, ['hub']);
     try {
       await waitForHome(app);
       const info = JSON.parse(readFileSync(pathsOf(h).paths.hubInfo, 'utf8')) as { pid: number };
@@ -165,7 +165,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
   // endpoint answers 'shutting-down' until the hub has saved, and the terminal comes back.
   it('an IPC quit during a classic game ends the classic child and restores the terminal', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 100, rows: 34 });
+    const app = await startSudocade(h, ['hub'], { cols: 100, rows: 34 });
     try {
       await waitForHome(app);
       await playGame(app, 'Block Drop');
@@ -193,16 +193,16 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
   // RT-02 (DEC-22): catches a revert of the passive-terminal refusal: the hub then paints a frame in
   // the normal buffer of a TERM=dumb terminal and ignores every key.
   for (const args of [['hub'], ['open', '--here']] as const) {
-    it(`\`ducky ${args.join(' ')}\` on TERM=dumb exits 1 at once with one plain line and no escape`, async () => {
+    it(`\`sudocade ${args.join(' ')}\` on TERM=dumb exits 1 at once with one plain line and no escape`, async () => {
       const h = home();
       const started = Date.now();
-      const app = await startDucky(h, args, { profile: 'dumb', cols: 80, rows: 24 });
+      const app = await startSudocade(h, args, { profile: 'dumb', cols: 80, rows: 24 });
       try {
         const exit = await app.waitForExit({ timeoutMs: 8000 });
         expect(exit.code).toBe(1);
         const text = Buffer.from(app.output()).toString('latin1');
         expect(text).not.toContain('\x1b');
-        expect(text.trim()).toBe('Shellduck needs a full terminal (TERM=dumb). Try `ducky list` or `ducky status`.');
+        expect(text.trim()).toBe('Sudocade needs a full terminal (TERM=dumb). Try `sudocade list` or `sudocade status`.');
         expect(app.restore().ok).toBe(true);
         // From source (tsx compiles on start) this takes longer than the built CLI's < 1 s.
         expect(Date.now() - started).toBeLessThan(8000);
@@ -225,7 +225,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
         preload,
         "import { isMainThread } from 'node:worker_threads';\nif (isMainThread) process.on('SIGUSR2', () => setImmediate(() => { throw new Error('test: injected crash token=sk-test-0123456789abcdef'); }));\n",
       );
-      const app = await startDucky(h, ['hub', '--game', 'cloud-hopper'], { replyDelayMs: 10, env: { NODE_OPTIONS: `--import ${pathToFileURL(preload).href}` } });
+      const app = await startSudocade(h, ['hub', '--game', 'cloud-hopper'], { replyDelayMs: 10, env: { NODE_OPTIONS: `--import ${pathToFileURL(preload).href}` } });
       try {
         await app.waitForText('GET READY', { timeoutMs: 30_000 });
         await app.key('space');
@@ -242,7 +242,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
         const log = hubLog(h);
         expect(log).toMatch(/hub crashed: .*test: injected crash/);
         expect(log).not.toContain('sk-test-0123456789abcdef');
-        expect(existsSync(join(h.ducky, 'saves')), 'the home is intact').toBe(true);
+        expect(existsSync(join(h.sudocade, 'saves')), 'the home is intact').toBe(true);
       } finally {
         await app.close();
       }
@@ -255,7 +255,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
   // the hub quits: choosing an opponent becomes a page of its own.
   it('freezes the demo of a game’s page under ?, the search and a dialog at 120×36, and it runs again after closing', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 120, rows: 36 });
+    const app = await startSudocade(h, ['hub'], { cols: 120, rows: 36 });
     // The demo's screen, inside its bezel at the right of the page.
     const box = { x: 60, y: 5, width: 50, height: 25 };
     const demo = async (): Promise<string> => (await app.snapshot()).region(box).join('\n');
@@ -286,7 +286,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
       await openGamePage(app, 'Tic-Tac-Toe');
       // This demo is a slow one: a mark every second or two.
       await moves(await demo(), 'the demo to run', 8000);
-      await under('quit', () => app.key('ctrl+c'), 'Quit Shellduck?', 6000);
+      await under('quit', () => app.key('ctrl+c'), 'Quit Sudocade?', 6000);
       await quitHub(app, 'q');
       expectCleanExit(app);
     } finally {
@@ -298,7 +298,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
   // settings a permission request during a classic game then rings nothing at all.
   it('rings the bell within a second when a session needs you during a classic game, and nothing else', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub'], { cols: 100, rows: 34 });
+    const app = await startSudocade(h, ['hub'], { cols: 100, rows: 34 });
     try {
       await waitForHome(app);
       await playGame(app, 'Block Drop');
@@ -328,7 +328,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
   // paused seconds).
   it('the pause menu clock does not advance during five paused seconds', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub', '--game', 'cloud-hopper']);
+    const app = await startSudocade(h, ['hub', '--game', 'cloud-hopper']);
     try {
       await app.waitForText('GET READY', { timeoutMs: 30_000 });
       await app.key('space');
@@ -355,11 +355,11 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
   // A folder that cannot be written stands in for a full disk. Before, the run was gone with a line in the log.
   it('Quit loses no run without a word: it says what could not be saved, stays, and goes once it can', async () => {
     const h = home();
-    const saves = join(h.ducky, 'saves');
-    const app = await startDucky(h, ['hub', '--game', 'snake']);
+    const saves = join(h.sudocade, 'saves');
+    const app = await startSudocade(h, ['hub', '--game', 'snake']);
     const quit = async (): Promise<void> => {
       await app.key('ctrl+c');
-      await app.waitForText('Quit Shellduck?', { timeoutMs: 5000 });
+      await app.waitForText('Quit Sudocade?', { timeoutMs: 5000 });
       await app.key('ctrl+c');
     };
     try {
@@ -380,7 +380,7 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
       expect(app.exit).toBeUndefined();
       chmodSync(saves, 0o755);
       await app.key('ctrl+c');
-      await app.waitForText('Quit Shellduck?', { timeoutMs: 5000 });
+      await app.waitForText('Quit Sudocade?', { timeoutMs: 5000 });
       await app.key('ctrl+c');
       await app.waitForExit({ timeoutMs: 10_000 });
       expectCleanExit(app);
@@ -391,12 +391,12 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
     }
   }, 90_000);
 
-  // RT-06: catches a revert of runInline ignoring SIGTSTP (`ducky open --here` then stops with the
+  // RT-06: catches a revert of runInline ignoring SIGTSTP (`sudocade open --here` then stops with the
   // foreground job on a Ctrl+Z in the cooked hand-over gap, and nothing ever continues it).
-  it('a Ctrl+Z in the classic hand-over under `ducky open --here` stops nothing: the game plays and quitting exits 0', async () => {
+  it('a Ctrl+Z in the classic hand-over under `sudocade open --here` stops nothing: the game plays and quitting exits 0', async () => {
     for (const gap of [80, 150]) {
       const h = home();
-      const app = await startDucky(h, ['open', '--here'], { cols: 100, rows: 34 });
+      const app = await startSudocade(h, ['open', '--here'], { cols: 100, rows: 34 });
       try {
         await waitForHome(app);
         await selectGame(app, 'Block Drop');
@@ -432,34 +432,34 @@ describe.skipIf(!ptySupported() || process.platform === 'win32')('the hub lifecy
     }
   }, 180_000);
 
-  // RT-16: catches a revert of the home warning in the hub (a relative DUCKY_HOME was ignored
+  // RT-16: catches a revert of the home warning in the hub (a relative SUDOCADE_HOME was ignored
   // without a word). Every default-home variable points into the temp directory, so the home the
   // hub falls back to is never the developer's.
-  it('says once that a relative DUCKY_HOME is ignored, before the UI, and writes it to the log of the home it uses', async () => {
+  it('says once that a relative SUDOCADE_HOME is ignored, before the UI, and writes it to the log of the home it uses', async () => {
     const h = home();
-    const relative = 'ducky-rt16-hub-relative/home';
+    const relative = 'sudocade-rt16-hub-relative/home';
     mkdirSync(join(h.dir, 'xdg-run'), { mode: 0o700 });
-    const env = { DUCKY_HOME: relative, XDG_STATE_HOME: join(h.dir, 'xdg-state'), XDG_RUNTIME_DIR: join(h.dir, 'xdg-run'), XDG_CONFIG_HOME: join(h.dir, 'xdg-config'), LOCALAPPDATA: join(h.dir, 'local') };
-    const app = await startDucky(h, ['hub'], { env });
+    const env = { SUDOCADE_HOME: relative, XDG_STATE_HOME: join(h.dir, 'xdg-state'), XDG_RUNTIME_DIR: join(h.dir, 'xdg-run'), XDG_CONFIG_HOME: join(h.dir, 'xdg-config'), LOCALAPPDATA: join(h.dir, 'local') };
+    const app = await startSudocade(h, ['hub'], { env });
     try {
       await waitForHome(app);
       await quitHub(app, 'q');
       expectCleanExit(app);
-      const warning = `Shellduck: DUCKY_HOME must be an absolute path; ignoring "${relative}"`;
+      const warning = `Sudocade: SUDOCADE_HOME must be an absolute path; ignoring "${relative}"`;
       const out = Buffer.from(app.output()).toString('latin1');
       expect(out.split(warning).length - 1, 'printed once').toBe(1);
       expect(out.indexOf(warning), 'before the alternate screen').toBeLessThan(out.indexOf('\x1b[?1049h'));
       // The default home under the temp HOME was used, and its log has the warning.
-      const logs = [join(h.dir, '.ducky', 'log', 'hub.log'), join(h.dir, 'xdg-state', 'ducky', 'log', 'hub.log')].filter((f) => existsSync(f));
+      const logs = [join(h.dir, '.sudocade', 'log', 'hub.log'), join(h.dir, 'xdg-state', 'sudocade', 'log', 'hub.log')].filter((f) => existsSync(f));
       expect(logs).toHaveLength(1);
-      expect(readFileSync(logs[0]!, 'utf8')).toContain('DUCKY_HOME must be an absolute path');
+      expect(readFileSync(logs[0]!, 'utf8')).toContain('SUDOCADE_HOME must be an absolute path');
       // Nothing may appear under the relative path (resolved against the working directory).
-      const stray = existsSync(join(REPO, 'ducky-rt16-hub-relative')) ? (readdirSync(join(REPO, 'ducky-rt16-hub-relative'), { recursive: true }) as string[]) : undefined;
-      expect(stray, 'files created under the relative DUCKY_HOME').toBeUndefined();
-      expect(existsSync(join(h.ducky, 'log', 'hub.log')), 'the temp DUCKY_HOME of the other tests was not used').toBe(false);
+      const stray = existsSync(join(REPO, 'sudocade-rt16-hub-relative')) ? (readdirSync(join(REPO, 'sudocade-rt16-hub-relative'), { recursive: true }) as string[]) : undefined;
+      expect(stray, 'files created under the relative SUDOCADE_HOME').toBeUndefined();
+      expect(existsSync(join(h.sudocade, 'log', 'hub.log')), 'the temp SUDOCADE_HOME of the other tests was not used').toBe(false);
     } finally {
       await app.close();
-      rmSync(join(REPO, 'ducky-rt16-hub-relative'), { recursive: true, force: true });
+      rmSync(join(REPO, 'sudocade-rt16-hub-relative'), { recursive: true, force: true });
     }
   }, 90_000);
 
@@ -492,7 +492,7 @@ if (isMainThread) {
 }
 `,
     );
-    const app = await startDucky(h, ['hub'], { env: { NODE_OPTIONS: `--import ${pathToFileURL(preload).href}` } });
+    const app = await startSudocade(h, ['hub'], { env: { NODE_OPTIONS: `--import ${pathToFileURL(preload).href}` } });
     try {
       await waitForHome(app);
       writeFileSync(marker, '1');
@@ -518,7 +518,7 @@ if (isMainThread) {
   // housekeeping timer that is not unref'd or not cleared).
   it('quits clean after all that, without help from the exit backstop', async () => {
     const h = home();
-    const app = await startDucky(h, ['hub']);
+    const app = await startSudocade(h, ['hub']);
     try {
       await waitForHome(app);
       const asked = Date.now();

@@ -29,7 +29,7 @@ const writer = (): AtomicWriter & { paths: string[] } => {
 function macChain(fixtures: RunnerFixture[], env: Record<string, string> = { TERM_PROGRAM: 'ghostty' }) {
   const runner = createFakeRunner(fixtures, { platform: 'darwin', programs: { osascript: '/usr/bin/osascript', open: '/usr/bin/open', tmux: '/opt/homebrew/bin/tmux' } });
   const w = writer();
-  const chain = createWindowChain({ platform: 'darwin', env, runner, now: () => NOW, builtins: { raise: { dir: '/h/.ducky/run/raise', writer: w, nonce: () => 'n' } } });
+  const chain = createWindowChain({ platform: 'darwin', env, runner, now: () => NOW, builtins: { raise: { dir: '/h/.sudocade/run/raise', writer: w, nonce: () => 'n' } } });
   return { chain, runner, w };
 }
 
@@ -62,7 +62,7 @@ describe('macOS jumps', () => {
     ]);
     expect(r).toMatchObject({ ok: true, precision: 'app', notified: true, permission: { app: 'iTerm2 → Ghostty' } });
     expect(r.directions).toContain('"api-server" (Claude) is in Ghostty, tty s004.');
-    expect(w.paths).toEqual([join('/h/.ducky/run/raise', 'claude-abc123.json')]);
+    expect(w.paths).toEqual([join('/h/.sudocade/run/raise', 'claude-abc123.json')]);
   });
 
   it('a session in tmux inside Ghostty: tmux selects, Ghostty focuses the client tty', async () => {

@@ -1,7 +1,7 @@
 // End to end: the hub shell (testing/demo-main.ts, from source, fake data) in a real pty. Home at
 // Ghostty 80×24 (screen keys, Ctrl+C twice under the kitty keyboard flags), the play screen at
 // 120×36 (F2 through the hub-global route, a click on a session jumps, the pause menu over the
-// running stand-in game) and Sessions on Terminal.app (no kitty keys). Temp DUCKY_HOME / HOME;
+// running stand-in game) and Sessions on Terminal.app (no kitty keys). Temp SUDOCADE_HOME / HOME;
 // skipped without a pty.
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,7 +13,7 @@ import { expectNoViolations, expectRestored } from '../../engine/testing/expect.
 import { REPO_ROOT, ptySupported } from '../../engine/testing/paths.js';
 import { spawnPty, type PtyOptions } from '../../engine/testing/pty.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-shell-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-shell-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function shell(args: string[], profile: NonNullable<PtyOptions['profile']>, cols: number, rows: number) {
@@ -22,7 +22,7 @@ function shell(args: string[], profile: NonNullable<PtyOptions['profile']>, cols
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 40_000,
   });
 }
@@ -38,7 +38,7 @@ describe.skipIf(!ptySupported())('the hub shell under the harness', () => {
       await app.key('1');
       await app.waitForText('Next tab', { timeoutMs: 3000 });
       await app.key('ctrl+c');
-      await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
+      await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 });
       await app.key('ctrl+c');
       const exit = await app.waitForExit({ timeoutMs: 8000 });
       expect(exit.code).toBe(0);
@@ -70,7 +70,7 @@ describe.skipIf(!ptySupported())('the hub shell under the harness', () => {
       await app.key('2');
       await app.waitForText('Allow `npm test`?', { timeoutMs: 3000 });
       await app.key('q');
-      await app.waitForText('Quit Shellduck?', { timeoutMs: 3000 });
+      await app.waitForText('Quit Sudocade?', { timeoutMs: 3000 });
       await app.key('enter');
       const exit = await app.waitForExit({ timeoutMs: 8000 });
       expect(exit.code).toBe(0);

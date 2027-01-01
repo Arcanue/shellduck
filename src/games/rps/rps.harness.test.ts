@@ -14,7 +14,7 @@ import { REPO_ROOT, ptySupported } from '../../engine/testing/paths.js';
 import { spawnPty, type PtyOptions, type PtySession } from '../../engine/testing/pty.js';
 import { rpsLayout } from './surface-layout.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-rps-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-rps-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 /** dev-play's collapsed sessions strip takes three columns; the hint bar takes the last row. */
@@ -30,7 +30,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 90_000,
   });
 }

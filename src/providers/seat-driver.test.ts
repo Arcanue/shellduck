@@ -372,7 +372,7 @@ const vault: GameModule<Vault, VaultInput> = {
 
 describe.skipIf(process.platform === 'win32')('what reaches a provider', () => {
   function fakeRig(): { root: string; ai: string; fake: FakeAi; env: Record<string, string> } {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), 'ducky-seat-')));
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'sudocade-seat-')));
     const ai = join(root, 'd', 'ai');
     mkdirSync(ai, { recursive: true });
     const fake = installFakeAi(root);

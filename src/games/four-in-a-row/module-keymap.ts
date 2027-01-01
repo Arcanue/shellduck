@@ -46,7 +46,7 @@ export const FIAR_KEYMAP: Keymap = Object.freeze({
     Object.freeze({ id: ACTION_CLICK, label: 'Click', description: 'Click a column to drop your disc there', group: 'nav' as const, priority: 30, hint: false }),
     Object.freeze({ id: ACTION_WHEEL_LEFT, label: 'Wheel', description: 'Scroll to move the disc left', group: 'nav' as const, priority: 31, hint: false }),
     Object.freeze({ id: ACTION_WHEEL_RIGHT, label: 'Wheel', description: 'Scroll to move the disc right', group: 'nav' as const, priority: 32, hint: false }),
-    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In ducky play: quit', group: 'back' as const, priority: 10 }),
+    Object.freeze({ id: ACTION_QUIT, label: 'Quit', description: 'In the hub: the pause menu (save and return, or quit). In sudocade play: quit', group: 'back' as const, priority: 10 }),
   ]),
   bindings: Object.freeze([
     Object.freeze({ action: ACTION_LEFT, chords: Object.freeze([parseChord('left'), code('a'), parseChord('h')]) }),

@@ -1,4 +1,4 @@
-// The Providers section of `ducky doctor` against the fake CLIs: ready, not installed, and the text.
+// The Providers section of `sudocade doctor` against the fake CLIs: ready, not installed, and the text.
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function rig(which: { claude?: boolean; codex?: boolean }) {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'ducky-pdoc-')));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'sudocade-pdoc-')));
   roots.push(root);
   const fake = installFakeAi(root, which);
   return { root, env: { ...fake.env, HOME: root } };

@@ -89,7 +89,7 @@ describe('Windows', () => {
     expect(spec.args.slice(0, 5)).toEqual(['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand']);
     const script = Buffer.from(spec.args[5] as string, 'base64').toString('utf16le');
     expect(script).toContain('waveOutOpen');
-    expect(script).toContain('[DuckyWave]::Run(48000, 2, 20, 4)');
+    expect(script).toContain('[SudocadeWave]::Run(48000, 2, 20, 4)');
     expect((await choose(machine('win32', ['ffplay']))).chosen?.id).toBe('ffplay');
     expect((await choose(machine('win32', []))).ceiling).toBe('bell');
   });
@@ -99,15 +99,15 @@ describe('the environment', () => {
   const mac = machine('darwin', ['osascript']);
 
   it('turns sound off when asked, under a test runner, in CI and without a terminal', async () => {
-    expect(await choose(mac, { DUCKY_AUDIO: 'off' })).toEqual({ ceiling: 'off', why: 'turned off by DUCKY_AUDIO=off', candidates: [] });
-    expect(await choose(mac, { DUCKY_NO_AUDIO: '1' })).toMatchObject({ ceiling: 'off', why: 'turned off by DUCKY_NO_AUDIO' });
+    expect(await choose(mac, { SUDOCADE_AUDIO: 'off' })).toEqual({ ceiling: 'off', why: 'turned off by SUDOCADE_AUDIO=off', candidates: [] });
+    expect(await choose(mac, { SUDOCADE_NO_AUDIO: '1' })).toMatchObject({ ceiling: 'off', why: 'turned off by SUDOCADE_NO_AUDIO' });
     expect(await choose(mac, { VITEST: 'true' })).toMatchObject({ ceiling: 'off', candidates: [] });
     expect(await choose(mac, { CI: 'true' })).toMatchObject({ ceiling: 'off', why: 'off in CI' });
     expect(await choose(mac, {}, false)).toMatchObject({ ceiling: 'off', why: 'off: not running in a terminal' });
     // The hub harness and the gate scripts run the real hub in a real pty: they are silent too.
-    expect(await choose(mac, { DUCKY_NO_WINDOWS: '1' })).toEqual({ ceiling: 'off', why: 'off in an automated run (DUCKY_NO_WINDOWS)', candidates: [] });
-    expect((await choose(mac, { DUCKY_NO_WINDOWS: '1', DUCKY_FAKE_AUDIO: '/tmp/x.ndjson' })).chosen?.id).toBe('record');
-    expect((await choose(mac, { CI: 'false', DUCKY_NO_AUDIO: '0' })).chosen?.id).toBe('jxa');
+    expect(await choose(mac, { SUDOCADE_NO_WINDOWS: '1' })).toEqual({ ceiling: 'off', why: 'off in an automated run (SUDOCADE_NO_WINDOWS)', candidates: [] });
+    expect((await choose(mac, { SUDOCADE_NO_WINDOWS: '1', SUDOCADE_FAKE_AUDIO: '/tmp/x.ndjson' })).chosen?.id).toBe('record');
+    expect((await choose(mac, { CI: 'false', SUDOCADE_NO_AUDIO: '0' })).chosen?.id).toBe('jxa');
   });
 
   it('over SSH only the bell', async () => {
@@ -119,21 +119,21 @@ describe('the environment', () => {
       // The doctor can still show what would have been there.
       expect(result.candidates.find((c) => c.id === 'jxa')?.ok).toBe(true);
     }
-    expect(await choose(mac, { DUCKY_AUDIO: 'bell' })).toMatchObject({ ceiling: 'bell', why: 'bell only by DUCKY_AUDIO=bell' });
+    expect(await choose(mac, { SUDOCADE_AUDIO: 'bell' })).toMatchObject({ ceiling: 'bell', why: 'bell only by SUDOCADE_AUDIO=bell' });
   });
 
   it('caps the mode and pins the backend when asked', async () => {
-    expect(await choose(mac, { DUCKY_AUDIO: 'sfx' })).toMatchObject({ ceiling: 'sfx', chosen: { id: 'jxa' } });
-    expect(await choose(mac, { DUCKY_AUDIO: 'ALERTS' })).toMatchObject({ ceiling: 'alerts' });
-    expect(await choose(mac, { DUCKY_AUDIO: 'loud' })).toMatchObject({ ceiling: 'full' });
+    expect(await choose(mac, { SUDOCADE_AUDIO: 'sfx' })).toMatchObject({ ceiling: 'sfx', chosen: { id: 'jxa' } });
+    expect(await choose(mac, { SUDOCADE_AUDIO: 'ALERTS' })).toMatchObject({ ceiling: 'alerts' });
+    expect(await choose(mac, { SUDOCADE_AUDIO: 'loud' })).toMatchObject({ ceiling: 'full' });
     const both = machine('darwin', ['osascript', 'mpv']);
-    expect(await choose(both, { DUCKY_AUDIO_BACKEND: 'mpv' })).toMatchObject({ chosen: { id: 'mpv' }, why: 'mpv (asked for by DUCKY_AUDIO_BACKEND=mpv)' });
-    expect(await choose(mac, { DUCKY_AUDIO_BACKEND: 'mpv' })).toMatchObject({ ceiling: 'bell', why: 'DUCKY_AUDIO_BACKEND=mpv: mpv not found on PATH; bell only' });
-    expect(await choose(mac, { DUCKY_AUDIO_BACKEND: 'pw-cat' })).toMatchObject({ ceiling: 'bell', why: 'DUCKY_AUDIO_BACKEND=pw-cat: no such sink on darwin; bell only' });
+    expect(await choose(both, { SUDOCADE_AUDIO_BACKEND: 'mpv' })).toMatchObject({ chosen: { id: 'mpv' }, why: 'mpv (asked for by SUDOCADE_AUDIO_BACKEND=mpv)' });
+    expect(await choose(mac, { SUDOCADE_AUDIO_BACKEND: 'mpv' })).toMatchObject({ ceiling: 'bell', why: 'SUDOCADE_AUDIO_BACKEND=mpv: mpv not found on PATH; bell only' });
+    expect(await choose(mac, { SUDOCADE_AUDIO_BACKEND: 'pw-cat' })).toMatchObject({ ceiling: 'bell', why: 'SUDOCADE_AUDIO_BACKEND=pw-cat: no such sink on darwin; bell only' });
   });
 
-  it('DUCKY_FAKE_AUDIO records instead of playing, even under a test runner', async () => {
-    const result = await choose(mac, { DUCKY_FAKE_AUDIO: '/tmp/x.ndjson', VITEST: 'true', CI: '1' }, false);
+  it('SUDOCADE_FAKE_AUDIO records instead of playing, even under a test runner', async () => {
+    const result = await choose(mac, { SUDOCADE_FAKE_AUDIO: '/tmp/x.ndjson', VITEST: 'true', CI: '1' }, false);
     expect(result.ceiling).toBe('full');
     expect(result.chosen?.id).toBe('record');
     expect(specOf(result.chosen?.provider)).toEqual({ kind: 'record', id: 'record', file: '/tmp/x.ndjson' });

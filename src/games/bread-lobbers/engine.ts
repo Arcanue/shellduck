@@ -53,7 +53,7 @@ import { drawLobTitleCard, renderLob } from './surface-render.js';
 import { lobTalk } from './talk.js';
 import type { LobGame, LobInput } from './types.js';
 
-/** The keys of the setup card, for the key bar of `ducky bread-lobbers`. */
+/** The keys of the setup card, for the key bar of `sudocade bread-lobbers`. */
 const SETUP_KEYS: readonly ScreenKey[] = [
   { action: ACTION_FIRE, label: 'Start' },
   { action: ACTION_POWER_UP, label: 'Row' },

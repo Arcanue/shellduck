@@ -4,7 +4,7 @@
  * Session titles, `waitingFor` (which quotes the command a model wants to run), cwd paths, hook
  * payload fields and window titles are attacker-influenced: a prompt pasted from a web page can end
  * up in a title. Everything that shows such text outside the engine Surface (which drops controls and
- * bidi overrides itself) runs it through `cleanUntrustedText` first: `ducky status`, `ducky open`'s
+ * bidi overrides itself) runs it through `cleanUntrustedText` first: `sudocade status`, `sudocade open`'s
  * one line, logs, IPC replies.
  *
  * Rules:

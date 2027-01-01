@@ -1,5 +1,5 @@
 /**
- * The hint bar under the game during `ducky play` (report 03 §4.5): one row of `[key] label` chips
+ * The hint bar under the game during `sudocade play` (report 03 §4.5): one row of `[key] label` chips
  * built from the keymaps in force: the game's two first keys, then pause, quit and the sidebar. A
  * game shows the rest of its keys itself, at its start and on its own buttons.
  *

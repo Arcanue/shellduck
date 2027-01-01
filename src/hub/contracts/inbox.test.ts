@@ -144,7 +144,7 @@ describe('cut-short payloads', () => {
 
   // A cut body cannot be parsed, so the fields are searched for; a nested object's keys (a tool
   // input's own "cwd" or "session_id") must never pass for the session's. The same rule as the two
-  // shipped writers (ducky-report's json_str, ducky-report.mjs's topLevelAt).
+  // shipped writers (sudocade-report's json_str, sudocade-report.mjs's topLevelAt).
   it('takes only top-level keys from a body that does not parse', () => {
     const nested = '{"hook_event_name":"PreToolUse","tool_input":{"cwd":"/tmp/victim","session_id":"inner_1","command":"x';
     expect(() => JSON.parse(nested)).toThrow();

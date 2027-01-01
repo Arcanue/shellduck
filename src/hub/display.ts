@@ -25,8 +25,8 @@ import { measureUnicodeOf, quantizerFor, surfaceCapsOf } from '../engine/app/ind
 import { compileChain, createClickSynthesizer, resolveKey } from '../engine/input/index.js';
 import { frameTarget } from '../engine/loop/index.js';
 import { createCellPresenter, createGlyphMeasure, createSurface, type CellPresenter, type GameInputSource } from '../engine/index.js';
-import type { DuckyTerminalSession } from '../engine/term/index.js';
-import { createFrameScheduler, createUiRoot, type DuckyPaintResult, type DuckyUiRoot, type FrameScheduler } from '../tui/index.js';
+import type { SudocadeTerminalSession } from '../engine/term/index.js';
+import { createFrameScheduler, createUiRoot, type SudocadePaintResult, type SudocadeUiRoot, type FrameScheduler } from '../tui/index.js';
 import { HUB_GLOBAL_KEYMAP, SLOT_GAME, routeHubInput } from './contracts/index.js';
 
 /** Minimum time between UI frames (30 fps for tweens; the hub is idle most of the time). */
@@ -41,7 +41,7 @@ export const HUB_OWED_RETRY_MS = 100;
 
 /** What the display needs. */
 export interface HubDisplayOptions {
-  readonly term: DuckyTerminalSession;
+  readonly term: SudocadeTerminalSession;
   readonly io: TermIO;
   /** Monotonic ms (the engine clock). */
   readonly clock: () => number;
@@ -75,7 +75,7 @@ export interface GameFocus {
 
 /** The hub's screen. */
 export interface HubDisplay {
-  readonly ui: DuckyUiRoot;
+  readonly ui: SudocadeUiRoot;
   root(): RootSurface;
   caps(): TerminalCaps;
   size(): Size;
@@ -86,7 +86,7 @@ export interface HubDisplay {
   /** Asks for a UI frame. */
   request(urgent?: boolean): void;
   /** Called after every UI paint (slot owners place and draw their slots). */
-  afterPaint(hook: (paint: DuckyPaintResult) => void): void;
+  afterPaint(hook: (paint: SudocadePaintResult) => void): void;
   /** Where routing reads the game slot's state and whether a UI overlay is open. */
   routing(hooks: { readonly game: () => GameFocus; readonly overlayOpen: () => boolean }): void;
   /** Events for the game session (routeHubInput 'game' and 'all'). */
@@ -144,7 +144,7 @@ export async function createHubDisplay(o: HubDisplayOptions): Promise<HubDisplay
     }, HUB_OWED_RETRY_MS);
     owedTimer.unref?.();
   };
-  let after: (paint: DuckyPaintResult) => void = () => undefined;
+  let after: (paint: SudocadePaintResult) => void = () => undefined;
   let gameFocus: () => GameFocus = () => ({ onScreen: false, hasFocus: false, rect: undefined });
   let overlayOpen: () => boolean = () => false;
   let tracking: MouseTracking | undefined;
@@ -464,7 +464,7 @@ export const LAUNCH_KEY_HOLD_MAX = 32;
 
 /** What the input router needs (the display's, and the shell harness's `demo-main.ts`). */
 export interface HubInputRouterOptions {
-  readonly ui: Pick<DuckyUiRoot, 'dispatch' | 'fire' | 'hitTest'>;
+  readonly ui: Pick<SudocadeUiRoot, 'dispatch' | 'fire' | 'hitTest'>;
   /** Monotonic ms. */
   readonly clock: () => number;
   readonly game: () => GameFocus;

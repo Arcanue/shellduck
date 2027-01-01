@@ -25,10 +25,10 @@ export function extrasOf(target: FocusTarget): FocusTargetExtras {
 }
 
 /** A built-in adapter: the contract's WindowAdapter (its optional facts are in the contract now). */
-export type DuckyWindowAdapter = WindowAdapter;
+export type SudocadeWindowAdapter = WindowAdapter;
 
 /** The facts of any adapter (undefined fields for plugin adapters that set none). */
-export function adapterFacts(adapter: WindowAdapter): DuckyWindowAdapter {
+export function adapterFacts(adapter: WindowAdapter): SudocadeWindowAdapter {
   return adapter;
 }
 
@@ -48,9 +48,9 @@ export const ADAPTER_ENV_KEYS: readonly string[] = Object.freeze([
     'DESKTOP_SESSION',
     'KDE_FULL_SESSION',
     'WSL_DISTRO_NAME',
-    'DUCKY_HOME',
-    'DUCKY_HUB',
-    'DUCKY_WT_WINDOW',
+    'SUDOCADE_HOME',
+    'SUDOCADE_HUB',
+    'SUDOCADE_WT_WINDOW',
   ]),
 ]);
 

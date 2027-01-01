@@ -86,7 +86,7 @@ describe('createNodeRunner: run', () => {
   });
 
   it('runs in the given directory', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'ducky-runner-cwd-'));
+    const dir = await mkdtemp(join(tmpdir(), 'sudocade-runner-cwd-'));
     try {
       const r = await runner.run(node('process.stdout.write(process.cwd())'), { timeoutMs: 10_000, cwd: dir });
       expect(r.stdout.endsWith(dir.split(/[\\/]/).pop()!)).toBe(true);
@@ -96,11 +96,11 @@ describe('createNodeRunner: run', () => {
   });
 
   it('resolves spawn failures instead of throwing', async () => {
-    expect(await runner.run(['/definitely/not/here/ducky-nope'], { timeoutMs: 1000 })).toMatchObject({ code: null, error: 'not-found' });
+    expect(await runner.run(['/definitely/not/here/sudocade-nope'], { timeoutMs: 1000 })).toMatchObject({ code: null, error: 'not-found' });
     expect(await runner.run([], { timeoutMs: 1000 })).toMatchObject({ error: 'bad-argv' });
     expect(await runner.run(['a\0b'], { timeoutMs: 1000 })).toMatchObject({ error: 'bad-argv' });
     const win = createNodeRunner({ platform: 'win32', env: {} });
-    expect(await win.run(['C:\\ducky\\ducky-hub.cmd'], { timeoutMs: 1000 })).toMatchObject({ error: 'bad-argv' });
+    expect(await win.run(['C:\\sudocade\\sudocade-hub.cmd'], { timeoutMs: 1000 })).toMatchObject({ error: 'bad-argv' });
     expect(await win.spawnDetached(['C:\\x\\a.bat'])).toMatchObject({ ok: false, error: 'bad-argv' });
   });
 });
@@ -108,7 +108,7 @@ describe('createNodeRunner: run', () => {
 describe('createNodeRunner: spawnDetached', () => {
   let dir: string;
   beforeAll(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'ducky-runner-'));
+    dir = await mkdtemp(join(tmpdir(), 'sudocade-runner-'));
   });
   afterAll(async () => {
     await rm(dir, { recursive: true, force: true });
@@ -129,7 +129,7 @@ describe('createNodeRunner: spawnDetached', () => {
   });
 
   it('reports a missing program', async () => {
-    expect(await createNodeRunner().spawnDetached(['/definitely/not/here/ducky-nope'])).toMatchObject({ ok: false, error: 'not-found' });
+    expect(await createNodeRunner().spawnDetached(['/definitely/not/here/sudocade-nope'])).toMatchObject({ ok: false, error: 'not-found' });
   });
 });
 
@@ -138,7 +138,7 @@ describe('createNodeRunner: which', () => {
     const runner = createNodeRunner();
     expect(await runner.which(NODE)).toBe(NODE);
     expect(await runner.which('./node')).toBeUndefined();
-    expect(await runner.which('ducky-definitely-missing')).toBeUndefined();
+    expect(await runner.which('sudocade-definitely-missing')).toBeUndefined();
     expect(await runner.which('')).toBeUndefined();
   });
 

@@ -22,9 +22,9 @@ import { Direction } from './yoga.js';
 export interface LayoutCollections {
   /** Top-most overlay-layer nodes ('layer: overlay' whose parent is on the base layer). */
   readonly overlayRoots: UiNode[];
-  /** Visible 'ducky-surface' slots. */
+  /** Visible 'sudocade-surface' slots. */
   readonly slots: UiNode[];
-  /** Visible 'ducky-canvas' pictures. */
+  /** Visible 'sudocade-canvas' pictures. */
   readonly canvases: UiNode[];
   /** Focusable, enabled, visible nodes. */
   readonly focusables: UiNode[];

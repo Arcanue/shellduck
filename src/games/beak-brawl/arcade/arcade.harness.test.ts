@@ -16,7 +16,7 @@ import { REPO_ROOT, ptySupported } from '../../../engine/testing/paths.js';
 import { spawnPty, type PtyOptions, type PtySession } from '../../../engine/testing/pty.js';
 import type { ScreenSnapshot } from '../../../engine/testing/screen.js';
 
-const home = mkdtempSync(join(tmpdir(), 'ducky-beak-arcade-home-'));
+const home = mkdtempSync(join(tmpdir(), 'sudocade-beak-arcade-home-'));
 afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: number, args: readonly string[]) {
@@ -25,7 +25,7 @@ function play(profile: NonNullable<PtyOptions['profile']>, cols: number, rows: n
     rows,
     profile,
     cwd: REPO_ROOT,
-    env: { DUCKY_HOME: home, HOME: home },
+    env: { SUDOCADE_HOME: home, HOME: home },
     timeoutMs: 240_000,
   });
 }

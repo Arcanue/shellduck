@@ -13,7 +13,7 @@
 import { isSafeArgValue, isSafeTtyPath, terminalEnvArg, type AdapterContext, type FocusResult, type FocusTarget } from '../../contracts/index.js';
 import { envForTerminal, identifyTmuxClient, type TerminalId } from '../identify.js';
 import { emulatorOf } from '../procinfo.js';
-import { failed, type ChainTarget, type DuckyWindowAdapter } from '../types.js';
+import { failed, type ChainTarget, type SudocadeWindowAdapter } from '../types.js';
 
 const TMUX_TIMEOUT_MS = 2_000;
 const FIELD_SEP = '\u001f';
@@ -50,7 +50,7 @@ export function parseTmuxClients(stdout: string): TmuxClient[] {
 }
 
 /** The tmux adapter. */
-export function createTmuxAdapter(): DuckyWindowAdapter {
+export function createTmuxAdapter(): SudocadeWindowAdapter {
   const tmux = (ctx: AdapterContext, socket: string, args: readonly string[]) =>
     ctx.runner.run(['tmux', '-S', socket, ...args], { timeoutMs: TMUX_TIMEOUT_MS, cleanEnv: true });
 

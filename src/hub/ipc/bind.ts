@@ -123,7 +123,7 @@ export function identifyListener(socket: Socket, timeoutMs: number): Promise<Lis
     socket.on('close', () => finish('silent'));
     socket.on('error', () => finish('silent'));
     try {
-      socket.write(encodeLine(makeRequest('hello', { client: 'ducky-hub-bind', version: '0.0.0' }, { id: 'bind-probe', token: PROBE_TOKEN })));
+      socket.write(encodeLine(makeRequest('hello', { client: 'sudocade-hub-bind', version: '0.0.0' }, { id: 'bind-probe', token: PROBE_TOKEN })));
     } catch {
       finish('silent');
     }
@@ -145,7 +145,7 @@ export async function bindEndpoint(endpoint: HubEndpoint, makeServer: () => Serv
   const where = endpoint.kind === 'unix' ? 'the hub socket' : 'the hub pipe';
   const squatted = (how: string): BindResult => ({
     kind: 'failed',
-    message: `${where} ${endpoint.path} is held by another program that is not a Shellduck hub (${how}); close that program and start the hub again`,
+    message: `${where} ${endpoint.path} is held by another program that is not a Sudocade hub (${how}); close that program and start the hub again`,
   });
   let silent = 0;
   for (let attempt = 0; attempt < 10; attempt++) {
@@ -164,7 +164,7 @@ export async function bindEndpoint(endpoint: HubEndpoint, makeServer: () => Serv
       await sleep(25 * (attempt + 1));
       continue;
     }
-    if (probe.reason === 'timeout') return { kind: 'failed', message: `${where} is held by a process that does not answer; close the other hub window, or run \`ducky doctor\`` };
+    if (probe.reason === 'timeout') return { kind: 'failed', message: `${where} is held by a process that does not answer; close the other hub window, or run \`sudocade doctor\`` };
     if (probe.reason === 'denied') return { kind: 'failed', message: `${where} ${endpoint.path} belongs to someone else` };
     if (endpoint.kind === 'pipe' || probe.reason === 'absent') {
       // A pipe vanishes with its owner, and a socket that just went away needs no cleanup: retry.
