@@ -8,7 +8,7 @@
  *   runner. It is idempotent: a second run finds everything in place and changes nothing.
  * - It never edits a shell rc file unless `--add-to-path` is given, and then only appends one marked
  *   line, once.
- * - It also retires what an older install put there, unless `--keep-legacy` is given: this app's plugins
+ * - Once the new plugin is in, it retires older installs, unless `--keep-legacy` is given: this app's plugins
  *   under its names from before (LEGACY_IDS), and for Claude the claude-game install (its plugin,
  *   its marketplace, and the `claude-game … hook <event>` settings hooks, with a backup). Two of them
  *   side by side would both want `/play` and report every session twice.
@@ -45,8 +45,8 @@ export const LEGACY_MARKETPLACES = Object.freeze(['shellduck', 'ducky-games', 'c
 export const PATH_MARKER = '# Sudocade: sudocade on PATH (added by `sudocade setup --add-to-path`)';
 /** The files of plugin-codex/ that Codex's cached copy must match (the hooks, their writer, the manifest). */
 export const CODEX_PLUGIN_FILES = Object.freeze(['.codex-plugin/plugin.json', 'hooks/codex-hooks.json', 'bin/sudocade-report', 'bin/sudocade-report.mjs', 'bin/sudocade-report.cmd']);
-/** How to get `sudocade` onto PATH while the npm package is not published. */
-export const GET_SUDOCADE = 'run `npm link` in your sudocade clone';
+/** How to get `sudocade` onto PATH. */
+export const GET_SUDOCADE = 'run `npm install -g sudocade`';
 /** Timeouts: agent CLIs that may clone a marketplace, and quick queries. */
 export const SETUP_TIMEOUTS = Object.freeze({ install: 180_000, query: 20_000 });
 
@@ -178,7 +178,7 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
   if (source === undefined) {
     ctx.io.err(
       isNpxCache(ctx.self)
-        ? `sudocade setup: sudocade is running from npx, whose files do not last. Run it from a clone of sudocade instead (${GET_SUDOCADE} to put it on PATH) and run \`sudocade setup\` again, or pass --marketplace <owner/repo>.`
+        ? `sudocade setup: sudocade is running from npx, whose files do not last. To install it, ${GET_SUDOCADE}, then run \`sudocade setup ${args.agent}\` again, or pass --marketplace <owner/repo>.`
         : 'sudocade setup: cannot find the Sudocade marketplace next to this sudocade. Pass --marketplace <path or owner/repo>.',
     );
     return 1;
@@ -241,6 +241,13 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
         r = await run(cliArgs, timeoutMs);
       }
     }
+    // Claude Code keeps a folder under the name it was first added with, so a clone added before the
+    // rename stays e.g. `shellduck` and has no `sudocade@sudocade`: remove that name and add it again.
+    const old = o.keepLegacy || !commandOk(r) ? undefined : LEGACY_MARKETPLACES.find((m) => r.stdout.includes(`"marketplace":"${m}"`));
+    if (old !== undefined && commandOk(await run(['plugin', 'marketplace', 'remove', old], timeoutMs))) {
+      out(`  removed the old marketplace ${old}`);
+      r = await run(cliArgs, timeoutMs);
+    }
     if (commandOk(r)) {
       out(`  ${label}: ${lastLineMessage(r.stdout) ?? 'done'}`);
       return true;
@@ -258,7 +265,6 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
   let ok = true;
   let codexCopy: CodexCopy | undefined;
   if (args.agent === 'claude') {
-    if (!o.keepLegacy) await retireLegacyClaude(ctx, o.dryRun, home, run, deps.writer);
     ok = (await step('marketplace', ['plugin', 'marketplace', 'add', source, '--scope', o.scope, '--json'])) && (await step('plugin', ['plugin', 'install', PLUGIN_IDS.claude, '--scope', o.scope, '--json']));
   } else {
     codexCopy = await codexCopyState(source, codexHome, platform);
@@ -274,7 +280,10 @@ export async function setupWith(args: SetupArgs, ctx: CommandContext, deps: Setu
   }
   if (!ok) return 1;
   // After the new plugin is in place: a failed install above leaves the old one working.
-  if (args.agent === 'codex' && !o.keepLegacy) await retireLegacyCodex(ctx, o.dryRun, codexHome, run);
+  if (!o.keepLegacy) {
+    if (args.agent === 'claude') await retireLegacyClaude(ctx, o.dryRun, home, run, deps.writer);
+    else await retireLegacyCodex(ctx, o.dryRun, codexHome, run);
+  }
 
   if (o.addToPath) await addToPath(ctx, o.dryRun, home, paths.bin, deps.writer, deps.runner);
   const onPath = o.addToPath || (await deps.runner.which('sudocade')) !== undefined;

@@ -504,7 +504,7 @@ const DETACH_TIMEOUT_MS = 1e4;
 const PLAY_TEXT = Object.freeze({
 	opening: "Sudocade: opening the hub…",
 	noNode: "Sudocade needs Node.js 22.12 or newer on PATH to open the hub.",
-	notFound: "Sudocade: `sudocade` was not found. Run `npm link` in a clone of sudocade, or set SUDOCADE_COMMAND to a command that runs it.",
+	notFound: "Sudocade: `sudocade` was not found. Run `npm install -g sudocade`, or set SUDOCADE_COMMAND to a command that runs it.",
 	failed: "Sudocade: could not start `sudocade open`. Run `sudocade doctor` in a terminal.",
 	noAnswer: "Sudocade: the hub did not answer. Run `sudocade doctor` in a terminal.",
 	hosted: "Sudocade runs on your own computer, so it cannot open from a hosted session.",

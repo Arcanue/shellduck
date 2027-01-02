@@ -45,7 +45,7 @@ Where Claude Code runs no mods (turned off by a policy, or a version without the
 settings hooks report status instead: each runs `libexec/sudocade-report`, which writes one small file
 to `<sudocade home>/inbox/` and exits in about 10 ms. `/play` and `/sudocade` are not there then: open the
 hub from a shell with `sudocade`, or type `!sudocade` at the Claude Code prompt (it needs `sudocade` on your
-PATH: `npm link` in your sudocade clone). Jump-back notifications need the mod.
+PATH: `npm install -g sudocade`). Jump-back notifications need the mod.
 
 When the mod is running it tells those hooks to do nothing (`SUDOCADE_CLAUDE_MOD`), so a session is
 never reported twice.

@@ -106,10 +106,10 @@ describe('sudocade setup claude', () => {
     expect(await setupWith({ agent: 'claude', args: [] }, ctx, deps(r))).toBe(0);
     expect(r.commands()).toEqual([
       '/opt/bin/claude --version',
-      '/opt/bin/claude plugin list --json',
-      '/opt/bin/claude plugin marketplace list --json',
       `/opt/bin/claude plugin marketplace add ${pkg} --scope user --json`,
       `/opt/bin/claude plugin install ${PLUGIN_IDS.claude} --scope user --json`,
+      '/opt/bin/claude plugin list --json',
+      '/opt/bin/claude plugin marketplace list --json',
     ]);
     // The CLI writes its config under the same HOME.
     for (const call of r.calls.filter((c) => c.kind === 'run')) expect(call.options).toMatchObject({ env: { [HOME_VAR]: home } });
@@ -137,7 +137,7 @@ describe('sudocade setup claude', () => {
     expect(second.errors).toEqual([]);
   });
 
-  it('removes the legacy plugin, marketplace and settings hooks, keeping a backup and other hooks', async () => {
+  it('removes the legacy plugin, marketplace and settings hooks after the new plugin is in, keeping a backup and other hooks', async () => {
     const settings = {
       theme: 'dark',
       hooks: {
@@ -158,7 +158,8 @@ describe('sudocade setup claude', () => {
     );
     const ctx = context();
     expect(await setupWith({ agent: 'claude', args: [] }, ctx, deps(legacy))).toBe(0);
-    expect(legacy.commands().filter((c) => / (uninstall|remove) /.test(c))).toEqual([
+    expect(legacy.commands().filter((c) => / (install|uninstall|remove) /.test(c))).toEqual([
+      `/opt/bin/claude plugin install ${PLUGIN_IDS.claude} --scope user --json`,
       '/opt/bin/claude plugin uninstall ducky@shellduck --scope user --json',
       '/opt/bin/claude plugin uninstall ducky@ducky-games --scope user --json',
       '/opt/bin/claude plugin uninstall arcade@claude-game-arcade --scope user --json',
@@ -212,17 +213,43 @@ describe('sudocade setup claude', () => {
     expect(await setupWith({ agent: 'claude', args: [] }, missing, deps(runner([], {})))).toBe(1);
     expect(missing.errors.join('\n')).toContain('no `claude` on PATH');
 
-    const failing = createFakeRunner(
-      [
-        { match: ['/opt/bin/claude', 'plugin', 'marketplace', 'add', '…'], result: { code: 1, stderr: 'Marketplace file not found\n' } },
-        { match: ['/opt/bin/claude', '…'], result: ok('[]') },
-      ],
-      { programs: { claude: '/opt/bin/claude' }, strict: true },
-    );
-    const ctx = context();
-    expect(await setupWith({ agent: 'claude', args: [] }, ctx, deps(failing))).toBe(1);
-    expect(ctx.errors.join('\n')).toContain('Marketplace file not found');
-    expect(failing.commands().some((c) => c.includes('plugin install'))).toBe(false);
+    // Whichever step fails, the old plugin stays as it was.
+    await mkdir(join(home, '.claude'));
+    const settings = JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'node /claude-game/cli.js hook stop' }] }] } });
+    await writeFile(join(home, '.claude', 'settings.json'), settings);
+    for (const [words, why] of [
+      [['marketplace', 'add'], 'Marketplace file not found'],
+      [['install'], 'Plugin not found'],
+    ] as const) {
+      const failing = createFakeRunner(
+        [
+          { match: ['/opt/bin/claude', 'plugin', ...words, '…'], result: { code: 1, stderr: `${why}\n` } },
+          { match: ['/opt/bin/claude', 'plugin', 'list', '--json'], result: ok(JSON.stringify(LEGACY_IDS.claude.map((id) => ({ id })))) },
+          { match: ['/opt/bin/claude', 'plugin', 'marketplace', 'list', '--json'], result: ok(JSON.stringify(LEGACY_MARKETPLACES.map((name) => ({ name })))) },
+          { match: ['/opt/bin/claude', '…'], result: ok('{"outcome":"ok","message":"ok"}') },
+        ],
+        { programs: { claude: '/opt/bin/claude' }, strict: true },
+      );
+      const ctx = context();
+      expect(await setupWith({ agent: 'claude', args: [] }, ctx, deps(failing))).toBe(1);
+      expect(ctx.errors.join('\n')).toContain(why);
+      expect(failing.commands().some((c) => c.includes('plugin install'))).toBe(words[0] === 'install');
+      expect(failing.commands().filter((c) => / (uninstall|remove) /.test(c))).toEqual([]);
+      expect(await readFile(join(home, '.claude', 'settings.json'), 'utf8')).toBe(settings);
+    }
+  });
+
+  it('adds the marketplace again when Claude Code still has this folder under its older name', async () => {
+    const add = `/opt/bin/claude plugin marketplace add ${pkg} --scope user --json`;
+    const answer = ok('{"outcome":"ok","marketplace":"shellduck","message":"Marketplace \'shellduck\' already on disk"}\n');
+    let added = 0;
+    const r = runner([{ match: (argv) => argv[2] === 'marketplace' && argv[3] === 'add' && added++ === 0, result: answer }]);
+    expect(await setupWith({ agent: 'claude', args: [] }, context(), deps(r))).toBe(0);
+    expect(r.commands().slice(1, 5)).toEqual([add, '/opt/bin/claude plugin marketplace remove shellduck', add, `/opt/bin/claude plugin install ${PLUGIN_IDS.claude} --scope user --json`]);
+
+    const kept = runner([{ match: ['/opt/bin/claude', 'plugin', 'marketplace', 'add', '…'], result: answer }]);
+    await setupWith({ agent: 'claude', args: ['--keep-legacy'] }, context(), deps(kept));
+    expect(kept.commands().some((c) => c.includes(' remove '))).toBe(false);
   });
 
   it('uses --marketplace, and refuses npx caches and unknown folders without it', async () => {
@@ -233,7 +260,7 @@ describe('sudocade setup claude', () => {
     const npx = context({}, PLATFORM, ['/usr/bin/node', '/Users/me/.npm/_npx/abc/node_modules/sudocade/dist/main.js']);
     expect(await setupWith({ agent: 'claude', args: [] }, npx, deps(runner()))).toBe(1);
     expect(npx.errors.join('\n')).toContain('npx');
-    expect(npx.errors.join('\n')).toContain('npm link');
+    expect(npx.errors.join('\n')).toContain('npm install -g sudocade');
     const lost = context({}, PLATFORM, ['/usr/bin/node', join(dir, 'elsewhere', 'main.js')]);
     expect(await setupWith({ agent: 'claude', args: [] }, lost, deps(runner()))).toBe(1);
     expect(isNpxCache(['C:\\Users\\me\\AppData\\Local\\npm-cache\\_npx\\1\\x.js'])).toBe(true);
@@ -300,15 +327,15 @@ describe('sudocade setup codex', () => {
     expect(ctx.errors).toEqual([]);
   });
 
-  it('points out when sudocade is not on PATH, with a way that works (the npm package is not published)', async () => {
+  it('points out when sudocade is not on PATH, with a way that works', async () => {
     const ctx = context();
     await setupWith({ agent: 'codex', args: [] }, ctx, deps(runner([], { codex: '/opt/bin/codex' })));
     const text = ctx.lines.join('\n');
     expect(text).toContain('`sudocade` is not on your PATH');
-    expect(text).toContain('npm link');
+    expect(text).toContain('npm install -g sudocade');
   });
 
-  it('never tells anyone to `npm i -g sudocade`', async () => {
+  it('never tells anyone to `npm link`', async () => {
     const outputs: string[] = [];
     for (const [agent, args, programs] of [
       ['codex', [], { codex: '/opt/bin/codex' }],
@@ -324,7 +351,7 @@ describe('sudocade setup codex', () => {
     const win = context({ USERPROFILE: 'C:\\Users\\me' }, 'win32', ['C:\\node\\node.exe', 'C:\\pkg\\dist\\main.js']);
     await setupWith({ agent: 'codex', args: ['--dry-run', '--add-to-path', '--marketplace', 'C:\\pkg'] }, win, deps(createFakeRunner([], { programs: { codex: 'C:\\bin\\codex.exe' }, platform: 'win32', strict: true })));
     outputs.push(...npx.errors, ...win.lines);
-    expect(outputs.join('\n')).not.toMatch(/npm (i|install) (-g|--global)/);
+    expect(outputs.join('\n')).not.toContain('npm link');
   });
 });
 

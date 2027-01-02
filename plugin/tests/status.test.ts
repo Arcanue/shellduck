@@ -267,7 +267,7 @@ describe('the Sudocade home', () => {
     const w = world(on, { home: false, runExit: 127 })
     await $.session.start(START)
     await $.command.run(RUN('play'))
-    expect(w.toasts).toEqual([expect.stringContaining('npm link')])
+    expect(w.toasts).toEqual([expect.stringContaining('npm install -g sudocade')])
     for (const d of [HOME, SESSIONS]) w.dirs.add(d)
     await clock.advance(5_000)
     expect(w.writes).toEqual([])
