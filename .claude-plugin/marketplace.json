@@ -24,5 +24,9 @@
       "category": "entertainment",
       "keywords": ["sudocade", "codex", "status", "hooks"]
     }
-  ]
+  ],
+  "renames": {
+    "ducky": "sudocade",
+    "ducky-codex": "sudocade-codex"
+  }
 }

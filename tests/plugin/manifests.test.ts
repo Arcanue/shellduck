@@ -19,7 +19,7 @@ const hasClaude = spawnSync('claude', ['--version'], { encoding: 'utf8' }).statu
 const VERSION = json('package.json').version;
 
 describe('marketplace', () => {
-  const market = json('.claude-plugin/marketplace.json') as { name: string; plugins: { name: string; source: string; version: string }[] };
+  const market = json('.claude-plugin/marketplace.json') as { name: string; plugins: { name: string; source: string; version: string }[]; renames: Record<string, string> };
 
   it('lists sudocade and sudocade-codex from this repository at the package version', () => {
     expect(market.name).toBe('sudocade');
@@ -28,6 +28,12 @@ describe('marketplace', () => {
       ['sudocade-codex', './plugin-codex'],
     ]);
     for (const p of market.plugins) expect(p.version).toBe(VERSION);
+  });
+
+  // Without the map, an install from before the rename stops loading as soon as it updates its marketplace.
+  it('moves installs under the old plugin names to the new ones', () => {
+    expect(market.renames).toEqual({ ducky: 'sudocade', 'ducky-codex': 'sudocade-codex' });
+    for (const name of Object.values(market.renames)) expect(market.plugins.map((p) => p.name)).toContain(name);
   });
 
   it('each plugin has the manifests its agents read, with matching names and versions', () => {

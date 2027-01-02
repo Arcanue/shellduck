@@ -11,6 +11,7 @@
   starting with an empty pond.
 - **The plugins are now `sudocade@sudocade` and `sudocade-codex@sudocade`.** `sudocade setup claude` and
   `sudocade setup codex` install them and remove the old ones. Codex asks you to trust the hooks again.
+  In Claude Code, an old plugin that is updated moves to the new name by itself.
 - **Settings in your shell keep working.** `DUCKY_HOME` and the other `DUCKY_…` settings still count where the
   `SUDOCADE_…` one is not set. Only `DUCKY_COMMAND` does not: it names the old program.
 - Friends on the same Wi-Fi can still play each other when one of them has the old version.
