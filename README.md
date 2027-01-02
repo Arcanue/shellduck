@@ -45,16 +45,17 @@ from a clone of this repo too, how to update and remove, and what each plugin co
 ### Coming from Shellduck
 
 ```sh
-npm uninstall -g shellduck   # the old package, with the old `ducky` command
 npm install -g sudocade
 sudocade setup claude        # installs the new plugin and removes the old one
 sudocade setup codex         # the same for Codex (then trust its hooks in /hooks)
+npm uninstall -g shellduck   # last: the old package, with the old `ducky` command
 ```
 
 - **Your duck, saves, coins and trophies come along.** The first start copies them from the old folder
   (`ducky`) to the new one (`sudocade`). The old folder stays as it was, as a backup.
 - **The command is `sudocade` now**, and `/play` or `/sudocade` in Claude Code. `ducky` is gone.
-- Only had the plugin? `claude plugin uninstall ducky@shellduck`, then the two lines under Install.
+- Only had the plugin? `claude plugin uninstall ducky@shellduck` and
+  `claude plugin marketplace remove shellduck`, then the two lines under Install.
 
 ## Open it
 

@@ -137,9 +137,9 @@ describe('runPlay', () => {
     }
   });
 
-  it('points to a way to get sudocade that works (the npm package is not published)', () => {
-    expect(PLAY_TEXT.notFound).not.toMatch(/npm (i|install) -g/);
-    expect(PLAY_TEXT.notFound).toContain('npm link');
+  it('points to a way to get sudocade that works', () => {
+    expect(PLAY_TEXT.notFound).not.toContain('npm link');
+    expect(PLAY_TEXT.notFound).toContain('npm install -g sudocade');
     expect(PLAY_TEXT.notFound).toContain('SUDOCADE_COMMAND');
   });
 

@@ -40,8 +40,8 @@ PATH. Claude Code users need only the `sudocade` plugin.
 
 Type `!sudocade` at the Codex prompt. Codex runs `sudocade` as a shell command without asking the model;
 the only cost is the one fixed line `sudocade` prints, which Codex adds to your next turn. `sudocade`
-reads `CODEX_THREAD_ID` to know which session asked. It needs `sudocade` on your PATH: run `npm link`
-in your sudocade clone, or `sudocade setup codex --add-to-path`.
+reads `CODEX_THREAD_ID` to know which session asked. It needs `sudocade` on your PATH: run
+`npm install -g sudocade`, or `sudocade setup codex --add-to-path`.
 
 ## What the hooks do
 
